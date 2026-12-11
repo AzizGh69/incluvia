@@ -76,20 +76,42 @@ An **auditor** is an admin carrying out a visit. Whether auditors need different
 
 Each audited establishment has **one overall score** and **one score for each need**:
 
-| Need | Examples of what may be checked (*Proposed*) |
-| --- | --- |
-| Mobility / wheelchair | Step-free entrance, door widths, lifts, adapted toilets, parking |
-| Autism / sensory | Noise, lighting, crowding, quiet space, predictable service |
-| Blind / low vision | Contrast, braille, tactile guidance, service dog access |
-| Deaf / hard of hearing | Written communication, sign language, visual alerts |
+- Mobility / wheelchair
+- Autism / sensory
+- Blind / low vision
+- Deaf / hard of hearing
 
-Rules:
+### 5.1 Confirmed criteria
+
+The audit chatbot must record these on every visit (D-14). The notes and the need each one counts towards are *Proposed*.
+
+| Criterion | What the auditor notes (*Proposed*) | Need (*Proposed*) |
+| --- | --- | --- |
+| Wheelchair ramps | Whether there is a ramp wherever there are steps, and whether it is usable | Mobility |
+| Table height | Whether tables are too high for a wheelchair user, and whether lower ones are available | Mobility |
+| Spacing | Whether there is enough room to move between tables, furniture and other obstacles | Mobility, vision |
+| Toilet passage | Whether the way to the toilets and their entrance are wide enough and unobstructed | Mobility |
+| Sign language | Whether any staff can communicate in sign language | Hearing |
+| Braille menu | Whether a braille menu is available | Vision |
+| Ambiance | What the atmosphere is like, such as noise, lighting and crowding | Autism / sensory |
+| Animal friendly | Whether animals are welcome, with service dogs noted separately | Vision, autism / sensory |
+
+*Proposed:* a criterion that does not apply, such as a menu in a place that has none, is recorded as "not applicable" and does not lower the score.
+
+### 5.2 Further criteria to consider (*Proposed*)
+
+- **Mobility:** door widths, lifts, adapted toilets, parking
+- **Autism / sensory:** quiet space, predictable service
+- **Vision:** contrast, tactile guidance
+- **Hearing:** written communication, visual alerts
+
+### 5.3 Rules
 
 - The AI only suggests. No score is published without an auditor's confirmation.
 - Every score can be traced to the details recorded during the visit.
 - The overall score is always shown with the scores per need, because an average can hide a serious barrier for one group.
 
-The scale, the full criteria list and the calculation of the overall score are open (Q-04, Q-05).
+The scale, any further criteria, the weights and the calculation of the overall score are open (Q-04, Q-05).
 
 ## 6. Statuses (*Proposed*)
 
@@ -140,6 +162,7 @@ Use these terms consistently in code, interfaces and PRs.
 | D-11 | Users need an account only to post a review | 2026-12-12 |
 | D-12 | Questions such as the service dog one are asked by the auditor to staff during the visit | 2026-12-12 |
 | D-13 | The choice of tech stack is postponed | 2026-12-12 |
+| D-14 | Every audit records wheelchair ramps, table height, spacing, toilet passage, staff sign language, braille menu, ambiance and animal friendliness | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -149,7 +172,7 @@ Use these terms consistently in code, interfaces and PRs.
 | Q-02 | Which tech stack, map provider and AI model do we use? | Any application code |
 | Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
 | Q-04 | What is the score scale (for example 0-5, 0-10 or 0-100)? | Audit and map |
-| Q-05 | What is the full criteria list, and how is the overall score calculated from the four needs? | Audit chatbot |
+| Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
 | Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
 | Q-07 | Is Derja for the chatbots only or also for the interface, and in Arabic or Latin script? | Translations and chat |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
@@ -178,3 +201,4 @@ If a PR changes nothing here, say so in its description.
 | Date | PR | Change |
 | --- | --- | --- |
 | 2026-12-12 | Initial commit of this file | Created the project context from the owner's brief and answers |
+| 2026-12-12 | Direct commit | Added the confirmed audit criteria (D-14) |
