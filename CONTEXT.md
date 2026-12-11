@@ -83,7 +83,7 @@ Each audited establishment has **one overall score** and **one score for each ne
 
 ### 5.1 Confirmed criteria
 
-The audit chatbot must record these on every visit (D-14). The notes and the need each one counts towards are *Proposed*.
+The audit chatbot must record these on every visit (D-14, D-15). The notes and the need each one counts towards are *Proposed*.
 
 | Criterion | What the auditor notes (*Proposed*) | Need (*Proposed*) |
 | --- | --- | --- |
@@ -92,6 +92,8 @@ The audit chatbot must record these on every visit (D-14). The notes and the nee
 | Spacing | Whether there is enough room to move between tables, furniture and other obstacles | Mobility, vision |
 | Toilet passage | Whether the way to the toilets and their entrance are wide enough and unobstructed | Mobility |
 | Sign language | Whether any staff can communicate in sign language | Hearing |
+| Written communication | Whether staff can communicate in writing, and whether key information is available in written form | Hearing |
+| Visual alerts | Whether sound alerts, such as alarms or order calls, also have a visual signal | Hearing |
 | Braille menu | Whether a braille menu is available | Vision |
 | Ambiance | What the atmosphere is like, such as noise, lighting and crowding | Autism / sensory |
 | Animal friendly | Whether animals are welcome, with service dogs noted separately | Vision, autism / sensory |
@@ -103,7 +105,6 @@ The audit chatbot must record these on every visit (D-14). The notes and the nee
 - **Mobility:** door widths, lifts, adapted toilets, parking
 - **Autism / sensory:** quiet space, predictable service
 - **Vision:** contrast, tactile guidance
-- **Hearing:** written communication, visual alerts
 
 ### 5.3 Rules
 
@@ -163,6 +164,7 @@ Use these terms consistently in code, interfaces and PRs.
 | D-12 | Questions such as the service dog one are asked by the auditor to staff during the visit | 2026-12-12 |
 | D-13 | The choice of tech stack is postponed | 2026-12-12 |
 | D-14 | Every audit records wheelchair ramps, table height, spacing, toilet passage, staff sign language, braille menu, ambiance and animal friendliness | 2026-12-12 |
+| D-15 | Every audit also records written communication and visual alerts, both counting towards the hearing score | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -202,3 +204,4 @@ If a PR changes nothing here, say so in its description.
 | --- | --- | --- |
 | 2026-12-12 | Initial commit of this file | Created the project context from the owner's brief and answers |
 | 2026-12-12 | Direct commit | Added the confirmed audit criteria (D-14) |
+| 2026-12-12 | Direct commit | Added two hearing criteria (D-15) |
