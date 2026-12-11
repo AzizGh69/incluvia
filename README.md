@@ -2,7 +2,7 @@
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 
-**Status:** project definition. There is no application code yet, and the tech stack has not been chosen. The first version will be a demo for a school / EY challenge, covering Tunisia.
+**Status:** project definition. The tech stack has not been chosen. The only code so far is a prototype of the map. The first version will be a demo for a school / EY challenge, covering Tunisia.
 
 ## How it works
 
@@ -22,6 +22,18 @@ Each place gets an overall score out of 10, plus one for each need: mobility, au
 | Business | Business space | Request visits, read their report and reviews, and create promo codes |
 
 Planned languages: French, Arabic, Tunisian Derja and English.
+
+## Run the map prototype
+
+Requires Node.js.
+
+```
+cd map
+npm install
+npm run dev
+```
+
+Then open http://localhost:5180.
 
 ## Project context
 

@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Definition. No application code yet.
+**Stage:** Definition, with a first map prototype in `map/`.
 
 How to read it:
 
@@ -42,6 +42,7 @@ An **auditor** is an admin carrying out a visit. Whether auditors need different
 ### 4.1 User: mobile app
 
 - **Map:** interactive map showing audited establishments and their score indicators.
+  - *Prototype built:* the base map of Tunisia with its controls (Plan, 3D and Satellite views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
 - **Reviews:** star rating, comment and image.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
@@ -167,13 +168,14 @@ Use these terms consistently in code, interfaces and PRs.
 | D-15 | Every audit also records written communication and visual alerts, both counting towards the hearing score | 2026-12-12 |
 | D-16 | All scores use a scale of 0 to 100 (answers Q-04). **Replaced by D-17** | 2026-12-12 |
 | D-17 | All scores are out of 10 | 2026-12-12 |
+| D-18 | The map is based on the one from our earlier project, without its data or filters | 2026-12-12 |
 
 ## 10. Open questions
 
 | ID | Question | Needed before |
 | --- | --- | --- |
 | Q-01 | What should the user chat bubble do: find places, answer questions about a place, help with the app, or all of these? | Building the user chat |
-| Q-02 | Which tech stack, map provider and AI model do we use? | Any application code |
+| Q-02 | Which tech stack, map provider and AI model do we use? The map prototype uses MapLibre, TypeScript and Esri imagery. This does not settle the stack, and the imagery terms must be checked before a public launch. | Any application code |
 | Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
 | Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
@@ -208,3 +210,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Added two hearing criteria (D-15) |
 | 2026-12-12 | Direct commit | Set the score scale to 0 to 100 (D-16) |
 | 2026-12-12 | Direct commit | Changed the score scale to out of 10 (D-17 replaces D-16) |
+| 2026-12-12 | Direct commit | Added the Tunisia map prototype (D-18) |
