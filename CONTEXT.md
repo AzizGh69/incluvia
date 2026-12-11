@@ -74,7 +74,7 @@ An **auditor** is an admin carrying out a visit. Whether auditors need different
 
 ## 5. Scoring
 
-Each audited establishment has **one overall score** and **one score for each need**:
+Each audited establishment has **one overall score** and **one score for each need**, all on a scale of **0 to 100** where higher is better (D-16):
 
 - Mobility / wheelchair
 - Autism / sensory
@@ -112,7 +112,7 @@ The audit chatbot must record these on every visit (D-14, D-15). The notes and t
 - Every score can be traced to the details recorded during the visit.
 - The overall score is always shown with the scores per need, because an average can hide a serious barrier for one group.
 
-The scale, any further criteria, the weights and the calculation of the overall score are open (Q-04, Q-05).
+Any further criteria, the weights and the calculation of the overall score are open (Q-05).
 
 ## 6. Statuses (*Proposed*)
 
@@ -165,6 +165,7 @@ Use these terms consistently in code, interfaces and PRs.
 | D-13 | The choice of tech stack is postponed | 2026-12-12 |
 | D-14 | Every audit records wheelchair ramps, table height, spacing, toilet passage, staff sign language, braille menu, ambiance and animal friendliness | 2026-12-12 |
 | D-15 | Every audit also records written communication and visual alerts, both counting towards the hearing score | 2026-12-12 |
+| D-16 | All scores use a scale of 0 to 100 (answers Q-04) | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -173,7 +174,6 @@ Use these terms consistently in code, interfaces and PRs.
 | Q-01 | What should the user chat bubble do: find places, answer questions about a place, help with the app, or all of these? | Building the user chat |
 | Q-02 | Which tech stack, map provider and AI model do we use? | Any application code |
 | Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
-| Q-04 | What is the score scale (for example 0-5, 0-10 or 0-100)? | Audit and map |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
 | Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
 | Q-07 | Is Derja for the chatbots only or also for the interface, and in Arabic or Latin script? | Translations and chat |
@@ -205,3 +205,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Initial commit of this file | Created the project context from the owner's brief and answers |
 | 2026-12-12 | Direct commit | Added the confirmed audit criteria (D-14) |
 | 2026-12-12 | Direct commit | Added two hearing criteria (D-15) |
+| 2026-12-12 | Direct commit | Set the score scale to 0 to 100 (D-16) |
