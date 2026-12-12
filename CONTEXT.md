@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), with sample establishments and their page. The database and the API contract are in `backend/`.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), with sample establishments and their page, in French, Arabic and English. The database and the API contract are in `backend/`.
 
 How to read it:
 
@@ -42,8 +42,9 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 ### 4.1 User: mobile app
 
 - **Map:** interactive map showing audited establishments and their score indicators.
-  - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
+  - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
   - *Prototype built:* 12 sample establishments, clearly marked as fictional, in Tunis, Sousse and Sfax (`apps/user/src/data`). Each one is a marker that the keyboard reaches and that shows its score as a number, using the shared components of `packages/ui`. Opening one shows a short card with the overall score and the four need scores together (5.3). The data follows the API contract: its TypeScript types are generated from `backend/openapi.json` (`npm run api:types`). The map actions of the assistant (`show_places`, `focus_place`, `set_filters` for needs, `clear`, section 8.9) are ready as functions in the app, without the assistant.
+  - *Prototype built:* the interface in French, Arabic (right to left) and English (D-31), with a language selector on the map that shows each language in its own name. The choice is kept on the device only. In Arabic the banner, controls, legend, chat bubble, list, card and establishment page are mirrored; the map keeps north at the top, and numbers and scores are not reversed. Data from the API, such as place names and reviews, is shown as written. The Arabic texts still need a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)).
   - *Proposed* (issue #2): a **"Mon besoin"** selector (Global, Mobilité, Autisme / sensoriel, Vision, Audition) chooses which score every marker shows. The choice is kept on the device only, never sent to a server and needs no account, because a person's need is sensitive data (section 8).
   - *Proposed* (issue #2): a **list view** of the places in the area the map shows, with their name, category, city and five scores, for people who cannot use a map, such as screen reader users.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
@@ -156,7 +157,7 @@ Use these terms consistently in code, interfaces and PRs.
 
 ## 8. Cross-cutting requirements, team and stack
 
-- **Languages:** French, Arabic, Tunisian Derja and English. Arabic requires right-to-left layouts. How Derja applies to the interface is open (Q-07).
+- **Languages:** French, Arabic, Tunisian Derja and English (D-09). The interfaces are in French, Arabic and English. Derja is used only by the chatbots, in Arabic letters or in Latin letters (Arabizi), and the chatbot answers in the script the person uses (D-31). Arabic requires right-to-left layouts.
 - **Accessibility** (*Proposed*)**:** the app itself must be usable by the people it serves, including with a screen reader. Target: WCAG 2.2 level AA.
 - **Auditor anonymity** (*Proposed*, follows from D-06)**:** no auditor identity in anything a business or user can see, including reports, notifications and image metadata.
 - **Sensitive data** (*Proposed*)**:** a person's disability is sensitive information. Collect it only if a feature needs it.
@@ -306,12 +307,13 @@ apps/user        User app, with the map moved from the first prototype
 apps/admin       Admin interface
 apps/business    Business interface
 packages/ui      Shared components and theme
-packages/i18n    Translations
+packages/i18n    Interface languages (react-i18next): French, Arabic, English, one file per app
 backend/         FastAPI project, with the AI in its own module
 tools/api-types  Generates the API's TypeScript types from backend/openapi.json
 ```
 
 - The repo root uses npm workspaces for `apps/*`, `packages/*` and `tools/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`. An app can import `@dauphine-ey/ui`.
+- `packages/i18n` sets the language and the direction (`dir`) for all three apps, and gives the same language to the components of `packages/ui`. Each app has its own texts in `locales/<language>/<app>.json`; how to add the admin or business texts: [packages/i18n/README.md](packages/i18n/README.md). `npm test` checks them.
 - `tools/api-types` is a workspace of its own because openapi-typescript still needs TypeScript 5, while the apps use TypeScript 7. The admin and business apps can add their own output to it.
 - `packages/ui` already holds the theme, the first shared components and a preview page (`npm run ui`). How to use them: [packages/ui/README.md](packages/ui/README.md).
 - One branch per task, named `area/short-description`, such as `admin/request-list`.
@@ -360,7 +362,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 
 **Need codes:** `mobility`, `sensory` (autism / sensory), `vision` and `hearing`, the same as in `packages/ui`.
 
-**Language codes:** `fr`, `ar`, `en`, and Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script).
+**Language codes:** `fr`, `ar`, `en`, and Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script). Derja codes are for chat messages only: the interface language is `fr`, `ar` or `en` (D-31).
 
 **Main endpoints** (all start with `/api`)
 
@@ -385,7 +387,6 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Subject | Question | What the schema does for now |
 | --- | --- | --- |
 | Score calculation and weights | Q-05 | Stores the values only |
-| Interface in Derja | Q-07 | Accepts both scripts as an account language |
 | Review moderation and reporting | Q-08 | No moderation field |
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
 | Promo code limits and approval | Q-10 | Validity dates only |
@@ -441,7 +442,7 @@ The backend checks every action before sending it, for example that the place ex
 
 **Needs and privacy:** the needs a person mentions are used for the conversation and are not saved. Position is used only with permission.
 
-**Languages:** the assistant answers in the user's language. For Derja, it follows the user's script, Arabic or Latin.
+**Languages:** the assistant answers in the language the person uses, French, Arabic, Derja or English, whatever the interface language. Derja appears only in the chats, never in the interface (D-31). For Derja, the assistant answers in the person's script: Arabic letters, or Arabizi (Latin letters with digits for some sounds, such as "3aslema"). The chat shows each message in its own direction (`textDirection` in `packages/i18n`).
 
 **Voice**
 
@@ -489,6 +490,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-28 | Request statuses are pending, visit planned, visited and published, plus rejected with a reason the business can read. The business sees both visit stages as "in progress" (answers Q-06). **The last sentence is replaced by D-30** | 2026-12-12 |
 | D-29 | One business account can manage several establishments (answers Q-11) | 2026-12-12 |
 | D-30 | A business gets no sign that a visit is coming. It sees its request as pending until it is published or rejected | 2026-12-12 |
+| D-31 | Tunisian Derja is used only by the chatbots, not in the interface, in both Arabic script and Latin script (Arabizi). The chatbot answers in the script the person uses. The interface languages are French, Arabic and English (answers Q-07) | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -496,7 +498,6 @@ The backend checks every action before sending it, for example that the place ex
 | --- | --- | --- |
 | Q-02 | Which Gemini model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
-| Q-07 | The assistant speaks Derja. Is the interface itself also translated into Derja, and in which script? | Translations and chat |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
@@ -546,3 +547,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |
 | 2026-12-12 | Branch `user/sample-places` (issue #2) | Showed 12 sample establishments with their scores on the map, and proposed the "Mon besoin" selector and the list view (section 4.1) |
 | 2026-12-12 | Branch `user/place-page` (issue #2) | Added the establishment page with types generated from the API contract, and `tools/api-types` (sections 4.1 and 8.6) |
+| 2026-12-12 | Branch `user/languages` (issue #2) | Derja is for the chatbots only and the interface is in French, Arabic and English (D-31, answers Q-07). Added `packages/i18n` and the user app in three languages with right-to-left Arabic (sections 4.1, 8, 8.6, 8.8, 8.9) |

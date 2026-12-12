@@ -50,9 +50,9 @@ npm install
 npm run dev:user
 ```
 
-Then open http://localhost:5180. To check a production build, run `npm run build:user`.
+Then open http://localhost:5180. To check a production build, run `npm run build:user`. `npm test` runs the tests of the shared packages.
 
-The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). All of it is sample data.
+The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). All of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
 
 The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
 
