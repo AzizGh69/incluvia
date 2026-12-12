@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "{{name}}: places in Tunisia that suit your needs"
+  },
+  "header": {
+    "skip": "Skip to content",
+    "language": "Language",
+    "display": "Display",
+    "business": "Business space"
+  },
+  "hero": {
+    "title": "An {{score}} out of 10 can hide a staircase.",
+    "text": "{{name}} scores places in Tunisia for mobility, autism, vision and hearing, after a visit in person. You know what to expect before you go.",
+    "openMap": "Open the map",
+    "noAccount": "No account needed."
+  },
+  "example": {
+    "label": "Example of a scored place",
+    "badge": "Fictional example",
+    "place": "Restaurant Exemple 2, Tunis",
+    "choose": "And for you? Choose a need.",
+    "found": {
+      "mobility": "Steps at the entrance, with no ramp. Toilets upstairs, up a narrow staircase.",
+      "sensory": "Calm, soft light, few people. Service dogs welcome.",
+      "vision": "Braille menu available. Service dogs welcome.",
+      "hearing": "One member of staff uses sign language. The alarm also has a light signal."
+    }
+  },
+  "needs": {
+    "title": "What we check for each need",
+    "text": "The same list on every visit. The overall score is always shown with the other four.",
+    "checked": {
+      "mobility": "Ramps, table height, room to move around and the way to the toilets.",
+      "sensory": "Noise, lighting, crowding and whether service dogs are welcome.",
+      "vision": "Braille menu, obstacles in the way and whether service dogs are welcome.",
+      "hearing": "Sign language, communication in writing and visual alerts."
+    }
+  },
+  "steps": {
+    "title": "How a place gets its score",
+    "request": {
+      "title": "The business asks for a visit",
+      "text": "It creates an account and describes its place."
+    },
+    "visit": {
+      "title": "We come unannounced",
+      "text": "An auditor or a member of an association visits as an ordinary customer. The business knows neither the day nor the person."
+    },
+    "confirm": {
+      "title": "A person confirms the scores",
+      "text": "AI helps record the details and suggests scores. None is published until a person has checked it."
+    },
+    "publish": {
+      "title": "The place appears on the map",
+      "text": "You see its scores and the details that explain them. With an account, you can also leave a review."
+    }
+  },
+  "assistant": {
+    "title": "Ask the way you speak",
+    "text": "The map's assistant understands French, Arabic, Tunisian and English, written or spoken. It shows the places that suit you, says why, and points out the barriers.",
+    "chat": "Example conversation",
+    "caption": "Example with a fictional place. The same question, in three languages.",
+    "answer": "Café Exemple 1, in Tunis: {{score}} out of 10 for autism and sensory needs.\nPlease note, the way past the counter is narrow.",
+    "action": "Try it on the map"
+  },
+  "business": {
+    "title": "Do you run a business?",
+    "text": "Ask for a visit to appear on the map and find out what to improve.",
+    "report": "A report that explains every score",
+    "reviews": "Your visitors' reviews in one place",
+    "promo": "Your promo codes shown on your place's page",
+    "again": "A new visit once you have made improvements",
+    "action": "Request a visit",
+    "login": "I already have an account"
+  },
+  "footer": {
+    "demo": "Demo version, for Tunisia. The places shown are fictional.",
+    "links": "{{name}} spaces",
+    "map": "Map",
+    "business": "Business space",
+    "admin": "Team and associations"
+  }
+}

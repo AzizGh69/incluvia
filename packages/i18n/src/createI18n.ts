@@ -4,7 +4,7 @@ import { directionOf, type UiLocale } from '@dauphine-ey/ui';
 import { DEFAULT_LANGUAGE, LANGUAGES, detectLanguage, toUiLocale } from './languages';
 
 /** One namespace per app, each with its own file: locales/<language>/<app>.json. */
-export type AppNamespace = 'user' | 'admin' | 'business';
+export type AppNamespace = 'user' | 'admin' | 'business' | 'landing';
 
 /** The texts of one app in each language. French is complete; a text missing in another language falls back to it. */
 export type AppResources = { fr: object } & Partial<Record<Exclude<UiLocale, 'fr'>, object>>;

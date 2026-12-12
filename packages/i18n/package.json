@@ -6,7 +6,8 @@
   "description": "Interface languages of the three apps (French, Arabic, English), with react-i18next. Each app has its own texts: locales/<language>/<app>.json.",
   "exports": {
     ".": "./src/index.ts",
-    "./user": "./src/user.ts"
+    "./user": "./src/user.ts",
+    "./landing": "./src/landing.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
