@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Button, ScoreSummary } from '@dauphine-ey/ui';
 import { NEEDS } from '../data/scores';
-import { TEXTS } from '../texts';
+import { useTranslation } from '@dauphine-ey/i18n';
 import { usePlaces } from './PlacesContext';
 
 /**
@@ -10,6 +10,7 @@ import { usePlaces } from './PlacesContext';
  * (CONTEXT.md 5.3), and a link to the establishment page. It shows again when coming back from that page.
  */
 export function PlaceCard() {
+  const { t } = useTranslation();
   const { places, selectedId, selectPlace } = usePlaces();
   const place = places.find((p) => p.id === selectedId);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -45,7 +46,7 @@ export function PlaceCard() {
       <h2 id="place-card-title" ref={heading} tabIndex={-1} className="text-lg font-semibold">{place.name}</h2>
       <p className="mb-3 text-sm text-ink-muted">{place.category} · {place.city}</p>
       {place.is_sample && (
-        <p className="mb-3 inline-block rounded-md bg-canvas px-2 py-0.5 text-xs font-medium text-ink-muted">{TEXTS.place.sample}</p>
+        <p className="mb-3 inline-block rounded-md bg-canvas px-2 py-0.5 text-xs font-medium text-ink-muted">{t('place.sample')}</p>
       )}
       {/* One column: the shared summary switches to two by screen width, too narrow inside this card. */}
       <ScoreSummary
@@ -58,9 +59,9 @@ export function PlaceCard() {
           to={`/place/${place.id}`}
           className="inline-flex min-h-11 items-center rounded-xl bg-brand-700 px-4 font-medium text-white hover:bg-brand-800"
         >
-          {TEXTS.place.openPage}
+          {t('place.openPage')}
         </Link>
-        <Button variant="secondary" onPress={close}>{TEXTS.place.close}</Button>
+        <Button variant="secondary" onPress={close}>{t('place.close')}</Button>
       </div>
     </section>
   );

@@ -1,7 +1,8 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Navigate, Route, Routes, useMatch } from 'react-router';
-import { UiProvider, uiStrings, type UiStrings } from '@dauphine-ey/ui';
+import { useTranslation } from '@dauphine-ey/i18n';
 import { ChatBubble } from './components/ChatBubble';
+import { LanguageSelect } from './components/LanguageSelect';
 import { Legend } from './components/Legend';
 import { MapControls } from './components/MapControls';
 import { ViewSwitch } from './components/ViewSwitch';
@@ -13,10 +14,6 @@ import { PlaceList } from './places/PlaceList';
 import { PlaceMarkers } from './places/PlaceMarkers';
 import { PlacesProvider } from './places/PlacesContext';
 import { loadMyNeed } from './places/useMyNeed';
-import { TEXTS } from './texts';
-
-/** The shared components use the app's names for the scores, so every screen says the same. */
-const UI_STRINGS: UiStrings = { ...uiStrings.fr, overall: TEXTS.scores.overall, needs: TEXTS.scores.needs };
 
 type View = 'map' | 'list';
 
@@ -31,37 +28,40 @@ export function App() {
   const onPlacePage = useMatch('/place/:id') !== null;
 
   return (
-    <UiProvider locale="fr" strings={UI_STRINGS}>
-      <main ref={root} className="relative h-dvh overflow-hidden bg-brand-night">
-        <MapView inert={view === 'list' || onPlacePage} hideLoading={onPlacePage}>
-          <PlacesProvider initialNeed={loadMyNeed}>
-            <PlaceMarkers />
-            <Routes>
-              <Route index element={<MapScreen root={root} view={view} setView={setView} />} />
-              <Route path="place/:id" element={<PlacePage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-            <ChatBubble />
-          </PlacesProvider>
-        </MapView>
-      </main>
-    </UiProvider>
+    <main ref={root} className="relative h-dvh overflow-hidden bg-brand-night">
+      <MapView inert={view === 'list' || onPlacePage} hideLoading={onPlacePage}>
+        <PlacesProvider initialNeed={loadMyNeed}>
+          <PlaceMarkers />
+          <Routes>
+            <Route index element={<MapScreen root={root} view={view} setView={setView} />} />
+            <Route path="place/:id" element={<PlacePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <ChatBubble />
+        </PlacesProvider>
+      </MapView>
+    </main>
   );
 }
 
 /** Everything over the map at /: banner, controls and legend, or the list view, and the open place's card. */
 function MapScreen({ root, view, setView }: { root: RefObject<HTMLElement | null>; view: View; setView: (view: View) => void }) {
+  const { t } = useTranslation();
   return (
     <>
       {/* Clicks pass through the gaps, so the map can still be dragged. */}
       <div className="pointer-events-none absolute inset-0 z-2 flex flex-col gap-3 px-[14px] pt-[10px] pb-[96px]">
         <header className="pointer-events-auto rounded-[10px] border border-white/18 bg-linear-120 from-brand-night via-brand-deep via-48% to-brand-teal px-4 py-2.5 text-white shadow-control">
-          <div className="flex min-h-11 items-center justify-between gap-3">
+          {/* On a phone, the language and the view switch go on their own line under the title, so neither is cut. */}
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div>
-              <h1 className="text-[17px] font-bold">{TEXTS.app.title}</h1>
-              <p className="mt-0.5 text-[13px] opacity-85 max-[760px]:hidden">{TEXTS.app.subtitle}</p>
+              <h1 className="text-[17px] font-bold">{t('app.title')}</h1>
+              <p className="mt-0.5 text-[13px] opacity-85 max-[760px]:hidden">{t('app.subtitle')}</p>
             </div>
-            <ViewSwitch />
+            <div className="flex items-center gap-2 max-[480px]:w-full max-[480px]:justify-between">
+              <LanguageSelect />
+              <ViewSwitch />
+            </div>
           </div>
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/18 pt-2">
             <MyNeedSelect />
@@ -69,7 +69,7 @@ function MapScreen({ root, view, setView }: { root: RefObject<HTMLElement | null
               type="button" aria-pressed={view === 'list'} onClick={() => setView(view === 'list' ? 'map' : 'list')}
               className="h-11 shrink-0 cursor-pointer rounded-lg border border-white/40 px-4 font-semibold text-white hover:bg-white/14 aria-pressed:bg-white aria-pressed:text-brand-night"
             >
-              {TEXTS.view.list}
+              {t('view.list')}
             </button>
           </div>
         </header>

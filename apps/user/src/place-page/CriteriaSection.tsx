@@ -1,9 +1,9 @@
 import { CircleCheck, CircleMinus, CircleX, Contrast, type LucideIcon } from 'lucide-react';
-import { NeedIcon, ScoreBadge, cx, levelStyles, type ScoreLevel } from '@dauphine-ey/ui';
+import { useTranslation } from '@dauphine-ey/i18n';
+import { NeedIcon, ScoreBadge, cx, levelStyles, useUi, type ScoreLevel } from '@dauphine-ey/ui';
 import type { CriterionFinding, ResultCode, ScoreSet } from '../api/types';
 import { NEEDS } from '../data/scores';
 import { usePlaces } from '../places/PlacesContext';
-import { TEXTS } from '../texts';
 
 /** Each result has its own icon and text as well as its colour, in the colours of the score levels. */
 const RESULT_LOOK: Record<ResultCode, { icon: LucideIcon; level: ScoreLevel }> = {
@@ -21,13 +21,15 @@ const RESULT_LOOK: Record<ResultCode, { icon: LucideIcon; level: ScoreLevel }> =
  * Only the fields of CriterionFinding are shown: never who audited nor when (D-06, section 8).
  */
 export function CriteriaSection({ scores, findings }: { scores: ScoreSet; findings: CriterionFinding[] }) {
+  const { t } = useTranslation();
+  const { strings } = useUi();
   const { need } = usePlaces();
   const order = need === 'overall' ? NEEDS : [need, ...NEEDS.filter((n) => n !== need)];
 
   return (
     <section aria-labelledby="criteria-title">
-      <h2 id="criteria-title" className="mb-1 text-xl font-semibold">{TEXTS.criteriaSection.title}</h2>
-      <p className="mb-4 text-sm text-ink-muted">{TEXTS.criteriaSection.intro}</p>
+      <h2 id="criteria-title" className="mb-1 text-xl font-semibold">{t('criteriaSection.title')}</h2>
+      <p className="mb-4 text-sm text-ink-muted">{t('criteriaSection.intro')}</p>
       <div className="grid gap-5">
         {order.map((n) => {
           const forNeed = findings.filter((f) => f.needs.includes(n));
@@ -37,12 +39,12 @@ export function CriteriaSection({ scores, findings }: { scores: ScoreSet; findin
                 {/* The badge reads the need's name with its score, so the visible name is hidden from screen readers. */}
                 <span aria-hidden className="flex items-center gap-2">
                   <NeedIcon need={n} className="size-5 shrink-0 text-brand-700" />
-                  {TEXTS.scores.needs[n]}
+                  {strings.needs[n]}
                 </span>
                 <ScoreBadge score={scores[n]} need={n} size="sm" />
               </h3>
               {forNeed.length === 0 ? (
-                <p className="text-ink-muted">{TEXTS.criteriaSection.empty}</p>
+                <p className="text-ink-muted">{t('criteriaSection.empty')}</p>
               ) : (
                 <ul className="grid gap-3">
                   {forNeed.map((finding) => <Finding key={finding.criterion} finding={finding} />)}
@@ -57,25 +59,26 @@ export function CriteriaSection({ scores, findings }: { scores: ScoreSet; findin
 }
 
 function Finding({ finding }: { finding: CriterionFinding }) {
+  const { t } = useTranslation();
   const { icon: Icon, level } = RESULT_LOOK[finding.result];
   const serviceDogs = finding.details.service_dogs_accepted;
   return (
     <li className="grid gap-1 border-b border-line-subtle pb-3 last:border-b-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="font-medium">{TEXTS.criteriaSection.criteria[finding.criterion]}</span>
+        <span className="font-medium">{t(`criteriaSection.criteria.${finding.criterion}`)}</span>
         <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold', levelStyles[level])}>
           <Icon aria-hidden className="size-4 shrink-0" />
-          {TEXTS.criteriaSection.results[finding.result]}
+          {t(`criteriaSection.results.${finding.result}`)}
         </span>
       </div>
       {finding.note && (
         <p className="text-sm">
-          <span className="text-ink-muted">{TEXTS.criteriaSection.note}</span> {finding.note}
+          <span className="text-ink-muted">{t('criteriaSection.note')}</span> <bdi>{finding.note}</bdi>
         </p>
       )}
       {/* The extra fact is shown when no note already says it. */}
       {typeof serviceDogs === 'boolean' && !finding.note && (
-        <p className="text-sm text-ink-muted">{TEXTS.criteriaSection.details.service_dogs_accepted(serviceDogs)}</p>
+        <p className="text-sm text-ink-muted">{serviceDogs ? t('criteriaSection.serviceDogsAccepted') : t('criteriaSection.serviceDogsRefused')}</p>
       )}
     </li>
   );

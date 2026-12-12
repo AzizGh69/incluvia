@@ -1,17 +1,20 @@
 import { useId } from 'react';
 import { SCORE_KEYS, type ScoreKey } from '../data/scores';
-import { TEXTS } from '../texts';
+import { useTranslation } from '@dauphine-ey/i18n';
+import { useUi } from '@dauphine-ey/ui';
 import { useMyNeed } from './useMyNeed';
-
-const optionLabel = (key: ScoreKey) => (key === 'overall' ? TEXTS.myNeed.overall : TEXTS.scores.needs[key]);
 
 /** "Mon besoin" selector (proposed in issue #2). See useMyNeed for why the choice stays on the device. */
 export function MyNeedSelect() {
+  const { t } = useTranslation();
+  const { strings } = useUi();
   const [need, choose] = useMyNeed();
+  // The names of the scores come from packages/ui, so the selector says the same as the markers and badges.
+  const optionLabel = (key: ScoreKey) => (key === 'overall' ? strings.overall : strings.needs[key]);
   const id = useId();
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <label htmlFor={id} className="shrink-0 text-sm font-semibold">{TEXTS.myNeed.label}</label>
+      <label htmlFor={id} className="shrink-0 text-sm font-semibold">{t('myNeed.label')}</label>
       <select
         id={id} value={need} aria-describedby={`${id}-help`}
         onChange={(e) => choose(SCORE_KEYS.find((key) => key === e.target.value) ?? 'overall')}
@@ -19,7 +22,7 @@ export function MyNeedSelect() {
       >
         {SCORE_KEYS.map((key) => <option key={key} value={key}>{optionLabel(key)}</option>)}
       </select>
-      <span id={`${id}-help`} className="sr-only">{TEXTS.myNeed.help}</span>
+      <span id={`${id}-help`} className="sr-only">{t('myNeed.help')}</span>
     </div>
   );
 }

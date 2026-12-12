@@ -1,9 +1,9 @@
 import { TriangleAlert } from 'lucide-react';
+import { useListFormat, useTranslation } from '@dauphine-ey/i18n';
 import { ScoreBadge, ScoreSummary, scoreLevel, useUi } from '@dauphine-ey/ui';
 import type { ScoreSet } from '../api/types';
 import { NEEDS } from '../data/scores';
 import { usePlaces } from '../places/PlacesContext';
-import { TEXTS } from '../texts';
 
 /**
  * The five scores together (CONTEXT.md 5.3). The need chosen in "Mon besoin" is put first, and a need that
@@ -11,20 +11,22 @@ import { TEXTS } from '../texts';
  */
 export function ScoresSection({ scores }: { scores: ScoreSet }) {
   const { need } = usePlaces();
-  const { formatNumber } = useUi();
+  const { t } = useTranslation();
+  const { strings, formatNumber } = useUi();
+  const formatList = useListFormat();
   const weak = NEEDS.filter((n) => scoreLevel(scores[n]) === 'low');
   const overallHidesIt = scoreLevel(scores.overall) !== 'low';
 
   return (
     <section aria-labelledby="scores-title">
-      <h2 id="scores-title" className="mb-1 text-xl font-semibold">{TEXTS.scoresSection.title}</h2>
-      <p className="mb-4 text-sm text-ink-muted">{TEXTS.scoresSection.intro}</p>
+      <h2 id="scores-title" className="mb-1 text-xl font-semibold">{t('scoresSection.title')}</h2>
+      <p className="mb-4 text-sm text-ink-muted">{t('scoresSection.intro')}</p>
 
       {need !== 'overall' && (
         <div className="mb-4 rounded-2xl border-2 border-brand-700 bg-surface p-4">
-          <p className="font-semibold">{TEXTS.scoresSection.myNeed(TEXTS.scores.needs[need])}</p>
+          <p className="font-semibold">{t('scoresSection.myNeed', { need: strings.needs[need] })}</p>
           <ScoreBadge score={scores[need]} need={need} size="lg" className="mt-2" />
-          <p className="mt-2 text-sm text-ink-muted">{TEXTS.scoresSection.myNeedHelp}</p>
+          <p className="mt-2 text-sm text-ink-muted">{t('scoresSection.myNeedHelp')}</p>
         </div>
       )}
 
@@ -32,10 +34,11 @@ export function ScoresSection({ scores }: { scores: ScoreSet }) {
         <p className="mb-4 flex items-start gap-2 rounded-2xl border-2 border-score-low bg-surface p-4 font-semibold">
           <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-score-low" />
           <span>
-            {TEXTS.scoresSection.weakPoints(
-              weak.map((n) => TEXTS.scoresSection.weakPoint(TEXTS.scores.needs[n], formatNumber(scores[n]))).join(', '),
-            )}
-            {overallHidesIt && <> {TEXTS.scoresSection.hiddenByOverall}</>}
+            {t('scoresSection.weakPoints', {
+              count: weak.length,
+              list: formatList(weak.map((n) => t('scoresSection.weakPoint', { need: strings.needs[n], score: formatNumber(scores[n]), outOf10: strings.outOf10 }))),
+            })}
+            {overallHidesIt && <> {t('scoresSection.hiddenByOverall')}</>}
           </span>
         </p>
       )}

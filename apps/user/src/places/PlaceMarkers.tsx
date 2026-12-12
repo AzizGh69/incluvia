@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import * as maplibregl from 'maplibre-gl';
 import { ScoreMarker, cx } from '@dauphine-ey/ui';
 import { useMap } from '../map/MapContext';
-import { TEXTS } from '../texts';
+import { useTranslation } from '@dauphine-ey/i18n';
 import { usePlaces } from './PlacesContext';
 
 /**
@@ -12,6 +12,7 @@ import { usePlaces } from './PlacesContext';
  * keyboard reaches. The marker shows the number of the chosen score, and its colour is only an extra cue.
  */
 export function PlaceMarkers() {
+  const { t } = useTranslation();
   const { map } = useMap();
   const { places, need, highlightedIds, selectedId, selectPlace } = usePlaces();
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ export function PlaceMarkers() {
       <span className={cx('block transition-transform motion-reduce:transition-none', selected && 'scale-125', dimmed && 'opacity-40')}>
         <ScoreMarker
           score={place.scores[need]} need={need}
-          name={TEXTS.place.label(place.name, place.category)}
+          name={t('place.label', { name: place.name, category: place.category })}
           // Opens the establishment page; the place stays selected for when the person comes back.
           onPress={() => { selectPlace(place.id); void navigate(`/place/${place.id}`); }}
           // 44 px target, above the shared marker's 36 px height.

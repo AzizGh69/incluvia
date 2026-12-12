@@ -31,3 +31,12 @@
 @media (max-width: 760px) {
   .maplibregl-ctrl-attrib { max-width: calc(100vw - 110px); }
 }
+
+/*
+ * The scale and the credits sit on the start side, like the map controls, so in Arabic they move to the
+ * right and stay clear of the chat bubble on the end side. The map itself is never mirrored: north stays up.
+ */
+.maplibregl-ctrl-bottom-left { left: auto; inset-inline-start: 0; }
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl { float: inline-start; margin: 0 0 10px; margin-inline-start: 10px; }
+/* "100 km" and the credits are Latin text with numbers: they keep their order in Arabic. */
+.maplibregl-ctrl-scale, .maplibregl-ctrl-attrib-inner { direction: ltr; }

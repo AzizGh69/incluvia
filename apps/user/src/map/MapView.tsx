@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Map } from 'maplibre-gl';
 import { LoadingScreen } from '../components/LoadingScreen';
-import { TEXTS } from '../texts';
+import { useTranslation } from '@dauphine-ey/i18n';
 import { MapContext } from './MapContext';
 import { createTunisiaMap } from './tunisia';
 import { useMapMode } from './useMapMode';
 
 /** Creates the map once and shares it, with its view mode, with the controls passed as children. */
 export function MapView({ inert = false, hideLoading = false, children }: { inert?: boolean; hideLoading?: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -26,6 +27,15 @@ export function MapView({ inert = false, hideLoading = false, children }: { iner
     };
   }, []);
 
+  // MapLibre names a few of its own elements once, in English: keep them in the interface language.
+  useEffect(() => {
+    if (!map) return;
+    map.getCanvas().setAttribute('aria-label', t('map.label'));
+    const credits = map.getContainer().querySelector('.maplibregl-ctrl-attrib-button');
+    credits?.setAttribute('title', t('map.attribution'));
+    credits?.setAttribute('aria-label', t('map.attribution'));
+  }, [map, t]);
+
   const { mode, setMode } = useMapMode(map);
   const state = useMemo(() => ({ map, mode, setMode }), [map, mode, setMode]);
 
@@ -38,7 +48,7 @@ export function MapView({ inert = false, hideLoading = false, children }: { iner
           utilities, so the positioning goes on a wrapper and the map just fills it.
           `inert` takes the map and its markers out of reach while the list view covers them. */}
       <div className="absolute inset-0 isolate" inert={inert}>
-        <div ref={container} className="h-full" role="application" aria-label={TEXTS.map.label} />
+        <div ref={container} className="h-full" role="application" aria-label={t('map.label')} />
       </div>
       {/* Not over a page that does not need the map, such as an establishment page opened from a link. */}
       {!ready && !hideLoading && <LoadingScreen />}

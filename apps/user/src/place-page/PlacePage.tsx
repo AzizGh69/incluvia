@@ -2,12 +2,12 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, FlaskConical, MapPin, Phone } from 'lucide-react';
+import { useTranslation } from '@dauphine-ey/i18n';
 import { Button } from '@dauphine-ey/ui';
 import { isNotFound, type EstablishmentDetails } from '../api/types';
 import { establishmentQuery } from '../data/queries';
 import { useMap } from '../map/MapContext';
 import { usePlaces } from '../places/PlacesContext';
-import { TEXTS } from '../texts';
 import { CriteriaSection } from './CriteriaSection';
 import { PromoSection } from './PromoSection';
 import { ReviewsSection } from './ReviewsSection';
@@ -18,18 +18,19 @@ import { ScoresSection } from './ScoresSection';
  * It shows only what the API's EstablishmentDetails holds: nothing about the auditor or the visit date (D-06).
  */
 export function PlacePage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const query = useQuery(establishmentQuery(id));
   useKeepMapOnPlace(id, query.data !== undefined);
 
   let content: ReactNode;
   if (query.data) content = <PlaceContent place={query.data} />;
-  else if (query.isPending) content = <p role="status" className="py-8 text-ink-muted">{TEXTS.page.loading}</p>;
-  else if (isNotFound(query.error)) content = <Message title={TEXTS.page.notFound.title} text={TEXTS.page.notFound.text} />;
+  else if (query.isPending) content = <p role="status" className="py-8 text-ink-muted">{t('page.loading')}</p>;
+  else if (isNotFound(query.error)) content = <Message title={t('page.notFound.title')} text={t('page.notFound.text')} />;
   else {
     content = (
-      <Message title={TEXTS.page.error.title} text={TEXTS.page.error.text}>
-        <Button variant="secondary" onPress={() => void query.refetch()}>{TEXTS.page.error.retry}</Button>
+      <Message title={t('page.error.title')} text={t('page.error.text')}>
+        <Button variant="secondary" onPress={() => void query.refetch()}>{t('page.error.retry')}</Button>
       </Message>
     );
   }
@@ -69,6 +70,7 @@ function useKeepMapOnPlace(id: string, exists: boolean) {
 
 /** A real link to the map. After a move inside the app it goes back in the history instead, like the phone's back button, so the map is not stacked twice. */
 function BackToMap() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const inAppHistory = useLocation().key !== 'default';
   const back = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -84,19 +86,22 @@ function BackToMap() {
       className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-xl pe-3 font-semibold text-brand-700 underline-offset-4 hover:underline"
     >
       <ArrowLeft aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
-      {TEXTS.page.back}
+      {t('page.back')}
     </Link>
   );
 }
 
-/** Puts the focus on the page's title when it appears, so screen readers start there. */
+/** Puts the focus on the page's title when it appears, so screen readers start there, and names the browser tab after it. */
 function useFocusOnMount<T extends HTMLElement>(title: string) {
+  const { t } = useTranslation();
   const ref = useRef<T>(null);
   useEffect(() => {
-    document.title = TEXTS.page.documentTitle(title);
     ref.current?.focus();
-    return () => { document.title = TEXTS.app.title; };
   }, [title]);
+  useEffect(() => {
+    document.title = t('page.documentTitle', { name: title });
+    return () => { document.title = t('app.title'); };
+  }, [t, title]);
   return ref;
 }
 
@@ -112,6 +117,7 @@ function Message({ title, text, children }: { title: string; text: string; child
 }
 
 function PlaceContent({ place }: { place: EstablishmentDetails }) {
+  const { t } = useTranslation();
   const heading = useFocusOnMount<HTMLHeadingElement>(place.name);
   return (
     <article aria-labelledby="place-title" className="grid gap-8">
@@ -122,31 +128,32 @@ function PlaceContent({ place }: { place: EstablishmentDetails }) {
           <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink-muted px-3 py-1 text-sm font-semibold">
               <FlaskConical aria-hidden className="size-4 shrink-0" />
-              {TEXTS.page.sampleBadge}
+              {t('page.sampleBadge')}
             </span>
-            <span className="text-sm text-ink-muted">{TEXTS.page.sampleNote}</span>
+            <span className="text-sm text-ink-muted">{t('page.sampleNote')}</span>
           </p>
         )}
-        {place.description && <p className="mt-3">{place.description}</p>}
+        {/* Texts from the API keep their own direction (dir="auto"), whatever the interface language. */}
+        {place.description && <p dir="auto" className="mt-3">{place.description}</p>}
       </header>
 
       <ScoresSection scores={place.scores} />
       <CriteriaSection scores={place.scores} findings={place.criteria} />
 
       <section aria-labelledby="info-title">
-        <h2 id="info-title" className="mb-3 text-xl font-semibold">{TEXTS.infoSection.title}</h2>
+        <h2 id="info-title" className="mb-3 text-xl font-semibold">{t('infoSection.title')}</h2>
         <dl className="grid gap-3">
           <div className="flex items-start gap-3">
             <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
             <div>
-              <dt className="text-sm text-ink-muted">{TEXTS.infoSection.address}</dt>
-              <dd>{place.address}</dd>
+              <dt className="text-sm text-ink-muted">{t('infoSection.address')}</dt>
+              <dd dir="auto">{place.address}</dd>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <Phone aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
             <div>
-              <dt className="text-sm text-ink-muted">{TEXTS.infoSection.phone}</dt>
+              <dt className="text-sm text-ink-muted">{t('infoSection.phone')}</dt>
               <dd>
                 {place.phone ? (
                   <a
@@ -156,7 +163,7 @@ function PlaceContent({ place }: { place: EstablishmentDetails }) {
                     {place.phone}
                   </a>
                 ) : (
-                  TEXTS.infoSection.noPhone
+                  t('infoSection.noPhone')
                 )}
               </dd>
             </div>

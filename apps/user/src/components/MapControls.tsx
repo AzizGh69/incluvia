@@ -1,12 +1,13 @@
 import { useState, type ReactNode, type RefObject } from 'react';
 import { useMap } from '../map/MapContext';
 import { showAllTunisia } from '../map/tunisia';
-import { TEXTS } from '../texts';
+import { useTranslation } from '@dauphine-ey/i18n';
 import { Icon } from './Icon';
 import { useFullscreen } from './useFullscreen';
 
 /** Zoom, full screen, place names and back to all of Tunisia, down the start side of the map. */
 export function MapControls({ fullscreenTarget }: { fullscreenTarget: RefObject<HTMLElement | null> }) {
+  const { t } = useTranslation();
   const { map, setMode } = useMap();
   const fullscreen = useFullscreen(fullscreenTarget);
   // Read from the map, because these controls are hidden (unmounted) while the list view is shown.
@@ -25,21 +26,21 @@ export function MapControls({ fullscreenTarget }: { fullscreenTarget: RefObject<
 
   return (
     <div className="pointer-events-auto grid gap-[7px]">
-      <ControlButton label={TEXTS.map.zoomIn} disabled={!map} onClick={() => map?.zoomIn()}>
+      <ControlButton label={t('map.zoomIn')} disabled={!map} onClick={() => map?.zoomIn()}>
         <Icon name="plus" />
       </ControlButton>
-      <ControlButton label={TEXTS.map.zoomOut} disabled={!map} onClick={() => map?.zoomOut()}>
+      <ControlButton label={t('map.zoomOut')} disabled={!map} onClick={() => map?.zoomOut()}>
         <Icon name="minus" />
       </ControlButton>
       {fullscreen.supported && (
-        <ControlButton label={fullscreen.active ? TEXTS.map.exitFullscreen : TEXTS.map.fullscreen} onClick={fullscreen.toggle}>
+        <ControlButton label={fullscreen.active ? t('map.exitFullscreen') : t('map.fullscreen')} onClick={fullscreen.toggle}>
           <Icon name="fullscreen" />
         </ControlButton>
       )}
-      <ControlButton label={TEXTS.map.labels} pressed={labels} disabled={!map} onClick={toggleLabels}>
+      <ControlButton label={t('map.labels')} pressed={labels} disabled={!map} onClick={toggleLabels}>
         <Icon name="layers" />
       </ControlButton>
-      <ControlButton label={TEXTS.map.reset} disabled={!map} onClick={reset}>
+      <ControlButton label={t('map.reset')} disabled={!map} onClick={reset}>
         <Icon name="home" />
       </ControlButton>
     </div>

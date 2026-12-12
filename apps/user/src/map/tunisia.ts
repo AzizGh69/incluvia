@@ -14,7 +14,8 @@ export function createTunisiaMap(container: HTMLElement): maplibregl.Map {
       sources: {
         satellite: {
           type: 'raster', tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`], tileSize: 256, maxzoom: 18,
-          attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics',
+          // Credits without a word to translate, since the map is created once whatever the language.
+          attribution: '© Esri, Maxar, Earthstar Geographics',
         },
         labels: {
           type: 'raster', tiles: [`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`],
@@ -22,7 +23,7 @@ export function createTunisiaMap(container: HTMLElement): maplibregl.Map {
         },
         relief: {
           type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-          encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Relief © Mapzen, AWS Terrain Tiles',
+          encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: '© Mapzen, AWS Terrain Tiles',
         },
         tunisia: { type: 'geojson', data: `${import.meta.env.BASE_URL}tunisia-mask.geojson` },
       },
