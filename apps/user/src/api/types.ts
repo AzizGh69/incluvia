@@ -68,9 +68,13 @@ export const ERROR_CODES = {
   fileTooLarge: 'file_too_large',
   invalidInput: 'invalid_input',
   badWords: 'bad_words',
+  /** The server cannot store or read images now. A review without an image still works. */
+  imagesUnavailable: 'images_unavailable',
   tooManyRequests: 'too_many_requests',
   /** The assistant or the voice cannot answer now (Gemini or the voice tool unavailable). */
   aiUnavailable: 'ai_unavailable',
+  /** A route that the backend documents but does not answer yet, such as the assistant. */
+  notBuilt: 'not_built',
   /** Not from the API: this device has no voice to read the text aloud (speechSynthesis). */
   noVoice: 'no_voice',
   /** Not from the API: the request did not reach it (no connection, server down). */

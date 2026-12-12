@@ -57,7 +57,8 @@
     "shown_one": "{{n}} lieu montré par l’assistant",
     "shown_many": "{{n}} lieux montrés par l’assistant",
     "shown_other": "{{n}} lieux montrés par l’assistant",
-    "empty": "Déplacez la carte ou dézoomez pour voir d’autres lieux."
+    "empty": "Déplacez la carte ou dézoomez pour voir d’autres lieux.",
+    "error": "Les lieux n’ont pas pu être chargés."
   },
   "place": {
     "close": "Fermer",
@@ -194,7 +195,7 @@
   "errors": {
     "network": "Connexion impossible. Vérifiez votre connexion internet, puis réessayez.",
     "tooMany": "Trop d’essais en peu de temps. Attendez une minute, puis réessayez.",
-    "sessionExpired": "Votre session a expiré. Votre avis n’est pas envoyé.",
+    "sessionExpired": "Votre session a expiré. Votre avis est gardé : connectez-vous, puis publiez-le.",
     "unknown": "Une erreur est survenue. Réessayez dans un instant."
   },
   "reviewForm": {
@@ -231,7 +232,9 @@
     "submit": "Publier l’avis",
     "pending": "Envoi en cours…",
     "cancel": "Annuler",
-    "posted": "Merci ! Votre avis est publié."
+    "posted": "Merci ! Votre avis est publié.",
+    "tooMany": "Vous avez envoyé beaucoup d’avis. Votre avis reste écrit ici : réessayez plus tard.",
+    "imagesUnavailable": "Les images ne sont pas disponibles pour le moment. Retirez l’image pour publier votre avis sans elle."
   },
   "assistant": {
     "title": "Assistant",
@@ -300,5 +303,25 @@
       "fileTooLarge": "L’enregistrement est trop long. Parlez moins longtemps, ou écrivez votre message.",
       "invalid": "Ce message ne peut pas être envoyé. Raccourcissez-le, puis réessayez."
     }
+  },
+  "report": {
+    "open": "Signaler",
+    "openFor": "Signaler l’avis de {{name}}",
+    "title": "Signaler un avis",
+    "reason": "Pourquoi signaler cet avis ?",
+    "reasonHelp": "Seuls les administrateurs lisent cette raison. Ils ne voient pas votre nom.",
+    "reasonMissing": "Expliquez le problème en quelques mots.",
+    "submit": "Envoyer le signalement",
+    "sent": "Merci. Votre signalement est envoyé. Un administrateur va l’examiner, et l’avis reste visible en attendant.",
+    "sessionExpired": "Votre session a expiré. Votre texte est gardé : connectez-vous, puis envoyez-le.",
+    "forbidden": "Seuls les comptes visiteurs peuvent signaler un avis.",
+    "gone": "Cet avis n’est plus publié.",
+    "tooMany": "Vous avez envoyé beaucoup de signalements. Réessayez plus tard."
+  },
+  "categories": {
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "shop": "Boutique",
+    "museum": "Musée"
   }
 }

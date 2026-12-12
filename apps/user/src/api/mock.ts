@@ -3,13 +3,13 @@ import {
 } from './types.ts';
 import {
   AUDIO_MAX_BYTES, COMMENT_MAX, DISPLAY_NAME_MAX, HISTORY_MAX, HISTORY_TEXT_MAX, IMAGE_MAX_BYTES, PASSWORD_MAX,
-  PASSWORD_MIN, QUESTION_MAX, isAcceptedImage, type Api, type Playback,
+  PASSWORD_MIN, QUESTION_MAX, REPORT_REASON_MAX, isAcceptedImage, type Api, type Playback,
 } from './contract.ts';
 import { FAKE_TRANSCRIPTIONS, createFakeAssistant, type ReplyLabels } from './fakeAssistant.ts';
 
 /*
- * FAKE API, for the demo and the tests. On main, the routes for accounts and the map are built, but the
- * reviews still answer 501 "not_built", so the app keeps this one until they are all built.
+ * FAKE API, for the demo and the tests. The real routes for accounts, places and reviews are built, but the
+ * assistant still answers 501 "not_built", so the app keeps this one until they are all built.
  * It answers like the contract's examples and errors (backend/app/errors.py), with the same English
  * messages, which the screens never show. Everything here is made up and lives in this browser tab only.
  */
@@ -225,6 +225,15 @@ export function createMockApi({
       };
       reviews.set(placeId, [review, ...(reviews.get(placeId) ?? [])]);
       return review;
+    },
+
+    // Nobody reads the reports of the fake API: it only answers like the real one.
+    async reportReview(token, _placeId, _reviewId, reason) {
+      await wait();
+      const account = accountOf(token);
+      if (account.role !== 'user') throw fail(ERROR_CODES.forbidden);
+      limit(`reports:${account.id}`, FAKE_LIMITS.reviews);
+      if (!reason.trim() || reason.length > REPORT_REASON_MAX) throw invalid('reason');
     },
 
     // The assistant keeps nothing: no conversation, no position, no need (CONTEXT.md 8.9).

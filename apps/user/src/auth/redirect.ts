@@ -9,6 +9,11 @@ const AUTH_PAGES = ['/login', '/signup'];
 /** Anchor of the review form on an establishment page: coming back to it opens the form. */
 export const WRITE_REVIEW_HASH = '#write-review';
 
+/** Anchor of the report form of one review: coming back to it opens the form. */
+export const reportHash = (reviewId: string) => `#report-${reviewId}`;
+/** Whether the page was asked to open one of its forms, which then takes the focus. */
+export const opensForm = (hash: string) => hash === WRITE_REVIEW_HASH || hash.startsWith(reportHash(''));
+
 /** `next` if it is a page of this app other than login or sign-up, otherwise the map ("/"). */
 export function safeNext(next: string | null | undefined): string {
   if (!next || !next.startsWith('/')) return '/';

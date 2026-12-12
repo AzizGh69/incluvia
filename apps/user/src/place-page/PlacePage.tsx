@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, FlaskConical, MapPin, Phone } from 'lucide-react';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { categoryLabel } from '../data/category';
 import { useAuth } from '../auth/AuthContext';
-import { WRITE_REVIEW_HASH } from '../auth/redirect';
+import { opensForm } from '../auth/redirect';
 import { AccountButton } from '../components/AccountButton';
 import { Button } from '@dauphine-ey/ui';
 import { isNotFound, type EstablishmentDetails } from '../api/types';
@@ -130,16 +131,16 @@ function Message({ title, text, children }: { title: string; text: string; child
 
 function PlaceContent({ place }: { place: EstablishmentDetails }) {
   const { t } = useTranslation();
-  // Back from the login page to write a review, the focus goes to the review form instead.
+  // Back from the login page to write or report a review, the focus goes to that form instead.
   const { hash } = useLocation();
   const { account } = useAuth();
-  const writing = hash === WRITE_REVIEW_HASH && account !== null;
+  const writing = opensForm(hash) && account !== null;
   const heading = useFocusOnMount<HTMLHeadingElement>(place.name, !writing);
   return (
     <article aria-labelledby="place-title" className="grid gap-8">
       <header>
         <h1 id="place-title" ref={heading} tabIndex={-1} className="text-2xl font-bold sm:text-3xl">{place.name}</h1>
-        <p className="mt-1 text-ink-muted">{place.category} · {place.city}</p>
+        <p className="mt-1 text-ink-muted">{categoryLabel(t, place.category)} · {place.city}</p>
         {place.is_sample && (
           <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink-muted px-3 py-1 text-sm font-semibold">
@@ -159,30 +160,30 @@ function PlaceContent({ place }: { place: EstablishmentDetails }) {
       <section aria-labelledby="info-title">
         <h2 id="info-title" className="mb-3 text-xl font-semibold">{t('infoSection.title')}</h2>
         <dl className="grid gap-3">
-          <div className="flex items-start gap-3">
-            <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
-            <div>
-              <dt className="text-sm text-ink-muted">{t('infoSection.address')}</dt>
-              <dd dir="auto">{place.address}</dd>
-            </div>
+          <div className="relative ps-8">
+            <dt className="text-sm text-ink-muted">
+              <MapPin aria-hidden className="absolute start-0 top-0.5 size-5 text-brand-700" />
+              {t('infoSection.address')}
+            </dt>
+            <dd dir="auto">{place.address}</dd>
           </div>
-          <div className="flex items-start gap-3">
-            <Phone aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
-            <div>
-              <dt className="text-sm text-ink-muted">{t('infoSection.phone')}</dt>
-              <dd>
-                {place.phone ? (
-                  <a
-                    href={`tel:${place.phone.replace(/\s/g, '')}`} dir="ltr"
-                    className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4"
-                  >
-                    {place.phone}
-                  </a>
-                ) : (
-                  t('infoSection.noPhone')
-                )}
-              </dd>
-            </div>
+          <div className="relative ps-8">
+            <dt className="text-sm text-ink-muted">
+              <Phone aria-hidden className="absolute start-0 top-0.5 size-5 text-brand-700" />
+              {t('infoSection.phone')}
+            </dt>
+            <dd>
+              {place.phone ? (
+                <a
+                  href={`tel:${place.phone.replace(/\s/g, '')}`} dir="ltr"
+                  className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4"
+                >
+                  {place.phone}
+                </a>
+              ) : (
+                t('infoSection.noPhone')
+              )}
+            </dd>
           </div>
         </dl>
       </section>

@@ -5,6 +5,7 @@ import * as maplibregl from 'maplibre-gl';
 import { ScoreMarker, cx, useUi } from '@dauphine-ey/ui';
 import { useTranslation } from '@dauphine-ey/i18n';
 import type { MapEstablishment } from '../api/types';
+import { categoryLabel } from '../data/category';
 import { useMap } from '../map/MapContext';
 import { usePlaces } from './PlacesContext';
 import { placeMarkerButton, rememberOpener } from './returnTo';
@@ -218,7 +219,7 @@ function PlaceButton({ place }: { place: MapEstablishment }) {
     <span className={cx('block transition-transform motion-reduce:transition-none', selected && 'scale-125', dimmed && 'opacity-40')}>
       <ScoreMarker
         score={place.scores[need]} need={need}
-        name={t('place.label', { name: place.name, category: place.category })}
+        name={t('place.label', { name: place.name, category: categoryLabel(t, place.category) })}
         // Opens the establishment page; the place stays selected for when the person comes back.
         onPress={() => {
           selectPlace(place.id);

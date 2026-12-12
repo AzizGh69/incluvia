@@ -1,5 +1,6 @@
 import type {
-  AssistantQuestion, AssistantReply, CurrentAccount, Language, LogIn, Review, Session, SignUp, Transcription,
+  AssistantQuestion, AssistantReply, CurrentAccount, EstablishmentDetails, Language, LogIn, MapEstablishment, Paging, Review,
+  ReviewPage, Session, SignUp, Transcription,
 } from './types.ts';
 
 /*
@@ -24,6 +25,8 @@ export interface Api {
   getMe(token: string): Promise<CurrentAccount>;
   /** POST /api/establishments/{id}/reviews. 422 `bad_words` when the comment must be edited (D-10). */
   postReview(token: string, placeId: string, review: ReviewInput): Promise<Review>;
+  /** POST /api/establishments/{id}/reviews/{review_id}/reports (D-34). A second report of the same review changes nothing. */
+  reportReview(token: string, placeId: string, reviewId: string, reason: string): Promise<void>;
   /**
    * POST /api/assistant/messages: the answer, the map actions to run in order, and the places behind it.
    * Open to everyone. 429 `too_many_requests`, 503 `ai_unavailable`. The server keeps no conversation.
@@ -33,6 +36,13 @@ export interface Api {
   transcribe(audio: Blob, language?: Language | null): Promise<Transcription>;
   /** POST /api/assistant/speech: reads a text aloud. 429, 503. */
   speak(text: string, language: Language): Promise<Playback>;
+}
+
+/** Reading the places, with the real API. With the fake one, data/establishments.ts reads the sample files. */
+export interface PlacesApi {
+  getEstablishments(): Promise<MapEstablishment[]>;
+  getEstablishment(id: string): Promise<EstablishmentDetails>;
+  getReviews(id: string, paging: Paging): Promise<ReviewPage>;
 }
 
 /** A text being read aloud. */
@@ -59,12 +69,10 @@ export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
 export const DISPLAY_NAME_MAX = 120;
 export const COMMENT_MAX = 2000;
+export const REPORT_REASON_MAX = 500;
 
-/**
- * *Proposed*: the contract does not set an image limit yet; the API answers 413 above its own.
- * The form checks the same limit first, so a person knows before sending.
- */
-export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+/** The API's own limit (backend/app/images/clean.py). The form checks it first, so a person knows before sending. */
+export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export const isAcceptedImage = (file: File) => (IMAGE_TYPES as readonly string[]).includes(file.type);

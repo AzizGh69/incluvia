@@ -7,6 +7,7 @@ import { Button, StarRating, useUi } from '@dauphine-ey/ui';
 import { useAuth } from '../auth/AuthContext';
 import { authPath, WRITE_REVIEW_HASH } from '../auth/redirect';
 import { reviewsQuery } from '../data/queries';
+import { ReportReview } from './ReportReview';
 import { ReviewForm } from './ReviewForm';
 
 interface Props {
@@ -73,13 +74,14 @@ export function ReviewsSection({ placeId, reviewCount, averageStars }: Props) {
               </p>
               <p className="text-sm text-ink-muted">{t('reviewsSection.posted', { date: formatDate(new Date(review.created_at)) })}</p>
               {/* Reviews can be in any language: each keeps its own direction. */}
-              {review.comment && <p dir="auto" className="mt-2">{review.comment}</p>}
+              {review.comment && <p dir="auto" className="mt-2 break-words whitespace-pre-line">{review.comment}</p>}
               {review.image_url && (
                 <img
                   src={review.image_url} alt={t('reviewsSection.imageAlt', { name: review.author_name })} loading="lazy"
                   className="mt-3 max-h-60 max-w-full rounded-xl border border-line-subtle object-contain"
                 />
               )}
+              <ReportReview placeId={placeId} review={review} />
             </li>
           ))}
         </ul>

@@ -53,7 +53,8 @@
     "shown_zero": "No places shown by the assistant",
     "shown_one": "{{n}} place shown by the assistant",
     "shown_other": "{{n}} places shown by the assistant",
-    "empty": "Move the map or zoom out to see other places."
+    "empty": "Move the map or zoom out to see other places.",
+    "error": "The places could not be loaded."
   },
   "place": {
     "close": "Close",
@@ -188,7 +189,7 @@
   "errors": {
     "network": "Cannot connect. Check your internet connection, then try again.",
     "tooMany": "Too many tries in a short time. Wait one minute, then try again.",
-    "sessionExpired": "Your session has expired. Your review was not sent.",
+    "sessionExpired": "Your session has expired. Your review is kept: log in, then post it.",
     "unknown": "Something went wrong. Try again in a moment."
   },
   "reviewForm": {
@@ -224,7 +225,9 @@
     "submit": "Post review",
     "pending": "Sending…",
     "cancel": "Cancel",
-    "posted": "Thank you! Your review is posted."
+    "posted": "Thank you! Your review is posted.",
+    "tooMany": "You have sent many reviews. Your review stays written here: try again later.",
+    "imagesUnavailable": "Images are not available at the moment. Remove the image to post your review without it."
   },
   "assistant": {
     "title": "Assistant",
@@ -291,5 +294,25 @@
       "fileTooLarge": "The recording is too long. Speak for a shorter time, or type your message.",
       "invalid": "This message cannot be sent. Shorten it, then try again."
     }
+  },
+  "report": {
+    "open": "Report",
+    "openFor": "Report {{name}}’s review",
+    "title": "Report a review",
+    "reason": "Why do you report this review?",
+    "reasonHelp": "Only administrators read this reason. They do not see your name.",
+    "reasonMissing": "Explain the problem in a few words.",
+    "submit": "Send the report",
+    "sent": "Thank you. Your report is sent. An administrator will look at it, and the review stays visible until then.",
+    "sessionExpired": "Your session has expired. Your text is kept: log in, then send it.",
+    "forbidden": "Only visitor accounts can report a review.",
+    "gone": "This review is no longer published.",
+    "tooMany": "You have sent many reports. Try again later."
+  },
+  "categories": {
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "shop": "Shop",
+    "museum": "Museum"
   }
 }

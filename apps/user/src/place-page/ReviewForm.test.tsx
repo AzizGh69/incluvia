@@ -55,12 +55,12 @@ describe('review form: refused image', () => {
     await expectAnnounced(input, 'Ce fichier n’est pas une image JPEG, PNG ou WebP. Choisissez une autre image.');
   });
 
-  it('announces an image over 5 MB, with its size', async () => {
+  it('announces an image over 10 MB, with its size', async () => {
     const input = renderForm();
     const large = new File(['x'], 'photo.jpg', { type: 'image/jpeg' });
-    Object.defineProperty(large, 'size', { value: 6.2 * 1024 * 1024 });
+    Object.defineProperty(large, 'size', { value: 11.2 * 1024 * 1024 });
     choose(input, large);
-    await expectAnnounced(input, 'Cette image est trop lourde (6,2 Mo). Choisissez une image de 5 Mo au maximum.');
+    await expectAnnounced(input, 'Cette image est trop lourde (11,2 Mo). Choisissez une image de 10 Mo au maximum.');
   });
 
   it('says it in the interface language, in Arabic too', async () => {

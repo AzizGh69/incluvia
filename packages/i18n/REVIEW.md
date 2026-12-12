@@ -28,6 +28,9 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Your rating (stars) | تقديرك بالنجوم | Chosen to avoid تقييم, which is the word for scores. |
 | Write a review | اكتب رأيك | Imperative, like the other buttons. Check the tone. |
 | Bad words refused | كلمات غير مقبولة | Polite on purpose. Check it does not sound like an accusation. |
+| Report a review | الإبلاغ عن رأي، بلاغ | Is إبلاغ clear and neutral, or does it sound like a complaint to the police? |
+| Administrators | المشرفون | Or المسؤولون? |
+| Shop (category) | متجر | Or محل, more usual in Tunisia? |
 | Characters left | بقي حرف واحد، بقيت 3 أحرف… | Six plural forms, said near the 2000-character limit. |
 | Months | فيفري، أوت… | Dates use the ar-TN format, which gives the Tunisian month names. Keep them, or use فبراير, أغسطس? |
 

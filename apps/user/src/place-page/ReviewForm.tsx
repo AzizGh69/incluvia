@@ -6,6 +6,7 @@ import { Button, StarRatingInput, TextField, useUi } from '@dauphine-ey/ui';
 import { COMMENT_MAX, IMAGE_MAX_BYTES, isAcceptedImage, postReview, type ReviewInput } from '../api';
 import { ApiError, ERROR_CODES, type Review } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { dropDraft, keepDraft, readDraft } from '../auth/drafts';
 import { authPath, WRITE_REVIEW_HASH } from '../auth/redirect';
 import { ErrorSummary, type FieldProblem } from '../components/form/ErrorSummary';
 import { FormAlert } from '../components/form/FormAlert';
@@ -33,9 +34,13 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   const { account, token, logOut } = useAuth();
   const queryClient = useQueryClient();
 
-  const [stars, setStars] = useState(0);
-  const [comment, setComment] = useState('');
-  const [image, setImage] = useState<File | null>(null);
+  // What was typed before an expired session, back from the login page.
+  const draftKey = `review:${placeId}`;
+  const [draft] = useState(() => readDraft<ReviewInput>(draftKey));
+  useEffect(() => dropDraft(draftKey), [draftKey]);
+  const [stars, setStars] = useState(draft?.stars ?? 0);
+  const [comment, setComment] = useState(draft?.comment ?? '');
+  const [image, setImage] = useState<File | null>(draft?.image ?? null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   // An image refused when it is chosen (or by the API, 413) is announced at once in the image field's own
   // alert region. Errors found when sending are not: the summary or the focus already gives them.
@@ -83,6 +88,10 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
       } else if (code === ERROR_CODES.forbidden) {
         // A business or admin account: logging in again would not help. Everything typed stays in the form.
         setAlert({ text: t('reviewForm.forbidden') });
+      } else if (code === ERROR_CODES.imagesUnavailable) {
+        setAlert({ text: t('reviewForm.imagesUnavailable') });
+      } else if (code === ERROR_CODES.tooManyRequests) {
+        setAlert({ text: t('reviewForm.tooMany') });
       } else {
         setAlert({ text: t(generalErrorKey(error)) });
       }
@@ -143,7 +152,8 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
             {alert.text}{' '}
             {alert.logIn && (
               <Link
-                to={authPath('login', `/place/${placeId}${WRITE_REVIEW_HASH}`)} onClick={logOut}
+                to={authPath('login', `/place/${placeId}${WRITE_REVIEW_HASH}`)}
+                onClick={() => { logOut(); keepDraft(draftKey, { stars, comment, image }); }}
                 className="underline underline-offset-4"
               >
                 {t('account.logIn')}

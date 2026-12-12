@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import type { LngLatBounds } from 'maplibre-gl';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { categoryLabel } from '../data/category';
 import { ScoreBadge, useUi } from '@dauphine-ey/ui';
 import { SCORE_KEYS } from '../data/scores';
 import { useMap } from '../map/MapContext';
@@ -70,7 +71,7 @@ export function PlaceList() {
               </Link>
             </h3>
             <p className="text-sm text-ink-muted">
-              {place.category} · {place.city}
+              {categoryLabel(t, place.category)} · {place.city}
               {place.is_sample && <> · {t('place.sample')}</>}
             </p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">

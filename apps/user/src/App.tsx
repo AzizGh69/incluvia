@@ -9,6 +9,7 @@ import { ChatBubble } from './components/ChatBubble';
 import { LanguageSelect } from './components/LanguageSelect';
 import { Legend } from './components/Legend';
 import { MapControls } from './components/MapControls';
+import { PlacesError } from './components/PlacesError';
 import { ViewSwitch } from './components/ViewSwitch';
 import { MapView } from './map/MapView';
 import { PlacePage } from './place-page/PlacePage';
@@ -99,6 +100,7 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
             </button>
           </div>
         </header>
+        <PlacesError />
         <AssistantNotice />
         {view === 'map' ? (
           <div className="flex items-start justify-between gap-3">

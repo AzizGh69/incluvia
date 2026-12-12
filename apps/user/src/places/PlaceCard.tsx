@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { Button, ScoreSummary } from '@dauphine-ey/ui';
 import { NEEDS } from '../data/scores';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { categoryLabel } from '../data/category';
 import { usePlaces } from './PlacesContext';
 import { openerFor, placeMarkerButton, rememberOpener } from './returnTo';
 
@@ -58,7 +59,7 @@ export function PlaceCard() {
       className="pointer-events-auto absolute start-[14px] end-[14px] bottom-[max(90px,var(--spacing-map-credits))] z-3 max-h-[calc(100dvh-260px)] overflow-y-auto sm:end-auto sm:start-[72px] sm:bottom-map-credits sm:max-h-[calc(100dvh-180px-var(--spacing-map-credits))] sm:w-[min(380px,calc(100%-170px))] rounded-2xl border border-line-subtle bg-surface p-4 text-ink shadow-control"
     >
       <h2 id="place-card-title" ref={heading} tabIndex={-1} className="text-lg font-semibold">{place.name}</h2>
-      <p className="mb-3 text-sm text-ink-muted">{place.category} · {place.city}</p>
+      <p className="mb-3 text-sm text-ink-muted">{categoryLabel(t, place.category)} · {place.city}</p>
       {place.is_sample && (
         <p className="mb-3 inline-block rounded-md bg-canvas px-2 py-0.5 text-xs font-medium text-ink-muted">{t('place.sample')}</p>
       )}

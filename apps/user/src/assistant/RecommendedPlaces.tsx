@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import { TriangleAlert } from 'lucide-react';
 import { textDirection, useTranslation } from '@dauphine-ey/i18n';
+import { categoryLabel } from '../data/category';
 import { ScoreSummary } from '@dauphine-ey/ui';
 import type { RecommendedPlace } from '../api/types';
 import { NEEDS } from '../data/scores';
@@ -30,7 +31,7 @@ export function RecommendedPlaces({ places, headingId }: { places: RecommendedPl
                 {place.name}
               </Link>
             </h4>
-            <p className="mb-2 text-sm text-ink-muted" dir="auto">{place.category} · {place.city}</p>
+            <p className="mb-2 text-sm text-ink-muted" dir="auto">{categoryLabel(t, place.category)} · {place.city}</p>
             {place.is_sample && (
               <p className="mb-2 inline-block rounded-md bg-canvas px-2 py-0.5 text-xs font-medium text-ink-muted">{t('place.sample')}</p>
             )}
