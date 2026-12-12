@@ -6,7 +6,8 @@
   "common": {
     "loading": "Chargement…",
     "loadError": "Impossible de charger les données. Réessayez plus tard.",
-    "comingSoon": "Cette page sera bientôt disponible."
+    "comingSoon": "Cette page sera bientôt disponible.",
+    "establishmentLine": "{{category}} · {{city}}"
   },
   "layout": {
     "skipToContent": "Aller au contenu",
@@ -64,12 +65,37 @@
   },
   "dashboard": {
     "title": "Tableau de bord",
-    "welcome": "Bonjour, {{name}}"
+    "welcome": "Bonjour, {{name}}",
+    "onMap": "Visible sur la carte",
+    "notOnMap": "Pas encore visible sur la carte. Il apparaîtra à la publication de vos scores.",
+    "scoresTitle": "Vos scores",
+    "noScores": "Pas encore de scores. Ils apparaîtront ici une fois publiés.",
+    "lastRequest": "Dernière demande",
+    "noRequest": "Aucune demande pour l’instant.",
+    "allRequests": "Voir toutes les demandes",
+    "reviewsTitle": "Avis des clients",
+    "reviewsCount_one": "{{count}} avis",
+    "reviewsCount_other": "{{count}} avis",
+    "noReviews": "Aucun avis pour l’instant.",
+    "seeReviews": "Voir les avis",
+    "seeReport": "Voir le rapport détaillé",
+    "promoCodes": "Gérer les codes promo"
   },
   "requests": {
     "title": "Demandes",
     "new": "Nouvelle demande d’ouverture",
-    "sent": "Demande envoyée. Elle restera « En attente » jusqu’à la publication de vos scores."
+    "sent": "Demande envoyée. Elle restera « En attente » jusqu’à la publication de vos scores.",
+    "intro": "Une demande reste « En attente » jusqu’à la publication de vos scores. Nous ne donnons jamais la date de la visite, pour qu’elle reste anonyme.",
+    "empty": "Aucune demande pour cet établissement.",
+    "type": {
+      "opening": "Demande d’ouverture",
+      "update": "Demande de mise à jour"
+    },
+    "sentOn": "Envoyée le {{date}}",
+    "publishedOn": "Publiée le {{date}}",
+    "yourMessage": "Votre message",
+    "rejectionReason": "Raison du refus",
+    "seeReport": "Voir le rapport"
   },
   "newOpening": {
     "title": "Demande d’ouverture",
@@ -104,7 +130,33 @@
     "submitting": "Envoi…"
   },
   "report": {
-    "title": "Rapport de visite"
+    "title": "Rapport de visite",
+    "publishedOn": "Publié le {{date}}",
+    "anonymity": "Pour que la visite reste anonyme, ce rapport ne dit ni qui est venu ni quand.",
+    "notYetTitle": "Pas encore de rapport",
+    "notYetText": "Votre rapport apparaîtra ici une fois vos scores publiés.",
+    "scoresTitle": "Scores et explications",
+    "criteriaTitle": "Critères vérifiés",
+    "criteriaCount": "Résumé des critères",
+    "concerns": "Concerne : {{needs}}",
+    "criteria": {
+      "wheelchair_ramps": "Rampes pour fauteuil roulant",
+      "table_height": "Hauteur des tables",
+      "spacing": "Espace pour circuler",
+      "toilet_passage": "Accès aux toilettes",
+      "sign_language": "Langue des signes",
+      "written_communication": "Communication écrite",
+      "visual_alerts": "Alertes visuelles",
+      "braille_menu": "Menu en braille",
+      "ambiance": "Ambiance (bruit, lumière)",
+      "animal_friendly": "Animaux d’assistance"
+    },
+    "results": {
+      "met": "Respecté",
+      "partly_met": "En partie",
+      "not_met": "Non respecté",
+      "not_applicable": "Non concerné"
+    }
   },
   "reviews": {
     "title": "Avis des clients"

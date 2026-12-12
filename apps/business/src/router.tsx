@@ -6,7 +6,9 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { NewOpeningRequestPage } from './pages/NewOpeningRequestPage';
-import { PromoCodesPage, ReportPage, RequestsPage, ReviewsPage } from './pages/placeholders';
+import { PromoCodesPage, ReviewsPage } from './pages/placeholders';
+import { ReportPage } from './pages/ReportPage';
+import { RequestsPage } from './pages/RequestsPage';
 import { SignUpPage } from './pages/SignUpPage';
 
 /** Every page of the business space and its address. */

@@ -6,7 +6,8 @@
   "common": {
     "loading": "Loading…",
     "loadError": "The data could not be loaded. Try again later.",
-    "comingSoon": "This page is coming soon."
+    "comingSoon": "This page is coming soon.",
+    "establishmentLine": "{{category}} · {{city}}"
   },
   "layout": {
     "skipToContent": "Skip to content",
@@ -64,12 +65,37 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Hello, {{name}}"
+    "welcome": "Hello, {{name}}",
+    "onMap": "Visible on the map",
+    "notOnMap": "Not on the map yet. It will appear when your scores are published.",
+    "scoresTitle": "Your scores",
+    "noScores": "No scores yet. They will appear here once published.",
+    "lastRequest": "Latest request",
+    "noRequest": "No requests yet.",
+    "allRequests": "See all requests",
+    "reviewsTitle": "Customer reviews",
+    "reviewsCount_one": "{{count}} review",
+    "reviewsCount_other": "{{count}} reviews",
+    "noReviews": "No reviews yet.",
+    "seeReviews": "See the reviews",
+    "seeReport": "See the detailed report",
+    "promoCodes": "Manage promo codes"
   },
   "requests": {
     "title": "Requests",
     "new": "New opening request",
-    "sent": "Request sent. It will stay “Pending” until your scores are published."
+    "sent": "Request sent. It will stay “Pending” until your scores are published.",
+    "intro": "A request stays “Pending” until your scores are published. We never give the date of the visit, so that it stays anonymous.",
+    "empty": "No requests for this establishment.",
+    "type": {
+      "opening": "Opening request",
+      "update": "Update request"
+    },
+    "sentOn": "Sent on {{date}}",
+    "publishedOn": "Published on {{date}}",
+    "yourMessage": "Your message",
+    "rejectionReason": "Reason for the refusal",
+    "seeReport": "See the report"
   },
   "newOpening": {
     "title": "Opening request",
@@ -104,7 +130,33 @@
     "submitting": "Sending…"
   },
   "report": {
-    "title": "Visit report"
+    "title": "Visit report",
+    "publishedOn": "Published on {{date}}",
+    "anonymity": "To keep the visit anonymous, this report never says who came or when.",
+    "notYetTitle": "No report yet",
+    "notYetText": "Your report will appear here once your scores are published.",
+    "scoresTitle": "Scores and explanations",
+    "criteriaTitle": "Criteria checked",
+    "criteriaCount": "Summary of the criteria",
+    "concerns": "Concerns: {{needs}}",
+    "criteria": {
+      "wheelchair_ramps": "Wheelchair ramps",
+      "table_height": "Table height",
+      "spacing": "Room to move around",
+      "toilet_passage": "Access to the toilets",
+      "sign_language": "Sign language",
+      "written_communication": "Written communication",
+      "visual_alerts": "Visual alerts",
+      "braille_menu": "Braille menu",
+      "ambiance": "Atmosphere (noise, light)",
+      "animal_friendly": "Assistance animals"
+    },
+    "results": {
+      "met": "Met",
+      "partly_met": "Partly met",
+      "not_met": "Not met",
+      "not_applicable": "Does not apply"
+    }
   },
   "reviews": {
     "title": "Customer reviews"
