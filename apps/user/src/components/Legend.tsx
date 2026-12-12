@@ -30,6 +30,10 @@ export function Legend() {
             <i className="grid h-5 w-7 shrink-0 place-items-center rounded-full bg-score-mid text-[11px] font-bold text-score-mid-ink not-italic ring-2 ring-white" aria-hidden>7</i>
             {t('legend.marker')}
           </li>
+          <li className="flex items-center gap-[9px]">
+            <i className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-night text-[11px] font-bold text-white not-italic ring-2 ring-white" aria-hidden>3</i>
+            {t('legend.group')}
+          </li>
         </ul>
       </div>
     </div>

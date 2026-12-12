@@ -20,13 +20,23 @@
     "exitFullscreen": "Quitter le plein écran",
     "labels": "Noms des lieux",
     "reset": "Voir toute la Tunisie",
-    "attribution": "Crédits de la carte"
+    "attribution": "Crédits de la carte",
+    "group": {
+      "zoom_one": "{{n}} lieu, zoomer",
+      "zoom_many": "{{n}} lieux, zoomer",
+      "zoom_other": "{{n}} lieux, zoomer",
+      "list_one": "{{n}} lieu au même endroit, voir la liste",
+      "list_many": "{{n}} lieux au même endroit, voir la liste",
+      "list_other": "{{n}} lieux au même endroit, voir la liste",
+      "places": "Lieux de ce groupe"
+    }
   },
   "legend": {
     "button": "Légende",
     "border": "Frontière de la Tunisie",
     "outside": "Hors de la Tunisie",
-    "marker": "Lieu audité, avec le score choisi dans « Mon besoin »"
+    "marker": "Lieu audité, avec le score choisi dans « Mon besoin »",
+    "group": "Groupe de lieux proches : choisissez-le pour zoomer"
   },
   "chat": {
     "title": "Assistant",

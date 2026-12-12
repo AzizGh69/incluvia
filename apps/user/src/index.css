@@ -27,6 +27,10 @@
 /* Outside any layer, so it also beats MapLibre's `outline: none` on its own buttons, such as the attribution one. */
 :focus-visible { outline: 3px solid var(--color-brand-focus); outline-offset: 2px; }
 
+/* A marker or group under the pointer or with the focus is drawn above its neighbours, so its score
+   and its focus outline are never covered. The open place's marker is raised too (PlaceMarkers). */
+.maplibregl-marker:focus-within, .maplibregl-marker:hover { z-index: 3; }
+
 /* MapLibre draws these controls itself, outside React, so they keep plain CSS. */
 .maplibregl-ctrl-scale {
   color: #fff; background: none; border-color: #fff; font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000;

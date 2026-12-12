@@ -20,13 +20,21 @@
     "exitFullscreen": "Exit full screen",
     "labels": "Place names",
     "reset": "Show all of Tunisia",
-    "attribution": "Map credits"
+    "attribution": "Map credits",
+    "group": {
+      "zoom_one": "{{n}} place, zoom in",
+      "zoom_other": "{{n}} places, zoom in",
+      "list_one": "{{n}} place at the same spot, show the list",
+      "list_other": "{{n}} places at the same spot, show the list",
+      "places": "Places in this group"
+    }
   },
   "legend": {
     "button": "Key",
     "border": "Border of Tunisia",
     "outside": "Outside Tunisia",
-    "marker": "Audited place, with the score chosen in “My need”"
+    "marker": "Audited place, with the score chosen in “My need”",
+    "group": "Group of nearby places: choose it to zoom in"
   },
   "chat": {
     "title": "Assistant",
