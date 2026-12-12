@@ -5,12 +5,12 @@ from fastapi import APIRouter
 from app import examples
 from app.errors import documented, not_built
 from app.promo_codes.schemas import NewPromoCode, PromoCode
-from app.security import login_required
+from app.security import business_only
 
 business_router = APIRouter(
     prefix="/business/establishments/{establishment_id}/promo-codes",
     tags=["Business: promo codes"],
-    dependencies=[login_required],
+    dependencies=[business_only],
 )
 
 

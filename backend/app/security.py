@@ -79,5 +79,3 @@ user_only = Depends(require_role(Role.USER))
 business_only = Depends(require_role(Role.BUSINESS))
 admin_only = Depends(require_role(Role.ADMIN))
 
-# Temporary: routes not yet moved to a role-specific check. Replace with business_only / admin_only / user_only.
-login_required = any_login

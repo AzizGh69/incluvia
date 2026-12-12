@@ -14,10 +14,10 @@ from app.requests.schemas import (
     UpdateRequest,
 )
 from app.schemas import Page, PagingQuery
-from app.security import login_required
+from app.security import admin_only, business_only
 
-business_router = APIRouter(prefix="/business", tags=["Business: requests"], dependencies=[login_required])
-admin_router = APIRouter(prefix="/admin/requests", tags=["Admin: requests"], dependencies=[login_required])
+business_router = APIRouter(prefix="/business", tags=["Business: requests"], dependencies=[business_only])
+admin_router = APIRouter(prefix="/admin/requests", tags=["Admin: requests"], dependencies=[admin_only])
 
 
 @business_router.post(

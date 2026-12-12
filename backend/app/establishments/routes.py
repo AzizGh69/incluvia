@@ -11,11 +11,11 @@ from app.establishments.schemas import (
     MapEstablishment,
     MapSearch,
 )
-from app.security import login_required
+from app.security import business_only
 
 router = APIRouter(prefix="/establishments", tags=["Map"])
 business_router = APIRouter(
-    prefix="/business/establishments", tags=["Business: establishments"], dependencies=[login_required]
+    prefix="/business/establishments", tags=["Business: establishments"], dependencies=[business_only]
 )
 
 
