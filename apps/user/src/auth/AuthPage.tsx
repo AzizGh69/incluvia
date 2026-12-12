@@ -15,8 +15,9 @@ export function AuthPage({ title, intro, children }: { title: string; intro: Rea
   }, [t, title]);
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-3 overflow-y-auto bg-canvas text-ink">
-      <div className="mx-auto max-w-md px-4 pt-3 pb-28">
+    <div className="pointer-events-auto absolute inset-0 z-3 scroll-pb-chat-bubble overflow-y-auto bg-canvas text-ink">
+      {/* The bubble is hidden here, but the same room is kept, as on the other pages over the map. */}
+      <div className="mx-auto max-w-md px-4 pt-3 pb-chat-bubble">
         <BackLink />
         <h1 ref={heading} tabIndex={-1} className="mb-2 text-2xl font-bold">{title}</h1>
         <div className="mb-5 grid gap-2 text-ink-muted">{intro}</div>

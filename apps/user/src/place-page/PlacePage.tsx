@@ -40,8 +40,8 @@ export function PlacePage() {
 
   return (
     // `key` starts each place at the top of the page, with the focus on its title.
-    <div key={id} className="pointer-events-auto absolute inset-0 z-3 overflow-y-auto bg-canvas text-ink">
-      <div className="mx-auto max-w-3xl px-4 pt-3 pb-28">
+    <div key={id} className="pointer-events-auto absolute inset-0 z-3 scroll-pb-chat-bubble overflow-y-auto bg-canvas text-ink">
+      <div className="mx-auto max-w-3xl px-4 pt-3 pb-chat-bubble">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <BackToMap />
           <AccountButton />

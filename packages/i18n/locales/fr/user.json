@@ -133,7 +133,9 @@
   "account": {
     "logIn": "Se connecter",
     "logOut": "Se déconnecter",
-    "loggedOut": "Déconnexion effectuée."
+    "loggedOut": "Déconnexion effectuée.",
+    "logInShort": "Connexion",
+    "logOutShort": "Déconnexion"
   },
   "auth": {
     "back": "Retour",
@@ -206,7 +208,7 @@
     "imagePreview": "Aperçu de l’image choisie : {{name}}",
     "imageType": "Ce fichier n’est pas une image JPEG, PNG ou WebP. Choisissez une autre image.",
     "imageTooLarge": "Cette image est trop lourde ({{size}}). Choisissez une image de {{max}} au maximum.",
-    "imageTooLargeServer": "Cette image est trop lourde. Choisissez une image de {{max}} au maximum.",
+    "imageTooLargeServer": "Votre avis n’est pas envoyé : cette image est trop lourde. Choisissez une image de {{max}} au maximum, ou envoyez l’avis sans image.",
     "invalid": {
       "stars": "Choisissez une note de 1 à 5 étoiles.",
       "comment": "Vérifiez le commentaire.",

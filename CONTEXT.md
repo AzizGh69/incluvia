@@ -56,7 +56,9 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Prototype built:* the review form on the establishment page: 1 to 5 stars (required), a comment of up to 2000 characters and an image (both optional), kept apart from the scores. Without an account, "Écrire un avis" leads to the login page, which comes back to the place with the form open. A posted review comes first in the list. The login and sign-up pages (`/login`, `/signup`) ask only for an email, a password of 8 characters or more and the name shown next to reviews, never anything about a disability (section 8); the account is always a `user` account, in the interface language (D-31). The routes of the API answer 501 for now, so the app uses a fake API that follows the contract (`apps/user/src/api/mock.ts`); setting `VITE_API_URL` switches to the real one without changing the screens. Every text is in French, Arabic and English.
   - *Proposed* (issue #2): the login token is kept in memory and in the browser tab's `sessionStorage`, not in `localStorage`. It survives a reload but not closing the tab, so a shared device does not stay logged in.
   - *Proposed* (issue #2): review images are JPEG, PNG or WebP, 5 MB at most. The form checks this before sending, and the API's own limit answers 413. The contract does not set a limit yet.
-  - *Proposed* (issue #2): "Se déconnecter" is in the map banner and at the top of the establishment page, next to the way back. On a phone only its icon shows; its name is still read.
+  - *Prototype built:* an image refused when it is chosen (wrong type or too large) or by the API (413) is read out at once by screen readers, and the focus goes back to the image button, which stays marked invalid and linked to the message. Errors found when sending are listed in the error summary instead, so nothing is read twice.
+  - *Proposed* (issue #2): "Se déconnecter" is in the map banner and at the top of the establishment page, next to the way back. On a phone it keeps a short visible text ("Déconnexion", "خروج", "Log out"), and its name is the text shown.
+  - *Prototype built:* the assistant's bubble is hidden on the login and sign-up pages. The pages over the map keep the bubble's height free at their bottom, so it never covers a field or a button.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
   - *Prototype built:* when the API answers `bad_words` (D-10), the review is not published: a polite message in the interface language asks to edit the comment, the focus goes to it, and the stars, comment and image stay filled in. The fake API refuses a few invented test words only (`FAKE_BAD_WORDS`); the real filter is Aziz's, in the API. Image moderation and reporting a review are not built (Q-08).
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
@@ -245,7 +247,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 
 #### Mariem Barhoumi: user app and map
 
-- **Stack:** shared stack, MapLibre, vite-plugin-pwa.
+- **Stack:** shared stack, MapLibre, vite-plugin-pwa. Component tests with Vitest, jsdom and Testing Library (development only); plain logic keeps `node --test`.
 - **Screens:** map, establishment page, write a review, login and sign-up, chat.
 - **Builds:**
   - The map, moved from the prototype to React, with establishments and score indicators.
@@ -554,3 +556,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/place-page` (issue #2) | Added the establishment page with types generated from the API contract, and `tools/api-types` (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/languages` (issue #2) | Derja is for the chatbots only and the interface is in French, Arabic and English (D-31, answers Q-07). Added `packages/i18n` and the user app in three languages with right-to-left Arabic (sections 4.1, 8, 8.6, 8.8, 8.9) |
 | 2026-12-12 | Branch `user/reviews` (issue #2) | Added login, sign-up and the review form to the user app, with a fake API that follows the contract until the routes are built (section 4.1). Token in `sessionStorage` and a 5 MB image limit are *Proposed* |
+| 2026-12-12 | Branch `user/reviews` (issue #2) | Accessibility fixes from the audit: refused review images are announced and the focus returns to the image button; heading levels of the error summary; a short visible "Déconnexion" on phones; no chat bubble on the login pages (section 4.1). Added Vitest, jsdom and Testing Library for component tests (section 8.4) |

@@ -20,7 +20,7 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Chiens d'assistance | كلاب المساعدة | Or كلاب الإرشاد for guide dogs only? |
 | Publié le … | نُشر في … | |
 | Plural forms | مكانًا، رأيًا، آراء… | Arabic has six forms (zero, one, two, few, many, other). Check each one in locales/ar/user.json. |
-| Log in, log out | تسجيل الدخول، تسجيل الخروج | Common on websites. Is دخول / خروج alone clearer on a small button? |
+| Log in, log out | تسجيل الدخول، تسجيل الخروج | Common on websites. On a phone the button shows the short دخول / خروج: are they clear enough? |
 | Nom affiché | الاسم الظاهر | Or الاسم المعروض? |
 | Mot de passe | كلمة المرور | Or كلمة السر, more usual in Tunisia? |
 | Your rating (stars) | تقديرك بالنجوم | Chosen to avoid تقييم, which is the word for scores. |

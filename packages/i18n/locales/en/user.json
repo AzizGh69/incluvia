@@ -130,7 +130,9 @@
   "account": {
     "logIn": "Log in",
     "logOut": "Log out",
-    "loggedOut": "You are logged out."
+    "loggedOut": "You are logged out.",
+    "logInShort": "Log in",
+    "logOutShort": "Log out"
   },
   "auth": {
     "back": "Back",
@@ -202,7 +204,7 @@
     "imagePreview": "Preview of the chosen image: {{name}}",
     "imageType": "This file is not a JPEG, PNG or WebP image. Choose another image.",
     "imageTooLarge": "This image is too large ({{size}}). Choose an image of {{max}} at most.",
-    "imageTooLargeServer": "This image is too large. Choose an image of {{max}} at most.",
+    "imageTooLargeServer": "Your review was not sent: this image is too large. Choose an image of {{max}} at most, or send the review without an image.",
     "invalid": {
       "stars": "Choose a rating from 1 to 5 stars.",
       "comment": "Check the comment.",

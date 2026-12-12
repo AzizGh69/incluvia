@@ -37,6 +37,9 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   const [comment, setComment] = useState('');
   const [image, setImage] = useState<File | null>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  // An image refused when it is chosen (or by the API, 413) is announced at once in the image field's own
+  // alert region. Errors found when sending are not: the summary or the focus already gives them.
+  const [imageAlert, setImageAlert] = useState(false);
   const [alert, setAlert] = useState<{ text: string; logIn?: boolean } | null>(null);
   const summary = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -49,6 +52,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   const maxSize = megabytes.format(IMAGE_MAX_BYTES / 1024 / 1024);
 
   const show = (found: Partial<Record<Field, string>>) => {
+    setImageAlert(false);
     setErrors(found);
     const fields = (Object.keys(IDS) as Field[]).filter((f) => found[f]);
     if (fields.length > 1) requestAnimationFrame(() => summary.current?.focus());
@@ -68,8 +72,8 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
         setAlert({ text: t('reviewForm.blocked') });
         show({ comment: t('reviewForm.badWords') });
       } else if (code === ERROR_CODES.fileTooLarge) {
-        setAlert({ text: t('reviewForm.notSent') });
-        show({ image: t('reviewForm.imageTooLargeServer', { max: maxSize }) });
+        // Like an image refused when chosen: the image is taken out, and the field says why, once.
+        refuseImage(t('reviewForm.imageTooLargeServer', { max: maxSize }), errors);
       } else if (code === ERROR_CODES.invalidInput) {
         const fields = invalidFields(error).filter((f): f is Field => f in IDS);
         setAlert({ text: t('reviewForm.notSent') });
@@ -82,13 +86,23 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
     },
   });
 
+  /** Refuses the image: no file is kept, the alert says why, and the focus goes back to the image button. */
+  function refuseImage(message: string, current: Partial<Record<Field, string>>) {
+    setImage(null);
+    setErrors({ ...current, image: message });
+    setImageAlert(true);
+    // The file input is always in the page, so it can take the focus now, without waiting for a frame.
+    focusField(IDS.image);
+  }
+
   const chooseImage = (file: File) => {
     const { image: _, ...others } = errors;
-    if (!isAcceptedImage(file)) return setErrors({ ...others, image: t('reviewForm.imageType') });
+    if (!isAcceptedImage(file)) return refuseImage(t('reviewForm.imageType'), others);
     if (file.size > IMAGE_MAX_BYTES) {
-      return setErrors({ ...others, image: t('reviewForm.imageTooLarge', { size: megabytes.format(file.size / 1024 / 1024), max: maxSize }) });
+      return refuseImage(t('reviewForm.imageTooLarge', { size: megabytes.format(file.size / 1024 / 1024), max: maxSize }), others);
     }
     setErrors(others);
+    setImageAlert(false);
     setImage(file);
   };
 
@@ -135,7 +149,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
           </>
         )}
       </FormAlert>
-      {problems.length > 1 && <ErrorSummary ref={summary} problems={problems} />}
+      {problems.length > 1 && <ErrorSummary ref={summary} problems={problems} headingLevel={4} />}
 
       {/* Hiba's StarRatingInput has no id: the wrapper gives the error summary somewhere to lead to. */}
       <div id={IDS.stars}>
@@ -159,7 +173,8 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
       <ImageField
         id={IDS.image} label={t('reviewForm.image')} description={t('reviewForm.imageHelp', { max: maxSize })}
         file={image} onChoose={chooseImage}
-        onRemove={() => { setImage(null); setErrors({ ...errors, image: undefined }); }} error={errors.image}
+        onRemove={() => { setImage(null); setImageAlert(false); setErrors({ ...errors, image: undefined }); }}
+        error={errors.image} announceError={imageAlert}
       />
 
       <div className="flex flex-wrap gap-2">

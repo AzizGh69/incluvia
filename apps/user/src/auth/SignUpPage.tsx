@@ -95,7 +95,7 @@ export function SignUpPage() {
             </>
           )}
         </FormAlert>
-        {problems.length > 1 && <ErrorSummary ref={summary} problems={problems} />}
+        {problems.length > 1 && <ErrorSummary ref={summary} problems={problems} headingLevel={2} />}
         <TextField
           id={FIELD_IDS.display_name} label={t('auth.displayName')} description={t('auth.displayNameHelp')}
           autoComplete="nickname" isRequired validationBehavior="aria" maxLength={DISPLAY_NAME_MAX}

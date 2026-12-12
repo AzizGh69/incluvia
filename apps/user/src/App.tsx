@@ -46,7 +46,8 @@ export function App() {
             <Route path="signup" element={<SignUpPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          <ChatBubble />
+          {/* The assistant is not offered while logging in: its bubble would cover the form on a phone. */}
+          {!onLogin && !onSignUp && <ChatBubble />}
         </PlacesProvider>
       </MapView>
     </main>

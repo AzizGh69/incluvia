@@ -11,7 +11,7 @@ export function ChatBubble() {
     <>
       <section
         id={panel} aria-label={t('chat.title')} hidden={!open}
-        className="absolute end-[18px] bottom-[90px] z-3 w-[min(300px,calc(100%-36px))] rounded-[14px] bg-white p-4 text-sm text-brand-ink shadow-control"
+        className="absolute end-[18px] bottom-chat-bubble z-3 w-[min(300px,calc(100%-36px))] rounded-[14px] bg-white p-4 text-sm text-brand-ink shadow-control"
       >
         <h2 className="mb-1.5 text-base font-bold text-brand-night">{t('chat.title')}</h2>
         <p>{t('chat.notConnected')}</p>

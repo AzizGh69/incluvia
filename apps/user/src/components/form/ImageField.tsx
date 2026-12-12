@@ -13,14 +13,16 @@ interface Props {
   onChoose: (file: File) => void;
   onRemove: () => void;
   error?: string;
+  /** The error comes from choosing a file (or from the API's 413): screen readers hear it at once. */
+  announceError?: boolean;
 }
 
 /**
  * Optional image, with a preview and a "remove" button. packages/ui has no file field yet (to propose to Hiba).
  * The real file input is visually hidden but keeps the keyboard focus, so its button is in the interface
- * language rather than the browser's.
+ * language rather than the browser's. It is emptied after each choice, so the same file can be chosen again.
  */
-export function ImageField({ id, label, description, file, onChoose, onRemove, error }: Props) {
+export function ImageField({ id, label, description, file, onChoose, onRemove, error, announceError = false }: Props) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -57,7 +59,7 @@ export function ImageField({ id, label, description, file, onChoose, onRemove, e
         />
         <label
           htmlFor={id} id={`${id}-button`}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-brand-700 bg-surface px-4 font-medium text-brand-700 hover:bg-brand-50 peer-focus-visible:focus-ring"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-brand-700 bg-surface px-4 font-medium text-brand-700 hover:bg-brand-50 peer-focus:focus-ring peer-aria-invalid:border-danger"
         >
           <ImagePlus aria-hidden className="size-5 shrink-0" />
           {file ? t('reviewForm.changeImage') : t('reviewForm.chooseImage')}
@@ -69,7 +71,9 @@ export function ImageField({ id, label, description, file, onChoose, onRemove, e
           </Button>
         )}
       </div>
-      <FieldMessages id={id} error={error} />
+      {/* The alert region is always in the page, so a message put in it is read as soon as it appears. */}
+      <div role="alert">{announceError && <FieldMessages id={id} error={error} />}</div>
+      {!announceError && <FieldMessages id={id} error={error} />}
     </div>
   );
 }

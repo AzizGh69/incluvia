@@ -58,7 +58,7 @@ export function LoginPage() {
     <AuthPage title={t('auth.logIn.title')} intro={<p>{t('auth.logIn.intro')}</p>}>
       <form noValidate onSubmit={submit} className="grid gap-5">
         <FormAlert>{alert}</FormAlert>
-        {problems.length > 1 && <ErrorSummary ref={summary} problems={problems} />}
+        {problems.length > 1 && <ErrorSummary ref={summary} problems={problems} headingLevel={2} />}
         <TextField
           id="login-email" label={t('auth.email')} type="email" autoComplete="email" isRequired
           validationBehavior="aria" value={email} onChange={setEmail} errorMessage={errorOf('login-email')} className={ltrInput}
