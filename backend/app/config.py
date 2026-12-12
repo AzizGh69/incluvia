@@ -1,7 +1,8 @@
 import os
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
+from sqlalchemy.engine import make_url
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -9,12 +10,16 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Used only in local development, when no secret is set. It is public: never accept it elsewhere.
 LOCAL_JWT_SECRET = "local-development-secret-not-for-real-use"
 
+# The password of the local database in docker-compose.yml. It is public: never accept it elsewhere.
+LOCAL_DATABASE_PASSWORD = "dauphine"
+
 # ENV_FILE can name another settings file, for example the one of the main folder when working in a git worktree.
 ENV_FILE = os.environ.get("ENV_FILE") or BACKEND_DIR / ".env"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    # A startup error must not print the values: they include the database password and the secrets.
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
 
     database_url: str = "postgresql+psycopg://dauphine:dauphine@127.0.0.1:5434/dauphine_ey"
     # Comma-separated addresses of the interfaces allowed to call the API from a browser.
@@ -31,6 +36,16 @@ class Settings(BaseSettings):
     # Signs the login tokens. Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"
     jwt_secret: SecretStr | None = None
     access_token_minutes: int = Field(default=60, ge=1)
+    # How many proxies in front of the API add the caller's address to X-Forwarded-For.
+    # 0 ignores the header. See app/client_address.py.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+
+    @field_validator("database_url")
+    @classmethod
+    def use_the_installed_driver(cls, url: str) -> str:
+        """Hosting providers give postgres:// or postgresql://, which would select a driver we do not have."""
+        scheme, separator, rest = url.partition("://")
+        return f"postgresql+psycopg://{rest}" if separator and scheme in ("postgres", "postgresql") else url
 
     @property
     def ai_configured(self) -> bool:
@@ -47,6 +62,21 @@ class Settings(BaseSettings):
             self.signing_secret == LOCAL_JWT_SECRET or len(self.signing_secret) < 32
         ):
             raise ValueError("Set JWT_SECRET to a random value of at least 32 characters (ENVIRONMENT is not local).")
+        return self
+
+    @model_validator(mode="after")
+    def refuse_local_settings_outside_local(self) -> "Settings":
+        if self.environment.lower() == "local":
+            return self
+        origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        if "cors_origins" not in self.model_fields_set or not origins or any("*" in origin for origin in origins):
+            raise ValueError(
+                "Set CORS_ORIGINS to the addresses of the interfaces, without * (ENVIRONMENT is not local)."
+            )
+        if make_url(self.database_url).password in (None, "", LOCAL_DATABASE_PASSWORD):
+            raise ValueError(
+                "Set DATABASE_URL with a password other than the development one (ENVIRONMENT is not local)."
+            )
         return self
 
 
