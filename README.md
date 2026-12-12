@@ -23,6 +23,24 @@ Each place gets an overall score out of 10, plus one for each need: mobility, au
 
 Planned languages: French, Arabic, Tunisian Derja and English.
 
+## Who does what
+
+| Person | Area | Start with |
+| --- | --- | --- |
+| Aziz | Backend, database, hosting, AI and both chatbots, bad-word filter | Database schema and API contract |
+| Mariem Barhoumi | User app and map, translations, Arabic layout | Moving the map prototype to React, with fake establishments |
+| Fatma | Admin interface, audit screens, sample audits | Dashboard with fake data |
+| Hiba | Charte graphique and shared components, then the business interface; accessibility, demo and pitch | Colours and typography, then shared components |
+
+**Before you start:**
+
+1. Read [CONTEXT.md](CONTEXT.md). Your full plan is in section 8.4: what to build, what you need from others, the order, and when it is done.
+2. See section 8.5 for what is shared between people, and section 8.6 for folders and branches.
+3. Work on your own branch and open a PR. Do not push directly to `main`.
+4. Update CONTEXT.md in every PR.
+
+The plans are proposals. If something in yours should change, edit it in a PR.
+
 ## Run the map prototype
 
 Requires Node.js.
