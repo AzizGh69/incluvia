@@ -35,3 +35,4 @@ export { ScoreSummary, type ScoreSummaryProps } from './components/ScoreSummary'
 export { StarRating, StarRatingInput, type StarRatingInputProps, type StarRatingProps } from './components/Stars';
 export { StatusLabel, type StatusLabelProps } from './components/StatusLabel';
 export { TextField, type TextFieldProps } from './components/TextField';
+export { completeLogin } from './completeLogin';

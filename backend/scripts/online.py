@@ -1,6 +1,7 @@
 """Puts the project online from this computer (docs/HOSTING.md, option D).
 
     python scripts/online.py setup      once: a separate database with the sample data, and random passwords
+    python scripts/online.py logins     easy logins for a demo: user, business, association and admin
     python scripts/online.py publish    builds the three apps and sends them to Cloudflare Pages
     python scripts/online.py start      starts the API and its tunnel, checks them, and restarts what stops
     python scripts/online.py health     says whether each part works, from this computer and from the internet
@@ -33,8 +34,11 @@ API = "http://127.0.0.1:8020"
 TUNNEL_STATE = "127.0.0.1:20299"
 # App of this repository: name of its site, https://<name>.pages.dev.
 SITES = {"user": "incluvia", "admin": "incluvia-admin", "business": "incluvia-business"}
+SAMPLE_DOMAIN = "sample.example"
 STORE = "incluvia-link"
 WRANGLER = "wrangler@4.173.1"
+# Easy login: the sample account it replaces.
+EASY_LOGINS = {"user": "yasmine", "business": "owner-cafe-jasmin", "association": "association", "admin": "admin"}
 CHECK_EVERY = 10  # Seconds.
 SITES_LEARN = 150  # Seconds before the sites surely use a new address: they keep the old one for a while.
 
@@ -106,6 +110,24 @@ def setup() -> None:
     python("-m", "app.ai.search")
 
 
+def logins() -> None:
+    """The password of each account is its name. Anyone can guess it: only for sample data, and for a short time."""
+    python("-c", f"""
+import os
+from sqlalchemy import select
+from app.accounts.models import Account
+from app.database import SessionLocal
+from app.security import hash_password
+with SessionLocal() as session:
+    for name, before in {EASY_LOGINS!r}.items():
+        emails = [f"{{word}}@{SAMPLE_DOMAIN}" for word in (name, before)]
+        account = session.scalars(select(Account).where(Account.email.in_(emails))).one()
+        account.email, account.password_hash = emails[0], hash_password(name)
+        print(name, account.role)
+    session.commit()
+""")
+
+
 # Cloudflare
 
 
@@ -153,7 +175,7 @@ def publish() -> None:
         # Each site calls its own address, and online_api.js passes the calls on.
         subprocess.run(
             [npm, "run", "build", "-w", f"@dauphine-ey/{app}"], cwd=REPO, check=True, stdout=subprocess.DEVNULL,
-            env=os.environ | {"VITE_API_URL": f"https://{site}.pages.dev"},
+            env=os.environ | {"VITE_API_URL": f"https://{site}.pages.dev", "VITE_SHORT_LOGINS": SAMPLE_DOMAIN},
         )
         folder = DATA / "pages" / site
         shutil.rmtree(folder, ignore_errors=True)
@@ -286,7 +308,7 @@ def health() -> None:
 
 
 if __name__ == "__main__":
-    commands = {"setup": setup, "publish": publish, "start": start, "health": health}
+    commands = {"setup": setup, "logins": logins, "publish": publish, "start": start, "health": health}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]]()

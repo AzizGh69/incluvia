@@ -3,13 +3,16 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { z } from 'zod';
-import { Button, Card, TextField } from '@dauphine-ey/ui';
+import { Button, Card, TextField, completeLogin } from '@dauphine-ey/ui';
 import { api } from '../api/endpoints';
 import { ErrorNotice, Notice, PageTitle } from '../components/common';
 import { config } from '../config';
 import { canUseApp, homeOf, useSession } from './session';
 
-const schema = z.object({ email: z.email('Entrez une adresse e-mail valide.'), password: z.string().min(1, 'Entrez votre mot de passe.') });
+const schema = z.object({
+  email: z.string().transform((value) => completeLogin(value, import.meta.env.VITE_SHORT_LOGINS)).pipe(z.email('Entrez une adresse e-mail valide.')),
+  password: z.string().min(1, 'Entrez votre mot de passe.'),
+});
 
 const demoLogins = [
   { id: '10000000-0000-4000-8000-000000000001', label: 'Administration' },

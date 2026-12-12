@@ -101,6 +101,7 @@ It uses its own database and random passwords, kept in `backend/.env.online` (ne
 | Command | Use |
 | --- | --- |
 | `.\.venv\Scripts\python scripts/online.py setup` | Once: the database, the sample data and the passwords |
+| `.\.venv\Scripts\python scripts/online.py logins` | For the demo: the accounts `user`, `business`, `association` and `admin`, whose password is their name. Anyone can guess them: only with sample data, and to be changed after the demo |
 | `.\.venv\Scripts\python scripts/online.py publish` | After each change of an app: builds and sends the three sites |
 | `.\.venv\Scripts\python scripts/online.py start` | Starts the API and its tunnel, checks them every 10 seconds and restarts what stops. Leave it open |
 | `.\.venv\Scripts\python scripts/online.py health` | Says whether each part works, also seen from the internet |
