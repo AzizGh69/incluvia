@@ -86,13 +86,16 @@ You create the accounts and type the secrets yourself.
 
 ## Option D: the API on your own computer (in use for the demo)
 
-The three apps are on Cloudflare Pages, with fixed addresses. The API and the database stay on a computer, behind a Cloudflare tunnel. It is free, but it stops when that computer is off, asleep (lid closed) or without network.
+The three apps and the landing page are on Cloudflare Pages, with fixed addresses. The API and the database stay on a computer, behind a Cloudflare tunnel. It is free, but it stops when that computer is off, asleep (lid closed) or without network.
 
 | App | Address |
 | --- | --- |
-| User | https://incluvia.pages.dev |
+| Landing page | https://incluvia.pages.dev |
+| User | https://incluvia-map.pages.dev |
 | Admin and associations | https://incluvia-admin.pages.dev |
 | Business | https://incluvia-business.pages.dev |
+
+**The map moved (D-50).** It used to be at `incluvia.pages.dev`. This applies from the next `publish`. Before the first one, check that the name `incluvia-map` is free: Cloudflare adds letters to a name that is taken, and the links would then be wrong. Old links to a place, the login or the sign-up page lead to the map. A link to the list view opens the landing page. People who installed the map app must install it again from its new address.
 
 Each site answers `/api/...` itself and passes the call to the tunnel (`backend/scripts/online_api.js`). The address of the tunnel changes at each start: the script writes the new one in a Cloudflare store (`incluvia-link`), so the sites never need to be built again for that. It can take a minute.
 
@@ -103,7 +106,7 @@ It uses its own database and random passwords, kept in `backend/.env.online` (ne
 | `.\.venv\Scripts\python scripts/online.py setup` | Once: the database, the sample data and the passwords |
 | `.\.venv\Scripts\python scripts/online.py logins` | For the demo: the accounts `user`, `business`, `association` and `admin`, whose password is their name. Anyone can guess them: only with sample data, and to be changed after the demo |
 | `.\.venv\Scripts\python scripts/online.py keys` | Sends the AI keys of `.env` to Cloudflare. Only the owner of the keys runs it, then starts the API again |
-| `.\.venv\Scripts\python scripts/online.py publish` | After each change of an app: builds and sends the three sites |
+| `.\.venv\Scripts\python scripts/online.py publish` | After each change of an app: builds and sends the four sites |
 | `.\.venv\Scripts\python scripts/online.py start` | Starts the API and its tunnel, checks them every 10 seconds and restarts what stops. Leave it open |
 | `.\.venv\Scripts\python scripts/online.py health` | Says whether each part works, also seen from the internet |
 

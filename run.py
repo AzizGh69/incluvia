@@ -1,4 +1,4 @@
-"""Runs the whole project on your computer: database, sample data, API and the three apps.
+"""Runs the whole project on your computer: database, sample data, API, the three apps and the landing page.
 
     python run.py            installs what is missing, then starts everything. Ctrl+C stops it
     python run.py --reset    same, and puts the sample places back as at the start
@@ -24,7 +24,7 @@ BACKEND = ROOT / "backend"
 VENV = BACKEND / ".venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 API = "http://localhost:8000"
-APPS = {"user": 5180, "admin": 5174, "business": 5182}
+APPS = {"user": 5180, "admin": 5174, "business": 5182, "landing": 5183}
 
 
 def step(text: str) -> None:
@@ -101,7 +101,7 @@ def start() -> None:
     node = tool("node", "https://nodejs.org")
     vite = ROOT / "node_modules" / "vite" / "bin" / "vite.js"
     web = os.environ | {"VITE_API_URL": API, "VITE_SHORT_LOGINS": "sample.example"}
-    step("Starting the API and the three apps")
+    step("Starting the API, the three apps and the landing page")
     programs = [
         subprocess.Popen([str(PYTHON), "-m", "uvicorn", "app.main:app", "--port", "8000", "--log-level", "warning"], cwd=BACKEND)
     ]
@@ -120,6 +120,7 @@ def start() -> None:
         print(f"""
 Everything runs. The login and the password are the same word:
 
+  Landing page   http://localhost:{APPS['landing']}
   User app       http://localhost:{APPS['user']}    user
   Admin app      http://localhost:{APPS['admin']}    admin, or association
   Business app   http://localhost:{APPS['business']}    business

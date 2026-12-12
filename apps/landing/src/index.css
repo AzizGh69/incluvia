@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Colours, font and components of the charte graphique (packages/ui). */
+@import "@dauphine-ey/ui/theme.css";
+
+/* Links on the navy bands: the blue focus ring of the theme is too dark to see there. */
+.on-dark a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
