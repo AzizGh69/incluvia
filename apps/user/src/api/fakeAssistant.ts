@@ -9,7 +9,7 @@ import type {
  * below comes from the sample data, never from a guess (CONTEXT.md 8.9). Scores are quoted as they are,
  * with no formula or weighting (D-31). Anything else gets an honest "I don't know".
  *
- * It answers in the language and the script of the message (D-33): Tunisian in Arabic letters gets
+ * It answers in the language and the script of the message (D-35): Tunisian in Arabic letters gets
  * Tunisian in Arabic letters, Arabizi gets Arabizi. The Tunisian sentences are listed in
  * packages/i18n/REVIEW.md, for a native speaker to check.
  */
@@ -30,7 +30,7 @@ export interface FakeAssistantOptions {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Language and script (D-33)
+// Language and script (D-35)
 // ---------------------------------------------------------------------------------------------------
 
 const words = (text: string) => text.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}']+/gu) ?? [];

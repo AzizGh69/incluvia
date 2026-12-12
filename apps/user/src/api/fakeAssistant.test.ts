@@ -18,7 +18,7 @@ const answer = createFakeAssistant({ places, labels });
 const ask = (text: string, more: Partial<AssistantQuestion> = {}) => answer({ text, history: [], ...more });
 const byName = (name: string) => places.find((p) => p.name === name)!;
 
-describe('the reply language and script (D-33)', () => {
+describe('the reply language and script (D-35)', () => {
   const cases = [
     ['Je cherche un café calme à Tunis', 'fr', 'ltr'],
     ["I'm looking for a quiet café in Tunis", 'en', 'ltr'],

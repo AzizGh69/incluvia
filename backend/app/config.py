@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     # 0 ignores the header. See app/client_address.py.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
+    # Review images. Without a bucket they go to a folder, in local development only (app/images/storage.py).
+    image_folder: Path = BACKEND_DIR / "data" / "images"
+    s3_bucket: str = ""
+    s3_endpoint: str = ""  # Empty for Amazon itself.
+    s3_region: str = "auto"
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+
     @field_validator("database_url")
     @classmethod
     def use_the_installed_driver(cls, url: str) -> str:
@@ -55,6 +63,13 @@ class Settings(BaseSettings):
     def signing_secret(self) -> str:
         secret = self.jwt_secret.get_secret_value() if self.jwt_secret else ""
         return secret or LOCAL_JWT_SECRET
+
+    @model_validator(mode="after")
+    def refuse_incomplete_storage(self) -> "Settings":
+        keys = (self.s3_access_key, self.s3_secret_key)
+        if self.s3_bucket and not all(key and key.get_secret_value() for key in keys):
+            raise ValueError("S3_BUCKET also needs S3_ACCESS_KEY and S3_SECRET_KEY.")
+        return self
 
     @model_validator(mode="after")
     def refuse_weak_secret_outside_local(self) -> "Settings":

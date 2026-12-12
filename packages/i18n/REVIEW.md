@@ -37,7 +37,7 @@ The names of the needs, the score levels and "من 10" come from Hiba's componen
 
 ## Tunisian Derja in the fake assistant: needs a native Tunisian speaker
 
-Derja is not an interface language. Only the assistant writes it, in the script of the person's message (D-33). Until Aziz's assistant is built, the fake API (`apps/user/src/api/fakeAssistant.ts`) answers with the sentences below. They were written for the demo, **not by a native speaker**, and must be read by one before anyone outside the team sees them. They can also serve as the reviewed examples given to Gemini (docs/TUNISIAN.md, plan step 4).
+Derja is not an interface language. Only the assistant writes it, in the script of the person's message (D-35). Until Aziz's assistant is built, the fake API (`apps/user/src/api/fakeAssistant.ts`) answers with the sentences below. They were written for the demo, **not by a native speaker**, and must be read by one before anyone outside the team sees them. They can also serve as the reviewed examples given to Gemini (docs/TUNISIAN.md, plan step 4).
 
 | Meaning | Arabic letters (`aeb-Arab`) | Arabizi (`aeb-Latn`) |
 | --- | --- | --- |
@@ -76,4 +76,4 @@ The Arabic texts of the assistant panel (`assistant.*` in locales/ar/user.json) 
 
 - Data from the API: place names, categories, cities, descriptions, criterion notes, reviews, promo descriptions. They show as written, each in its own direction (`dir="auto"`).
 - The name Dauphine-Ey (Q-16).
-- Tunisian Derja: it is not an interface language. The chatbots use it, in Arabic letters or in Arabizi (D-33).
+- Tunisian Derja: it is not an interface language. The chatbots use it, in Arabic letters or in Arabizi (D-35).
