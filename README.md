@@ -1,4 +1,6 @@
-# Dauphine-Ey
+# Incluvia
+
+`Dauphine-Ey` is the name of this repository and of its packages. People see the name Incluvia.
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 

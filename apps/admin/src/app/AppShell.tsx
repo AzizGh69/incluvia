@@ -43,7 +43,7 @@ export function AppShell({ role }: { role: SessionRole }) {
       <header className="flex flex-col gap-4 bg-brand-900 p-4 text-white">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <Link to={role === 'admin' ? '/admin' : '/association'} className="text-lg font-semibold">Dauphine-Ey</Link>
+            <Link to={role === 'admin' ? '/admin' : '/association'} className="text-lg font-semibold">Incluvia</Link>
             <p className="text-sm text-brand-100">{account?.display_name}</p>
           </div>
           <Button

@@ -80,7 +80,7 @@ export function App() {
       >
         <header className="flex flex-col gap-4 border-b border-line-subtle pb-6">
           <div>
-            <h1 className="text-3xl font-bold text-brand-900">Charte graphique Dauphine-Ey</h1>
+            <h1 className="text-3xl font-bold text-brand-900">Charte graphique Incluvia</h1>
             <p className="mt-1 text-ink-muted">
               Couleurs, typographie et composants partagés de <code>packages/ui</code>. Les textes et les scores sont des
               exemples.

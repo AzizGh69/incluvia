@@ -88,5 +88,5 @@ The Arabic texts of the assistant panel (`assistant.*` in locales/ar/user.json) 
 ## What is not translated, on purpose
 
 - Data from the API: place names, categories, cities, descriptions, criterion notes, reviews, promo descriptions. They show as written, each in its own direction (`dir="auto"`).
-- The name Dauphine-Ey (Q-16).
+- The name Incluvia (D-51).
 - Tunisian Derja: it is not an interface language. The chatbots use it, in Arabic letters or in Arabizi (D-35).
