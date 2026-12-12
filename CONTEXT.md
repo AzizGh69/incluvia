@@ -527,7 +527,7 @@ The backend checks every action before sending it, for example that the place ex
 
 | ID | Question | Needed before |
 | --- | --- | --- |
-| Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key because Google may use free-tier data to improve its products. Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
+| Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1)? Section 5.2 lists some to consider. The calculation is settled (D-31). | Sample audits |
 | Q-07 | The assistant speaks Derja. Is the interface itself also translated into Derja, and in which script? | Translations and chat |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |

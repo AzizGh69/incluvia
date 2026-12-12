@@ -103,7 +103,7 @@ Steps of a visit, for an admin:
 | `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
 | `ENV_FILE` | Path of another settings file. Useful in a git worktree, to use the `.env` of the main folder. Set it in the terminal, not in `.env` |
 
-**Evaluate the AI** with invented visits in the five languages. This makes 21 real calls:
+**Evaluate the AI** with invented visits in the five languages. This makes 21 real calls. A free-tier key allows only 20 a day for the default model, so run it in parts:
 
 ```powershell
 .\.venv\Scripts\python scripts\evaluate_audit_ai.py
