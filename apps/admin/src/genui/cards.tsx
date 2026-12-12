@@ -1,62 +1,79 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, Card, NeedIcon, TextField } from '@dauphine-ey/ui';
+import { Button, Card, TextField } from '@dauphine-ey/ui';
 import { Choices, ErrorNotice, linkButton } from '../components/common';
 import { StateLabel } from '../components/labels';
 import { CRITERIA, RESULT_LABELS, SOURCE_LABELS, type CriterionCode } from '../domain/ontology';
 import { useAuditActions } from '../features/audit/AuditContext';
+import { EvidenceText } from '../features/audit/EvidenceText';
 import { EvidenceForm } from './EvidenceForm';
 import { factsFor, measurable } from './facts';
 import { cardFor, type AssessmentInstruction, type UiInstruction, type UiType } from './schema';
 
 type CardProps<T extends UiType> = { instruction: Extract<UiInstruction, { type: T }> };
 
-const mustReview = ['not_assessed', 'awaiting_confirmation'];
+/** Whether the auditor opened this criterion. Kept outside the card, which changes when the assistant answers. */
+export const EditingContext = createContext<{ editing: boolean; setEditing: (editing: boolean) => void }>({ editing: false, setEditing: () => {} });
 
-/** A criterion with its state. Once it is settled, the card folds and can be opened again to correct it. */
-function CriterionCard({ criterion, children }: { criterion: CriterionCode; children: (close?: () => void) => ReactNode }) {
-  const { coverage, canEdit } = useAuditActions();
+interface CriterionCardProps {
+  criterion: CriterionCode;
+  /** Shown while there is no answer. */
+  question?: string;
+  /** The assistant has an answer to check, even if the server recorded nothing yet. */
+  suggested?: boolean;
+  children: (close?: () => void) => ReactNode;
+}
+
+/** One criterion of the form. It is open while an answer waits for the auditor, and folded once it is settled. */
+export function CriterionCard({ criterion, question = CRITERIA[criterion].question, suggested, children }: CriterionCardProps) {
+  const { audit, coverage, canEdit } = useAuditActions();
+  const { editing, setEditing } = useContext(EditingContext);
   const state = coverage.states[criterion];
-  const [editing, setEditing] = useState(false);
-  const open = canEdit && state !== 'conflicting' && (editing || mustReview.includes(state));
+  const { label } = CRITERIA[criterion];
+  const open = canEdit && (editing || state === 'awaiting_confirmation' || (suggested === true && state === 'not_assessed'));
+  const action = state === 'not_assessed' ? 'Évaluer' : 'Modifier';
   return (
-    <Card
-      as="section" aria-label={CRITERIA[criterion].label}
-      title={
-        <span className="flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-2">
-            <NeedIcon need={CRITERIA[criterion].needs[0]} className="size-5 shrink-0 text-brand-700" />
-            {CRITERIA[criterion].label}
-          </span>
-          <StateLabel state={state} />
-        </span>
-      }
-    >
-      {open
-        ? children(editing ? () => setEditing(false) : undefined)
-        : canEdit && state !== 'conflicting' && <Button variant="ghost" onPress={() => setEditing(true)}>Modifier</Button>}
-    </Card>
+    <section aria-label={label} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-64">
+          <h3 className="text-lg font-semibold">{label}</h3>
+          {(open || state === 'not_assessed') && <p className="text-ink-muted">{question}</p>}
+        </div>
+        <StateLabel state={state} />
+      </div>
+      {open ? children(editing ? () => setEditing(false) : undefined) : (
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0 flex-1 basis-64"><EvidenceText audit={audit} criterion={criterion} /></div>
+          {canEdit && (
+            <Button variant={state === 'not_assessed' ? 'secondary' : 'ghost'} aria-label={`${action} : ${label}`} onPress={() => setEditing(true)}>
+              {action}
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
 function AssessmentCard({ instruction }: { instruction: AssessmentInstruction }) {
   const { type, criterionId, props } = instruction;
-  const { audit } = useAuditActions();
+  const { audit, coverage } = useAuditActions();
   // What is recorded now wins over what the AI said at the time.
   const recorded = audit.evidence.find((item) => item.criterion === criterionId);
   const now = recorded ?? { result: props.suggestedResult, note: props.note, details: props.details, source: props.source };
+  const toReview = ['not_assessed', 'awaiting_confirmation'].includes(coverage.states[criterionId]);
   return (
-    <CriterionCard criterion={criterionId}>
+    <CriterionCard criterion={criterionId} suggested>
       {(close) => (
         <>
-          <p className="mb-4 text-sm text-ink-muted">
+          {toReview && <p className="text-sm text-ink-muted">
             L’assistant a compris{' '}
             <strong className="text-ink">
               {props.suggestedResult ? RESULT_LABELS[props.suggestedResult] : 'sans résultat'}
               {props.source ? `, ${SOURCE_LABELS[props.source].toLowerCase()}` : ''}
             </strong>
             . Confirmez ou corrigez.
-          </p>
+          </p>}
           <EvidenceForm
             key={recorded?.updated_at} onDone={close} criterion={criterionId} facts={factsFor(type, criterionId)}
             initial={{ result: now.result, note: now.note, details: now.details, source: now.source }}
@@ -74,7 +91,7 @@ const measurementOf = (criterion: CriterionCode) => {
 };
 
 /** The same form, opened by the auditor without the AI. */
-export function ManualEvidence({ criterion, onDone }: { criterion: CriterionCode; onDone: () => void }) {
+export function ManualEvidence({ criterion, onDone }: { criterion: CriterionCode; onDone?: () => void }) {
   const { audit } = useAuditActions();
   const recorded = audit.evidence.find((item) => item.criterion === criterion);
   return (
@@ -100,21 +117,12 @@ function MeasurementCard({ instruction: { criterionId, props } }: CardProps<'mea
   );
 }
 
-function MissingInformationCard({ instruction: { criterionId, props } }: CardProps<'missing_information'>) {
-  const [answering, setAnswering] = useState(false);
-  return (
-    <CriterionCard criterion={criterionId}>
-      {() => (
-        <>
-          <p>{props.question}</p>
-          {answering
-            ? <div className="mt-3"><ManualEvidence criterion={criterionId} onDone={() => setAnswering(false)} /></div>
-            : <Button variant="secondary" className="mt-3" onPress={() => setAnswering(true)}>Répondre avec un formulaire</Button>}
-        </>
-      )}
-    </CriterionCard>
-  );
-}
+/** The question of the assistant replaces the usual one. */
+const MissingInformationCard = ({ instruction: { criterionId, props } }: CardProps<'missing_information'>) => (
+  <CriterionCard criterion={criterionId} question={props.question}>
+    {(close) => <ManualEvidence criterion={criterionId} onDone={close} />}
+  </CriterionCard>
+);
 
 /** Both observations stay visible: the auditor says what is true, nothing is deleted. */
 export function ContradictionCard({ conflictId }: { conflictId: string }) {

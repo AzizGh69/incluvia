@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Button, NeedIcon } from '@dauphine-ey/ui';
 import { StateLabel } from '../../components/labels';
-import { AREA_LABELS, CRITERIA, CRITERION_CODES, describeDetail, NEED_CODES, SOURCE_LABELS, type CriterionCode } from '../../domain/ontology';
+import { AREA_LABELS, CRITERIA, CRITERION_CODES, NEED_CODES, type CriterionCode } from '../../domain/ontology';
 import type { Coverage } from '../../domain/coverage';
-import type { AuditDetails } from '../../api/schemas';
 import { ManualEvidence } from '../../genui/cards';
 import { useAuditActions } from './AuditContext';
+import { EvidenceText } from './EvidenceText';
 
 /** How complete the audit is, in words and numbers. Kept apart from the scores on purpose. */
 export function CoverageSummary({ coverage }: { coverage: Coverage }) {
@@ -43,35 +43,7 @@ export function CoverageSummary({ coverage }: { coverage: Coverage }) {
   );
 }
 
-/** What was recorded for one criterion, with where it comes from. */
-export function EvidenceText({ audit, criterion }: { audit: AuditDetails; criterion: CriterionCode }) {
-  const evidence = audit.evidence.find((item) => item.criterion === criterion);
-  const unknown = audit.unverified.find((item) => item.criterion === criterion);
-  const resolved = audit.conflicts.filter((item) => item.criterion === criterion && item.status === 'resolved');
-  return (
-    <div className="flex flex-col gap-1 text-sm">
-      {evidence && (
-        <>
-          {evidence.note && <p>{evidence.note}</p>}
-          <p className="text-ink-muted">
-            {[
-              evidence.source && `Source : ${SOURCE_LABELS[evidence.source].toLowerCase()}`,
-              ...Object.entries(evidence.details).map(([name, value]) => describeDetail(name, value)),
-              evidence.confirmation === 'corrected' && 'corrigé par l’auditeur',
-            ].filter(Boolean).join(' · ')}
-          </p>
-        </>
-      )}
-      {unknown && <p>Non vérifié : {unknown.reason}</p>}
-      {resolved.map((item) => (
-        <p key={item.id} className="text-ink-muted">
-          Contradiction clarifiée ({item.observations.map((observation) => `« ${observation.text} »`).join(' puis ')}) : {item.resolution}
-        </p>
-      ))}
-    </div>
-  );
-}
-
+/** Every criterion in a short list, to check them before the report leaves. */
 export function CriteriaList() {
   const { audit, coverage, canEdit } = useAuditActions();
   const [editing, setEditing] = useState<CriterionCode | null>(null);

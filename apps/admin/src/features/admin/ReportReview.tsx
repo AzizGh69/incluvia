@@ -15,7 +15,8 @@ import { computeCoverage, publicationBlockers } from '../../domain/coverage';
 import { barriers, isCorrected, parseScore, scoreLineSchema, type ScoreLine } from '../../domain/scores';
 import { AREA_LABELS, AREAS, CRITERIA, CRITERION_CODES, type Area } from '../../domain/ontology';
 import { canDo } from '../../domain/workflow';
-import { CoverageSummary, EvidenceText } from '../audit/CoveragePanel';
+import { CoverageSummary } from '../audit/CoveragePanel';
+import { EvidenceText } from '../audit/EvidenceText';
 import { ScoreExplanation, ScoreHeading } from '../audit/ScoreExplanation';
 
 /** The human decision: an administrator checks the evidence, corrects the scores with a reason, then publishes. */

@@ -13,7 +13,7 @@ export function GeneratedCard({ instruction }: { instruction: UiInstruction | Un
           {instruction.reason === 'unsupported'
             ? 'L’assistant a proposé une carte que cette version ne connaît pas.'
             : 'L’assistant a proposé une carte illisible.'}{' '}
-          Vous pouvez remplir le critère à la main, dans « Avancement ».
+          Vous pouvez remplir le critère à la main, dans le formulaire.
         </p>
       </Notice>
     );

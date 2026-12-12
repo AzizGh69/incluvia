@@ -140,6 +140,7 @@ export const componentRegistry: { [T in UiType]: (props: CardProps<T>) => ReactN
 };
 ```
 
+- A card about a criterion is shown in the form, in the place of that criterion (`latestCards`). The conversation only links to it, so a criterion is never filled in at two places.
 - Ten card types exist. An unknown card, or wrong data, becomes plain text that points to the manual form.
 - Text is always shown as text. The app contains no `dangerouslySetInnerHTML` and no `eval`.
 - The current backend sends no instruction. The cards are then worked out from the evidence that it recorded for the message.
