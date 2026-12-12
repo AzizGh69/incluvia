@@ -27,8 +27,8 @@ export type Item =
  */
 export function PlaceMarkers() {
   const { map } = useMap();
-  const { places, selectedId } = usePlaces();
-  const items = useMapItems(map, places, selectedId);
+  const { shownPlaces, selectedId } = usePlaces();
+  const items = useMapItems(map, shownPlaces, selectedId);
   // When a marker with the focus is replaced (a group opens, or a place joins one), the focus moves to
   // the marker or group that now holds the same places, instead of being lost. The removed marker
   // reports its places. While MapLibre groups the places again, the markers can pass through a state
@@ -209,7 +209,7 @@ function MapMarker({ map, lngLat, ids, raised, lostFocus, children }: MapMarkerP
 
 function PlaceButton({ place }: { place: MapEstablishment }) {
   const { t } = useTranslation();
-  const { need, highlightedIds, selectedId, selectPlace } = usePlaces();
+  const { shownNeed: need, highlightedIds, selectedId, selectPlace } = usePlaces();
   const navigate = useNavigate();
   const { key } = useLocation();
   const dimmed = highlightedIds !== null && !highlightedIds.includes(place.id);
