@@ -1,0 +1,95 @@
+"""What the audit AI is told about criteria, scores and Tunisian.
+
+*Proposed*: everything here needs a human review before the demo.
+- Results and score levels: by the team, and by people concerned by each need.
+- Tunisian words and sentences: by native speakers (docs/TUNISIAN.md). They were not written by one.
+
+There is no formula and no weight (D-31). The levels only keep suggestions consistent from one visit to the next.
+"""
+
+# How to choose between met, partly_met and not_met. not_applicable: the thing itself does not exist in the place.
+RESULTS = {
+    "wheelchair_ramps": "met: no steps at all, or a usable ramp at every step. partly_met: a ramp that is steep, narrow, movable or not everywhere. not_met: steps without a ramp.",
+    "table_height": "met: some tables a wheelchair user can sit at. partly_met: only one, or hard to reach. not_met: only high or fixed tables. not_applicable: no tables for customers.",
+    "spacing": "met: a wheelchair passes everywhere. partly_met: narrow in some spots. not_met: too tight or blocked.",
+    "toilet_passage": "met: way and door wide, level and clear. partly_met: usable with difficulty. not_met: too narrow, blocked, or only by stairs. not_applicable: no toilets for customers.",
+    "sign_language": "met: someone in the staff signs. partly_met: a few signs only. not_met: nobody signs.",
+    "written_communication": "met: staff write when asked and key information is written. partly_met: only one of the two. not_met: neither.",
+    "visual_alerts": "met: sound alerts also have a light or a screen. partly_met: only some of them. not_met: sound only. not_applicable: no sound alert or call of any kind.",
+    "braille_menu": "met: a complete braille menu. partly_met: incomplete or out of date. not_met: none. not_applicable: a place without any menu or price list.",
+    "ambiance": "met: calm, soft light, room to breathe. partly_met: some noise, strong light or crowding. not_met: very noisy, harsh or flashing light, or packed.",
+    "animal_friendly": "met: animals are accepted, service dogs included. partly_met: service dogs only, or only in one area. not_met: service dogs are refused, or no animal at all is accepted.",
+}
+
+# Examples of a low, medium and high score for each need.
+SCORE_LEVELS = {
+    "mobility": {
+        "low (0 to 3)": "Steps without a ramp, or nowhere to pass or sit: a wheelchair user cannot come in or use the place alone.",
+        "medium (4 to 6)": "The person can come in, but with help or limits, such as a steep ramp, a narrow passage or toilets out of reach.",
+        "high (7 to 10)": "Step-free or good ramp, room to move, a suitable table and reachable toilets. 9 or more only when all of these are suitable.",
+    },
+    "sensory": {
+        "low (0 to 3)": "Very noisy, harsh or flashing light, or packed, with nowhere calmer.",
+        "medium (4 to 6)": "Some noise, strong light or crowding, bearable or only in part of the place.",
+        "high (7 to 10)": "Calm, soft light and space. A service dog is welcome.",
+    },
+    "vision": {
+        "low (0 to 3)": "No braille menu, obstacles in the way, and a service dog refused.",
+        "medium (4 to 6)": "Some help, such as clear passages or an accepted service dog, but nothing to read by touch.",
+        "high (7 to 10)": "Braille menu, clear passages and service dog accepted.",
+    },
+    "hearing": {
+        "low (0 to 3)": "Everything goes through speech and sound: nobody signs or writes, and alerts are sound only.",
+        "medium (4 to 6)": "Staff can write or orders are displayed, but nobody signs or some alerts are sound only.",
+        "high (7 to 10)": "Easy written exchanges and visual alerts. 9 or more only when someone signs too.",
+    },
+    "overall": {
+        "low (0 to 3)": "At least one group cannot use the place, and the others meet important barriers.",
+        "medium (4 to 6)": "Usable for some needs, with a serious barrier for at least one other.",
+        "high (7 to 10)": "No serious barrier for any need. A serious barrier for one group keeps the overall score at 6 or less, whatever the other scores.",
+    },
+}
+
+# Words heard in Tunisian, to understand them. Letters used as numbers: 3 = ع, 7 = ح, 9 = ق, 5 = خ.
+TUNISIAN_WORDS = """
+famma / فمة = there is; ma fammech / ما فماش = there is not; barcha / برشا = a lot; chwaya / شوية = a little;
+dharej, droj / دروج = steps, stairs; rampe, monta7dar / منحدر = ramp; korsi moutaharrek / كرسي متحرك = wheelchair;
+tawla, twel / طاولة، طواول = table, tables; 3alia / عالية = high; wata / واطية = low; dhay9a / ضيقة = narrow;
+wes3a / واسعة = wide; t3adda, yet3adda / يتعدى = to pass; toilettes, mi7adh / توالات، ميحاض = toilets;
+beb / باب = door; 7ess, sda3 / حس، صداع = noise; dhaw / ضو = light; m3abbi / معبي = crowded; rayedh / رايض = calm;
+kelb / كلب = dog; y5alliw / يخليو = they allow; yektbou / يكتبو = they write; loghet el ichara / لغة الإشارة = sign language;
+lista, menu / منيو = menu; mouch / موش = not; behi / باهي = good, fine; normal / نورمال = fine, as usual
+"""
+
+# Replies in each language: the tone and the spelling to follow.
+REPLY_EXAMPLES = {
+    "fr": "C'est noté pour la rampe. Et les toilettes, est-ce qu'on y passe facilement ?",
+    "en": "Noted for the ramp. What about the toilets: is the way wide enough?",
+    "ar": "تم تسجيل المنحدر. وماذا عن المراحيض، هل الطريق إليها واسع؟",
+    "aeb-Arab": "باهي، قيّدت المنحدر. والتوالات، الثنية ليها واسعة؟",
+    "aeb-Latn": "Behi, 9ayyadt er-rampe. W toilettes, eththniya lihom wes3a?",
+}
+
+SERVICE_DOG_QUESTION = {
+    "fr": "Est-ce que je peux venir avec mon chien d'assistance ?",
+    "en": "Can I bring in my service dog?",
+    "ar": "هل يمكنني الدخول مع كلب المساعدة الخاص بي؟",
+    "aeb-Arab": "نجم ندخل معايا كلب المساعدة متاعي؟",
+    "aeb-Latn": "Najjem nod5ol m3aya kelb l mousa3da mte3i?",
+}
+
+# Sent instead of the AI's reply when it recorded something that is not in the message.
+SAY_AGAIN = {
+    "fr": "Je n'ai pas pu tout noter avec certitude. Pouvez-vous préciser : {criteria} ?",
+    "en": "I could not record everything with certainty. Can you give more detail on: {criteria}?",
+    "ar": "لم أتمكن من تسجيل كل شيء بشكل مؤكد. هل يمكنك التوضيح: {criteria}؟",
+    "aeb-Arab": "ما نجمتش نقيّد كل شيء بالمضبوط. تنجم توضّح: {criteria}؟",
+    "aeb-Latn": "Ma najjemtech n9ayyed kol chay bel madhbout. Tnajjem twadhah: {criteria}?",
+}
+
+NOT_CHECKED = {"fr": "Non vérifié : {criteria}.", "en": "Not checked: {criteria}.", "ar": "لم يتم التحقق من: {criteria}."}
+NOTHING_APPLIES = {
+    "fr": "Aucun critère noté ne s'applique à ce besoin.",
+    "en": "No recorded criterion applies to this need.",
+    "ar": "لا ينطبق أي معيار مسجل على هذه الحاجة.",
+}

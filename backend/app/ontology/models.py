@@ -61,7 +61,7 @@ class Result(Base):
 
 
 class CriterionNeed(Base):
-    """Which needs a criterion counts towards. Weights are open (Q-05)."""
+    """Which needs a criterion counts towards. There are no weights (D-31)."""
 
     __tablename__ = "criterion_needs"
 

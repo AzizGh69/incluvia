@@ -78,7 +78,7 @@ class Evidence(Timestamps, Base):
 
 
 class Score(Timestamps, Base):
-    """A score out of 10. How it is calculated is open (Q-05), so no weight is stored anywhere."""
+    """A score out of 10, suggested by the AI and confirmed by the auditor. No formula, no weight (D-31)."""
 
     __tablename__ = "scores"
     __table_args__ = (

@@ -7,13 +7,13 @@ from app import examples
 from app.errors import documented, error_doc, not_built
 from app.reviews.schemas import Review
 from app.schemas import Page, PagingQuery
-from app.security import login_required
+from app.security import business_only, user_only
 
 router = APIRouter(prefix="/establishments/{establishment_id}/reviews", tags=["Reviews"])
 business_router = APIRouter(
     prefix="/business/establishments/{establishment_id}/reviews",
     tags=["Business: reviews"],
-    dependencies=[login_required],
+    dependencies=[business_only],
 )
 
 INVALID_REVIEW = error_doc(422) | {
@@ -39,7 +39,7 @@ def list_reviews(establishment_id: uuid.UUID, paging: PagingQuery) -> Page[Revie
 @router.post(
     "",
     status_code=201,
-    dependencies=[login_required],
+    dependencies=[user_only],
     responses=documented(examples.REVIEW, 401, 403, 404, 413, 429, status=201) | {422: INVALID_REVIEW},
 )
 def post_review(

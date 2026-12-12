@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -114,6 +114,19 @@ class AuditReply(BaseModel):
     suggested_questions: list[str] = Field(description="To ask staff as an ordinary customer would.")
 
 
+ReasonText = Annotated[str, Field(max_length=2000)] | None
+
+
+class ScoreReasons(BaseModel):
+    """Only the reasons to replace. An empty text or null removes a reason."""
+
+    overall: ReasonText = None
+    mobility: ReasonText = None
+    sensory: ReasonText = None
+    vision: ReasonText = None
+    hearing: ReasonText = None
+
+
 class ScoreConfirmation(BaseModel):
     """The five scores chosen by the auditor, changed or not. Confirming publishes the place."""
 
@@ -126,6 +139,11 @@ class ScoreConfirmation(BaseModel):
     )
 
     scores: ScoreSet
+    reasons: ScoreReasons | None = Field(
+        default=None,
+        description="Optional. Replaces reasons shown in the report: do not say who visited or when. "
+        "A reason that is left out keeps the AI's text.",
+    )
 
 
 class ReportScore(BaseModel):
