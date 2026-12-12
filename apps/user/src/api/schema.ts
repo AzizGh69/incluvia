@@ -1117,6 +1117,26 @@ export interface components {
             reports: components["schemas"]["ReviewReport"][];
         };
         /**
+         * AnswerSource
+         * @description A published text behind the answer, so that anyone can check it.
+         */
+        AnswerSource: {
+            /** @description `report`: our visit. `review`: one customer. `guidance`: how this map works. */
+            type: components["schemas"]["ChunkSource"];
+            /**
+             * Title
+             * @description Name of the place, or title of the explanation (in French).
+             */
+            title: string;
+            /** Text */
+            text: string;
+            /**
+             * Establishment Id
+             * @description The place it is about. Empty for `guidance`.
+             */
+            establishment_id: string | null;
+        };
+        /**
          * AssistantQuestion
          * @example {
          *       "history": [],
@@ -1152,6 +1172,11 @@ export interface components {
             actions: (components["schemas"]["ShowPlaces"] | components["schemas"]["FocusPlace"] | components["schemas"]["MoveMap"] | components["schemas"]["SetFilters"] | components["schemas"]["Clear"])[];
             /** Places */
             places: components["schemas"]["RecommendedPlace"][];
+            /**
+             * Sources
+             * @description Empty when the answer comes from the scores only.
+             */
+            sources: components["schemas"]["AnswerSource"][];
         };
         /** AuditDetails */
         AuditDetails: {
@@ -1397,6 +1422,11 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * ChunkSource
+         * @enum {string}
+         */
+        ChunkSource: "report" | "review" | "guidance";
         /**
          * Clear
          * @description Return to the normal map.
@@ -3862,6 +3892,14 @@ export interface operations {
                      *           "barriers": [
                      *             "Bruyant à midi"
                      *           ]
+                     *         }
+                     *       ],
+                     *       "sources": [
+                     *         {
+                     *           "type": "review",
+                     *           "title": "Café Exemple",
+                     *           "text": "Parfait le matin, mais très bruyant à midi.",
+                     *           "establishment_id": "20000000-0000-4000-8000-000000000001"
                      *         }
                      *       ]
                      *     }

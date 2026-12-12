@@ -11,6 +11,7 @@ The person's exact position never leaves our server: the AI gets only the govern
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -21,7 +22,8 @@ from app.ai.audit import DATA_RULE, LANGUAGE_NAMES
 from app.ai.cities import CITIES, nearest_city
 from app.ai.client import AiClient
 from app.ai.languages import settle
-from app.enums import CriterionCode, Language, NeedCode, ResultCode
+from app.ai.search import Text
+from app.enums import ChunkSource, CriterionCode, Language, NeedCode, ResultCode
 from app.ontology.content import CRITERIA, NEEDS, RESULTS
 
 MAX_RECOMMENDED = 3
@@ -62,13 +64,14 @@ class Answer:
     text: str
     actions: list[dict[str, Any]]
     recommendations: list[Recommendation]
+    sources: list[Text] = field(default_factory=list)  # The published texts given to the AI for this answer.
 
 
 class Wish(BaseModel):
     """Step 1: what the person wants."""
 
     language: Language = Field(description="Language and script of user_message.")
-    kind: Literal["find_place", "about_place", "see_city", "reset_map", "greeting", "unclear", "other_subject"]
+    kind: Literal["find_place", "about_place", "read_texts", "see_city", "reset_map", "greeting", "unclear", "other_subject"]
     needs: list[NeedCode] = Field(description="Needs the person states or clearly implies. Empty if none.")
     criteria: list[CriterionCode] = Field(description="Only precise things they ask for. Empty if none.")
     category: Literal[
@@ -76,7 +79,7 @@ class Wish(BaseModel):
     ] | None
     city: Literal[*CITIES] | None = Field(description="City or governorate asked for, or null.")  # type: ignore[valid-type]
     near_me: bool = Field(description="They want something close to where they are.")
-    place: int | None = Field(description="Number of the place for about_place, otherwise null.")
+    place: int | None = Field(description="Number of the place for about_place, and for read_texts when they name one. Otherwise null.")
 
 
 class Reply(BaseModel):
@@ -96,6 +99,8 @@ kind:
   naming a place. Whether an assistance dog may come in is always find_place with animal_friendly, never other_subject.
 - about_place: they ask about one place by name, or about "this place" in the conversation, for example why its score is
   low. Give its number from places.
+- read_texts: they want what people say or think, a detail that customers may have written (the staff, a quiet hour), or
+  how this map, its scores, visits or reviews work. Give the number of the place if they name one or mean "this place".
 - see_city: they only want to see a city on the map. reset_map: they want to clear the map.
 - greeting; unclear: you cannot tell what they want; other_subject: nothing to do with places or accessibility.
 
@@ -143,6 +148,8 @@ SITUATIONS = {
     "alternatives": "Nothing suits exactly, in this city or for this type of place. Say it, then present these other places, which do suit the need.",
     "nothing": "No audited place suits the request. Say it honestly, and offer to look in another city or for another type.",
     "about": "They ask about this place. Answer from its facts. Its page is opening.",
+    "texts": "They ask for information. facts are published texts: from our visit report, from one customer (an opinion: say that a customer writes it), or about this map. Answer only from the texts that answer the question. When none does, say that nothing published answers it yet.",
+    "no_texts": "Nothing published answers this question. Say it honestly, and offer to help to find a place.",
     "greeting_located": "Greet them, and ask what they need. Never ask where they are: the app knows it.",
     "unclear_located": "Ask, in another way, what kind of place they want and what would help them there. Never ask where they are: the app knows it.",
     "where": "They want a place near them, but the app does not know where they are. Ask the city, or to share the position.",
@@ -152,6 +159,15 @@ SITUATIONS = {
     "unclear": "Say that you did not understand, and ask what they need and in which city.",
     "other_subject": "Say that you only help to find suitable places, and ask what they need.",
 }
+
+
+TEXT_ORIGINS = {
+    ChunkSource.REPORT: "our visit report",
+    ChunkSource.REVIEW: "one customer",
+    ChunkSource.GUIDANCE: "about this map",
+}
+# Longer reviews would use up the limit per minute of the free AI plan.
+MAX_TEXT = 600
 
 
 def _suits(place: Place, wish: Wish) -> bool:
@@ -260,13 +276,15 @@ def answer(
     history: list[dict[str, str]],
     places: list[Place],
     position: tuple[float, float] | None = None,
+    find_texts: Callable[[str, str | None], list[Text]] = lambda question, place_id: [],
 ) -> Answer:
-    """`position` is (longitude, latitude). `places` are then the nearest first."""
+    """`position` is (longitude, latitude). `places` are then the nearest first. `find_texts` searches the published texts."""
     has_position = position is not None
     listed = places[:MAX_LISTED]
 
     def check_wish(wish: Wish) -> None:
-        if wish.kind == "about_place" and not (wish.place and 1 <= wish.place <= len(listed)):
+        known = wish.place is not None and 1 <= wish.place <= len(listed)
+        if (wish.kind == "about_place" and not known) or (wish.kind == "read_texts" and wish.place is not None and not known):
             raise ValueError("Unknown place")
 
     wish = ai.generate(
@@ -293,10 +311,30 @@ def answer(
     chosen: list[Place] = []
     actions: list[dict[str, Any]] = []
     facts: list[Any] = []
+    sources: list[Text] = []
     situation = wish.kind
     if wish.kind == "about_place":
         situation, chosen = "about", [listed[wish.place - 1]]
         actions = [{"type": "focus_place", "establishment_id": chosen[0].id}]
+    elif wish.kind == "read_texts":
+        named = listed[wish.place - 1] if wish.place else None
+        sources = find_texts(text, named.id if named else None)
+        if named:
+            chosen = [named]
+            actions = [{"type": "focus_place", "establishment_id": named.id}]
+        else:
+            # A nice comment does not make a place suitable: the scores decide, as for a recommendation.
+            by_id = {place.id: place for place in places if _suits(place, wish)}
+            found = list(dict.fromkeys(str(item.place_id) for item in sources if str(item.place_id) in by_id))
+            chosen = [by_id[identifier] for identifier in found[:MAX_RECOMMENDED]]
+            if chosen:
+                actions = [{"type": "show_places", "establishment_ids": [place.id for place in chosen]}]
+        shown = {place.id for place in chosen}
+        sources = [item for item in sources if item.place_id is None or str(item.place_id) in shown]
+        situation = "texts" if sources else "about" if named else "no_texts"
+        facts = [
+            {"from": TEXT_ORIGINS[item.source], "place": item.place_name, "text": item.text[:MAX_TEXT]} for item in sources
+        ]
     elif wish.kind == "find_place":
         if wish.near_me and not has_position and not wish.city:
             situation = "where"
@@ -358,5 +396,6 @@ def answer(
     )
     asked = [str(code) for code in wish.criteria]
     return Answer(
-        Language(spoken), _without_promises(written.reply.strip()), actions, [_recommend(place, needs, asked, spoken) for place in chosen]
+        Language(spoken), _without_promises(written.reply.strip()), actions, [_recommend(place, needs, asked, spoken) for place in chosen],
+        sources,
     )

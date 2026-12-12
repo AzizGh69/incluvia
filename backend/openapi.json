@@ -1790,6 +1790,14 @@
                         "Bruyant à midi"
                       ]
                     }
+                  ],
+                  "sources": [
+                    {
+                      "type": "review",
+                      "title": "Café Exemple",
+                      "text": "Parfait le matin, mais très bruyant à midi.",
+                      "establishment_id": "20000000-0000-4000-8000-000000000001"
+                    }
                   ]
                 }
               }
@@ -7440,6 +7448,45 @@
         ],
         "title": "AdminReview"
       },
+      "AnswerSource": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ChunkSource",
+            "description": "`report`: our visit. `review`: one customer. `guidance`: how this map works."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Name of the place, or title of the explanation (in French)."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "establishment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establishment Id",
+            "description": "The place it is about. Empty for `guidance`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "text",
+          "establishment_id"
+        ],
+        "title": "AnswerSource",
+        "description": "A published text behind the answer, so that anyone can check it."
+      },
       "AssistantQuestion": {
         "properties": {
           "text": {
@@ -7543,13 +7590,22 @@
             },
             "type": "array",
             "title": "Places"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerSource"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Empty when the answer comes from the scores only."
           }
         },
         "type": "object",
         "required": [
           "message",
           "actions",
-          "places"
+          "places",
+          "sources"
         ],
         "title": "AssistantReply"
       },
@@ -8174,6 +8230,15 @@
         ],
         "title": "ChatMessage",
         "description": "The message format of the user assistant. The audit chatbot uses the same shape (AuditMessage)."
+      },
+      "ChunkSource": {
+        "type": "string",
+        "enum": [
+          "report",
+          "review",
+          "guidance"
+        ],
+        "title": "ChunkSource"
       },
       "Clear": {
         "properties": {

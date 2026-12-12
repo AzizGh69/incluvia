@@ -136,3 +136,27 @@ Sama7ni, ma l9it 7atta 9ahwa tsa3dek houni. T7eb nlawwejlek fi mdina okhra?
 Behi, hani warritek Soussa 3al kharita. Chnowa t7eb tal9a ghadi?
 """,
 }
+
+
+# What the assistant can say about the map itself (D-45), by title. Only facts decided in CONTEXT.md: no advice, no promise.
+ABOUT_THE_MAP = {
+    "Comment les scores sont donnés": (
+        "Chaque lieu a un score global et quatre scores par besoin : mobilité, autisme et sensoriel, vue, audition. Ils vont "
+        "de 0 à 10, et 10 est le meilleur. Une intelligence artificielle propose les scores à partir des observations "
+        "faites sur place, puis une personne les vérifie et les confirme. Sans cette confirmation, rien n'est publié."
+    ),
+    "Comment les lieux sont évalués": (
+        "Une personne visite le lieu sans prévenir et sans se présenter, pour voir l'accueil réel. Elle vérifie dix points : "
+        "rampes, hauteur des tables, espace de passage, toilettes, langue des signes, communication écrite, alertes "
+        "visuelles, menu en braille, ambiance et animaux d'assistance. L'établissement n'est pas prévenu."
+    ),
+    "La différence entre les scores et les avis": (
+        "Les scores viennent de nos visites. Les avis et les étoiles viennent des utilisateurs et ne changent jamais les "
+        "scores. Pour écrire un avis, il faut un compte. Les insultes et les images déplacées sont refusées, et chacun peut "
+        "signaler un avis."
+    ),
+    "Comment ajouter un lieu sur la carte": (
+        "Le propriétaire crée un compte dans l'espace entreprise et envoie une demande d'ouverture. Le lieu apparaît sur la "
+        "carte après une visite et la confirmation des scores. Après des travaux, il peut demander une nouvelle visite."
+    ),
+}

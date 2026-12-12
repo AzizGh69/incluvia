@@ -41,6 +41,8 @@ export interface Paging {
 }
 
 /** An error as the API sends it. Test its `code`, as the contract says (for example `not_found`). */
+export type AnswerSource = AssistantReply['sources'][number];
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;

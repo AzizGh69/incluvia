@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.enums import CriterionCode, Language, NeedCode
+from app.enums import ChunkSource, CriterionCode, Language, NeedCode
 from app.establishments.schemas import MapEstablishment
 from app.schemas import Position, ScoreValue
 
@@ -97,10 +97,20 @@ class RecommendedPlace(BaseModel):
     barriers: list[str] = Field(description="Serious barriers for the stated need. Always show them.")
 
 
+class AnswerSource(BaseModel):
+    """A published text behind the answer, so that anyone can check it."""
+
+    type: ChunkSource = Field(description="`report`: our visit. `review`: one customer. `guidance`: how this map works.")
+    title: str = Field(description="Name of the place, or title of the explanation (in French).")
+    text: str
+    establishment_id: uuid.UUID | None = Field(description="The place it is about. Empty for `guidance`.")
+
+
 class AssistantReply(BaseModel):
     message: ChatMessage
     actions: list[MapAction] = Field(description="Run in order. Empty when the map does not change.")
     places: list[RecommendedPlace]
+    sources: list[AnswerSource] = Field(description="Empty when the answer comes from the scores only.")
 
 
 class Transcription(BaseModel):

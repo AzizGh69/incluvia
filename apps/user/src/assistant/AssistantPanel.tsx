@@ -6,6 +6,7 @@ import { prepareVoice, QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from 
 import { FormAlert } from '../components/form/FormAlert';
 import { assistantErrorKey, microphoneErrorKey, voiceErrorKey } from './errorKey';
 import { MapChanges, ResetMapButton } from './MapChanges';
+import { AnswerSources } from './AnswerSources';
 import { RecommendedPlaces } from './RecommendedPlaces';
 import { useAssistantChat } from './useAssistantChat';
 import { usePosition } from './usePosition';
@@ -187,6 +188,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
                 <span lang={entry.language ?? undefined} dir={textDirection(entry.text)} className="block">{entry.text}</span>
                 <MapChanges done={entry.done} />
                 {entry.places.length > 0 && <RecommendedPlaces places={entry.places} headingId={`${entry.id}-places`} />}
+                {entry.sources.length > 0 && <AnswerSources sources={entry.sources} />}
                 {voice.supported && (
                   <span className="mt-2 flex flex-wrap gap-2 whitespace-normal">
                     <button

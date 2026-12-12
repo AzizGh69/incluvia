@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { askAssistant } from '../api';
-import type { Language, Position, RecommendedPlace } from '../api/types';
+import type { Language, Position, AnswerSource, RecommendedPlace } from '../api/types';
 import { usePlaces } from '../places/PlacesContext';
 import { historyToSend } from './history';
 import { runActions, type ActionTarget, type DoneAction } from './runActions';
@@ -14,6 +14,7 @@ export interface ChatEntry {
   /** The reply's language (D-35), for its `lang`. Null for the person's own messages. */
   language: Language | null;
   places: RecommendedPlace[];
+  sources: AnswerSource[];
   /** The map actions that ran, for the text that says how the map changed. */
   done: DoneAction[];
 }
@@ -37,7 +38,7 @@ export function useAssistantChat() {
   const send = useCallback(async (text: string, findPosition: () => Promise<Position | null>) => {
     const question = text.trim();
     if (!question) return false;
-    const mine: ChatEntry = { id: crypto.randomUUID(), author: 'user', text: question, language: null, places: [], done: [] };
+    const mine: ChatEntry = { id: crypto.randomUUID(), author: 'user', text: question, language: null, places: [], sources: [], done: [] };
     const history = historyToSend(latest.current.entries);
     setEntries((all) => [...all, mine]);
     setPending(true);
@@ -61,7 +62,7 @@ export function useAssistantChat() {
       if (done.length > 0 && !done.some((d) => d.type === 'focus_place') && latest.current.pathname !== '/') void go('/');
       setEntries((all) => [...all, {
         id: reply.message.id, author: 'assistant', text: reply.message.text, language: reply.message.language,
-        places: Array.isArray(reply.places) ? reply.places : [], done,
+        places: Array.isArray(reply.places) ? reply.places : [], sources: reply.sources ?? [], done,
       }]);
       return true;
     } catch (failure) {

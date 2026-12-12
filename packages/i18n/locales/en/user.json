@@ -274,6 +274,12 @@
       "preparing": "Preparing the voice…",
       "unavailable": "The voice is not available right now. The text stays on screen."
     },
+    "sources": {
+      "title": "Texts used for this answer",
+      "report": "Our assessment",
+      "review": "A customer’s review",
+      "guidance": "About this map"
+    },
     "places": {
       "title": "Suggested places",
       "reasons": "What was found",

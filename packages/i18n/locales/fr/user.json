@@ -281,6 +281,12 @@
       "preparing": "Préparation de la voix…",
       "unavailable": "La voix n’est pas disponible pour le moment. Le texte reste affiché."
     },
+    "sources": {
+      "title": "Textes utilisés pour cette réponse",
+      "report": "Notre évaluation",
+      "review": "Avis d’un client",
+      "guidance": "À propos de la carte"
+    },
     "places": {
       "title": "Lieux proposés",
       "reasons": "Points relevés",

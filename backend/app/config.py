@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     gemini_speaking_model: str = "gemini-3.8-flash-tts"
     gemini_second_speaking_model: str = "gemini-3.8-flash-lite-tts"
     gemini_voice: str = "Kore"
+    # Search in the published texts (D-45). Changing it makes the index again.
+    gemini_embedding_model: str = "gemini-embedding-2"
     # Pictures of reviews (D-44). The second model is asked when the first one cannot answer.
     gemini_scanning_model: str = "gemini-3.5-flash-lite"
     gemini_second_scanning_model: str = "gemini-3.1-flash-lite"

@@ -319,6 +319,14 @@ ASSISTANT_REPLY = {
             "barriers": ["Bruyant à midi"],
         }
     ],
+    "sources": [
+        {
+            "type": "review",
+            "title": "Café Exemple",
+            "text": "Parfait le matin, mais très bruyant à midi.",
+            "establishment_id": CAFE_ID,
+        }
+    ],
 }
 TRANSCRIPTION = {"text": "Je cherche un café calme à Tunis", "language": "fr"}
 
