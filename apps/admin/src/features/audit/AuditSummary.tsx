@@ -105,6 +105,12 @@ function FinishSteps({ state }: { state: AuditState }) {
         </Button>
       </Card>
       {ended && scope === 'admin' && <Link to={`/admin/reports/${audit.id}`} className={linkButton}>Examiner et confirmer les scores</Link>}
+      {ended && !mission && scope === 'association' && (
+        <Notice tone="success" title="Visite terminée" live>
+          <p>L’administration a reçu vos observations. Elle les relit, puis publie le lieu. Vous pouvez encore corriger un critère.</p>
+          <Link to="/association" className={linkButton}>Revenir à mes visites</Link>
+        </Notice>
+      )}
       {ended && mission && canDo('submit', mission.status, 'association') && scope === 'association' && (
         <Card as="section" headingLevel={2} title="Envoyer le rapport">
           <label className="flex cursor-pointer items-start gap-3">

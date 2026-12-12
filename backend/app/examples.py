@@ -28,6 +28,16 @@ ACCOUNT = {
     "role": "business",
     "language": "fr",
 }
+ACCOUNT_WITH_PASSWORD = {
+    "account": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "email": "membre@example.com",
+        "display_name": "Membre Exemple",
+        "role": "association",
+        "language": "fr",
+    },
+    "password": "only-an-exam-ple2",
+}
 SESSION = {"access_token": "example-token", "token_type": "bearer", "account": ACCOUNT}
 
 
@@ -260,6 +270,16 @@ AUDIT_DETAILS = AUDIT | {
     "evidence": [RAMP_EVIDENCE],
     "missing_criteria": MISSING_CRITERIA,
     "scores": [],
+}
+OWN_VISIT = {
+    "id": AUDIT_ID,
+    "status": "planned",
+    "planned_for": "2026-12-10T10:00:00Z",
+    "finished_at": None,
+    "request_type": "opening",
+    "business_message": "Nous avons installé une rampe cette année.",
+    "address": "1 rue de l'Exemple",
+    "establishment": CAFE_NAME,
 }
 CONFIRMED_AUDIT = AUDIT_DETAILS | {
     "status": "confirmed",

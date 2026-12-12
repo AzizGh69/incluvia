@@ -19,7 +19,8 @@ from app.reviews import routes as reviews
 DESCRIPTION = """
 The contract between the backend and the three interfaces.
 
-- Routes under `/api/admin` are for admins, `/api/business` for businesses. The others are public,
+- Routes under `/api/admin` are for admins, `/api/business` for businesses, `/api/association` for association
+  members, who carry out the visits given to them. The others are public,
   except the ones marked with a lock.
 - A route that is not built yet answers **501**. Use its example response as fake data.
 - Every error has the same format: test its `code`.
@@ -59,6 +60,8 @@ for router in (
     audits.business_router,
     reviews.business_router,
     promo_codes.business_router,
+    audits.association_router,
+    audits.own_visit_router,
     accounts.admin_router,
     requests.admin_router,
     audits.admin_router,

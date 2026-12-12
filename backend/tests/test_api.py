@@ -128,12 +128,17 @@ BUILT = {
     "send_audit_message", "save_evidence", "suggest_scores", "confirm_scores", "get_report",
     "list_reviews", "post_review", "report_review", "get_review_image", "list_own_reviews", "list_admin_reviews",
     "moderate_review", "get_admin_review_image", "ask_assistant", "transcribe", "speak", "list_promo_codes", "create_promo_code",
+    "create_association_account", "renew_association_password", "list_own_visits", "start_own_visit",
+    "get_audit_as_association", "list_audit_messages_as_association", "send_audit_message_as_association",
+    "save_evidence_as_association", "suggest_scores_as_association",
 }
 
 
 def required_role(path: str, method: str) -> str | None:
     if path.startswith("/api/admin"):
         return "admin"
+    if path.startswith("/api/association"):
+        return "association"
     if path.startswith("/api/business"):
         return "business"
     if path.endswith(("/reviews", "/reports")) and method == "post":
@@ -169,7 +174,7 @@ def test_every_protected_route_checks_the_role(client, people, path, method, ope
     assert request_to(client, path, method, operation, forged).status_code == 401
     if role == "any":
         return
-    for other in ("user", "business", "admin"):
+    for other in ("user", "business", "association", "admin"):
         if other != role:
             answer = request_to(client, path, method, operation, people[other][0])
             assert answer.status_code == 403, (other, answer.text)
@@ -220,7 +225,7 @@ SECRET_NAME = re.compile(
 
 
 @pytest.mark.parametrize(
-    "path, method, operation", [p for p in OPERATIONS if not p.values[0].startswith("/api/admin")]
+    "path, method, operation", [p for p in OPERATIONS if not p.values[0].startswith(("/api/admin", "/api/association"))]
 )
 def test_business_and_public_answers_reveal_nothing_about_the_audit(path, method, operation):
     for response in operation["responses"].values():

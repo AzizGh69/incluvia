@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, type RouteObject } from 'react-router';
 import type { SessionRole } from '../api/schemas';
+import { config } from '../config';
 import { linkButton, Loading, Notice, PageTitle } from '../components/common';
 import { homeOf, canUseApp, useSession } from '../session/session';
 import { LogIn } from '../session/LogIn';
@@ -16,11 +17,15 @@ const Businesses = lazy(() => admin().then((m) => ({ default: m.Businesses })));
 const BusinessDetails = lazy(() => admin().then((m) => ({ default: m.BusinessDetails })));
 const Requests = lazy(() => admin().then((m) => ({ default: m.Requests })));
 const RequestDetails = lazy(() => admin().then((m) => ({ default: m.RequestDetails })));
-const Associations = lazy(() => admin().then((m) => ({ default: m.Associations })));
+// The real backend has member accounts, the demo server has the proposed missions.
+const Associations = lazy(() => admin().then((m) => ({ default: config.associationApi ? m.Associations : m.Members })));
 const Reports = lazy(() => admin().then((m) => ({ default: m.Reports })));
 const ReportReview = lazy(() => admin().then((m) => ({ default: m.ReportReview })));
 const Reviews = lazy(() => admin().then((m) => ({ default: m.Reviews })));
-const AssociationDashboard = lazy(() => association().then((m) => ({ default: m.AssociationDashboard })));
+const AssociationDashboard = lazy(() =>
+  config.associationApi
+    ? association().then((m) => ({ default: m.AssociationDashboard }))
+    : import('../features/association/Visits').then((m) => ({ default: m.Visits })));
 const MissionDetails = lazy(() => association().then((m) => ({ default: m.MissionDetails })));
 const AuditWorkspace = lazy(() => audit().then((m) => ({ default: m.AuditWorkspace })));
 const AuditSummary = lazy(() => audit().then((m) => ({ default: m.AuditSummary })));

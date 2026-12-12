@@ -5,3 +5,4 @@ export { ReportReview } from './ReportReview';
 export { Reports } from './Reports';
 export { RequestDetails, Requests } from './Requests';
 export { Reviews } from './Reviews';
+export { Members } from './Members';

@@ -16,7 +16,7 @@ const menus: Record<SessionRole, { to: string; label: string; Icon: LucideIcon }
     { to: '/admin/businesses', label: 'Entreprises', Icon: Building2 },
     { to: '/admin/associations', label: 'Associations', Icon: Handshake },
   ],
-  association: [{ to: '/association', label: 'Mes missions', Icon: ClipboardList }],
+  association: [{ to: '/association', label: config.associationApi ? 'Mes missions' : 'Mes visites', Icon: ClipboardList }],
 };
 
 export function AppShell({ role }: { role: SessionRole }) {

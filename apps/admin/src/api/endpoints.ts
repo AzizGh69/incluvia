@@ -3,8 +3,8 @@ import type { Area, CriterionCode } from '../domain/ontology';
 import type { MissionAction } from '../domain/workflow';
 import { request, requestImage, type RequestOptions } from './client';
 import {
-  adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, adminReviewSchema,
-  associationSchema, auditDetailsSchema, auditReplySchema, evidenceSchema, messageSchema, missionSchema, pageOf,
+  accountWithPasswordSchema, adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, adminReviewSchema,
+  associationSchema, auditDetailsSchema, auditReplySchema, evidenceSchema, messageSchema, missionSchema, ownVisitSchema, pageOf,
   publicEstablishmentSchema, scoreSchema, sessionSchema,
   type AccountStatus, type EvidenceChange, type ReviewFilter, type ReviewStatus, type ScoreSet, type SessionRole,
 } from './schemas';
@@ -22,9 +22,8 @@ async function all<T extends z.ZodType>(path: string, item: T, query: RequestOpt
   }
 }
 
-/** Both roles use the same audit routes, under their own prefix. Those of associations are proposed. */
+/** Both roles use the same audit routes, under their own prefix. */
 const audit = (scope: SessionRole, id: string, rest = '') => `/${scope}/audits/${id}${rest}`;
-const scoped = (scope: SessionRole, options: RequestOptions = {}) => (scope === 'association' ? proposed(options) : options);
 
 export interface Confirmation {
   scores: ScoreSet;
@@ -41,9 +40,14 @@ export const api = {
   account: (id: string) => request(`/admin/accounts/${id}`, adminAccountDetailsSchema),
   requests: () => all('/admin/requests', adminRequestSchema),
   request: (id: string) => request(`/admin/requests/${id}`, adminRequestDetailsSchema),
-  /** `plannedFor` is an ISO date with its time zone. */
-  planVisit: (id: string, plannedFor?: string) =>
-    request(`/admin/requests/${id}/status`, adminRequestDetailsSchema, post({ status: 'visit_planned', planned_for: plannedFor })),
+  /** `plannedFor` is an ISO date with its time zone. Without `auditorId`, the visit is for the admin who plans it. */
+  planVisit: (id: string, plannedFor?: string, auditorId?: string) =>
+    request(`/admin/requests/${id}/status`, adminRequestDetailsSchema, post({ status: 'visit_planned', planned_for: plannedFor, auditor_id: auditorId })),
+  members: () => all('/admin/accounts', adminAccountSchema, { role: 'association' }),
+  createMember: (body: { email: string; display_name: string }) => request('/admin/accounts', accountWithPasswordSchema, post(body)),
+  renewPassword: (id: string) => request(`/admin/accounts/${id}/password`, accountWithPasswordSchema, post()),
+  ownVisits: () => request('/association/audits', z.array(ownVisitSchema)),
+  startOwnVisit: (id: string) => request(`/association/audits/${id}/start`, auditDetailsSchema, post()),
   rejectRequest: (id: string, reason: string) =>
     request(`/admin/requests/${id}/status`, adminRequestDetailsSchema, post({ status: 'rejected', rejection_reason: reason })),
   startAdminAudit: (requestId: string) => request('/admin/audits', auditDetailsSchema, post({ request_id: requestId })),
@@ -54,16 +58,16 @@ export const api = {
   reviewImage: (id: string) => requestImage(`/admin/reviews/${id}/image`),
   publicEstablishment: (id: string) => request(`/establishments/${id}`, publicEstablishmentSchema),
 
-  // In the contract for admins, proposed for associations
-  audit: (scope: SessionRole, id: string) => request(audit(scope, id), auditDetailsSchema, scoped(scope)),
+  // For both roles
+  audit: (scope: SessionRole, id: string) => request(audit(scope, id), auditDetailsSchema),
   messages: (scope: SessionRole, id: string) =>
-    request(audit(scope, id, '/messages'), z.array(messageSchema), scoped(scope)),
+    request(audit(scope, id, '/messages'), z.array(messageSchema)),
   sendMessage: (scope: SessionRole, id: string, text: string, clientId: string) =>
-    request(audit(scope, id, '/messages'), auditReplySchema, scoped(scope, post({ text, client_id: clientId }))),
+    request(audit(scope, id, '/messages'), auditReplySchema, post({ text, client_id: clientId })),
   saveEvidence: (scope: SessionRole, id: string, criterion: CriterionCode, body: EvidenceChange) =>
-    request(audit(scope, id, `/evidence/${criterion}`), evidenceSchema, scoped(scope, { method: 'PUT', body })),
+    request(audit(scope, id, `/evidence/${criterion}`), evidenceSchema, { method: 'PUT', body }),
   suggestScores: (scope: SessionRole, id: string) =>
-    request(audit(scope, id, '/suggested-scores'), z.array(scoreSchema), scoped(scope, post())),
+    request(audit(scope, id, '/suggested-scores'), z.array(scoreSchema), post()),
 
   // Proposed
   associations: () => request('/admin/associations', z.array(associationSchema), proposed()),

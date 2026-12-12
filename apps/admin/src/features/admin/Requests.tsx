@@ -12,6 +12,7 @@ import { History } from '../../components/History';
 import { MissionLabel, REQUEST_STATUS_LABELS, REQUEST_TYPE_LABELS, RequestStatusLabel } from '../../components/labels';
 import { Table } from '../../components/Table';
 import { config } from '../../config';
+import { useAccount } from '../../session/session';
 import { missionByRequest } from '../../domain/dashboard';
 import { AREA_LABELS, categoryLabel } from '../../domain/ontology';
 
@@ -152,6 +153,7 @@ function PreviousEvaluation({ request }: { request: AdminRequestDetails }) {
 function Decision({ request, mission }: { request: AdminRequestDetails; mission: Mission | undefined }) {
   const client = useQueryClient();
   const navigate = useNavigate();
+  const account = useAccount();
   const [rejecting, setRejecting] = useState(false);
   const refresh = () =>
     Promise.all(['requests', 'missions', 'associations', 'accounts'].map((key) => client.invalidateQueries({ queryKey: [key] })));
@@ -189,7 +191,6 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
         {request.status === 'pending' && config.associationApi && <Assignment request={request} onAssigned={refresh} />}
         {!config.associationApi && request.status === 'pending' && !rejecting && (
           <>
-            <Notice>Ce serveur ne gère pas encore les associations. Un administrateur peut réaliser l’audit.</Notice>
             <PlanVisit requestId={request.id} onPlanned={refresh} />
           </>
         )}
@@ -201,9 +202,15 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
                 : 'Visite prévue, sans date.'}
               {request.audit && `, par ${request.audit.auditor.display_name}`}
             </p>
-            <Button className="self-start" isDisabled={visit.isPending} onPress={() => visit.mutate()}>
-              {visit.isPending ? 'Ouverture…' : 'Ouvrir l’audit'}
-            </Button>
+            {request.audit?.auditor.id === account.id ? (
+              <Button className="self-start" isDisabled={visit.isPending} onPress={() => visit.mutate()}>
+                {visit.isPending ? 'Ouverture…' : 'Ouvrir l’audit'}
+              </Button>
+            ) : request.audit && request.audit.status !== 'planned' ? (
+              <Link to={`/admin/audits/${request.audit.id}`} className={linkButton}>Suivre la visite en cours</Link>
+            ) : (
+              <p className="text-ink-muted">Cette personne voit la visite dans son espace et la commence sur place.</p>
+            )}
             <ErrorNotice error={visit.error} />
           </>
         )}
@@ -229,9 +236,11 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
 /** Planning starts nothing: the visit is opened later, on site. */
 function PlanVisit({ requestId, onPlanned }: { requestId: string; onPlanned: () => unknown }) {
   const [when, setWhen] = useState('');
+  const [auditor, setAuditor] = useState('');
+  const members = useQuery(queries.members());
   const plan = useMutation({
     // The field gives the local time of the device.
-    mutationFn: () => api.planVisit(requestId, when ? new Date(when).toISOString() : undefined),
+    mutationFn: () => api.planVisit(requestId, when ? new Date(when).toISOString() : undefined, auditor || undefined),
     onSuccess: onPlanned,
   });
   return (
@@ -242,6 +251,15 @@ function PlanVisit({ requestId, onPlanned }: { requestId: string; onPlanned: () 
         if (!plan.isPending) plan.mutate();
       }}
     >
+      <Select
+        label="Qui fait la visite ?" value={auditor} onChange={setAuditor} empty="Moi"
+        options={(members.data ?? []).map((item) => ({ value: item.id, label: item.display_name }))}
+      />
+      {members.data?.length === 0 && (
+        <p className="text-sm text-ink-muted">
+          Pour confier la visite à une association, <Link to="/admin/associations" className={textLink}>créez d’abord un compte</Link>.
+        </p>
+      )}
       <TextField
         label="Date et heure de la visite (facultatif)" type="datetime-local" value={when} onChange={setWhen} className="max-w-72"
         description="L’entreprise ne voit ni cette date, ni qu’une visite est prévue."

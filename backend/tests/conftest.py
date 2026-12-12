@@ -28,7 +28,7 @@ settings.speech_folder = Path(_speech.name)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from tests.helpers import make_admin, sign_up  # noqa: E402
+from tests.helpers import make_admin, make_association, sign_up  # noqa: E402
 
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
@@ -97,9 +97,11 @@ def client(database):
 @pytest.fixture
 def people(client):
     """A token and an account for each role, plus a second business."""
+    admin = make_admin(client)
     return {
         "user": sign_up(client, "user"),
         "business": sign_up(client, "business"),
         "other": sign_up(client, "business"),
-        "admin": make_admin(client),
+        "admin": admin,
+        "association": make_association(client, admin[0]),
     }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Dauphine-Ey API",
-    "description": "\nThe contract between the backend and the three interfaces.\n\n- Routes under `/api/admin` are for admins, `/api/business` for businesses. The others are public,\n  except the ones marked with a lock.\n- A route that is not built yet answers **501**. Use its example response as fake data.\n- Every error has the same format: test its `code`.\n- Languages are `fr`, `ar`, `en`, and Tunisian Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script).\n",
+    "description": "\nThe contract between the backend and the three interfaces.\n\n- Routes under `/api/admin` are for admins, `/api/business` for businesses, `/api/association` for association\n  members, who carry out the visits given to them. The others are public,\n  except the ones marked with a lock.\n- A route that is not built yet answers **501**. Use its example response as fake data.\n- Every error has the same format: test its `code`.\n- Languages are `fr`, `ar`, `en`, and Tunisian Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script).\n",
     "version": "0.1.0"
   },
   "paths": {
@@ -3342,6 +3342,1046 @@
         }
       }
     },
+    "/api/association/audits": {
+      "get": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "List Own Visits",
+        "description": "The visits given to this member, latest first. Nothing about the owner of the place.",
+        "operationId": "list_own_visits",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnVisit"
+                  },
+                  "type": "array",
+                  "title": "Response List Own Visits"
+                },
+                "example": [
+                  {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "status": "planned",
+                    "planned_for": "2026-12-10T10:00:00Z",
+                    "finished_at": null,
+                    "request_type": "opening",
+                    "business_message": "Nous avons installé une rampe cette année.",
+                    "address": "1 rue de l'Exemple",
+                    "establishment": {
+                      "id": "20000000-0000-4000-8000-000000000001",
+                      "name": "Café Exemple",
+                      "category": "cafe",
+                      "city": "Tunis"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Login token": []
+          }
+        ]
+      }
+    },
+    "/api/association/audits/{audit_id}/start": {
+      "post": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "Start Own Visit",
+        "description": "Starts the visit, on site. Calling it again returns the same audit.",
+        "operationId": "start_own_visit",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Audit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditDetails"
+                },
+                "example": {
+                  "id": "40000000-0000-4000-8000-000000000001",
+                  "request_id": "30000000-0000-4000-8000-000000000001",
+                  "status": "in_progress",
+                  "auditor": {
+                    "id": "10000000-0000-4000-8000-000000000002",
+                    "display_name": "Auditeur Exemple"
+                  },
+                  "planned_for": "2026-12-10T10:00:00Z",
+                  "started_at": "2026-12-10T10:05:00Z",
+                  "finished_at": null,
+                  "confirmed_at": null,
+                  "establishment": {
+                    "id": "20000000-0000-4000-8000-000000000001",
+                    "name": "Café Exemple",
+                    "category": "cafe",
+                    "city": "Tunis"
+                  },
+                  "evidence": [
+                    {
+                      "criterion": "wheelchair_ramps",
+                      "needs": [
+                        "mobility"
+                      ],
+                      "result": "met",
+                      "note": "Rampe large à l'entrée principale.",
+                      "details": {},
+                      "id": "80000000-0000-4000-8000-000000000001",
+                      "source_message_id": "50000000-0000-4000-8000-000000000001",
+                      "updated_at": "2026-12-10T10:30:00Z"
+                    }
+                  ],
+                  "missing_criteria": [
+                    "table_height",
+                    "spacing",
+                    "toilet_passage",
+                    "sign_language",
+                    "written_communication",
+                    "visual_alerts",
+                    "braille_menu",
+                    "ambiance",
+                    "animal_friendly"
+                  ],
+                  "scores": []
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/association/audits/{audit_id}": {
+      "get": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "Get Audit As Association",
+        "description": "The audit with its recorded evidence, what is missing, and its scores.",
+        "operationId": "get_audit_as_association",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Audit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditDetails"
+                },
+                "example": {
+                  "id": "40000000-0000-4000-8000-000000000001",
+                  "request_id": "30000000-0000-4000-8000-000000000001",
+                  "status": "in_progress",
+                  "auditor": {
+                    "id": "10000000-0000-4000-8000-000000000002",
+                    "display_name": "Auditeur Exemple"
+                  },
+                  "planned_for": "2026-12-10T10:00:00Z",
+                  "started_at": "2026-12-10T10:05:00Z",
+                  "finished_at": null,
+                  "confirmed_at": null,
+                  "establishment": {
+                    "id": "20000000-0000-4000-8000-000000000001",
+                    "name": "Café Exemple",
+                    "category": "cafe",
+                    "city": "Tunis"
+                  },
+                  "evidence": [
+                    {
+                      "criterion": "wheelchair_ramps",
+                      "needs": [
+                        "mobility"
+                      ],
+                      "result": "met",
+                      "note": "Rampe large à l'entrée principale.",
+                      "details": {},
+                      "id": "80000000-0000-4000-8000-000000000001",
+                      "source_message_id": "50000000-0000-4000-8000-000000000001",
+                      "updated_at": "2026-12-10T10:30:00Z"
+                    }
+                  ],
+                  "missing_criteria": [
+                    "table_height",
+                    "spacing",
+                    "toilet_passage",
+                    "sign_language",
+                    "written_communication",
+                    "visual_alerts",
+                    "braille_menu",
+                    "ambiance",
+                    "animal_friendly"
+                  ],
+                  "scores": []
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/association/audits/{audit_id}/messages": {
+      "get": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "List Audit Messages As Association",
+        "description": "The whole conversation, oldest first.",
+        "operationId": "list_audit_messages_as_association",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Audit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditMessage"
+                  },
+                  "title": "Response List Audit Messages As Association"
+                },
+                "example": [
+                  {
+                    "id": "50000000-0000-4000-8000-000000000001",
+                    "author": "auditor",
+                    "text": "Il y a une rampe à l'entrée, elle est large.",
+                    "language": "fr",
+                    "created_at": "2026-12-10T10:07:00Z"
+                  },
+                  {
+                    "id": "50000000-0000-4000-8000-000000000002",
+                    "author": "chatbot",
+                    "text": "C'est noté pour la rampe. Les tables sont-elles accessibles en fauteuil ?",
+                    "language": "fr",
+                    "created_at": "2026-12-10T10:07:03Z"
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "Send Audit Message As Association",
+        "description": "Sends a message to the audit chatbot, and returns its answer with what it recorded.\n\nOnly while the visit is in progress. If the AI is unavailable (503), the message is kept and is read again\nwith the next one. Send the same text again to get its answer, or record the criteria by hand.",
+        "operationId": "send_audit_message_as_association",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Audit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAuditMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditReply"
+                },
+                "example": {
+                  "auditor_message": {
+                    "id": "50000000-0000-4000-8000-000000000001",
+                    "author": "auditor",
+                    "text": "Il y a une rampe à l'entrée, elle est large.",
+                    "language": "fr",
+                    "created_at": "2026-12-10T10:07:00Z"
+                  },
+                  "chatbot_message": {
+                    "id": "50000000-0000-4000-8000-000000000002",
+                    "author": "chatbot",
+                    "text": "C'est noté pour la rampe. Les tables sont-elles accessibles en fauteuil ?",
+                    "language": "fr",
+                    "created_at": "2026-12-10T10:07:03Z"
+                  },
+                  "recorded_evidence": [
+                    {
+                      "criterion": "wheelchair_ramps",
+                      "needs": [
+                        "mobility"
+                      ],
+                      "result": "met",
+                      "note": "Rampe large à l'entrée principale.",
+                      "details": {},
+                      "id": "80000000-0000-4000-8000-000000000001",
+                      "source_message_id": "50000000-0000-4000-8000-000000000001",
+                      "updated_at": "2026-12-10T10:30:00Z"
+                    }
+                  ],
+                  "missing_criteria": [
+                    "table_height",
+                    "spacing",
+                    "toilet_passage",
+                    "sign_language",
+                    "written_communication",
+                    "visual_alerts",
+                    "braille_menu",
+                    "ambiance",
+                    "animal_friendly"
+                  ],
+                  "suggested_questions": [
+                    "Est-ce que je peux venir avec mon chien d'assistance ?"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "ai_unavailable",
+                  "message": "The AI is not available. The rest of the app still works.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/association/audits/{audit_id}/evidence/{criterion}": {
+      "put": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "Save Evidence As Association",
+        "description": "Records or corrects a criterion by hand, without the AI.\n\nPossible from the start of the visit until the scores are confirmed. Changing a criterion after\nscores were suggested removes the reasons it makes wrong: ask for suggestions again, or write the reasons\nwhen confirming.",
+        "operationId": "save_evidence_as_association",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Audit Id"
+            }
+          },
+          {
+            "name": "criterion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CriterionCode"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evidence"
+                },
+                "example": {
+                  "criterion": "animal_friendly",
+                  "needs": [
+                    "sensory",
+                    "vision"
+                  ],
+                  "result": "met",
+                  "note": "Chiens d'assistance acceptés.",
+                  "details": {
+                    "service_dogs_accepted": true
+                  },
+                  "id": "80000000-0000-4000-8000-000000000010",
+                  "source_message_id": null,
+                  "updated_at": "2026-12-10T10:30:00Z"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/association/audits/{audit_id}/suggested-scores": {
+      "post": {
+        "tags": [
+          "Association: visits"
+        ],
+        "summary": "Suggest Scores As Association",
+        "description": "Ends the visit and asks the AI for scores with reasons, from the recorded evidence only (D-31).\n\nCriteria not recorded are named in the reasons. A need without any usable evidence gets no value. If the AI\nis unavailable (503), the visit still ends and the auditor can confirm scores chosen by hand. Can be called\nagain until the scores are confirmed.",
+        "operationId": "suggest_scores_as_association",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Audit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestedScore"
+                  },
+                  "title": "Response Suggest Scores As Association"
+                },
+                "example": [
+                  {
+                    "area": "overall",
+                    "suggested_value": 7,
+                    "confirmed_value": null,
+                    "reason": "Entrée facile, mais peu d'aide pour les personnes aveugles.",
+                    "criteria": [
+                      "wheelchair_ramps",
+                      "table_height",
+                      "spacing",
+                      "toilet_passage",
+                      "sign_language",
+                      "written_communication",
+                      "visual_alerts",
+                      "braille_menu",
+                      "ambiance",
+                      "animal_friendly"
+                    ]
+                  },
+                  {
+                    "area": "mobility",
+                    "suggested_value": 8,
+                    "confirmed_value": null,
+                    "reason": "Rampe et tables adaptées. Passage étroit au comptoir.",
+                    "criteria": [
+                      "wheelchair_ramps",
+                      "table_height",
+                      "spacing",
+                      "toilet_passage"
+                    ]
+                  },
+                  {
+                    "area": "sensory",
+                    "suggested_value": 6.5,
+                    "confirmed_value": null,
+                    "reason": "Calme le matin, bruyant à midi.",
+                    "criteria": [
+                      "ambiance",
+                      "animal_friendly"
+                    ]
+                  },
+                  {
+                    "area": "vision",
+                    "suggested_value": 5,
+                    "confirmed_value": null,
+                    "reason": "Pas de menu en braille.",
+                    "criteria": [
+                      "spacing",
+                      "braille_menu",
+                      "animal_friendly"
+                    ]
+                  },
+                  {
+                    "area": "hearing",
+                    "suggested_value": 7.5,
+                    "confirmed_value": null,
+                    "reason": "Communication écrite possible.",
+                    "criteria": [
+                      "sign_language",
+                      "written_communication",
+                      "visual_alerts"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "ai_unavailable",
+                  "message": "The AI is not available. The rest of the app still works.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/accounts": {
       "get": {
         "tags": [
@@ -3475,6 +4515,235 @@
                 "example": {
                   "code": "forbidden",
                   "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin: accounts"
+        ],
+        "summary": "Create Association Account",
+        "description": "Creates the account of one association member, who can then carry out the visits given to them.\n\nThe password is in this answer only. Give it to the person, and make a new one if it is lost.",
+        "operationId": "create_association_account",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAssociationAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountWithPassword"
+                },
+                "example": {
+                  "account": {
+                    "id": "10000000-0000-4000-8000-000000000003",
+                    "email": "membre@example.com",
+                    "display_name": "Membre Exemple",
+                    "role": "association",
+                    "language": "fr"
+                  },
+                  "password": "only-an-exam-ple2"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/accounts/{account_id}/password": {
+      "post": {
+        "tags": [
+          "Admin: accounts"
+        ],
+        "summary": "Renew Association Password",
+        "description": "Replaces a lost password. Only for association members: the others choose their own.",
+        "operationId": "renew_association_password",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Account Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountWithPassword"
+                },
+                "example": {
+                  "account": {
+                    "id": "10000000-0000-4000-8000-000000000003",
+                    "email": "membre@example.com",
+                    "display_name": "Membre Exemple",
+                    "role": "association",
+                    "language": "fr"
+                  },
+                  "password": "only-an-exam-ple2"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
                   "fields": []
                 },
                 "schema": {
@@ -5727,6 +6996,24 @@
   },
   "components": {
     "schemas": {
+      "AccountWithPassword": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/CurrentAccount"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Shown this one time. Only its hash is kept."
+          }
+        },
+        "type": "object",
+        "required": [
+          "account",
+          "password"
+        ],
+        "title": "AccountWithPassword"
+      },
       "AdminAccount": {
         "properties": {
           "id": {
@@ -7647,6 +8934,38 @@
         ],
         "title": "NeedCode"
       },
+      "NewAssociationAccount": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "fr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "display_name"
+        ],
+        "title": "NewAssociationAccount",
+        "description": "For one member of an association. The API chooses the password.",
+        "examples": [
+          {
+            "display_name": "Membre Exemple",
+            "email": "membre@example.com"
+          }
+        ]
+      },
       "NewAuditMessage": {
         "properties": {
           "text": {
@@ -7888,6 +9207,77 @@
             "message": "Nous avons installé une rampe cette année."
           }
         ]
+      },
+      "OwnVisit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AuditStatus"
+          },
+          "planned_for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned For"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "request_type": {
+            "$ref": "#/components/schemas/RequestType"
+          },
+          "business_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Message",
+            "description": "What the business declares. To check, never evidence."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "establishment": {
+            "$ref": "#/components/schemas/EstablishmentName"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "planned_for",
+          "finished_at",
+          "request_type",
+          "business_message",
+          "address",
+          "establishment"
+        ],
+        "title": "OwnVisit",
+        "description": "A visit as the association member who carries it out sees it, before opening it."
       },
       "Page_AdminAccount_": {
         "properties": {
@@ -8344,6 +9734,7 @@
         "enum": [
           "user",
           "business",
+          "association",
           "admin"
         ],
         "title": "Role"
@@ -8713,7 +10104,7 @@
               }
             ],
             "title": "Auditor Id",
-            "description": "The admin who visits. Default: yourself."
+            "description": "The admin or association member who visits. Default: yourself."
           },
           "planned_for": {
             "anyOf": [

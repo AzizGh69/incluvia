@@ -27,6 +27,16 @@ def make_admin(client):
     return {"Authorization": f"Bearer {answer.json()['access_token']}"}, {"id": str(account.id)}
 
 
+def make_association(client, admin):
+    """An account created by an admin, logged in with the password of the answer."""
+    body = {"email": f"member-{uuid.uuid4().hex[:8]}@example.com", "display_name": "Test member"}
+    created = client.post("/api/admin/accounts", json=body, headers=admin)
+    assert created.status_code == 201, created.text
+    answer = client.post("/api/auth/login", json={"email": body["email"], "password": created.json()["password"]})
+    assert answer.status_code == 200
+    return {"Authorization": f"Bearer {answer.json()['access_token']}"}, answer.json()["account"]
+
+
 OPENING = {
     "establishment": {
         "name": "Café Test",

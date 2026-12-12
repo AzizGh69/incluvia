@@ -59,6 +59,23 @@ class AdminAccount(CurrentAccount):
     pending_request_count: int
 
 
+class NewAssociationAccount(BaseModel):
+    """For one member of an association. The API chooses the password."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"email": "membre@example.com", "display_name": "Membre Exemple"}]}
+    )
+
+    email: EmailStr
+    display_name: str = Field(min_length=1, max_length=120)
+    language: Language = Language.FRENCH
+
+
+class AccountWithPassword(BaseModel):
+    account: CurrentAccount
+    password: str = Field(description="Shown this one time. Only its hash is kept.")
+
+
 class AdminAccountEstablishment(EstablishmentName):
     visible_on_map: bool
     latest_request_status: RequestStatus

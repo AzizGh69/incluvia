@@ -22,6 +22,8 @@ export const queries = {
   // Not under 'reviews': an image never changes, so a decision does not load it again.
   reviewImage: (id: string) =>
     queryOptions({ queryKey: ['review-image', id], queryFn: () => api.reviewImage(id), staleTime: Infinity }),
+  members: () => queryOptions({ queryKey: ['members'], queryFn: api.members }),
+  ownVisits: () => queryOptions({ queryKey: ['own-visits'], queryFn: api.ownVisits }),
   associations: () => queryOptions({ queryKey: ['associations'], queryFn: api.associations }),
   missions: (scope: SessionRole) => queryOptions({ queryKey: ['missions', scope], queryFn: () => api.missions(scope) }),
   mission: (id: string) => queryOptions({ queryKey: ['missions', 'association', id], queryFn: () => api.mission(id) }),

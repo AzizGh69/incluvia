@@ -1,5 +1,6 @@
 """Passwords, login tokens, and the checks of who is calling a route."""
 
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
@@ -34,6 +35,12 @@ def check_password(password: str, password_hash: str | None) -> bool:
         return _hasher.verify(password_hash or _DUMMY_HASH, password) and password_hash is not None
     except (VerificationError, InvalidHashError):
         return False
+
+
+def generate_password() -> str:
+    """Easy to read aloud or copy by hand: no letter or digit that looks like another one. About 79 bits."""
+    letters = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "-".join("".join(secrets.choice(letters) for _ in range(4)) for _ in range(4))
 
 
 def create_token(account: Account) -> str:
@@ -77,5 +84,6 @@ def require_role(*roles: Role):
 any_login = Depends(current_account)
 user_only = Depends(require_role(Role.USER))
 business_only = Depends(require_role(Role.BUSINESS))
+association_only = Depends(require_role(Role.ASSOCIATION))
 admin_only = Depends(require_role(Role.ADMIN))
 
