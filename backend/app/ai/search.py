@@ -20,12 +20,12 @@ from app.accounts.models import Account
 from app.ai.client import AiUnavailable, failure_reason, gemini_sdk
 from app.ai.guidance import ABOUT_THE_MAP
 from app.ai.models import DocumentChunk
-from app.audits.models import Evidence, Score
+from app.audits.models import Evidence
 from app.config import settings
 from app.enums import ChunkSource
 from app.establishments.models import Establishment
 from app.establishments.scores import last_confirmed_audits
-from app.ontology.content import CRITERIA, NEEDS, RESULTS
+from app.ontology.content import CRITERIA
 from app.reviews.models import Review
 
 log = logging.getLogger(__name__)
@@ -36,8 +36,15 @@ Embed = Callable[[list[str]], list[list[float]]]
 DIMENSIONS = 768
 MAX_FOUND = 4
 BATCH = 50
-# More would make a person wait, and use up the free limit. The rest follows with the next questions.
-MAX_NEW_TEXTS = 200
+# The free plan allows about 100 texts a minute. More would also make a person wait: the rest follows with the next
+# questions.
+MAX_NEW_TEXTS = 50
+# One text for each subject of a report: one for each criterion would use up the free limit.
+REPORT_PARTS = (
+    ("wheelchair_ramps", "table_height", "spacing", "toilet_passage"),
+    ("sign_language", "written_communication", "visual_alerts", "braille_menu"),
+    ("ambiance", "animal_friendly"),
+)
 
 
 @dataclass(frozen=True)
@@ -77,14 +84,15 @@ def published_texts(session: Session) -> list[Text]:
         place_id, name, language = places[audit_id]
         return Text(ChunkSource.REPORT, text, language, place_id, name, audit_id)
 
-    for row in session.scalars(select(Evidence).where(Evidence.audit_id.in_(places))):
-        if row.note:
-            subject = CRITERIA[row.criterion_code]["names"][0]
-            texts.append(report(row.audit_id, f"{subject} ({RESULTS[row.result_code][0].lower()}) : {row.note}"))
-    for row in session.scalars(select(Score).where(Score.audit_id.in_(places))):
-        if row.reason:
-            subject = NEEDS[row.need_code][0] if row.need_code else "Avis général"
-            texts.append(report(row.audit_id, f"{subject} : {row.reason}"))
+    notes = {
+        (row.audit_id, row.criterion_code): f"{CRITERIA[row.criterion_code]['names'][0]} : {row.note}"
+        for row in session.scalars(select(Evidence).where(Evidence.audit_id.in_(places)))
+        if row.note
+    }
+    for audit_id in places:
+        for subjects in REPORT_PARTS:
+            if found := [notes[audit_id, code] for code in subjects if (audit_id, code) in notes]:
+                texts.append(report(audit_id, "\n".join(found)))
     reviews = session.execute(
         select(Review, Establishment.name, Account.language)
         .join(Establishment, Establishment.id == Review.establishment_id)
@@ -100,26 +108,22 @@ def embed(texts: list[str]) -> list[list[float]]:
     """The meaning of each text, as numbers. Raises AiUnavailable."""
     from google.genai import types
 
-    vectors: list[list[float]] = []
-    for start in range(0, len(texts), BATCH):
-        part = texts[start : start + BATCH]
-        try:
-            answer = gemini_sdk().models.embed_content(
-                model=settings.gemini_embedding_model,
-                # One content for each text: a plain list would be read as a single text.
-                contents=[types.Content(parts=[types.Part(text=text)]) for text in part],
-                config=types.EmbedContentConfig(output_dimensionality=DIMENSIONS),
-            )
-        except AiUnavailable:
-            raise
-        except Exception as error:
-            reason = failure_reason(error)
-            log.warning("gemini (%s): %s (%s)", settings.gemini_embedding_model, reason, type(error).__name__)
-            raise AiUnavailable(reason) from None
-        found = [item.values for item in answer.embeddings or []]
-        if len(found) != len(part):
-            raise AiUnavailable("invalid_answer")
-        vectors += found
+    try:
+        answer = gemini_sdk().models.embed_content(
+            model=settings.gemini_embedding_model,
+            # One content for each text: a plain list would be read as a single text.
+            contents=[types.Content(parts=[types.Part(text=text)]) for text in texts],
+            config=types.EmbedContentConfig(output_dimensionality=DIMENSIONS),
+        )
+    except AiUnavailable:
+        raise
+    except Exception as error:
+        reason = failure_reason(error)
+        log.warning("gemini (%s): %s (%s)", settings.gemini_embedding_model, reason, type(error).__name__)
+        raise AiUnavailable(reason) from None
+    vectors = [item.values for item in answer.embeddings or []]
+    if len(vectors) != len(texts):
+        raise AiUnavailable("invalid_answer")
     return vectors
 
 
@@ -132,36 +136,38 @@ def update_index(session: Session, embed: Embed = embed, most: int = MAX_NEW_TEX
     # Saved now: a failure of the AI must not keep a hidden text in the index. Nothing stays locked while it answers.
     session.commit()
     new = [text for identifier, text in wanted.items() if identifier not in known][:most]
-    if not new:
-        return 0
-    rows = [
-        {
-            "id": text.id,
-            "source_type": text.source,
-            "source_id": text.source_id,
-            "source_reference": text.title,
-            "establishment_id": text.place_id,
-            "text": text.text,
-            "language": text.language,
-            "embedding": vector,
-            "embedding_model": settings.gemini_embedding_model,
-        }
-        for text, vector in zip(new, embed([text.searched for text in new]))
-    ]
-    # Two questions at the same moment may add the same text.
-    session.execute(insert(DocumentChunk).values(rows).on_conflict_do_nothing(index_elements=["id"]))
-    session.commit()
+    for start in range(0, len(new), BATCH):
+        part = new[start : start + BATCH]
+        rows = [
+            {
+                "id": text.id,
+                "source_type": text.source,
+                "source_id": text.source_id,
+                "source_reference": text.title,
+                "establishment_id": text.place_id,
+                "text": text.text,
+                "language": text.language,
+                "embedding": vector,
+                "embedding_model": settings.gemini_embedding_model,
+            }
+            for text, vector in zip(part, embed([text.searched for text in part]))
+        ]
+        # Two questions at the same moment may add the same text. Saved after each part, so a limit loses nothing.
+        session.execute(insert(DocumentChunk).values(rows).on_conflict_do_nothing(index_elements=["id"]))
+        session.commit()
     return len(new)
 
 
 def find(session: Session, question: str, place_id: str | None = None, embed: Embed = embed) -> list[Text]:
     """The texts closest to the question, best first. With a place, only its own texts. Empty when the AI is unavailable."""
     try:
-        update_index(session, embed)
         vector = embed([question])[0]
     except AiUnavailable:
-        session.rollback()
         return []
+    try:
+        update_index(session, embed)
+    except AiUnavailable:
+        session.rollback()  # The texts added before can still be searched.
     # Read again here, so that a text hidden while the AI was answering is not shown.
     wanted = {text.id: text for text in published_texts(session)}
     query = select(DocumentChunk.id).where(

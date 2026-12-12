@@ -47,7 +47,9 @@ class AiClient(Protocol):
 
 
 def failure_reason(error: Exception) -> Reason:
-    status = getattr(error, "status_code", None)
+    # The Google library calls it `code`.
+    status = getattr(error, "status_code", None) or getattr(error, "code", None)
+    status = status if isinstance(status, int) else None
     if status == 429:
         return "quota"
     if status in (408, 504) or (status is None and "timeout" in type(error).__name__.lower()):

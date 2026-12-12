@@ -29,6 +29,9 @@ from app.sample.load import (
 )
 
 PASSWORD = "a-test-password-1"
+PLACES, PUBLISHED, REVIEWS = 18, 14, 25
+# 16 businesses (one has three places), 2 association members, 4 users and 1 admin.
+ACCOUNTS = 23
 
 
 def count(session, model):
@@ -40,7 +43,7 @@ def snapshot(session):
     places = sorted(
         (str(e.id), e.name, e.visible_on_map, str(e.owner_id)) for e in session.scalars(select(Establishment))
     )
-    return accounts, places, count(session, Evidence), count(session, Score), count(session, Request)
+    return accounts, places, *(count(session, model) for model in (Evidence, Score, Request, Audit, Review))
 
 
 def published_names():
@@ -59,19 +62,21 @@ def write_data(tmp_path, change):
 def test_load_into_an_empty_database(client, session):
     counts = load_sample(session)
 
-    assert counts == {"places": 12, "published": 9, "accounts": 13}
+    assert counts == {"places": PLACES, "published": PUBLISHED, "accounts": ACCOUNTS}
     places = session.scalars(select(Establishment)).all()
-    assert len(places) == 12
+    assert len(places) == PLACES
     assert all(place.is_sample for place in places)
-    assert sum(place.visible_on_map for place in places) == 9
+    assert sum(place.visible_on_map for place in places) == PUBLISHED
     statuses = sorted(request.status for request in session.scalars(select(Request)))
-    assert statuses.count("published") == 9
+    assert statuses.count("published") == PUBLISHED
     assert statuses.count("visit_planned") == 1
-    assert statuses.count("pending") == 1
+    assert statuses.count("visited") == 1
+    assert statuses.count("pending") == 2  # a new place, and a published one that asks for a new visit
     assert statuses.count("rejected") == 1
-    assert count(session, Audit) == 10  # nine confirmed visits and one planned visit
-    assert count(session, Evidence) == 90
-    assert count(session, Score) == 45
+    assert count(session, Audit) == PUBLISHED + 2  # one planned, and one waiting for the admin
+    assert count(session, Evidence) == 10 * (PUBLISHED + 1)
+    assert count(session, Score) == 5 * (PUBLISHED + 1)
+    assert count(session, Review) == REVIEWS
 
 
 def test_loading_twice_changes_nothing(client, session):
@@ -91,9 +96,9 @@ def test_only_published_places_appear_on_the_map(client, session):
     assert answer.status_code == 200
     places = answer.json()
     assert {place["name"] for place in places} == published_names()
-    assert len(places) == 9
+    assert len(places) == PUBLISHED
     assert all(place["is_sample"] is True for place in places)
-    for hidden in ("Café Exemple Myrte", "Boutique Exemple Lilas", "Restaurant Exemple Grenade"):
+    for hidden in ("Café Exemple Myrte", "Boutique Exemple Lilas", "Restaurant Exemple Grenade", "Café Exemple Grenadine"):
         assert hidden not in answer.text
 
 
@@ -101,7 +106,7 @@ def test_published_places_have_ten_criteria_and_five_scores(client, session):
     load_sample(session)
 
     places = session.scalars(select(Establishment).where(Establishment.visible_on_map.is_(True))).all()
-    assert len(places) == 9
+    assert len(places) == PUBLISHED
     expected_criteria = {code.value for code in CriterionCode}
     for place in places:
         audit = session.scalar(
@@ -216,7 +221,7 @@ def test_removing_keeps_other_data(client, session, people):
 
     counts = remove_sample(session)
 
-    assert counts == {"places": 12, "accounts": 13}
+    assert counts == {"places": PLACES, "accounts": ACCOUNTS}
     remaining = session.scalars(select(Establishment)).all()
     assert [place.name for place in remaining] == ["Vrai café"]
     assert session.get(Account, real_owner) is not None
@@ -233,8 +238,8 @@ def test_removing_refuses_when_a_real_review_is_on_a_sample_place(client, sessio
     with pytest.raises(SampleDataError):
         remove_sample(session)
 
-    assert count(session, Establishment) == 12
-    assert count(session, Review) == 1
+    assert count(session, Establishment) == PLACES
+    assert count(session, Review) == REVIEWS + 1
 
 
 def test_refused_outside_local(client, session, monkeypatch):
@@ -247,7 +252,7 @@ def test_refused_outside_local(client, session, monkeypatch):
     assert count(session, Establishment) == 0
 
     load_sample(session, allow_non_local=True)
-    assert count(session, Establishment) == 12
+    assert count(session, Establishment) == PLACES
 
 
 def test_password_option_lets_a_developer_log_in(client, session):
@@ -269,3 +274,69 @@ def test_without_the_option_nobody_knows_the_password(client, session):
 
     assert answer.status_code == 401
 
+
+# The three stories of the demo: the assistant has a good answer, and a place that is popular but has a serious barrier.
+
+
+@pytest.mark.parametrize(
+    ("need", "good", "popular"),
+    [
+        ("mobility", "restaurant-basilic", "restaurant-olivier"),
+        ("sensory", "cafe-amande", "cafe-jasmin"),
+        ("hearing", "culture-mosaique", "museum-populaires"),
+    ],
+)
+def test_each_story_has_a_good_answer_and_a_popular_place_with_a_barrier(need, good, popular):
+    places = {place.key: place for place in read_sample_data().places}
+    good, popular = places[good], places[popular]
+    assert good.scores[need]["value"] >= 9 and popular.scores[need]["value"] <= 3
+    assert good.city == popular.city or need == "hearing"
+    assert max(review["stars"] for review in popular.reviews) == 5
+
+
+def test_no_visit_detail_is_written_in_a_note():
+    """The report must not say who visited, or when."""
+    for place in read_sample_data().places:
+        for item in (*place.criteria.values(), *place.scores.values()):
+            text = (item.get("note") or item["reason"]).lower()
+            assert not any(word in text for word in ("visite du", "auditeur", "association", "hier", "202")), text
+
+
+def test_dates_are_in_the_past_and_in_order(client, session):
+    load_sample(session)
+    for review, published in session.execute(
+        select(Review, Request.published_at)
+        .join(Request, Request.establishment_id == Review.establishment_id)
+        .where(Request.published_at.is_not(None))
+    ):
+        assert published < review.created_at
+    for created, published in session.execute(select(Request.created_at, Request.published_at)):
+        assert published is None or created < published
+
+
+@pytest.mark.parametrize(
+    ("email", "role"), [("association", "association"), ("karim", "user"), ("owner-cafe-jasmin", "business")]
+)
+def test_there_is_an_account_for_each_interface(client, session, email, role):
+    load_sample(session, password=PASSWORD)
+    answer = client.post("/api/auth/login", json={"email": f"{email}@sample.example", "password": PASSWORD})
+    assert answer.json()["account"]["role"] == role
+    headers = {"Authorization": f"Bearer {answer.json()['access_token']}"}
+    if role == "association":
+        visits = client.get("/api/association/audits", headers=headers).json()
+        assert {"planned", "awaiting_confirmation"} <= {visit["status"] for visit in visits}
+    if role == "business":
+        places = client.get("/api/business/establishments", headers=headers).json()
+        assert len(places) == 3
+
+
+def test_a_review_that_the_app_would_refuse_is_refused(tmp_path):
+    def insult(raw):
+        next(place for place in raw["places"] if place.get("reviews"))["reviews"][0]["comment"] = "Quel connard"
+
+    def unknown_author(raw):
+        next(place for place in raw["places"] if place.get("reviews"))["reviews"][0]["author"] = "nobody"
+
+    for change in (insult, unknown_author):
+        with pytest.raises(SampleDataError):
+            read_sample_data(write_data(tmp_path, change))

@@ -24,7 +24,7 @@ export function AnswerSources({ sources }: { sources: AnswerSource[] }) {
                 </Link>
               ) : <span dir="auto">{source.title}</span>}
             </p>
-            <p dir={textDirection(source.text)}>{source.text}</p>
+            <p dir={textDirection(source.text)} className="whitespace-pre-line">{source.text}</p>
           </li>
         ))}
       </ul>

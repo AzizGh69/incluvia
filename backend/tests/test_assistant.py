@@ -179,7 +179,7 @@ def test_the_route_recommends_published_places_only(sample):
     assert reply.status_code == 200, reply.text
     body = reply.json()
     assert body["places"][0]["establishment"]["id"] == body["actions"][1]["establishment_ids"][0]
-    assert "Café Exemple Myrte" not in ai.sent[0] and len(json.loads(ai.sent[0])["places"]) == 9
+    assert "Café Exemple Myrte" not in ai.sent[0] and len(json.loads(ai.sent[0])["places"]) == 14
 
 
 def test_the_position_is_not_sent_to_the_ai(sample):

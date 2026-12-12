@@ -57,6 +57,20 @@ def test_a_hidden_review_is_never_found_even_when_the_ai_is_down(client, people,
         assert search.find(session, "serveur", None, down) == []
 
 
+def test_the_texts_already_indexed_are_found_when_the_limit_is_reached(client, people, cafe):  # noqa: F811
+    find("score")
+    post(client, people, cafe, comment="Le serveur est patient.")
+
+    def only_the_question(texts):
+        if texts != ["score"]:
+            raise AiUnavailable("quota")
+        return fake_embed(texts)
+
+    with SessionLocal() as session:
+        found = search.find(session, "score", None, only_the_question)
+    assert found and all(item.source != ChunkSource.REVIEW for item in found)
+
+
 def test_private_texts_are_never_indexed(client, session):
     load_sample(session)
     secret = "Le patron Samir a une rampe cachée"
@@ -75,8 +89,8 @@ def test_private_texts_are_never_indexed(client, session):
 def test_a_text_is_indexed_once(client, session):
     load_sample(session)
     with SessionLocal() as opened:
-        assert search.update_index(opened, fake_embed) > 50
-        assert search.update_index(opened, fake_embed) == 0
+        assert search.update_index(opened, fake_embed, most=10_000) > 50
+        assert search.update_index(opened, fake_embed, most=10_000) == 0
 
 
 def text(number, words, source=ChunkSource.REVIEW):

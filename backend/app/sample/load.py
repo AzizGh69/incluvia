@@ -16,7 +16,7 @@ import secrets
 import sys
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -30,10 +30,12 @@ from app.config import settings
 from app.create_admin import MIN_PASSWORD_LENGTH
 from app.database import SessionLocal
 from app.enums import AuditStatus, CriterionCode, RequestStatus, RequestType, ResultCode, Role
+from app.errors import ApiError
 from app.establishments.models import Establishment
+from app.moderation import ensure_comment_allowed
 from app.ontology.models import CriterionResult
 from app.requests.models import Request
-from app.reviews.models import Review
+from app.reviews.models import Review, ReviewReport
 from app.promo_codes.models import PromoCode
 from app.security import hash_password
 
@@ -41,7 +43,9 @@ DATA_FILE = Path(__file__).with_name("places.json")
 
 # Sample accounts are the ones with this email domain. Nothing else is ever changed or removed.
 SAMPLE_DOMAIN = "@sample.example"
-CATEGORIES = ("cafe", "restaurant", "shop", "museum")
+CATEGORIES = (
+    "cafe", "restaurant", "hotel", "shop", "museum", "pharmacy", "health", "culture", "administration", "other",
+)
 # Centre of each city, and the largest distance allowed from it for a sample place.
 CITY_CENTRES = {"Tunis": (10.1815, 36.8065), "Ariana": (10.1647, 36.8625), "Ben Arous": (10.2189, 36.7533)}
 MAX_DISTANCE_KM = 6
@@ -49,8 +53,10 @@ MAX_DISTANCE_KM = 6
 TUNISIA_BOX = (7.5, 30.2, 11.6, 37.6)
 NEEDS = ("mobility", "sensory", "vision", "hearing")
 AREAS = ("overall", *NEEDS)
-STATUSES = ("published", "visit_planned", "pending", "rejected")
+STATUSES = ("published", "visited", "visit_planned", "pending", "rejected")
 PUBLISHED_STATUS = "published"
+# The visit is done. Its scores are suggested only: an admin must still confirm them.
+VISITED_STATUS = "visited"
 EXAMPLE_WORD = "Exemple"
 
 
@@ -74,16 +80,34 @@ class Place:
     criteria: dict[str, dict[str, Any]]
     scores: dict[str, dict[str, Any]]
     promo_code: dict[str, str] | None = None
+    reviews: list[dict[str, Any]] = field(default_factory=list)
+    # What the business says has changed since the visit. Makes an update request that waits for an answer.
+    update_request: str | None = None
+    # Key of the place whose account also owns this one. By default each place has its own account.
+    owner: str | None = None
 
     @property
     def owner_email(self) -> str:
-        return f"owner-{self.key}{SAMPLE_DOMAIN}"
+        return f"owner-{self.owner or self.key}{SAMPLE_DOMAIN}"
+
+
+@dataclass
+class Person:
+    key: str
+    display_name: str
+    language: str = "fr"
+
+    @property
+    def email(self) -> str:
+        return f"{self.key}{SAMPLE_DOMAIN}"
 
 
 @dataclass
 class SampleData:
-    auditor_email: str
-    auditor_name: str
+    admin_email: str
+    admin_name: str
+    associations: list[Person] = field(default_factory=list)
+    users: list[Person] = field(default_factory=list)
     places: list[Place] = field(default_factory=list)
 
 
@@ -114,6 +138,9 @@ def _check_place(raw: dict[str, Any]) -> Place:
         criteria=raw.get("criteria", {}),
         scores=raw.get("scores", {}),
         promo_code=raw.get("promo_code"),
+        reviews=raw.get("reviews", []),
+        update_request=raw.get("update_request"),
+        owner=raw.get("owner"),
     )
     if not key or any(character.isspace() for character in key):
         _fail(key, "'key' is needed, without spaces.")
@@ -143,10 +170,12 @@ def _check_place(raw: dict[str, Any]) -> Place:
         _fail(key, "a rejected place needs a 'rejection_reason'.")
     if place.status != "rejected" and place.rejection_reason:
         _fail(key, "only a rejected place has a 'rejection_reason'.")
-    if place.status == PUBLISHED_STATUS:
+    if place.status in (PUBLISHED_STATUS, VISITED_STATUS):
         _check_audit(place)
     elif place.criteria or place.scores:
-        _fail(key, "only a published place has criteria and scores.")
+        _fail(key, "only a visited or published place has criteria and scores.")
+    if place.status != PUBLISHED_STATUS and (place.reviews or place.update_request):
+        _fail(key, "only a published place has reviews or an update request.")
     return place
 
 
@@ -173,25 +202,50 @@ def _check_audit(place: Place) -> None:
             _fail(place.key, f"score '{area}' needs a 'reason'.")
 
 
+def _check_reviews(place: Place, authors: set[str]) -> None:
+    for review in place.reviews:
+        people = {review.get("author")} | ({review["reported"]["by"]} if "reported" in review else set())
+        if not people <= authors:
+            _fail(place.key, f"a review uses an unknown person: {people - authors}.")
+        if review.get("stars") not in range(1, 6) or not isinstance(review.get("days_ago"), int):
+            _fail(place.key, "a review needs 'stars' from 1 to 5 and 'days_ago'.")
+        try:
+            ensure_comment_allowed(review.get("comment") or "")
+        except ApiError:
+            _fail(place.key, "a review has a word that the app refuses.")
+
+
 def read_sample_data(path: Path = DATA_FILE) -> SampleData:
     """Reads and checks places.json. Raises SampleDataError before anything is written."""
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise SampleDataError(f"Cannot read {path}: {error}") from error
-    auditor = raw.get("auditor", {})
-    if not str(auditor.get("email", "")).endswith(SAMPLE_DOMAIN):
-        raise SampleDataError(f"The auditor email must end with {SAMPLE_DOMAIN}.")
-    data = SampleData(auditor_email=auditor["email"], auditor_name=auditor["display_name"])
+    admin = raw.get("admin", {})
+    if not str(admin.get("email", "")).endswith(SAMPLE_DOMAIN):
+        raise SampleDataError(f"The admin email must end with {SAMPLE_DOMAIN}.")
+    data = SampleData(
+        admin["email"],
+        admin["display_name"],
+        [Person(**item) for item in raw.get("associations", [])],
+        [Person(**item) for item in raw.get("users", [])],
+    )
+    if not data.associations:
+        raise SampleDataError("places.json needs an association member: they carry out the visits.")
+    authors = {person.key for person in data.users}
     keys = set()
     for item in raw.get("places", []):
         place = _check_place(item)
         if place.key in keys:
             _fail(place.key, "the key is used twice.")
         keys.add(place.key)
+        _check_reviews(place, authors)
         data.places.append(place)
     if not data.places:
         raise SampleDataError("places.json has no place.")
+    for place in data.places:
+        if place.owner and place.owner not in keys:
+            _fail(place.key, f"'owner' is not the key of a place: {place.owner}.")
     return data
 
 
@@ -256,11 +310,28 @@ def load_sample(session: Session, data: SampleData | None = None, *, password: s
     _check_ontology(session)
     try:
         password_hash = hash_password(password) if password else None
-        auditor = _upsert_account(session, data.auditor_email, Role.ADMIN, data.auditor_name, password_hash)
+        _upsert_account(session, data.admin_email, Role.ADMIN, data.admin_name, password_hash)
+
+        def person_accounts(people: list[Person], role: Role) -> dict[str, Account]:
+            accounts = {}
+            for person in people:
+                account = _upsert_account(session, person.email, role, person.display_name, password_hash)
+                account.language = person.language
+                accounts[person.key] = account
+            return accounts
+
+        members = list(person_accounts(data.associations, Role.ASSOCIATION).values())
+        people = person_accounts(data.users, Role.USER)
         session.flush()
         now = datetime.now(UTC)
-        for place in data.places:
-            owner = _upsert_account(session, place.owner_email, Role.BUSINESS, place.name, password_hash)
+        names = {place.key: place.name for place in data.places}
+        for number, place in enumerate(data.places):
+            owner = _upsert_account(
+                session, place.owner_email, Role.BUSINESS, names[place.owner or place.key], password_hash
+            )
+            # The visits are in the past, at different dates, and always before the reviews.
+            published = place.status == PUBLISHED_STATUS
+            published_on = now - timedelta(days=30 + 3 * number)
             session.flush()
             establishment_id = _id("establishment", place.key)
             _check_not_real(session, "establishment", Establishment, establishment_id, "this identifier is not sample data.")
@@ -290,12 +361,17 @@ def load_sample(session: Session, data: SampleData | None = None, *, password: s
             request.status = RequestStatus(place.status)
             request.message = place.request_message
             request.rejection_reason = place.rejection_reason
-            if place.status == PUBLISHED_STATUS and request.published_at is None:
-                request.published_at = now
+            request.published_at = published_on if published else None
+            request.created_at = published_on - timedelta(days=12) if published else now - timedelta(days=3 + number % 4)
+            establishment.created_at = request.created_at
             session.flush()
 
-            _write_audit(session, place, request, auditor.id, now)
+            # The first member has the visits that are still open, so one login shows them all.
+            member = members[number % len(members)] if published else members[0]
+            _write_audit(session, place, request, member.id, published_on if published else now)
             _write_promo_code(session, place, establishment.id)
+            _write_reviews(session, place, establishment.id, people, now)
+            _write_update_request(session, place, establishment.id, now)
         session.commit()
     except Exception:
         session.rollback()
@@ -303,7 +379,7 @@ def load_sample(session: Session, data: SampleData | None = None, *, password: s
     return {
         "places": len(data.places),
         "published": sum(place.status == PUBLISHED_STATUS for place in data.places),
-        "accounts": len(data.places) + 1,
+        "accounts": len({place.owner_email for place in data.places}) + len(members) + len(people) + 1,
     }
 
 
@@ -323,9 +399,56 @@ def _write_promo_code(session: Session, place: Place, establishment_id: uuid.UUI
     session.flush()
 
 
+def _review_ids(place: Place) -> list[uuid.UUID]:
+    return [_id("review", f"{place.key}:{number}") for number in range(len(place.reviews))]
+
+
+def _write_reviews(
+    session: Session, place: Place, establishment_id: uuid.UUID, people: dict[str, Account], now: datetime
+) -> None:
+    """The example reviews of a place. Reviews written in the app are left alone."""
+    identifiers = _review_ids(place)
+    session.execute(delete(Review).where(Review.id.in_(identifiers)))
+    for identifier, item in zip(identifiers, place.reviews):
+        session.add(
+            Review(
+                id=identifier,
+                establishment_id=establishment_id,
+                account_id=people[item["author"]].id,
+                stars=item["stars"],
+                comment=item.get("comment"),
+                created_at=now - timedelta(days=item["days_ago"]),
+            )
+        )
+        session.flush()
+        if report := item.get("reported"):
+            session.add(
+                ReviewReport(review_id=identifier, account_id=people[report["by"]].id, reason=report["reason"])
+            )
+    session.flush()
+
+
+def _write_update_request(session: Session, place: Place, establishment_id: uuid.UUID, now: datetime) -> None:
+    """Waiting again after each load, as at the start of the demo: a visit made for it in a past demo is removed."""
+    identifier = _id("update-request", place.key)
+    session.execute(delete(Request).where(Request.id == identifier))
+    if place.update_request:
+        session.add(
+            Request(
+                id=identifier,
+                establishment_id=establishment_id,
+                type=RequestType.UPDATE,
+                status=RequestStatus.PENDING,
+                message=place.update_request,
+                created_at=now - timedelta(days=1),
+            )
+        )
+    session.flush()
+
+
 def _write_audit(session: Session, place: Place, request: Request, auditor_id: uuid.UUID, now: datetime) -> None:
     audit_id = _id("audit", place.key)
-    if place.status not in (PUBLISHED_STATUS, "visit_planned"):
+    if place.status not in (PUBLISHED_STATUS, VISITED_STATUS, "visit_planned"):
         session.execute(delete(Audit).where(Audit.id == audit_id))
         return
     audit = session.get(Audit, audit_id)
@@ -342,9 +465,11 @@ def _write_audit(session: Session, place: Place, request: Request, auditor_id: u
         audit.started_at = audit.finished_at = audit.confirmed_at = None
         session.flush()
         return
-    audit.status = AuditStatus.CONFIRMED
-    audit.started_at = audit.finished_at = now
-    audit.confirmed_at = now
+    confirmed = place.status == PUBLISHED_STATUS
+    audit.status = AuditStatus.CONFIRMED if confirmed else AuditStatus.AWAITING_CONFIRMATION
+    audit.started_at = now - timedelta(days=2, minutes=50)
+    audit.finished_at = now - timedelta(days=2)
+    audit.confirmed_at = now if confirmed else None
     session.flush()
     for code, item in place.criteria.items():
         session.add(
@@ -363,7 +488,7 @@ def _write_audit(session: Session, place: Place, request: Request, auditor_id: u
                 audit_id=audit.id,
                 need_code=None if area == "overall" else area,
                 suggested_value=value,
-                confirmed_value=value,
+                confirmed_value=value if confirmed else None,
                 reason=item["reason"],
             )
         )
@@ -373,15 +498,19 @@ def _write_audit(session: Session, place: Place, request: Request, auditor_id: u
 def remove_sample(session: Session, *, allow_non_local: bool = False) -> dict[str, int]:
     """Removes every place marked as sample data, with its requests and audits. Other data is never touched.
 
-    Refuses when a review or a promo code is attached to a sample place: those are not sample data, and
+    Refuses when a review or a promo code written in the app is on a sample place: those are not sample data, and
     removing the place would delete them.
     """
     check_environment(allow_non_local)
     try:
         sample_ids = select(Establishment.id).where(Establishment.is_sample.is_(True))
-        own_codes = [_id("promo", place.key) for place in read_sample_data().places]
+        known = read_sample_data().places
+        own_codes = [_id("promo", place.key) for place in known]
+        own_reviews = [identifier for place in known for identifier in _review_ids(place)]
         attached = session.scalar(
-            select(func.count()).select_from(Review).where(Review.establishment_id.in_(sample_ids))
+            select(func.count()).select_from(Review).where(
+                Review.establishment_id.in_(sample_ids), Review.id.not_in(own_reviews)
+            )
         ) + session.scalar(
             select(func.count())
             .select_from(PromoCode)
@@ -417,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--remove", action="store_true", help="Remove the sample places only.")
     parser.add_argument(
         "--set-password", action="store_true",
-        help="Ask for a password (not displayed) and set it for the sample business and admin accounts.",
+        help="Ask for a password (not displayed) and set it for all the sample accounts.",
     )
     parser.add_argument(
         "--allow-non-local", action="store_true", help='Allow when ENVIRONMENT is not "local".'
