@@ -1,2 +1,21 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# JavaScript
 node_modules/
 dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Logs, editors and system files
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

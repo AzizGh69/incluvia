@@ -164,6 +164,7 @@ Use these terms consistently in code, interfaces and PRs.
 | User mobile app | Installable web app (PWA), reusing the map prototype |
 | Map | MapLibre |
 | Backend | FastAPI (Python) |
+| AI provider | Gemini API. The key is `GeminiApiKEy` in `backend/.env`, which is never committed |
 | Database | PostgreSQL, with PostGIS for positions and pgvector for AI search |
 | Ontology | PostgreSQL tables: need → criterion → evidence → score |
 
@@ -185,7 +186,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 
 #### Aziz: AI (with the backend below)
 
-- **Stack:** Python, FastAPI, Claude API, pgvector, a multilingual embedding model such as BGE-M3, pytest.
+- **Stack:** Python, FastAPI, Gemini API, pgvector, a multilingual embedding model such as BGE-M3, pytest.
 - **Builds:**
   - Ontology tables and their content: needs, criteria, evidence, scores.
   - Audit chatbot: guides the visit, suggests questions for staff, turns messages into recorded criteria, lists what is still missing, then suggests scores with reasons.
@@ -376,13 +377,14 @@ A starting point for the schema and the API contract, not the final version.
 | D-21 | Aziz builds the backend and database as well as the AI. Mariem Zitouna does not work on the backend. Other areas are unchanged | 2026-12-12 |
 | D-22 | Mariem Zitouna builds the business interface. Hiba focuses on the charte graphique, shared components, accessibility and the demo (answers Q-17). **Replaced by D-23** | 2026-12-12 |
 | D-23 | The work is split between four people: Aziz, Mariem Barhoumi, Fatma and Hiba. Mariem Zitouna is not part of the split, and Hiba builds the business interface | 2026-12-12 |
+| D-24 | The AI uses the Gemini API | 2026-12-12 |
 
 ## 10. Open questions
 
 | ID | Question | Needed before |
 | --- | --- | --- |
 | Q-01 | What should the user chat bubble do: find places, answer questions about a place, help with the app, or all of these? | Building the user chat |
-| Q-02 | Which AI model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
+| Q-02 | Which Gemini model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
 | Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
@@ -423,3 +425,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Moved the backend to Aziz (D-21) and added the backend outline (section 8.8) |
 | 2026-12-12 | Direct commit | Assigned the business interface to Mariem Zitouna (D-22) |
 | 2026-12-12 | Direct commit | Split the work between four people and returned the business interface to Hiba (D-23) |
+| 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
