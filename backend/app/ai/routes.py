@@ -8,7 +8,7 @@ from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from app import examples
-from app.ai import assistant, speech
+from app.ai import assistant, search, speech
 from app.ai.client import AiClient, get_ai
 from app.ai.schemas import AssistantQuestion, AssistantReply, SpeechRequest, Transcription
 from app.audits.models import Evidence
@@ -28,9 +28,10 @@ Ai = Annotated[AiClient, Depends(get_ai)]
 Address = Annotated[str, Depends(client_address)]
 
 # Open to everyone, so one address must not use up the AI for the others.
-assistant_messages = AttemptLimiter(max_attempts=20, window_seconds=60)
-transcriptions = AttemptLimiter(max_attempts=10, window_seconds=60)
-readings = AttemptLimiter(max_attempts=20, window_seconds=60)
+assistant_messages = AttemptLimiter(max_attempts=40, window_seconds=60)
+# People on the same Wi-Fi share one address.
+transcriptions = AttemptLimiter(max_attempts=30, window_seconds=60)
+readings = AttemptLimiter(max_attempts=40, window_seconds=60)
 
 
 def _check_limit(limiter: AttemptLimiter, address: str) -> None:
@@ -82,6 +83,7 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
         history=[{"author": item.author, "text": item.text[:500]} for item in body.history[-6:]],
         places=places,
         position=(body.position.longitude, body.position.latitude) if body.position else None,
+        find_texts=lambda question, place_id: search.find(session, question, place_id),
     )
     return AssistantReply(
         message={
@@ -95,6 +97,10 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
         places=[
             {"establishment": shown[item.place.id], "reasons": item.reasons, "barriers": item.barriers}
             for item in result.recommendations
+        ],
+        sources=[
+            {"type": item.source, "title": item.place_name or item.title, "text": item.text, "establishment_id": item.place_id}
+            for item in result.sources
         ],
     )
 

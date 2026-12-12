@@ -71,5 +71,7 @@ export function showAllTunisia(map: maplibregl.Map): void {
 /** Leaves room for the banner and its "Mon besoin" row at the top, and the chat bubble at the bottom. */
 function overviewPadding(el: HTMLElement): maplibregl.PaddingOptions {
   const side = el.clientWidth < 600 ? 16 : 48;
-  return { top: 150, bottom: 60, left: side, right: side };
+  // Its height depends on the screen and the language. Tunis is at the top: a fixed value hid every place on phones.
+  const banner = document.querySelector('main header')?.getBoundingClientRect().bottom ?? 0;
+  return { top: Math.min(Math.max(150, banner + 24), el.clientHeight / 2), bottom: 60, left: side, right: side };
 }

@@ -19,6 +19,7 @@ from app.audits.schemas import (
     Evidence,
     EvidenceChange,
     NewAuditMessage,
+    OwnVisit,
     ReportScore,
     ScoreConfirmation,
     StartAudit,
@@ -31,13 +32,28 @@ from app.establishments.models import Establishment
 from app.establishments.scores import AREAS, criterion_findings, criterion_needs, last_confirmed_audits
 from app.requests.models import Request
 from app.schemas import EstablishmentName
-from app.security import admin_only, business_only, current_account
+from app.security import admin_only, association_only, business_only, current_account
 
 admin_router = APIRouter(prefix="/admin/audits", tags=["Admin: audit"], dependencies=[admin_only])
 business_router = APIRouter(prefix="/business", tags=["Business: report"], dependencies=[business_only])
 
 Db = Annotated[Session, Depends(get_session)]
 Current = Annotated[Account, Depends(current_account)]
+
+
+def _check_own_visit(audit_id: uuid.UUID, account: Current, session: Db) -> None:
+    """The same answer for a visit given to someone else and one that does not exist."""
+    audit = session.get(Audit, audit_id)
+    if audit is None or audit.auditor_id != account.id:
+        raise service.not_found()
+
+
+association_router = APIRouter(prefix="/association/audits", tags=["Association: visits"], dependencies=[association_only])
+own_visit_router = APIRouter(
+    prefix="/association/audits/{audit_id}",
+    tags=["Association: visits"],
+    dependencies=[association_only, Depends(_check_own_visit)],
+)
 Ai = Annotated[AiClient, Depends(get_ai)]
 
 # Only the end of a long conversation is sent to the AI. What was recorded is always sent.
@@ -76,7 +92,46 @@ def start_audit(body: StartAudit, admin: Current, session: Db) -> AuditDetails:
     return service.audit_details(session, audit.id)
 
 
+@association_router.get("", responses=documented([examples.OWN_VISIT], 401, 403, built=True))
+def list_own_visits(account: Current, session: Db) -> list[OwnVisit]:
+    """The visits given to this member, latest first. Nothing about the owner of the place."""
+    rows = session.execute(
+        select(Audit, Request, Establishment)
+        .join(Request, Request.id == Audit.request_id)
+        .join(Establishment, Establishment.id == Request.establishment_id)
+        .where(Audit.auditor_id == account.id, Request.status != RequestStatus.REJECTED)
+        .order_by(Audit.created_at.desc(), Audit.id)
+    )
+    return [
+        OwnVisit(
+            id=audit.id,
+            status=audit.status,
+            planned_for=audit.planned_for,
+            finished_at=audit.finished_at,
+            request_type=request.type,
+            business_message=request.message,
+            address=place.address,
+            establishment=EstablishmentName.model_validate(place, from_attributes=True),
+        )
+        for audit, request, place in rows
+    ]
+
+
+@own_visit_router.post("/start", responses=documented(examples.AUDIT_DETAILS, 401, 403, 404, 409, built=True))
+def start_own_visit(audit_id: uuid.UUID, session: Db) -> AuditDetails:
+    """Starts the visit, on site. Calling it again returns the same audit."""
+    audit, _ = service.lock_audit(session, audit_id, *AuditStatus)
+    if audit.status == AuditStatus.PLANNED:
+        audit.status = AuditStatus.IN_PROGRESS
+        audit.started_at = func.clock_timestamp()
+    session.commit()
+    return service.audit_details(session, audit_id)
+
+
 @admin_router.get("/{audit_id}", responses=documented(examples.AUDIT_DETAILS, 401, 403, 404, built=True))
+@own_visit_router.get(
+    "", name="get_audit_as_association", responses=documented(examples.AUDIT_DETAILS, 401, 403, 404, built=True)
+)
 def get_audit(audit_id: uuid.UUID, session: Db) -> AuditDetails:
     """The audit with its recorded evidence, what is missing, and its scores."""
     return service.audit_details(session, audit_id)
@@ -96,6 +151,9 @@ def _messages(session: Session, audit_id: uuid.UUID) -> list[AuditMessageRow]:
     "/{audit_id}/messages",
     responses=documented([examples.AUDITOR_MESSAGE, examples.CHATBOT_MESSAGE], 401, 403, 404, built=True),
 )
+@own_visit_router.get(
+    "/messages", name="list_audit_messages_as_association", responses=documented([examples.AUDITOR_MESSAGE, examples.CHATBOT_MESSAGE], 401, 403, 404, built=True)
+)
 def list_audit_messages(audit_id: uuid.UUID, session: Db) -> list[AuditMessage]:
     """The whole conversation, oldest first."""
     if session.get(Audit, audit_id) is None:
@@ -105,6 +163,9 @@ def list_audit_messages(audit_id: uuid.UUID, session: Db) -> list[AuditMessage]:
 
 @admin_router.post(
     "/{audit_id}/messages", responses=documented(examples.AUDIT_REPLY, 401, 403, 404, 409, 503, built=True)
+)
+@own_visit_router.post(
+    "/messages", name="send_audit_message_as_association", responses=documented(examples.AUDIT_REPLY, 401, 403, 404, 409, 503, built=True)
 )
 def send_audit_message(audit_id: uuid.UUID, body: NewAuditMessage, session: Db, ai: Ai) -> AuditReply:
     """Sends a message to the audit chatbot, and returns its answer with what it recorded.
@@ -165,6 +226,9 @@ def send_audit_message(audit_id: uuid.UUID, body: NewAuditMessage, session: Db, 
     "/{audit_id}/evidence/{criterion}",
     responses=documented(examples.ANIMAL_EVIDENCE, 401, 403, 404, 409, built=True),
 )
+@own_visit_router.put(
+    "/evidence/{criterion}", name="save_evidence_as_association", responses=documented(examples.ANIMAL_EVIDENCE, 401, 403, 404, 409, built=True)
+)
 def save_evidence(audit_id: uuid.UUID, criterion: CriterionCode, body: EvidenceChange, session: Db) -> Evidence:
     """Records or corrects a criterion by hand, without the AI.
 
@@ -185,6 +249,9 @@ def save_evidence(audit_id: uuid.UUID, criterion: CriterionCode, body: EvidenceC
 @admin_router.post(
     "/{audit_id}/suggested-scores",
     responses=documented(examples.SUGGESTED_SCORES, 401, 403, 404, 409, 503, built=True),
+)
+@own_visit_router.post(
+    "/suggested-scores", name="suggest_scores_as_association", responses=documented(examples.SUGGESTED_SCORES, 401, 403, 404, 409, 503, built=True)
 )
 def suggest_scores(audit_id: uuid.UUID, session: Db, ai: Ai) -> list[SuggestedScore]:
     """Ends the visit and asks the AI for scores with reasons, from the recorded evidence only (D-31).

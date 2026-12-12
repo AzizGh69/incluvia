@@ -2,3 +2,6 @@
 
 /* Colours, font and components of the charte graphique (packages/ui). */
 @import "@dauphine-ey/ui/theme.css";
+
+/* Outside any layer, so it beats MapLibre's `outline: none`. Inside the map, because its frame cuts what is outside. */
+.maplibregl-canvas:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }

@@ -337,6 +337,15 @@ def test_correcting_evidence_removes_only_the_reasons_it_makes_wrong(visit, use_
     assert again["suggested_value"] == 3 and again["reason"] == "Rampe large."
 
 
+def test_confirming_without_a_change_is_remembered(visit, use_ai):
+    """The admin must see that a person checked what the AI had understood."""
+    visit.started()
+    use_ai(chat_turn(("wheelchair_ramps", "une rampe large", "met", "Rampe large.")))
+    assert visit.say(SECRET_TEXT).json()["recorded_evidence"][0]["source_message_id"]
+    saved = visit.record("wheelchair_ramps", "met", "Rampe large.")
+    assert saved.status_code == 200 and saved.json()["source_message_id"] is None
+
+
 def test_service_dog_answer_by_hand(visit):
     visit.started()
     saved = visit.record("animal_friendly", "partly_met", "Chiens d'assistance seulement.", {"service_dogs_accepted": True})

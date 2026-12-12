@@ -1,41 +1,144 @@
 {
-  "_about": "Fictional sample places for the demo (CONTEXT.md Q-12). Every name contains 'Exemple' and every address is invented. Edit this file, then run: python -m app.sample.load. See backend/README.md, section 'Sample data'.",
-  "auditor": {
+  "_about": "Fictional sample places and accounts for the demo (CONTEXT.md Q-12, D-46). Every name contains 'Exemple' and every address is invented: no real business is described. Edit this file, then run: python -m app.sample.load. See backend/README.md, section 'Sample data'.",
+  "admin": {
     "email": "admin@sample.example",
     "display_name": "Exemple administrateur"
   },
+  "associations": [
+    {
+      "key": "association",
+      "display_name": "Exemple association Ensemble"
+    },
+    {
+      "key": "association-2",
+      "display_name": "Exemple association Horizon"
+    }
+  ],
+  "users": [
+    {
+      "key": "karim",
+      "display_name": "Karim (exemple)",
+      "language": "fr"
+    },
+    {
+      "key": "yasmine",
+      "display_name": "Yasmine (exemple)",
+      "language": "fr"
+    },
+    {
+      "key": "salma",
+      "display_name": "Salma (exemple)",
+      "language": "aeb-Latn"
+    },
+    {
+      "key": "sami",
+      "display_name": "Sami (exemple)",
+      "language": "en"
+    }
+  ],
   "places": [
     {
       "key": "cafe-jasmin",
-      "promo_code": {"code": "JASMIN10", "description": "10 % sur les boissons chaudes."},
+      "promo_code": {
+        "code": "JASMIN10",
+        "description": "10 % sur les boissons chaudes."
+      },
       "name": "Café Exemple Jasmin",
       "category": "cafe",
       "city": "Tunis",
       "address": "Rue Exemple 1, Tunis",
-      "description": "Café fictif pour la démonstration.",
-      "longitude": 10.1790,
+      "description": "Café fictif : pâtisseries, musique et grande salle.",
+      "longitude": 10.179,
       "latitude": 36.7995,
       "status": "published",
       "request_message": "Café de quartier, ouverture prévue.",
       "criteria": {
-        "wheelchair_ramps": {"result": "met", "note": "Entrée de plain-pied, sans marche."},
-        "table_height": {"result": "met", "note": "Plusieurs tables à hauteur adaptée au fauteuil roulant."},
-        "spacing": {"result": "met", "note": "Passage libre entre les tables."},
-        "toilet_passage": {"result": "partly_met", "note": "Les toilettes sont accessibles, mais par un couloir étroit."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "partly_met", "note": "Le personnel écrit sur demande, mais les informations clés ne sont pas écrites."},
-        "visual_alerts": {"result": "met", "note": "Les commandes s'affichent aussi sur un écran."},
-        "braille_menu": {"result": "not_met", "note": "Pas de menu en braille."},
-        "ambiance": {"result": "not_met", "note": "Musique forte, lumière vive et salle souvent pleine."},
-        "animal_friendly": {"result": "met", "note": "Les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Entrée de plain-pied, sans marche."
+        },
+        "table_height": {
+          "result": "met",
+          "note": "Plusieurs tables à hauteur adaptée au fauteuil roulant."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Passage libre entre les tables."
+        },
+        "toilet_passage": {
+          "result": "partly_met",
+          "note": "Les toilettes sont accessibles, mais par un couloir étroit."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "partly_met",
+          "note": "Le personnel écrit sur demande, mais les informations clés ne sont pas écrites."
+        },
+        "visual_alerts": {
+          "result": "met",
+          "note": "Les commandes s'affichent aussi sur un écran."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "not_met",
+          "note": "Musique forte, lumière vive et salle souvent pleine."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 5, "reason": "Un obstacle important pour le besoin sensoriel. Les autres besoins sont mieux couverts."},
-        "mobility": {"value": 8, "reason": "Entrée sans marche, tables et passage adaptés. Toilettes à améliorer."},
-        "sensory": {"value": 3, "reason": "Bruit et foule, sans espace plus calme."},
-        "vision": {"value": 5, "reason": "Passage libre et chien accepté, mais pas de menu en braille."},
-        "hearing": {"value": 5.5, "reason": "Commandes affichées, mais personne ne signe."}
-      }
+        "overall": {
+          "value": 5,
+          "reason": "Un obstacle important pour le besoin sensoriel. Les autres besoins sont mieux couverts."
+        },
+        "mobility": {
+          "value": 8,
+          "reason": "Entrée sans marche, tables et passage adaptés. Toilettes à améliorer."
+        },
+        "sensory": {
+          "value": 3,
+          "reason": "Bruit et foule, sans espace plus calme."
+        },
+        "vision": {
+          "value": 5,
+          "reason": "Passage libre et chien accepté, mais pas de menu en braille."
+        },
+        "hearing": {
+          "value": 5.5,
+          "reason": "Commandes affichées, mais personne ne signe."
+        }
+      },
+      "reviews": [
+        {
+          "author": "sami",
+          "stars": 5,
+          "comment": "Best pastries in the area, and very friendly staff. Expect loud music.",
+          "days_ago": 19
+        },
+        {
+          "author": "salma",
+          "stars": 4,
+          "comment": "El 7lou bnin barcha, ama el musique 3alia w el blasa dima m3obbia.",
+          "days_ago": 10
+        },
+        {
+          "author": "yasmine",
+          "stars": 2,
+          "comment": "Nous sommes repartis après dix minutes : trop de bruit et de lumière pour mon fils autiste.",
+          "days_ago": 3
+        }
+      ]
     },
     {
       "key": "restaurant-olivier",
@@ -43,30 +146,100 @@
       "category": "restaurant",
       "city": "Tunis",
       "address": "Rue Exemple 2, Tunis",
-      "description": "Restaurant fictif pour la démonstration.",
-      "longitude": 10.1830,
-      "latitude": 36.8030,
+      "description": "Restaurant fictif dans une maison ancienne.",
+      "longitude": 10.183,
+      "latitude": 36.803,
       "status": "published",
       "request_message": "Restaurant avec une petite salle.",
       "criteria": {
-        "wheelchair_ramps": {"result": "not_met", "note": "Trois marches à l'entrée, sans rampe."},
-        "table_height": {"result": "partly_met", "note": "Une seule table à hauteur adaptée."},
-        "spacing": {"result": "partly_met", "note": "Passage étroit entre certaines tables."},
-        "toilet_passage": {"result": "not_met", "note": "Toilettes accessibles seulement par un escalier."},
-        "sign_language": {"result": "partly_met", "note": "Un membre du personnel connaît quelques signes."},
-        "written_communication": {"result": "met", "note": "La carte est écrite et le personnel écrit sur demande."},
-        "visual_alerts": {"result": "met", "note": "Les commandes s'affichent sur un écran."},
-        "braille_menu": {"result": "not_met", "note": "Pas de menu en braille."},
-        "ambiance": {"result": "partly_met", "note": "Un peu de bruit, éclairage correct."},
-        "animal_friendly": {"result": "partly_met", "note": "Seuls les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "not_met",
+          "note": "Trois marches à l'entrée, sans rampe."
+        },
+        "table_height": {
+          "result": "partly_met",
+          "note": "Une seule table à hauteur adaptée."
+        },
+        "spacing": {
+          "result": "partly_met",
+          "note": "Passage étroit entre certaines tables."
+        },
+        "toilet_passage": {
+          "result": "not_met",
+          "note": "Toilettes accessibles seulement par un escalier."
+        },
+        "sign_language": {
+          "result": "partly_met",
+          "note": "Un membre du personnel connaît quelques signes."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "La carte est écrite et le personnel écrit sur demande."
+        },
+        "visual_alerts": {
+          "result": "met",
+          "note": "Les commandes s'affichent sur un écran."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Un peu de bruit, éclairage correct."
+        },
+        "animal_friendly": {
+          "result": "partly_met",
+          "note": "Seuls les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 4, "reason": "Une barrière importante pour la mobilité, bien que l'accueil écrit soit bon."},
-        "mobility": {"value": 2.5, "reason": "Marches sans rampe et toilettes accessibles seulement par escalier."},
-        "sensory": {"value": 6, "reason": "Bruit modéré et éclairage correct."},
-        "vision": {"value": 4, "reason": "Passage parfois étroit et pas de menu en braille, mais chien accepté."},
-        "hearing": {"value": 7.5, "reason": "Carte écrite et alertes visuelles, mais peu de signes."}
-      }
+        "overall": {
+          "value": 4,
+          "reason": "Une barrière importante pour la mobilité, bien que l'accueil écrit soit bon."
+        },
+        "mobility": {
+          "value": 2.5,
+          "reason": "Marches sans rampe et toilettes accessibles seulement par escalier."
+        },
+        "sensory": {
+          "value": 6,
+          "reason": "Bruit modéré et éclairage correct."
+        },
+        "vision": {
+          "value": 4,
+          "reason": "Passage parfois étroit et pas de menu en braille, mais chien accepté."
+        },
+        "hearing": {
+          "value": 7.5,
+          "reason": "Carte écrite et alertes visuelles, mais peu de signes."
+        }
+      },
+      "reviews": [
+        {
+          "author": "salma",
+          "stars": 5,
+          "comment": "Le meilleur couscous du quartier, et un accueil très chaleureux.",
+          "days_ago": 18
+        },
+        {
+          "author": "sami",
+          "stars": 5,
+          "comment": "The staff wrote everything down for me without being asked. Great food too.",
+          "days_ago": 12
+        },
+        {
+          "author": "karim",
+          "stars": 2,
+          "comment": "Très bonne cuisine, mais des marches à l’entrée et pas de toilettes accessibles. Impossible seul en fauteuil.",
+          "days_ago": 5
+        }
+      ],
+      "owner": "cafe-jasmin",
+      "update_request": "Nous avons installé une rampe à l’entrée et ouvert des toilettes au rez-de-chaussée. Merci de revenir évaluer le restaurant."
     },
     {
       "key": "shop-zitouna",
@@ -74,30 +247,86 @@
       "category": "shop",
       "city": "Tunis",
       "address": "Rue Exemple 3, Tunis",
-      "description": "Boutique fictive pour la démonstration.",
-      "longitude": 10.1700,
-      "latitude": 36.7990,
+      "description": "Boutique fictive d’artisanat.",
+      "longitude": 10.17,
+      "latitude": 36.799,
       "status": "published",
       "request_message": "Petite boutique d'artisanat.",
       "criteria": {
-        "wheelchair_ramps": {"result": "met", "note": "Entrée de plain-pied."},
-        "table_height": {"result": "not_applicable", "note": "Pas de table pour les clients."},
-        "spacing": {"result": "met", "note": "Allées larges et dégagées."},
-        "toilet_passage": {"result": "not_applicable", "note": "Pas de toilettes pour les clients."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "met", "note": "Le personnel écrit ses réponses sur papier."},
-        "visual_alerts": {"result": "not_applicable", "note": "Aucune alerte sonore dans la boutique."},
-        "braille_menu": {"result": "not_applicable", "note": "Pas de liste de prix ni de menu, donc rien à mettre en braille."},
-        "ambiance": {"result": "met", "note": "Calme, lumière douce."},
-        "animal_friendly": {"result": "met", "note": "Les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Entrée de plain-pied."
+        },
+        "table_height": {
+          "result": "not_applicable",
+          "note": "Pas de table pour les clients."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Allées larges et dégagées."
+        },
+        "toilet_passage": {
+          "result": "not_applicable",
+          "note": "Pas de toilettes pour les clients."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Le personnel écrit ses réponses sur papier."
+        },
+        "visual_alerts": {
+          "result": "not_applicable",
+          "note": "Aucune alerte sonore dans la boutique."
+        },
+        "braille_menu": {
+          "result": "not_applicable",
+          "note": "Pas de liste de prix ni de menu, donc rien à mettre en braille."
+        },
+        "ambiance": {
+          "result": "met",
+          "note": "Calme, lumière douce."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 7, "reason": "Pas de barrière grave pour les besoins évalués."},
-        "mobility": {"value": 8, "reason": "Entrée et allées adaptées. Pas de table ni de toilettes à évaluer."},
-        "sensory": {"value": 8, "reason": "Calme, et chien accepté."},
-        "vision": {"value": 7, "reason": "Allées dégagées et chien accepté. Pas de braille à évaluer."},
-        "hearing": {"value": 6, "reason": "Réponses écrites, mais personne ne signe."}
-      }
+        "overall": {
+          "value": 7,
+          "reason": "Pas de barrière grave pour les besoins évalués."
+        },
+        "mobility": {
+          "value": 8,
+          "reason": "Entrée et allées adaptées. Pas de table ni de toilettes à évaluer."
+        },
+        "sensory": {
+          "value": 8,
+          "reason": "Calme, et chien accepté."
+        },
+        "vision": {
+          "value": 7,
+          "reason": "Allées dégagées et chien accepté. Pas de braille à évaluer."
+        },
+        "hearing": {
+          "value": 6,
+          "reason": "Réponses écrites, mais personne ne signe."
+        }
+      },
+      "reviews": [
+        {
+          "author": "yasmine",
+          "stars": 4,
+          "comment": "Boutique calme, on nous a tout expliqué sans nous presser.",
+          "days_ago": 8
+        }
+      ]
     },
     {
       "key": "museum-arts",
@@ -105,30 +334,86 @@
       "category": "museum",
       "city": "Tunis",
       "address": "Rue Exemple 4, Tunis",
-      "description": "Musée fictif pour la démonstration.",
-      "longitude": 10.1380,
-      "latitude": 36.8100,
+      "description": "Musée fictif d’art dans une maison à étage.",
+      "longitude": 10.138,
+      "latitude": 36.81,
       "status": "published",
       "request_message": "Petit musée d'art, quelques salles.",
       "criteria": {
-        "wheelchair_ramps": {"result": "partly_met", "note": "Rampe présente, mais raide à l'un des accès."},
-        "table_height": {"result": "not_applicable", "note": "Pas de table pour les visiteurs."},
-        "spacing": {"result": "met", "note": "Salles larges."},
-        "toilet_passage": {"result": "partly_met", "note": "Toilettes accessibles avec de l'aide."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "partly_met", "note": "Les panneaux sont écrits, mais les informations pratiques ne le sont pas."},
-        "visual_alerts": {"result": "met", "note": "Les alarmes ont aussi un signal lumineux."},
-        "braille_menu": {"result": "not_met", "note": "Pas de texte en braille."},
-        "ambiance": {"result": "met", "note": "Calme, lumière douce, peu de monde."},
-        "animal_friendly": {"result": "not_met", "note": "Les chiens d'assistance sont refusés.", "details": {"service_dogs_accepted": false}}
+        "wheelchair_ramps": {
+          "result": "partly_met",
+          "note": "Rampe présente, mais raide à l'un des accès."
+        },
+        "table_height": {
+          "result": "not_applicable",
+          "note": "Pas de table pour les visiteurs."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Salles larges."
+        },
+        "toilet_passage": {
+          "result": "partly_met",
+          "note": "Toilettes accessibles avec de l'aide."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "partly_met",
+          "note": "Les panneaux sont écrits, mais les informations pratiques ne le sont pas."
+        },
+        "visual_alerts": {
+          "result": "met",
+          "note": "Les alarmes ont aussi un signal lumineux."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de texte en braille."
+        },
+        "ambiance": {
+          "result": "met",
+          "note": "Calme, lumière douce, peu de monde."
+        },
+        "animal_friendly": {
+          "result": "not_met",
+          "note": "Les chiens d'assistance sont refusés.",
+          "details": {
+            "service_dogs_accepted": false
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 4, "reason": "Une barrière grave pour la vision. Les autres besoins sont corrects."},
-        "mobility": {"value": 6, "reason": "Rampe raide et toilettes avec aide, mais salles larges."},
-        "sensory": {"value": 6.5, "reason": "Calme et lumière douce, mais les chiens d'assistance sont refusés."},
-        "vision": {"value": 2.5, "reason": "Pas de braille et chien refusé."},
-        "hearing": {"value": 5, "reason": "Panneaux écrits et alarmes visuelles, mais personne ne signe."}
-      }
+        "overall": {
+          "value": 4,
+          "reason": "Une barrière grave pour la vision. Les autres besoins sont corrects."
+        },
+        "mobility": {
+          "value": 6,
+          "reason": "Rampe raide et toilettes avec aide, mais salles larges."
+        },
+        "sensory": {
+          "value": 6.5,
+          "reason": "Calme et lumière douce, mais les chiens d'assistance sont refusés."
+        },
+        "vision": {
+          "value": 2.5,
+          "reason": "Pas de braille et chien refusé."
+        },
+        "hearing": {
+          "value": 5,
+          "reason": "Panneaux écrits et alarmes visuelles, mais personne ne signe."
+        }
+      },
+      "reviews": [
+        {
+          "author": "salma",
+          "stars": 3,
+          "comment": "Belles salles et peu de monde, mais les panneaux sont écrits trop petit.",
+          "days_ago": 14
+        }
+      ]
     },
     {
       "key": "restaurant-palmier",
@@ -136,30 +421,86 @@
       "category": "restaurant",
       "city": "Ariana",
       "address": "Rue Exemple 5, Ariana",
-      "description": "Restaurant fictif pour la démonstration.",
-      "longitude": 10.1650,
-      "latitude": 36.8640,
+      "description": "Restaurant fictif, grillades et poissons.",
+      "longitude": 10.165,
+      "latitude": 36.864,
       "status": "published",
       "request_message": "Restaurant familial.",
       "criteria": {
-        "wheelchair_ramps": {"result": "met", "note": "Entrée sans marche."},
-        "table_height": {"result": "partly_met", "note": "Quelques tables seulement sont à bonne hauteur."},
-        "spacing": {"result": "met", "note": "Passage libre entre les tables."},
-        "toilet_passage": {"result": "partly_met", "note": "Toilettes accessibles, mais la porte est lourde."},
-        "sign_language": {"result": "partly_met", "note": "Un membre du personnel connaît quelques signes."},
-        "written_communication": {"result": "met", "note": "La carte est écrite et les commandes peuvent être notées par écrit."},
-        "visual_alerts": {"result": "partly_met", "note": "Un écran affiche une partie des commandes."},
-        "braille_menu": {"result": "not_met", "note": "Pas de menu en braille."},
-        "ambiance": {"result": "partly_met", "note": "Musique modérée, salle parfois pleine."},
-        "animal_friendly": {"result": "met", "note": "Les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Entrée sans marche."
+        },
+        "table_height": {
+          "result": "partly_met",
+          "note": "Quelques tables seulement sont à bonne hauteur."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Passage libre entre les tables."
+        },
+        "toilet_passage": {
+          "result": "partly_met",
+          "note": "Toilettes accessibles, mais la porte est lourde."
+        },
+        "sign_language": {
+          "result": "partly_met",
+          "note": "Un membre du personnel connaît quelques signes."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "La carte est écrite et les commandes peuvent être notées par écrit."
+        },
+        "visual_alerts": {
+          "result": "partly_met",
+          "note": "Un écran affiche une partie des commandes."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Musique modérée, salle parfois pleine."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 6, "reason": "Accessible pour la plupart des besoins, sans barrière grave."},
-        "mobility": {"value": 7.5, "reason": "Entrée sans marche et passage libre. Quelques tables seulement."},
-        "sensory": {"value": 6, "reason": "Ambiance modérée, et chien accepté."},
-        "vision": {"value": 5, "reason": "Passage libre et chien accepté, mais pas de braille."},
-        "hearing": {"value": 6, "reason": "Carte écrite et écran partiel, quelques signes."}
-      }
+        "overall": {
+          "value": 6,
+          "reason": "Accessible pour la plupart des besoins, sans barrière grave."
+        },
+        "mobility": {
+          "value": 7.5,
+          "reason": "Entrée sans marche et passage libre. Quelques tables seulement."
+        },
+        "sensory": {
+          "value": 6,
+          "reason": "Ambiance modérée, et chien accepté."
+        },
+        "vision": {
+          "value": 5,
+          "reason": "Passage libre et chien accepté, mais pas de braille."
+        },
+        "hearing": {
+          "value": 6,
+          "reason": "Carte écrite et écran partiel, quelques signes."
+        }
+      },
+      "reviews": [
+        {
+          "author": "karim",
+          "stars": 4,
+          "comment": "L’entrée est facile en fauteuil. La table était un peu basse pour moi.",
+          "days_ago": 9
+        }
+      ]
     },
     {
       "key": "cafe-fleur",
@@ -167,30 +508,96 @@
       "category": "cafe",
       "city": "Ariana",
       "address": "Rue Exemple 6, Ariana",
-      "description": "Café fictif pour la démonstration.",
-      "longitude": 10.1600,
-      "latitude": 36.8680,
+      "description": "Petit café fictif, en haut de quelques marches.",
+      "longitude": 10.16,
+      "latitude": 36.868,
       "status": "published",
       "request_message": "Café avec terrasse.",
       "criteria": {
-        "wheelchair_ramps": {"result": "not_met", "note": "Deux marches à l'entrée, sans rampe."},
-        "table_height": {"result": "partly_met", "note": "Une partie des tables est à bonne hauteur, mais difficile d'accès."},
-        "spacing": {"result": "not_met", "note": "Tables très serrées, passage gêné par le comptoir."},
-        "toilet_passage": {"result": "not_met", "note": "Toilettes au premier étage, accessibles par escalier."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "not_met", "note": "Pas de carte écrite et pas d'écrit sur demande."},
-        "visual_alerts": {"result": "not_met", "note": "Les commandes sont annoncées uniquement à voix haute."},
-        "braille_menu": {"result": "not_met", "note": "Pas de menu en braille."},
-        "ambiance": {"result": "not_met", "note": "Très bruyant, lumière vive et salle pleine."},
-        "animal_friendly": {"result": "partly_met", "note": "Les chiens d'assistance sont acceptés dans une seule zone.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "not_met",
+          "note": "Deux marches à l'entrée, sans rampe."
+        },
+        "table_height": {
+          "result": "partly_met",
+          "note": "Une partie des tables est à bonne hauteur, mais difficile d'accès."
+        },
+        "spacing": {
+          "result": "not_met",
+          "note": "Tables très serrées, passage gêné par le comptoir."
+        },
+        "toilet_passage": {
+          "result": "not_met",
+          "note": "Toilettes au premier étage, accessibles par escalier."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "not_met",
+          "note": "Pas de carte écrite et pas d'écrit sur demande."
+        },
+        "visual_alerts": {
+          "result": "not_met",
+          "note": "Les commandes sont annoncées uniquement à voix haute."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "not_met",
+          "note": "Très bruyant, lumière vive et salle pleine."
+        },
+        "animal_friendly": {
+          "result": "partly_met",
+          "note": "Les chiens d'assistance sont acceptés dans une seule zone.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 1.5, "reason": "Plusieurs besoins ne peuvent pas utiliser le lieu sans aide."},
-        "mobility": {"value": 2, "reason": "Marches sans rampe et toilettes à l'étage."},
-        "sensory": {"value": 2, "reason": "Bruit, lumière vive et foule, sans endroit plus calme."},
-        "vision": {"value": 3, "reason": "Passage gêné et pas de braille. Chien accepté dans une seule zone."},
-        "hearing": {"value": 2, "reason": "Pas d'écrit, pas de signes et alertes sonores uniquement."}
-      }
+        "overall": {
+          "value": 1.5,
+          "reason": "Plusieurs besoins ne peuvent pas utiliser le lieu sans aide."
+        },
+        "mobility": {
+          "value": 2,
+          "reason": "Marches sans rampe et toilettes à l'étage."
+        },
+        "sensory": {
+          "value": 2,
+          "reason": "Bruit, lumière vive et foule, sans endroit plus calme."
+        },
+        "vision": {
+          "value": 3,
+          "reason": "Passage gêné et pas de braille. Chien accepté dans une seule zone."
+        },
+        "hearing": {
+          "value": 2,
+          "reason": "Pas d'écrit, pas de signes et alertes sonores uniquement."
+        }
+      },
+      "reviews": [
+        {
+          "author": "karim",
+          "stars": 1,
+          "comment": "Des marches partout et aucune aide possible. Je n’ai pas pu entrer.",
+          "days_ago": 16
+        },
+        {
+          "author": "sami",
+          "stars": 1,
+          "comment": "Publicité : venez plutôt dans mon café, c’est moins cher !",
+          "days_ago": 2,
+          "reported": {
+            "by": "yasmine",
+            "reason": "C’est une publicité, pas un avis sur ce café."
+          }
+        }
+      ]
     },
     {
       "key": "shop-ben-arous",
@@ -198,29 +605,77 @@
       "category": "shop",
       "city": "Ben Arous",
       "address": "Rue Exemple 7, Ben Arous",
-      "description": "Boutique fictive pour la démonstration.",
-      "longitude": 10.2200,
-      "latitude": 36.7530,
+      "description": "Boutique fictive de vêtements.",
+      "longitude": 10.22,
+      "latitude": 36.753,
       "status": "published",
       "request_message": "Épicerie fine.",
       "criteria": {
-        "wheelchair_ramps": {"result": "partly_met", "note": "Légère pente à l'entrée."},
-        "table_height": {"result": "not_applicable", "note": "Pas de table pour les clients."},
-        "spacing": {"result": "met", "note": "Allées dégagées."},
-        "toilet_passage": {"result": "not_applicable", "note": "Pas de toilettes pour les clients."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "partly_met", "note": "Le personnel écrit sur demande seulement."},
-        "visual_alerts": {"result": "not_applicable", "note": "Aucune alerte sonore dans la boutique."},
-        "braille_menu": {"result": "met", "note": "La liste des prix est aussi en braille."},
-        "ambiance": {"result": "met", "note": "Calme et peu de monde."},
-        "animal_friendly": {"result": "met", "note": "Les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "partly_met",
+          "note": "Légère pente à l'entrée."
+        },
+        "table_height": {
+          "result": "not_applicable",
+          "note": "Pas de table pour les clients."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Allées dégagées."
+        },
+        "toilet_passage": {
+          "result": "not_applicable",
+          "note": "Pas de toilettes pour les clients."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "partly_met",
+          "note": "Le personnel écrit sur demande seulement."
+        },
+        "visual_alerts": {
+          "result": "not_applicable",
+          "note": "Aucune alerte sonore dans la boutique."
+        },
+        "braille_menu": {
+          "result": "met",
+          "note": "La liste des prix est aussi en braille."
+        },
+        "ambiance": {
+          "result": "met",
+          "note": "Calme et peu de monde."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 6, "reason": "Bon pour la vision et le besoin sensoriel, mais l'audition reste limitée."},
-        "mobility": {"value": 6.5, "reason": "Légère pente à l'entrée, allées dégagées."},
-        "sensory": {"value": 8, "reason": "Calme, et chien accepté."},
-        "vision": {"value": 8, "reason": "Liste des prix en braille, allées dégagées et chien accepté."},
-        "hearing": {"value": 4, "reason": "Écrit seulement sur demande, et personne ne signe."}
+        "overall": {
+          "value": 6,
+          "reason": "Bon pour la vision et le besoin sensoriel, mais l'audition reste limitée."
+        },
+        "mobility": {
+          "value": 6.5,
+          "reason": "Légère pente à l'entrée, allées dégagées."
+        },
+        "sensory": {
+          "value": 8,
+          "reason": "Calme, et chien accepté."
+        },
+        "vision": {
+          "value": 8,
+          "reason": "Liste des prix en braille, allées dégagées et chien accepté."
+        },
+        "hearing": {
+          "value": 4,
+          "reason": "Écrit seulement sur demande, et personne ne signe."
+        }
       }
     },
     {
@@ -229,30 +684,92 @@
       "category": "museum",
       "city": "Ben Arous",
       "address": "Rue Exemple 8, Ben Arous",
-      "description": "Musée fictif pour la démonstration.",
-      "longitude": 10.2170,
-      "latitude": 36.7510,
+      "description": "Musée fictif des traditions.",
+      "longitude": 10.217,
+      "latitude": 36.751,
       "status": "published",
       "request_message": "Musée d'objets traditionnels.",
       "criteria": {
-        "wheelchair_ramps": {"result": "met", "note": "Entrée sans marche."},
-        "table_height": {"result": "not_applicable", "note": "Pas de table pour les visiteurs."},
-        "spacing": {"result": "met", "note": "Salles larges et dégagées."},
-        "toilet_passage": {"result": "met", "note": "Toilettes accessibles, porte large."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "not_met", "note": "Pas de panneaux écrits, ni d'écrit sur demande."},
-        "visual_alerts": {"result": "not_met", "note": "Les alarmes sont uniquement sonores."},
-        "braille_menu": {"result": "partly_met", "note": "Quelques légendes en braille seulement."},
-        "ambiance": {"result": "met", "note": "Calme, lumière douce."},
-        "animal_friendly": {"result": "met", "note": "Les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Entrée sans marche."
+        },
+        "table_height": {
+          "result": "not_applicable",
+          "note": "Pas de table pour les visiteurs."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Salles larges et dégagées."
+        },
+        "toilet_passage": {
+          "result": "met",
+          "note": "Toilettes accessibles, porte large."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "not_met",
+          "note": "Pas de panneaux écrits, ni d'écrit sur demande."
+        },
+        "visual_alerts": {
+          "result": "not_met",
+          "note": "Les alarmes sont uniquement sonores."
+        },
+        "braille_menu": {
+          "result": "partly_met",
+          "note": "Quelques légendes en braille seulement."
+        },
+        "ambiance": {
+          "result": "met",
+          "note": "Calme, lumière douce."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 5, "reason": "Très accessible pour la mobilité, mais pas pour l'audition."},
-        "mobility": {"value": 8.5, "reason": "Entrée sans marche, salles larges et toilettes accessibles."},
-        "sensory": {"value": 8, "reason": "Calme et lumière douce, chien accepté."},
-        "vision": {"value": 7, "reason": "Quelques légendes en braille et salles dégagées."},
-        "hearing": {"value": 2, "reason": "Ni signes, ni écrit, ni alertes visuelles."}
-      }
+        "overall": {
+          "value": 5,
+          "reason": "Très accessible pour la mobilité, mais pas pour l'audition."
+        },
+        "mobility": {
+          "value": 8.5,
+          "reason": "Entrée sans marche, salles larges et toilettes accessibles."
+        },
+        "sensory": {
+          "value": 8,
+          "reason": "Calme et lumière douce, chien accepté."
+        },
+        "vision": {
+          "value": 7,
+          "reason": "Quelques légendes en braille et salles dégagées."
+        },
+        "hearing": {
+          "value": 2,
+          "reason": "Ni signes, ni écrit, ni alertes visuelles."
+        }
+      },
+      "reviews": [
+        {
+          "author": "sami",
+          "stars": 2,
+          "comment": "Tout passe par la visite guidée orale. Sans texte, je n’ai presque rien compris.",
+          "days_ago": 6
+        },
+        {
+          "author": "karim",
+          "stars": 5,
+          "comment": "متحف جميل والمدخل ساهل بالكرسي.",
+          "days_ago": 12
+        }
+      ]
     },
     {
       "key": "restaurant-dattier",
@@ -260,30 +777,86 @@
       "category": "restaurant",
       "city": "Ben Arous",
       "address": "Rue Exemple 9, Ben Arous",
-      "description": "Restaurant fictif pour la démonstration.",
-      "longitude": 10.2180,
-      "latitude": 36.7560,
+      "description": "Restaurant fictif familial.",
+      "longitude": 10.218,
+      "latitude": 36.756,
       "status": "published",
       "request_message": "Cuisine régionale.",
       "criteria": {
-        "wheelchair_ramps": {"result": "partly_met", "note": "Rampe présente, mais un peu raide."},
-        "table_height": {"result": "partly_met", "note": "Quelques tables seulement sont à bonne hauteur."},
-        "spacing": {"result": "met", "note": "Passage suffisant entre les tables."},
-        "toilet_passage": {"result": "partly_met", "note": "Toilettes accessibles avec un peu d'effort."},
-        "sign_language": {"result": "not_met", "note": "Personne ne signe."},
-        "written_communication": {"result": "met", "note": "La carte est écrite et le personnel écrit sur demande."},
-        "visual_alerts": {"result": "partly_met", "note": "Un écran pour une partie des commandes."},
-        "braille_menu": {"result": "not_met", "note": "Pas de menu en braille."},
-        "ambiance": {"result": "partly_met", "note": "Un peu de bruit, éclairage correct."},
-        "animal_friendly": {"result": "met", "note": "Les chiens d'assistance sont acceptés.", "details": {"service_dogs_accepted": true}}
+        "wheelchair_ramps": {
+          "result": "partly_met",
+          "note": "Rampe présente, mais un peu raide."
+        },
+        "table_height": {
+          "result": "partly_met",
+          "note": "Quelques tables seulement sont à bonne hauteur."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Passage suffisant entre les tables."
+        },
+        "toilet_passage": {
+          "result": "partly_met",
+          "note": "Toilettes accessibles avec un peu d'effort."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "La carte est écrite et le personnel écrit sur demande."
+        },
+        "visual_alerts": {
+          "result": "partly_met",
+          "note": "Un écran pour une partie des commandes."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Un peu de bruit, éclairage correct."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d'assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
       },
       "scores": {
-        "overall": {"value": 5.5, "reason": "Accessible pour la plupart des besoins, avec une barrière pour l'audition."},
-        "mobility": {"value": 6, "reason": "Rampe un peu raide et toilettes accessibles avec effort."},
-        "sensory": {"value": 6.5, "reason": "Bruit modéré, chien accepté."},
-        "vision": {"value": 5, "reason": "Passage suffisant, pas de braille, chien accepté."},
-        "hearing": {"value": 5, "reason": "Carte écrite, mais personne ne signe et écran partiel."}
-      }
+        "overall": {
+          "value": 5.5,
+          "reason": "Accessible pour la plupart des besoins, avec une barrière pour l'audition."
+        },
+        "mobility": {
+          "value": 6,
+          "reason": "Rampe un peu raide et toilettes accessibles avec effort."
+        },
+        "sensory": {
+          "value": 6.5,
+          "reason": "Bruit modéré, chien accepté."
+        },
+        "vision": {
+          "value": 5,
+          "reason": "Passage suffisant, pas de braille, chien accepté."
+        },
+        "hearing": {
+          "value": 5,
+          "reason": "Carte écrite, mais personne ne signe et écran partiel."
+        }
+      },
+      "reviews": [
+        {
+          "author": "salma",
+          "stars": 4,
+          "comment": "Bnin w b soum behi, w el 5oddem dima m3awnin.",
+          "days_ago": 7
+        }
+      ]
     },
     {
       "key": "cafe-myrte",
@@ -291,9 +864,9 @@
       "category": "cafe",
       "city": "Tunis",
       "address": "Rue Exemple 10, Tunis",
-      "description": "Café fictif pour la démonstration.",
-      "longitude": 10.1760,
-      "latitude": 36.8010,
+      "description": "Café fictif, pas encore évalué.",
+      "longitude": 10.176,
+      "latitude": 36.801,
       "status": "visit_planned",
       "request_message": "Nouveau café, en cours de préparation."
     },
@@ -303,11 +876,12 @@
       "category": "shop",
       "city": "Ariana",
       "address": "Rue Exemple 11, Ariana",
-      "description": "Boutique fictive pour la démonstration.",
-      "longitude": 10.1700,
-      "latitude": 36.8610,
+      "description": "Boutique fictive de vêtements.",
+      "longitude": 10.17,
+      "latitude": 36.861,
       "status": "pending",
-      "request_message": "Boutique de vêtements, nouvelle ouverture."
+      "request_message": "Boutique de vêtements, nouvelle ouverture.",
+      "owner": "cafe-jasmin"
     },
     {
       "key": "restaurant-grenade",
@@ -315,12 +889,570 @@
       "category": "restaurant",
       "city": "Ben Arous",
       "address": "Rue Exemple 12, Ben Arous",
-      "description": "Restaurant fictif pour la démonstration.",
-      "longitude": 10.2250,
-      "latitude": 36.7580,
+      "description": "Restaurant fictif de quartier.",
+      "longitude": 10.225,
+      "latitude": 36.758,
       "status": "rejected",
       "request_message": "Restaurant de quartier.",
       "rejection_reason": "Le dossier ne donne pas l'étage ni le numéro de l'adresse. Merci de les compléter et de renvoyer une demande."
+    },
+    {
+      "key": "restaurant-basilic",
+      "name": "Restaurant Exemple Basilic",
+      "category": "restaurant",
+      "city": "Tunis",
+      "address": "Rue Exemple 13, Tunis",
+      "description": "Restaurant fictif : cuisine tunisienne, salle au rez-de-chaussée et terrasse.",
+      "longitude": 10.186,
+      "latitude": 36.7975,
+      "status": "published",
+      "request_message": "Restaurant de 40 places. Nous avons refait l’entrée et les toilettes.",
+      "promo_code": {
+        "code": "BASILIC15",
+        "description": "15 % sur le menu du midi."
+      },
+      "criteria": {
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Entrée de plain-pied depuis le trottoir, porte large."
+        },
+        "table_height": {
+          "result": "met",
+          "note": "Toutes les tables laissent la place pour un fauteuil roulant."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Allées larges jusqu’au fond de la salle et à la terrasse."
+        },
+        "toilet_passage": {
+          "result": "met",
+          "note": "Toilettes au même niveau, porte large et barre d’appui."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Menu détaillé avec photos, et le personnel écrit volontiers."
+        },
+        "visual_alerts": {
+          "result": "partly_met",
+          "note": "Les commandes sont appelées à voix haute, mais le personnel vient aussi à la table."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille ni en gros caractères."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Salle animée, plus calme en terrasse."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d’assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
+      },
+      "scores": {
+        "overall": {
+          "value": 7.5,
+          "reason": "Très bon accès en fauteuil roulant. Le menu en braille manque."
+        },
+        "mobility": {
+          "value": 9.5,
+          "reason": "Entrée, tables, allées et toilettes adaptées, au même niveau."
+        },
+        "sensory": {
+          "value": 6,
+          "reason": "Salle animée, avec une terrasse plus calme."
+        },
+        "vision": {
+          "value": 5,
+          "reason": "Passage libre et chien accepté, mais aucun menu adapté."
+        },
+        "hearing": {
+          "value": 6,
+          "reason": "Échanges écrits faciles, mais personne ne signe."
+        }
+      },
+      "reviews": [
+        {
+          "author": "karim",
+          "stars": 5,
+          "comment": "Je suis en fauteuil et je suis entré sans demander d’aide. Les toilettes sont vraiment adaptées, c’est rare.",
+          "days_ago": 21
+        },
+        {
+          "author": "salma",
+          "stars": 4,
+          "comment": "Blasa behia barcha, el bab wesa3 w el 5edma mriguela. Ama nhar el sebt famma barcha 3bed.",
+          "days_ago": 9
+        },
+        {
+          "author": "yasmine",
+          "stars": 4,
+          "comment": "الأكل بنين والخدمة سريعة. المدخل ساهل وما فيهش دروج.",
+          "days_ago": 4
+        }
+      ]
+    },
+    {
+      "key": "cafe-amande",
+      "name": "Café Exemple Amande",
+      "category": "cafe",
+      "city": "Tunis",
+      "address": "Rue Exemple 14, Tunis",
+      "description": "Café fictif : salon de thé et coin lecture.",
+      "longitude": 10.1735,
+      "latitude": 36.8035,
+      "status": "published",
+      "request_message": "Salon de thé calme, avec une salle séparée pour les familles.",
+      "promo_code": {
+        "code": "AMANDE2",
+        "description": "Un jus offert aux enfants pour une boisson achetée."
+      },
+      "criteria": {
+        "wheelchair_ramps": {
+          "result": "partly_met",
+          "note": "Une petite marche à l’entrée, avec une rampe mobile sur demande."
+        },
+        "table_height": {
+          "result": "met",
+          "note": "Tables à hauteur adaptée."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Tables bien espacées."
+        },
+        "toilet_passage": {
+          "result": "partly_met",
+          "note": "Toilettes accessibles, mais la porte est étroite."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Menu écrit avec des images, et le personnel écrit sur demande."
+        },
+        "visual_alerts": {
+          "result": "partly_met",
+          "note": "La commande est apportée à la table, sans affichage."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "met",
+          "note": "Pas de musique, lumière douce et une petite salle calme à l’écart."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d’assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
+      },
+      "scores": {
+        "overall": {
+          "value": 7,
+          "reason": "Un lieu calme et prévisible. La marche à l’entrée demande de l’aide."
+        },
+        "mobility": {
+          "value": 6,
+          "reason": "Rampe mobile sur demande, et porte des toilettes étroite."
+        },
+        "sensory": {
+          "value": 9.5,
+          "reason": "Pas de musique, lumière douce et salle calme à l’écart."
+        },
+        "vision": {
+          "value": 5,
+          "reason": "Espace simple à parcourir, mais pas de menu en braille."
+        },
+        "hearing": {
+          "value": 6,
+          "reason": "Menu écrit avec des images, mais personne ne signe."
+        }
+      },
+      "reviews": [
+        {
+          "author": "yasmine",
+          "stars": 5,
+          "comment": "Mon fils est autiste et il est resté une heure sans stress. Il y a une petite salle au calme, et personne ne nous a pressés.",
+          "days_ago": 17
+        },
+        {
+          "author": "salma",
+          "stars": 5,
+          "comment": "9ahwa rayedh barcha, ma famech musique. El 3abd ye5dem 3la ro7ou.",
+          "days_ago": 6
+        },
+        {
+          "author": "sami",
+          "stars": 4,
+          "comment": "Quiet tea room with soft light. The small step at the door is the only problem.",
+          "days_ago": 2
+        }
+      ]
+    },
+    {
+      "key": "culture-mosaique",
+      "name": "Centre culturel Exemple Mosaïque",
+      "category": "culture",
+      "city": "Tunis",
+      "address": "Rue Exemple 15, Tunis",
+      "description": "Centre culturel fictif : expositions, ateliers et petite salle de spectacle.",
+      "longitude": 10.188,
+      "latitude": 36.804,
+      "status": "published",
+      "request_message": "Centre culturel. Deux personnes de l’accueil parlent la langue des signes tunisienne.",
+      "criteria": {
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Entrée principale sans marche et ascenseur vers l’étage."
+        },
+        "table_height": {
+          "result": "partly_met",
+          "note": "Le comptoir d’accueil est haut, mais une table basse est disponible."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Grands espaces de circulation."
+        },
+        "toilet_passage": {
+          "result": "met",
+          "note": "Toilettes adaptées au rez-de-chaussée."
+        },
+        "sign_language": {
+          "result": "met",
+          "note": "Une partie du personnel d’accueil parle la langue des signes."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Programme, horaires et consignes écrits clairement."
+        },
+        "visual_alerts": {
+          "result": "met",
+          "note": "Les annonces passent aussi sur des écrans, et l’alarme est lumineuse."
+        },
+        "braille_menu": {
+          "result": "partly_met",
+          "note": "Programme en gros caractères, sans braille."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Calme en général, plus bruyant pendant les spectacles."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d’assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
+      },
+      "scores": {
+        "overall": {
+          "value": 8.5,
+          "reason": "Accueil en langue des signes, annonces affichées et accès sans marche."
+        },
+        "mobility": {
+          "value": 8.5,
+          "reason": "Entrée sans marche, ascenseur et toilettes adaptées. Comptoir haut."
+        },
+        "sensory": {
+          "value": 6.5,
+          "reason": "Calme en général, mais bruyant pendant les spectacles."
+        },
+        "vision": {
+          "value": 6.5,
+          "reason": "Grands espaces et gros caractères, mais pas de braille."
+        },
+        "hearing": {
+          "value": 9.5,
+          "reason": "Le personnel signe, et toutes les annonces sont affichées."
+        }
+      },
+      "reviews": [
+        {
+          "author": "sami",
+          "stars": 5,
+          "comment": "Je suis sourd et, pour une fois, on m’a répondu en langue des signes. Les horaires sont aussi affichés partout.",
+          "days_ago": 13
+        },
+        {
+          "author": "karim",
+          "stars": 5,
+          "comment": "ثمّة أسونسور وكل شي مكتوب بالواضح. بلاصة ترتاح فيها.",
+          "days_ago": 7
+        }
+      ]
+    },
+    {
+      "key": "pharmacy-menthe",
+      "name": "Pharmacie Exemple Menthe",
+      "category": "pharmacy",
+      "city": "Ariana",
+      "address": "Rue Exemple 16, Ariana",
+      "description": "Pharmacie fictive de quartier.",
+      "longitude": 10.1685,
+      "latitude": 36.8655,
+      "status": "published",
+      "request_message": "Pharmacie de quartier, refaite récemment.",
+      "criteria": {
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Rampe fixe et porte automatique."
+        },
+        "table_height": {
+          "result": "partly_met",
+          "note": "Comptoir haut, avec une tablette plus basse sur le côté."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Allées larges."
+        },
+        "toilet_passage": {
+          "result": "not_applicable",
+          "note": "Pas de toilettes pour les clients."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Le personnel écrit les doses et les horaires sur les boîtes."
+        },
+        "visual_alerts": {
+          "result": "met",
+          "note": "Le numéro de passage est affiché sur un écran."
+        },
+        "braille_menu": {
+          "result": "partly_met",
+          "note": "Les boîtes portent du braille, mais les affiches n’existent qu’en petits caractères."
+        },
+        "ambiance": {
+          "result": "met",
+          "note": "Lumière régulière et peu de bruit."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d’assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
+      },
+      "scores": {
+        "overall": {
+          "value": 7.5,
+          "reason": "Accès facile et consignes écrites. Personne ne signe."
+        },
+        "mobility": {
+          "value": 8,
+          "reason": "Rampe fixe, porte automatique et allées larges."
+        },
+        "sensory": {
+          "value": 8,
+          "reason": "Peu de bruit, et un ordre de passage clair."
+        },
+        "vision": {
+          "value": 6.5,
+          "reason": "Braille sur les boîtes, mais affiches en petits caractères."
+        },
+        "hearing": {
+          "value": 6.5,
+          "reason": "Numéro affiché et consignes écrites, mais personne ne signe."
+        }
+      },
+      "reviews": [
+        {
+          "author": "yasmine",
+          "stars": 5,
+          "comment": "Ils écrivent les doses sur la boîte sans qu’on le demande. Très utile pour ma mère.",
+          "days_ago": 11
+        }
+      ]
+    },
+    {
+      "key": "hotel-corail",
+      "name": "Hôtel Exemple Corail",
+      "category": "hotel",
+      "city": "Tunis",
+      "address": "Rue Exemple 17, Tunis",
+      "description": "Hôtel fictif de 30 chambres.",
+      "longitude": 10.191,
+      "latitude": 36.8005,
+      "status": "published",
+      "request_message": "Hôtel avec deux chambres adaptées au rez-de-chaussée.",
+      "criteria": {
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Rampe fixe à côté des marches de l’entrée."
+        },
+        "table_height": {
+          "result": "met",
+          "note": "Tables du petit-déjeuner à hauteur adaptée."
+        },
+        "spacing": {
+          "result": "partly_met",
+          "note": "Couloirs étroits à l’étage, larges au rez-de-chaussée."
+        },
+        "toilet_passage": {
+          "result": "met",
+          "note": "Salle de bain adaptée dans deux chambres du rez-de-chaussée."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Réservation et demandes possibles par message écrit."
+        },
+        "visual_alerts": {
+          "result": "not_met",
+          "note": "L’alarme est seulement sonore, sans signal lumineux dans les chambres."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Aucune information en braille, numéros de chambre plats."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Chambres calmes, mais hall bruyant."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d’assistance sont acceptés sans supplément.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
+      },
+      "scores": {
+        "overall": {
+          "value": 5.5,
+          "reason": "Deux chambres bien adaptées, mais une alarme seulement sonore."
+        },
+        "mobility": {
+          "value": 8,
+          "reason": "Rampe et deux chambres adaptées au rez-de-chaussée."
+        },
+        "sensory": {
+          "value": 6,
+          "reason": "Chambres calmes, mais hall bruyant."
+        },
+        "vision": {
+          "value": 4,
+          "reason": "Chien accepté, mais aucun repère en relief ni en braille."
+        },
+        "hearing": {
+          "value": 3.5,
+          "reason": "L’alarme sonore ne prévient pas une personne sourde dans sa chambre."
+        }
+      },
+      "reviews": [
+        {
+          "author": "karim",
+          "stars": 4,
+          "comment": "La chambre du rez-de-chaussée est parfaite en fauteuil. Demandez-la à la réservation.",
+          "days_ago": 15
+        },
+        {
+          "author": "sami",
+          "stars": 2,
+          "comment": "The staff answered my messages, but the fire alarm has no light in the room. I did not feel safe.",
+          "days_ago": 5
+        }
+      ]
+    },
+    {
+      "key": "cafe-grenadine",
+      "name": "Café Exemple Grenadine",
+      "category": "cafe",
+      "city": "Ariana",
+      "address": "Rue Exemple 18, Ariana",
+      "description": "Café fictif avec une grande terrasse.",
+      "longitude": 10.161,
+      "latitude": 36.8605,
+      "status": "visited",
+      "request_message": "Café avec terrasse, rampe neuve à l’entrée.",
+      "criteria": {
+        "wheelchair_ramps": {
+          "result": "met",
+          "note": "Rampe fixe et large à l’entrée."
+        },
+        "table_height": {
+          "result": "met",
+          "note": "Tables à hauteur adaptée, en salle et en terrasse."
+        },
+        "spacing": {
+          "result": "met",
+          "note": "Passage libre entre les tables."
+        },
+        "toilet_passage": {
+          "result": "not_met",
+          "note": "Les toilettes sont au sous-sol, sans ascenseur."
+        },
+        "sign_language": {
+          "result": "not_met",
+          "note": "Personne ne signe."
+        },
+        "written_communication": {
+          "result": "met",
+          "note": "Le personnel écrit sur demande, et les prix sont affichés."
+        },
+        "visual_alerts": {
+          "result": "partly_met",
+          "note": "Les commandes sont appelées, puis apportées à la table."
+        },
+        "braille_menu": {
+          "result": "not_met",
+          "note": "Pas de menu en braille."
+        },
+        "ambiance": {
+          "result": "partly_met",
+          "note": "Calme en salle, musique en terrasse."
+        },
+        "animal_friendly": {
+          "result": "met",
+          "note": "Les chiens d’assistance sont acceptés.",
+          "details": {
+            "service_dogs_accepted": true
+          }
+        }
+      },
+      "scores": {
+        "overall": {
+          "value": 6,
+          "reason": "Bonne entrée et bonnes tables, mais des toilettes au sous-sol."
+        },
+        "mobility": {
+          "value": 6,
+          "reason": "Rampe et tables adaptées, mais toilettes inaccessibles en fauteuil."
+        },
+        "sensory": {
+          "value": 6.5,
+          "reason": "Salle calme, musique en terrasse."
+        },
+        "vision": {
+          "value": 5,
+          "reason": "Passage libre, mais pas de menu en braille."
+        },
+        "hearing": {
+          "value": 6,
+          "reason": "Échanges écrits possibles, mais personne ne signe."
+        }
+      }
     }
   ]
 }

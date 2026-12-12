@@ -78,8 +78,8 @@ Load the **sample places** so the map and the interfaces have something to show.
 .\.venv\Scripts\python -m app.sample.load
 ```
 
-- Nine places are published and appear on the map. One visit is planned, one request is pending and one is rejected: they do not appear on the map.
-- Sample accounts end with `@sample.example`. Their password is random and nobody knows it. To log in to the sample business and admin accounts locally, add `--set-password` and type a password (it is not displayed):
+- 14 places are published and appear on the map. Four others do not: a visit is planned, a visit is finished, a request is pending, and one is rejected.
+- Sample accounts end with `@sample.example`. Their password is random and nobody knows it. To log in to them locally, add `--set-password` and type a password (it is not displayed):
 
 ```powershell
 .\.venv\Scripts\python -m app.sample.load --set-password
@@ -92,7 +92,19 @@ Load the **sample places** so the map and the interfaces have something to show.
 ```
 
 - The command refuses to run when `ENVIRONMENT` is not `local`, unless you add `--allow-non-local`. It refuses to remove sample places that have a real review or promo code.
-- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category` (`cafe`, `restaurant`, `shop` or `museum`), `city` (`Tunis`, `Ariana` or `Ben Arous`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only.
+- **Accounts for a demo**, all with the password you typed:
+
+  | Email | App | Shows |
+  |---|---|---|
+  | `admin@sample.example` | Admin | Requests to answer, a finished visit to publish, a reported review |
+  | `association@sample.example` | Admin | Its visits: one to start, one finished |
+  | `owner-cafe-jasmin@sample.example` | Business | Three places: published, asking for a new visit, waiting |
+  | `yasmine@sample.example`, `karim@…`, `salma@…`, `sami@…` | User | Accounts that wrote reviews |
+
+- **Three stories**, each with a suitable place and a popular one that has a serious barrier: a wheelchair user looking for a restaurant (Basilic, Olivier), an autistic child who needs a calm café (Amande, Jasmin), a deaf person looking for staff who sign (Mosaïque, Populaires).
+- Loading again puts the sample places back as at the start. Reviews written in the app stay.
+- After loading, fill the search of the assistant, so that the first question does not wait: `.\.venv\Scripts\python -m app.ai.search`.
+- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (`Tunis`, `Ariana` or `Ben Arous`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
 - Phone numbers are not allowed. The command checks the file before it writes anything.
 
 **Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), the API refuses to start unless `JWT_SECRET` is a random value of 32 characters or more, `CORS_ORIGINS` is set without `*`, and `DATABASE_URL` has a password other than the local one.
@@ -111,7 +123,7 @@ The tests use a fake AI and never call a provider.
 
 ## Hosting
 
-`Dockerfile` builds the API alone, without tests or development tools, and runs it as a user without rights. Migrations are a separate step. The comparison of hosting options and the steps to deploy are in [docs/HOSTING.md](../docs/HOSTING.md). Nothing is hosted yet.
+`Dockerfile` builds the API alone, without tests or development tools, and runs it as a user without rights. Migrations are a separate step. The comparison of hosting options and the steps to deploy are in [docs/HOSTING.md](../docs/HOSTING.md). The demo is online with option D of that document.
 
 ## Checks on each pull request
 
@@ -148,7 +160,7 @@ Steps of a visit, for an admin:
 
 | Setting | Use |
 | --- | --- |
-| `AI_PROVIDERS` | Order of the providers. Default: `groq,groq-second,gemini` |
+| `AI_PROVIDERS` | Order of the providers. Default: `groq,groq-second,gemini-lite,gemini` |
 | `AI_SECONDS_PER_PROVIDER` | 30 seconds for all attempts at one provider |
 | `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |

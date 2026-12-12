@@ -36,6 +36,19 @@ class AuditSummary(BaseModel):
     confirmed_at: datetime | None
 
 
+class OwnVisit(BaseModel):
+    """A visit as the association member who carries it out sees it, before opening it."""
+
+    id: uuid.UUID
+    status: AuditStatus
+    planned_for: datetime | None
+    finished_at: datetime | None
+    request_type: RequestType
+    business_message: str | None = Field(description="What the business declares. To check, never evidence.")
+    address: str
+    establishment: EstablishmentName
+
+
 class AuditMessage(BaseModel):
     """Same shape as the assistant's ChatMessage, with the auditor and the audit chatbot as authors."""
 

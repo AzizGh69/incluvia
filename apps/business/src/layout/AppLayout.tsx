@@ -117,7 +117,7 @@ function EstablishmentPicker() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       <label htmlFor={id} className="text-sm font-medium text-ink">
         {t('layout.establishment')}
       </label>
@@ -125,7 +125,7 @@ function EstablishmentPicker() {
         id={id}
         value={selected.id}
         onChange={(event) => select(event.target.value)}
-        className="min-h-11 max-w-56 rounded-xl border-2 border-line bg-surface px-3 text-ink focus-visible:focus-ring"
+        className="min-h-11 min-w-0 max-w-56 rounded-xl border-2 border-line bg-surface px-3 text-ink focus-visible:focus-ring"
       >
         {establishments.map((establishment) => (
           <option key={establishment.id} value={establishment.id}>

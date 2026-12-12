@@ -14,7 +14,6 @@ const need = z.enum(NEED_CODES);
 const result = z.enum(RESULT_CODES);
 const scoreValue = z.number().min(0).max(10);
 
-/** "association" is PROPOSED. */
 export const accountSchema = z.object({
   id,
   email: z.string(),
@@ -239,6 +238,24 @@ export interface EvidenceChange {
   details: Finding['details'];
   source?: (typeof SOURCES)[number]; // PROPOSED
 }
+
+/** The account of one association member. The password is in this answer only. */
+export const accountWithPasswordSchema = z.object({ account: accountSchema, password: z.string().min(1) });
+export type AccountWithPassword = z.infer<typeof accountWithPasswordSchema>;
+
+/** A visit given to an association member. */
+export const ownVisitSchema = z.object({
+  id,
+  status: z.enum(['planned', 'in_progress', 'awaiting_confirmation', 'confirmed']),
+  planned_for: date.nullable(),
+  finished_at: date.nullable(),
+  request_type: requestType,
+  /** Written by the business: a declaration, not evidence. */
+  business_message: z.string().nullable(),
+  address: z.string(),
+  establishment: establishmentNameSchema,
+});
+export type OwnVisit = z.infer<typeof ownVisitSchema>;
 
 /** PROPOSED */
 export const associationSchema = z.object({

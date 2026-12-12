@@ -14,6 +14,7 @@ class Language(StrEnum):
 class Role(StrEnum):
     USER = "user"
     BUSINESS = "business"
+    ASSOCIATION = "association"
     ADMIN = "admin"
 
 

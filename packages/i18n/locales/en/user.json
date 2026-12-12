@@ -209,13 +209,14 @@
     "forbidden": "Only visitor accounts can post a review. Your review is not sent; it stays written here.",
     "notSent": "Your review was not sent. Fix what is shown, then send it again.",
     "image": "Image (optional)",
-    "imageHelp": "JPEG, PNG or WebP, {{max}} at most. The location and device details are removed from the image.",
+    "imageHelp": "JPEG, PNG or WebP, {{max}} at most. The location and device details are removed from the image. A Google AI checks it before it is published: avoid faces and personal documents.",
     "chooseImage": "Choose an image",
     "changeImage": "Change image",
     "removeImage": "Remove image",
     "imagePreview": "Preview of the chosen image: {{name}}",
     "imageType": "This file is not a JPEG, PNG or WebP image. Choose another image.",
     "imageTooLarge": "This image is too large ({{size}}). Choose an image of {{max}} at most.",
+    "imageRefused": "Your review was not sent: this picture cannot be published. Choose another one, or send the review without a picture.",
     "imageTooLargeServer": "Your review was not sent: this image is too large. Choose an image of {{max}} at most, or send the review without an image.",
     "invalid": {
       "stars": "Choose a rating from 1 to 5 stars.",
@@ -272,6 +273,12 @@
       "noVoice": "No voice on this device can read this message. The text stays on screen.",
       "preparing": "Preparing the voice…",
       "unavailable": "The voice is not available right now. The text stays on screen."
+    },
+    "sources": {
+      "title": "Texts used for this answer",
+      "report": "Our assessment",
+      "review": "A customer’s review",
+      "guidance": "About this map"
     },
     "places": {
       "title": "Suggested places",

@@ -1,7 +1,7 @@
 """What a hosted API must refuse, and the address it counts behind a proxy."""
 
 import pytest
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 from starlette.requests import Request
 
 from app.client_address import client_address
@@ -88,6 +88,23 @@ def test_client_address(monkeypatch, hops, forwarded, expected):
 
 def test_the_header_is_ignored_by_default():
     assert Settings(_env_file=None).trusted_proxy_hops == 0
+
+
+@pytest.mark.parametrize(
+    ("key", "address", "expected"),
+    [
+        ("the-shared-key", "203.0.113.9", "203.0.113.9"),
+        ("the-shared-key", "not-an-address", "10.0.0.1"),
+        ("a-wrong-key", "203.0.113.9", "198.51.100.7"),
+        ("", "203.0.113.9", "198.51.100.7"),
+    ],
+)
+def test_only_our_sites_can_give_the_address_of_a_visitor(monkeypatch, key, address, expected):
+    monkeypatch.setattr(settings, "trusted_proxy_hops", 1)
+    monkeypatch.setattr(settings, "proxy_key", SecretStr("the-shared-key"))
+    headers = {"x-forwarded-for": "198.51.100.7", "x-proxy-key": key, "x-client-address": address}
+    scope = {"type": "http", "client": ("10.0.0.1", 1), "headers": [(k.encode(), v.encode()) for k, v in headers.items()]}
+    assert client_address(Request(scope)) == expected
 
 
 def fail_login(client, number, forwarded):

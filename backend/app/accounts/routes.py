@@ -8,7 +8,17 @@ from sqlalchemy.orm import Session as DatabaseSession
 
 from app import examples
 from app.accounts.models import Account
-from app.accounts.schemas import AdminAccount, AdminAccountDetails, AdminAccountEstablishment, CurrentAccount, LogIn, Session, SignUp
+from app.accounts.schemas import (
+    AccountWithPassword,
+    AdminAccount,
+    AdminAccountDetails,
+    AdminAccountEstablishment,
+    CurrentAccount,
+    LogIn,
+    NewAssociationAccount,
+    Session,
+    SignUp,
+)
 from app.client_address import client_address
 from app.database import get_session
 from app.enums import OPEN_STATUSES, Role
@@ -17,7 +27,7 @@ from app.establishments.models import Establishment
 from app.rate_limit import AttemptLimiter
 from app.requests.models import Request
 from app.schemas import Page, PagingQuery
-from app.security import admin_only, any_login, check_password, create_token, current_account, hash_password
+from app.security import admin_only, any_login, check_password, create_token, current_account, generate_password, hash_password
 
 router = APIRouter(prefix="/auth", tags=["Login"])
 admin_router = APIRouter(prefix="/admin/accounts", tags=["Admin: accounts"], dependencies=[admin_only])
@@ -135,6 +145,46 @@ def list_accounts(
         query.order_by(Account.created_at.desc(), Account.id).limit(paging.limit).offset(paging.offset)
     ).all()
     return Page(items=[_admin_account(row) for row in rows], total=total)
+
+
+@admin_router.post("", status_code=201, responses=documented(examples.ACCOUNT_WITH_PASSWORD, 401, 403, 409, status=201, built=True))
+def create_association_account(body: NewAssociationAccount, session: Db) -> AccountWithPassword:
+    """Creates the account of one association member, who can then carry out the visits given to them.
+
+    The password is in this answer only. Give it to the person, and make a new one if it is lost.
+    """
+    email = body.email.lower()
+    if find_by_email(session, email):
+        raise ApiError(409, "conflict", "An account already uses this email.")
+    password = generate_password()
+    account = Account(
+        email=email,
+        password_hash=hash_password(password),
+        role=Role.ASSOCIATION,
+        display_name=body.display_name,
+        language=body.language,
+    )
+    session.add(account)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise ApiError(409, "conflict", "An account already uses this email.") from None
+    return AccountWithPassword(account=CurrentAccount.model_validate(account, from_attributes=True), password=password)
+
+
+@admin_router.post("/{account_id}/password", responses=documented(examples.ACCOUNT_WITH_PASSWORD, 401, 403, 404, 409, built=True))
+def renew_association_password(account_id: uuid.UUID, session: Db) -> AccountWithPassword:
+    """Replaces a lost password. Only for association members: the others choose their own."""
+    account = session.get(Account, account_id)
+    if account is None:
+        raise ApiError(404, "not_found", "No such item.")
+    if account.role != Role.ASSOCIATION:
+        raise ApiError(409, "conflict", "Only the password of an association member can be replaced.")
+    password = generate_password()
+    account.password_hash = hash_password(password)
+    session.commit()
+    return AccountWithPassword(account=CurrentAccount.model_validate(account, from_attributes=True), password=password)
 
 
 @admin_router.get("/{account_id}", responses=documented(examples.ADMIN_ACCOUNT_DETAILS, 401, 403, 404, built=True))

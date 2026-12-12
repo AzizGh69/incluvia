@@ -1,6 +1,6 @@
 # Hosting the API
 
-**Status:** nothing is hosted yet, and no option is chosen (Q-02). Prices and limits below were read on the providers' official pages on 2026-12-12. Check them again before signing up.
+**Status:** the demo runs with option D, below. No option is chosen for a real launch (Q-02). Prices and limits below were read on the providers' official pages on 2026-12-12. Check them again before signing up.
 
 **The need:** a demo for a few people, by a student team. The API runs from `backend/Dockerfile`. The database must be PostgreSQL with both PostGIS and pgvector.
 
@@ -83,6 +83,29 @@ You create the accounts and type the secrets yourself.
 5. **Interfaces.** Put their hosted addresses in `CORS_ORIGINS`. Hosting them is not covered here.
 
 **For each later change of the database:** run step 2's migration before merging the code that needs it, because the free plan has no step before a deployment.
+
+## Option D: the API on your own computer (in use for the demo)
+
+The three apps are on Cloudflare Pages, with fixed addresses. The API and the database stay on a computer, behind a Cloudflare tunnel. It is free, but it stops when that computer is off, asleep (lid closed) or without network.
+
+| App | Address |
+| --- | --- |
+| User | https://incluvia.pages.dev |
+| Admin and associations | https://incluvia-admin.pages.dev |
+| Business | https://incluvia-business.pages.dev |
+
+Each site answers `/api/...` itself and passes the call to the tunnel (`backend/scripts/online_api.js`). The address of the tunnel changes at each start: the script writes the new one in a Cloudflare store (`incluvia-link`), so the sites never need to be built again for that. It can take a minute.
+
+It uses its own database and random passwords, kept in `backend/.env.online` (never in Git). Development data cannot be reached. It needs Docker, Node.js, `cloudflared`, and `npx wrangler login` once. In `backend`:
+
+| Command | Use |
+| --- | --- |
+| `.\.venv\Scripts\python scripts/online.py setup` | Once: the database, the sample data and the passwords |
+| `.\.venv\Scripts\python scripts/online.py publish` | After each change of an app: builds and sends the three sites |
+| `.\.venv\Scripts\python scripts/online.py start` | Starts the API and its tunnel, checks them every 10 seconds and restarts what stops. Leave it open |
+| `.\.venv\Scripts\python scripts/online.py health` | Says whether each part works, also seen from the internet |
+
+Limits on logins count each visitor alone: the sites give the address of the visitor with a secret key (`PROXY_KEY`), and an invented address is ignored (checked online).
 
 ## Check the proxy setting
 

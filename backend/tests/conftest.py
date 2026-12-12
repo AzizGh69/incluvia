@@ -21,6 +21,7 @@ test_name = f"dauphine_ey_test_{uuid.uuid4().hex[:8]}"
 settings.database_url = make_url(server_url).set(database=test_name).render_as_string(hide_password=False)
 settings.gemini_api_key = settings.groq_api_key = None
 settings.s3_bucket = ""
+settings.image_scan = False  # The tests of the scan give the routes a fake one.
 _images = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 settings.image_folder = Path(_images.name)
 _speech = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -28,7 +29,7 @@ settings.speech_folder = Path(_speech.name)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from tests.helpers import make_admin, sign_up  # noqa: E402
+from tests.helpers import make_admin, make_association, sign_up  # noqa: E402
 
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
@@ -97,9 +98,11 @@ def client(database):
 @pytest.fixture
 def people(client):
     """A token and an account for each role, plus a second business."""
+    admin = make_admin(client)
     return {
         "user": sign_up(client, "user"),
         "business": sign_up(client, "business"),
         "other": sign_up(client, "business"),
-        "admin": make_admin(client),
+        "admin": admin,
+        "association": make_association(client, admin[0]),
     }

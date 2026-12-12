@@ -31,3 +31,4 @@ backend/data/speech/
 
 # Downloaded language corpora (fetched by backend/scripts/fetch_tunisian_corpus.py)
 backend/data/tunisian/corpus/
+backend/data/

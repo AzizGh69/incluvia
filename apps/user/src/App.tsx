@@ -84,13 +84,13 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
               <h1 className="text-[17px] font-bold">{t('app.title')}</h1>
               <p className="mt-0.5 text-[13px] opacity-85 max-[760px]:hidden">{t('app.subtitle')}</p>
             </div>
-            <div className="flex items-center gap-2 max-[480px]:w-full max-[480px]:justify-between">
+            <div className="flex items-center gap-2 max-[480px]:w-full max-[359px]:flex-wrap max-[480px]:justify-between">
               <LanguageSelect />
               <AccountButton />
               <ViewSwitch />
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/18 pt-2">
+          <div className="mt-2 flex items-center justify-between gap-3 max-[359px]:flex-wrap border-t border-white/18 pt-2">
             <MyNeedSelect />
             <button
               type="button" aria-pressed={view === 'list'} onClick={() => setView(view === 'list' ? 'map' : 'list')}
@@ -103,7 +103,7 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
         <PlacesError />
         <AssistantNotice />
         {view === 'map' ? (
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3 max-sm:in-data-chat-open:hidden">
             <MapControls fullscreenTarget={root} />
             <Legend />
           </div>

@@ -47,7 +47,9 @@ class AiClient(Protocol):
 
 
 def failure_reason(error: Exception) -> Reason:
-    status = getattr(error, "status_code", None)
+    # The Google library calls it `code`.
+    status = getattr(error, "status_code", None) or getattr(error, "code", None)
+    status = status if isinstance(status, int) else None
     if status == 429:
         return "quota"
     if status in (408, 504) or (status is None and "timeout" in type(error).__name__.lower()):
@@ -119,7 +121,11 @@ class ProviderClient:
             if pause:
                 time.sleep(pause)
             try:
-                result = output.model_validate_json(self._ask(instructions, data, output, seconds))
+                text = self._ask(instructions, data, output, seconds)
+                # Seen with Tunisian: a broken accent becomes a null character, that the database refuses.
+                if "\\u0000" in text or "\x00" in text:
+                    raise ValueError("null character")
+                result = output.model_validate_json(text)
                 if check:
                     check(result)
                 return result
@@ -319,14 +325,16 @@ def gemini_sdk() -> Any:
 
 def provider_client(name: str, model: str | None = None, attempts: int | None = None) -> ProviderClient:
     """One provider alone, without failover. The evaluation script uses it to measure a chosen model."""
-    if name == "gemini":
-        return GeminiClient(
+    if name in ("gemini", "gemini-lite"):
+        client = GeminiClient(
             _key(settings.gemini_api_key),
-            model or settings.gemini_model,
+            model or (settings.gemini_lite_model if name == "gemini-lite" else settings.gemini_model),
             settings.gemini_timeout_seconds,
             attempts or settings.gemini_attempts,
             settings.ai_seconds_per_provider,
         )
+        client.name = name  # Google also counts its limits per model.
+        return client
     client = GroqClient(
         _key(settings.groq_api_key),
         model or (settings.groq_second_model if name == "groq-second" else settings.groq_model),

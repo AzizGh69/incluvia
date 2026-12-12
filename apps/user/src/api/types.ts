@@ -41,6 +41,8 @@ export interface Paging {
 }
 
 /** An error as the API sends it. Test its `code`, as the contract says (for example `not_found`). */
+export type AnswerSource = AssistantReply['sources'][number];
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -68,6 +70,7 @@ export const ERROR_CODES = {
   fileTooLarge: 'file_too_large',
   invalidInput: 'invalid_input',
   badWords: 'bad_words',
+  imageRefused: 'image_refused',
   /** The server cannot store or read images now. A review without an image still works. */
   imagesUnavailable: 'images_unavailable',
   tooManyRequests: 'too_many_requests',

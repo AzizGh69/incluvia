@@ -108,7 +108,7 @@ class StatusChange(BaseModel):
     )
 
     status: Literal[RequestStatus.VISIT_PLANNED, RequestStatus.REJECTED]
-    auditor_id: uuid.UUID | None = Field(default=None, description="The admin who visits. Default: yourself.")
+    auditor_id: uuid.UUID | None = Field(default=None, description="The admin or association member who visits. Default: yourself.")
     planned_for: AwareDatetime | None = None
     rejection_reason: str | None = Field(
         default=None, min_length=1, max_length=2000, description="Required to reject. The business can read it."

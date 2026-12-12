@@ -11,7 +11,7 @@ from app.accounts.models import Account
 from app.audits.models import Audit
 from app.audits.schemas import AuditSummary, Auditor
 from app.database import get_session
-from app.enums import OPEN_STATUSES, RequestStatus, RequestType
+from app.enums import OPEN_STATUSES, RequestStatus, RequestType, Role
 from app.errors import ApiError, documented
 from app.establishments.models import Establishment
 from app.establishments.schemas import AdminEstablishment
@@ -251,8 +251,8 @@ def change_request_status(
             raise ApiError(409, "conflict", f"A visit cannot be planned for a {request.status} request.")
         auditor_id = body.auditor_id or admin.id
         auditor = session.get(Account, auditor_id)
-        if auditor is None or auditor.role != "admin":
-            raise ApiError(422, "invalid_input", "auditor_id must be the id of an admin account.")
+        if auditor is None or auditor.role not in (Role.ADMIN, Role.ASSOCIATION):
+            raise ApiError(422, "invalid_input", "auditor_id must be the id of an admin or association account.")
         session.add(Audit(request_id=request.id, auditor_id=auditor_id, planned_for=body.planned_for))
         request.status = RequestStatus.VISIT_PLANNED
     else:

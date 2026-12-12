@@ -283,6 +283,7 @@ export function createFakeAssistant({ places, labels, fallbackLanguage = () => '
     message: { id: crypto.randomUUID(), author: 'assistant', text, language, created_at: new Date(now()).toISOString() },
     actions,
     places: recommended,
+    sources: [],
   });
 
   const nearestCity = (position: Position) => CITIES.reduce((best, city) => {

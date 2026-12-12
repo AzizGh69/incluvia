@@ -102,7 +102,7 @@ def check(ai, number: int) -> dict:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--provider", choices=["groq", "groq-second", "gemini"], default="groq")
+    parser.add_argument("--provider", choices=["groq", "groq-second", "gemini-lite", "gemini"], default="groq")
     parser.add_argument("--only", nargs="+", type=int, choices=range(1, 13))
     parser.add_argument("--pause", type=float, default=0, help="seconds between calls, for limits per minute")
     arguments = parser.parse_args()

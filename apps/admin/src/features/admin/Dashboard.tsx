@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@dauphine-ey/ui';
 import { queries } from '../../api/queries';
-import { Empty, ErrorNotice, formatDate, formatDateTime, Loading, Notice, PageTitle, textLink } from '../../components/common';
+import { Empty, ErrorNotice, formatDate, formatDateTime, Loading, PageTitle, textLink } from '../../components/common';
 import { MissionLabel, REQUEST_TYPE_LABELS } from '../../components/labels';
 import { config } from '../../config';
 import { byUrgency, dashboardStats } from '../../domain/dashboard';
@@ -24,11 +24,13 @@ export function Dashboard() {
   }
 
   const stats = dashboardStats(accounts.data, requests.data, associations.data, missions.data);
+  // Without missions on the server, a finished visit is the report to examine.
+  const visited = config.associationApi ? [] : requests.data.filter((item) => item.status === 'visited');
   const tiles: [string, number | undefined, string][] = [
     ['Demandes en attente', stats.pendingRequests, '/admin/requests?status=pending'],
     // With associations, the missions say more.
     ['Visites prévues', config.associationApi ? undefined : requests.data.filter((item) => item.status === 'visit_planned').length, '/admin/requests?status=visit_planned'],
-    ['Rapports à examiner', stats.toReview, '/admin/reports?status=submitted'],
+    ['Rapports à examiner', config.associationApi ? stats.toReview : visited.length, config.associationApi ? '/admin/reports?status=submitted' : '/admin/reports'],
     ['Précisions demandées', stats.returned, '/admin/reports?status=returned'],
     ['Audits en cours', stats.inProgress, '/admin/requests?status=visit_planned'],
     ['Missions confiées, pas commencées', stats.assigned, '/admin/requests?status=visit_planned'],
@@ -46,9 +48,6 @@ export function Dashboard() {
   return (
     <>
       {title}
-      {!config.associationApi && (
-        <div className="mb-6"><Notice>Les missions des associations ne sont pas encore disponibles sur ce serveur : leurs chiffres ne sont pas affichés.</Notice></div>
-      )}
       <ul className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.filter(([, value]) => value !== undefined).map(([label, value, to]) => (
           <li key={label}>
@@ -61,8 +60,14 @@ export function Dashboard() {
       </ul>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card as="section" headingLevel={2} title="À traiter">
-          {waitingRequests.length + waitingReports.length + reviews.data.length === 0 && <Empty>Rien n’attend de décision.</Empty>}
+          {waitingRequests.length + waitingReports.length + visited.length + reviews.data.length === 0 && <Empty>Rien n’attend de décision.</Empty>}
           <ul className="flex flex-col divide-y divide-line-subtle">
+            {visited.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <Link to={`/admin/requests/${item.id}`} className={textLink}>Rapport : {item.establishment.name}</Link>
+                <span className="text-ink-muted">Visite terminée</span>
+              </li>
+            ))}
             {waitingReports.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <Link to={`/admin/reports/${item.audit_id}`} className={textLink}>Rapport : {item.establishment.name}</Link>

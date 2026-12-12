@@ -32,7 +32,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 1. A business creates an account and submits an **opening request**.
 2. The request appears as pending in the admin dashboard.
 3. An auditor visits **undercover**. The business knows a visit will follow its request, but is not told when it is happening or who the auditor is.
-   - *Proposed change (D-33):* an admin gives the request to an independent association, which accepts it, carries out the audit openly and sends a report. Section 4.4 describes it. Until the owner confirms D-33, the undercover visit stays the decided flow.
+   - An admin can give the visit to a member of an association, who carries it out undercover too (D-33, D-43, section 4.4).
 4. During the tour, the audit chatbot guides the auditor through the criteria and records every detail.
 5. The chatbot **suggests** scores with its reasons. The auditor adjusts them if needed and **confirms**.
 6. The establishment appears on the map, and the business can read its report.
@@ -109,17 +109,17 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 
 *Built:* `apps/business` (port 5182), in French, Arabic and English. It uses the real backend when `VITE_API_URL` is set, and fake data otherwise.
 
-### 4.4 Association (*Proposed*, D-33)
+### 4.4 Association (D-33, D-43)
 
-An independent association evaluates a place, and the admin team decides. Built in `apps/admin` with a fictional server. The backend does not have these routes yet.
+An association member evaluates a place undercover, and the admin team decides. Built in the backend and in `apps/admin`.
 
-1. An admin approves associations, and gives a pending request to one of them, according to its region and expertise.
-2. The association accepts or declines (with a reason), then carries out the audit on a phone. The assistant turns its words into cards, and the association confirms or corrects each one.
-3. Two contradictory observations are both kept until the association says which is right. What could not be checked is recorded as unknown.
-4. The association sends its report. This publishes nothing.
-5. An admin confirms and publishes, asks for details, or refuses the report. A changed score needs a reason. A refused report makes the request available again.
+1. An admin creates the account of a member (page "Associations"). The password is shown once, and an admin can replace it.
+2. The admin gives a pending request to a member, with or without a date. The business sees nothing (D-30).
+3. The member finds the visit in "Mes visites", starts it on the spot, and describes the place to the assistant. The assistant turns the words into cards, and the member confirms or corrects each one.
+4. The member ends the visit and receives suggested scores. This publishes nothing.
+5. An admin reads the report, corrects the scores if needed, and publishes.
 
-An association can never publish, and an admin can never change the observations of an association.
+A member can never publish, and never sees another member's visits. The demo mode of the admin app also shows a longer workflow (missions to accept, contradictions) that the backend does not have (Q-22).
 
 ## 5. Scoring
 
@@ -402,7 +402,7 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
 
-**Also built:** the user assistant, speech to text, text to speech, and promo codes. **Not built:** the routes of the associations (Q-22).
+**Also built:** the user assistant, speech to text, text to speech, and promo codes.
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
 
@@ -614,6 +614,12 @@ The backend checks every action before sending it, for example that the place ex
 | D-40 | Gemini is the only voice tool: it turns speech into text (`gemini-transcribe-1`) and reads the answers aloud in the four languages. The microphone has no other tool behind it: when Gemini cannot answer, the person types. The sound of the answers is saved to be played again. We do not use several keys of one provider to get around its limit (answers Q-18) | 2026-12-12 |
 | D-41 | A position that the person shares is kept in the page's memory and sent with each message, so the assistant does not ask for the city again. It is never saved. The button is disabled while the browser blocks the position. The microphone stops by itself when the person finishes speaking | 2026-12-12 |
 | D-42 | When the person asks by voice, the answer is read aloud by itself. They still check the text and press send. It can be stopped, and starting the microphone stops it | 2026-12-12 |
+| D-43 | An admin creates the account of each association member and gives them the password, shown once. The member sees only the visits given to them, carries them out with the audit assistant, and can never publish (section 4.4, answers most of Q-22) | 2026-12-12 |
+| D-44 | Every review picture is checked by Gemini before it is saved: sexual, violent, hateful or insulting pictures and private documents are refused. If the check is unavailable, the picture is refused and the review still works without it | 2026-12-12 |
+| D-45 | The assistant can search by meaning in the published texts: reports, visible reviews, and how the map works. It shows its sources. Private texts are never indexed, and the scores always decide which places are recommended | 2026-12-12 |
+| D-46 | The sample data covers every app: 14 published places and 4 others, reviews, promo codes, an update request, a visit waiting for the admin, and accounts for each role (`backend/README.md`) | 2026-12-12 |
+| D-47 | The three apps can be installed and open without a network. Only their own files are kept on the device, never an answer of the server. The icon is temporary (Q-16) | 2026-12-12 |
+| D-48 | The demo is online under the temporary name "Incluvia": three sites on Cloudflare Pages, and the API on a computer of the team behind a tunnel ([docs/HOSTING.md](docs/HOSTING.md), option D). The hosting of a real launch stays open (Q-02), and so does the name (Q-16). | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -627,7 +633,7 @@ The backend checks every action before sending it, for example that the place ex
 | Q-16 | Is "Dauphine-Ey" the product name or only the repo name? | Branding |
 | Q-19 | Do auditors also need voice during a visit? | Audit chat |
 | Q-20 | After a rejection, can a business correct and resend its request, or must it create a new one? | Request logic |
-| Q-22 | For D-33, the backend needs: an `association` role, missions, contradictions, unknown criteria, the source of each observation, internal correction reasons, and a second audit for one request after a refused report (`audits.request_id` is unique today). Details: `apps/admin/docs/API_INTEGRATION.md`. They are not built before the demo (D-33). When are they built, how does an association get its account, and which associations can be approved? | Connection of the admin app |
+| Q-22 | Part of D-33 still exists only in the demo of the admin app: an association that accepts or declines, the list of its regions and expertise, contradictions, unknown criteria, and a second audit after a refused report. Are they needed? Accounts and visits are built (D-43). | Later version |
 
 ## 11. Keeping this file current
 
@@ -694,3 +700,5 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `claude/demo-ai` (issues #17, #23, #25, #30, #35) | Groq first, then Gemini (D-36). Built the user assistant, speech to text (D-37) and promo codes (D-38), shown on the map card and higher on the page. The AI understands the request and writes the sentence, and our code chooses the places from the confirmed scores: a place under 5 out of 10 for a need is not recommended for it (*Proposed*). Settled D-33 (associations visit undercover) and D-39. Added 12 Tunisian messages written by Aziz as a test, and spellings of cities he checked ([docs/TUNISIAN.md](docs/TUNISIAN.md)) |
 | 2026-12-12 | Branch `claude/gemini-voice` | Gemini replaces Whisper for speech to text, and reads the answers aloud in the four languages, with saved audio (D-40, answers Q-18). Corrected the privacy text of the chat, which now says that the voice goes to Google ([docs/TUNISIAN.md](docs/TUNISIAN.md)). After a test by Aziz: the microphone stops by itself, the position stays shared (D-41), and the assistant remembers the need, the city and the Tunisian of the conversation |
 | 2026-12-12 | Branch `claude/voice-replies` | A spoken question gets a spoken answer (D-42) |
+| 2026-12-12 | Branch `claude/finish-plan` (issues #28, #29, #31, #33, #34, #37) | Association accounts (D-43), picture check (D-44), search in published texts (D-45), sample data for every app (D-46), installable apps (D-47). Accessibility review: an automatic check of every page in French and Arabic, keyboard, and 320-pixel screens. Fixed the places hidden behind the banner on phones, the header on small screens, the focus on the business map, and scrolling in the chat. No screen reader and no person concerned has tested yet. Whole flow run with the real AI: a null character in an answer stopped a visit, now asked again. Added `gemini-lite` to the order of the AIs |
+| 2026-12-12 | Branch `claude/finish-plan` | The demo is online on `incluvia.pages.dev`, with a health check and automatic restart (D-48) |
