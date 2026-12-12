@@ -1,7 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "map", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "map"], "port": 5180 },
+    { "name": "user", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:user"], "port": 5180 },
     { "name": "ui", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "@dauphine-ey/ui"], "port": 5181 }
   ]
 }

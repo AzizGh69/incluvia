@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/*
+ * Temporary colours, taken from the map prototype.
+ * Hiba's charte graphique will replace them (CONTEXT.md 8.4); keep using these names until then.
+ */
+@theme {
+  --color-brand-night: #0d2f47;
+  --color-brand-deep: #0b4a68;
+  --color-brand-teal: #007684;
+  --color-brand-ink: #2c4556;
+  --color-brand-slate: #40596b;
+  --color-brand-mist: #eef6f7;
+  --color-brand-off: #dde5ea;
+  --color-brand-focus: #ffb703;
+  --shadow-control: 0 2px 8px rgb(13 47 71 / 0.22);
+}
+
+@layer base {
+  html, body { height: 100%; overflow: hidden; background: var(--color-brand-night); }
+}
+
+/* Outside any layer, so it also beats MapLibre's `outline: none` on its own buttons, such as the attribution one. */
+:focus-visible { outline: 3px solid var(--color-brand-focus); outline-offset: 2px; }
+
+/* MapLibre draws these controls itself, outside React, so they keep plain CSS. */
+.maplibregl-ctrl-scale {
+  color: #fff; background: none; border-color: #fff; font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000;
+}
+@media (max-width: 760px) {
+  .maplibregl-ctrl-attrib { max-width: calc(100vw - 110px); }
+}
