@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router';
 import * as maplibregl from 'maplibre-gl';
 import { ScoreMarker, cx } from '@dauphine-ey/ui';
 import { useMap } from '../map/MapContext';
@@ -13,6 +14,7 @@ import { usePlaces } from './PlacesContext';
 export function PlaceMarkers() {
   const { map } = useMap();
   const { places, need, highlightedIds, selectedId, selectPlace } = usePlaces();
+  const navigate = useNavigate();
   // Portals keep React context, so the markers still get the UiProvider's language and texts.
   const [holders, setHolders] = useState<Record<string, HTMLElement>>({});
 
@@ -22,7 +24,7 @@ export function PlaceMarkers() {
       const holder = document.createElement('div');
       holder.dataset.placeId = place.id; // Lets the place card give focus back to its marker.
       const marker = new maplibregl.Marker({ element: holder, anchor: 'center' })
-        .setLngLat([place.position.lng, place.position.lat])
+        .setLngLat([place.position.longitude, place.position.latitude])
         .addTo(map);
       // MapLibre makes the holder a "button" named "Map marker"; the real button is inside it.
       holder.removeAttribute('role');
@@ -51,7 +53,8 @@ export function PlaceMarkers() {
         <ScoreMarker
           score={place.scores[need]} need={need}
           name={TEXTS.place.label(place.name, place.category)}
-          onPress={() => selectPlace(place.id)}
+          // Opens the establishment page; the place stays selected for when the person comes back.
+          onPress={() => { selectPlace(place.id); void navigate(`/place/${place.id}`); }}
           // 44 px target, above the shared marker's 36 px height.
           className="min-h-11 min-w-11 justify-center"
         />

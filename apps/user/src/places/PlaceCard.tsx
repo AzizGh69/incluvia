@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router';
 import { Button, ScoreSummary } from '@dauphine-ey/ui';
-import { NEEDS } from '../data/types';
+import { NEEDS } from '../data/scores';
 import { TEXTS } from '../texts';
 import { usePlaces } from './PlacesContext';
 
 /**
  * Short card for the open place: name, then the overall score always with the four need scores
- * (CONTEXT.md 5.3). The full establishment page comes at the next step of issue #2.
+ * (CONTEXT.md 5.3), and a link to the establishment page. It shows again when coming back from that page.
  */
 export function PlaceCard() {
   const { places, selectedId, selectPlace } = usePlaces();
@@ -42,19 +43,23 @@ export function PlaceCard() {
       className="pointer-events-auto absolute start-[14px] end-[14px] bottom-[90px] z-3 max-h-[calc(100dvh-260px)] overflow-y-auto sm:end-auto sm:start-[72px] sm:bottom-[18px] sm:max-h-[calc(100dvh-200px)] sm:w-[min(380px,calc(100%-170px))] rounded-2xl border border-line-subtle bg-surface p-4 text-ink shadow-control"
     >
       <h2 id="place-card-title" ref={heading} tabIndex={-1} className="text-lg font-semibold">{place.name}</h2>
-      <p className="text-sm text-ink-muted">{place.category} · {place.city}</p>
-      <p className="mb-3 text-sm text-ink-muted">{place.address}</p>
-      {place.sample && (
+      <p className="mb-3 text-sm text-ink-muted">{place.category} · {place.city}</p>
+      {place.is_sample && (
         <p className="mb-3 inline-block rounded-md bg-canvas px-2 py-0.5 text-xs font-medium text-ink-muted">{TEXTS.place.sample}</p>
       )}
       {/* One column: the shared summary switches to two by screen width, too narrow inside this card. */}
       <ScoreSummary
         className="[&_ul]:grid-cols-1"
         overall={place.scores.overall}
-        needs={Object.fromEntries(NEEDS.map((n) => [n, place.scores[n]])) as Record<(typeof NEEDS)[number], number | null>}
+        needs={Object.fromEntries(NEEDS.map((n) => [n, place.scores[n]])) as Record<(typeof NEEDS)[number], number>}
       />
-      <p className="mt-3 text-xs text-ink-muted">{TEXTS.place.nextStep}</p>
-      <div className="mt-3 flex justify-end">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <Link
+          to={`/place/${place.id}`}
+          className="inline-flex min-h-11 items-center rounded-xl bg-brand-700 px-4 font-medium text-white hover:bg-brand-800"
+        >
+          {TEXTS.place.openPage}
+        </Link>
         <Button variant="secondary" onPress={close}>{TEXTS.place.close}</Button>
       </div>
     </section>

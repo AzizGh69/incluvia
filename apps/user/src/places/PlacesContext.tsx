@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { LngLatBounds } from 'maplibre-gl';
-import { getEstablishments } from '../data/establishments';
-import type { Establishment, ScoreKey } from '../data/types';
+import type { MapEstablishment } from '../api/types';
+import { establishmentsQuery } from '../data/queries';
+import type { ScoreKey } from '../data/scores';
 import { useMap } from '../map/MapContext';
 
 /**
@@ -10,7 +12,7 @@ import { useMap } from '../map/MapContext';
  * returns call these functions and nothing else, so a person can do by hand all that the assistant does.
  */
 export interface PlacesState {
-  places: Establishment[];
+  places: MapEstablishment[];
   /** Places put forward by showPlaces(), or null when none are. The others are dimmed. */
   highlightedIds: string[] | null;
   /** The open place, or null. */
@@ -36,15 +38,15 @@ export interface PlacesActions {
 }
 
 type Action =
-  | { type: 'loaded'; places: Establishment[] }
   | { type: 'show'; ids: string[] }
   | { type: 'select'; id: string | null }
   | { type: 'need'; need: ScoreKey }
   | { type: 'clear' };
 
-function reducer(state: PlacesState, action: Action): PlacesState {
+type OwnState = Omit<PlacesState, 'places'>;
+
+function reducer(state: OwnState, action: Action): OwnState {
   switch (action.type) {
-    case 'loaded': return { ...state, places: action.places };
     case 'show': return { ...state, highlightedIds: action.ids };
     case 'select': return { ...state, selectedId: action.id };
     case 'need': return { ...state, need: action.need };
@@ -52,29 +54,27 @@ function reducer(state: PlacesState, action: Action): PlacesState {
   }
 }
 
+const NO_PLACES: MapEstablishment[] = [];
+
 const PlacesContext = createContext<(PlacesState & PlacesActions) | null>(null);
 
 /** Loads the places and shares them, with the actions, with everything inside. Must sit inside <MapView>. */
 export function PlacesProvider({ initialNeed, children }: { initialNeed: () => ScoreKey; children: ReactNode }) {
   const { map } = useMap();
-  const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    places: [], highlightedIds: null, selectedId: null, need: initialNeed(),
+  const [own, dispatch] = useReducer(reducer, undefined, () => ({
+    highlightedIds: null, selectedId: null, need: initialNeed(),
   }));
+  const { data: places = NO_PLACES } = useQuery(establishmentsQuery());
+  const state = useMemo(() => ({ ...own, places }), [own, places]);
 
-  useEffect(() => {
-    let current = true;
-    void getEstablishments().then((places) => { if (current) dispatch({ type: 'loaded', places }); });
-    return () => { current = false; };
-  }, []);
-
-  const find = useCallback((id: string) => state.places.find((p) => p.id === id), [state.places]);
+  const find = useCallback((id: string) => places.find((p) => p.id === id), [places]);
 
   const showPlaces = useCallback((ids: string[]) => {
-    const found = ids.map(find).filter((p): p is Establishment => p !== undefined);
+    const found = ids.map(find).filter((p): p is MapEstablishment => p !== undefined);
     dispatch({ type: 'show', ids: found.map((p) => p.id) });
     if (!map || found.length === 0) return;
     const bounds = new LngLatBounds();
-    found.forEach((p) => bounds.extend([p.position.lng, p.position.lat]));
+    found.forEach((p) => bounds.extend([p.position.longitude, p.position.latitude]));
     map.fitBounds(bounds, { padding: 80, maxZoom: 15 });
   }, [find, map]);
 
@@ -82,7 +82,7 @@ export function PlacesProvider({ initialNeed, children }: { initialNeed: () => S
     const place = find(id);
     if (!place) return;
     dispatch({ type: 'select', id });
-    map?.easeTo({ center: [place.position.lng, place.position.lat], zoom: Math.max(map.getZoom(), 14) });
+    map?.easeTo({ center: [place.position.longitude, place.position.latitude], zoom: Math.max(map.getZoom(), 14) });
   }, [find, map]);
 
   const selectPlace = useCallback((id: string | null) => dispatch({ type: 'select', id }), []);

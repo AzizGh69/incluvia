@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { SCORE_KEYS, type ScoreKey } from '../data/types';
+import { SCORE_KEYS, type ScoreKey } from '../data/scores';
 import { TEXTS } from '../texts';
 import { useMyNeed } from './useMyNeed';
 

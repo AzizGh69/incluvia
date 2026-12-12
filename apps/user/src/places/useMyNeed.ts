@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { SCORE_KEYS, type ScoreKey } from '../data/types';
+import { SCORE_KEYS, type ScoreKey } from '../data/scores';
 import { usePlaces } from './PlacesContext';
 
 /*

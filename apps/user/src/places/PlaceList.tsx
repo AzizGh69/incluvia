@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import type { LngLatBounds } from 'maplibre-gl';
 import { ScoreBadge } from '@dauphine-ey/ui';
-import { SCORE_KEYS } from '../data/types';
+import { SCORE_KEYS } from '../data/scores';
 import { useMap } from '../map/MapContext';
 import { TEXTS } from '../texts';
 import { usePlaces } from './PlacesContext';
@@ -22,12 +23,13 @@ function useVisibleBounds(): LngLatBounds | null {
 
 /**
  * List view (proposed in issue #2): the same places as the map, in the area it shows, for people who
- * cannot use a map, such as screen reader users. Opening a place goes back to the map with it open.
+ * cannot use a map, such as screen reader users. Each name links to the establishment page; the map
+ * moves to the place behind it, so going back shows the place on the map.
  */
 export function PlaceList({ onOpen }: { onOpen: () => void }) {
   const { places, focusPlace } = usePlaces();
   const bounds = useVisibleBounds();
-  const visible = bounds ? places.filter((p) => bounds.contains([p.position.lng, p.position.lat])) : [];
+  const visible = bounds ? places.filter((p) => bounds.contains([p.position.longitude, p.position.latitude])) : [];
 
   return (
     <section
@@ -40,17 +42,16 @@ export function PlaceList({ onOpen }: { onOpen: () => void }) {
         {visible.map((place) => (
           <li key={place.id} className="rounded-xl border border-line-subtle p-3">
             <h3 className="font-semibold">
-              <button
-                type="button" onClick={() => { focusPlace(place.id); onOpen(); }}
-                aria-label={TEXTS.list.open(place.name)}
-                className="min-h-11 cursor-pointer text-start text-brand-700 underline underline-offset-4 hover:text-brand-900"
+              <Link
+                to={`/place/${place.id}`} onClick={() => { focusPlace(place.id); onOpen(); }}
+                className="inline-flex min-h-11 items-center text-start text-brand-700 underline underline-offset-4 hover:text-brand-900"
               >
                 {place.name}
-              </button>
+              </Link>
             </h3>
             <p className="text-sm text-ink-muted">
               {place.category} · {place.city}
-              {place.sample && <> · {TEXTS.place.sample}</>}
+              {place.is_sample && <> · {TEXTS.place.sample}</>}
             </p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
               {SCORE_KEYS.map((key) => (
