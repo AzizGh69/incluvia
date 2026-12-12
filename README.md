@@ -54,7 +54,7 @@ Then open http://localhost:5180. To check a production build, run `npm run build
 
 The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). All of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
 
-Login, sign-up and the review form use a fake API (`apps/user/src/api/mock.ts`) until Aziz's routes are built: accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, copy `apps/user/.env.example` to `apps/user/.env.local` and set `VITE_API_URL`, then restart `npm run dev:user`.
+Login, sign-up and the review form use a fake API (`apps/user/src/api/mock.ts`): on `main`, Aziz's routes for accounts and the map are built, but the reviews still answer 501. In the fake API, accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, copy `apps/user/.env.example` to `apps/user/.env.local` and set `VITE_API_URL`, then restart `npm run dev:user`.
 
 The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
 

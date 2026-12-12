@@ -4,7 +4,8 @@ import {
 } from './contract.ts';
 
 /*
- * FAKE API, for the demo and the tests, until Aziz's routes stop answering 501 "not_built".
+ * FAKE API, for the demo and the tests. On main, the routes for accounts and the map are built, but the
+ * reviews still answer 501 "not_built", so the app keeps this one until they are all built.
  * It answers like the contract's examples and errors (backend/app/errors.py), with the same English
  * messages, which the screens never show. Everything here is made up and lives in this browser tab only.
  */
