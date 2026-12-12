@@ -5,14 +5,9 @@ import { PublicLayout } from './layout/PublicLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import {
-  NewOpeningRequestPage,
-  PromoCodesPage,
-  ReportPage,
-  RequestsPage,
-  ReviewsPage,
-  SignUpPage,
-} from './pages/placeholders';
+import { NewOpeningRequestPage } from './pages/NewOpeningRequestPage';
+import { PromoCodesPage, ReportPage, RequestsPage, ReviewsPage } from './pages/placeholders';
+import { SignUpPage } from './pages/SignUpPage';
 
 /** Every page of the business space and its address. */
 export const router = createBrowserRouter([

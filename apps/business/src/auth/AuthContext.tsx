@@ -8,7 +8,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 import { useQueryClient } from '@tanstack/react-query';
 import * as api from '../api/client';
 import { setSessionExpiredHandler } from '../api/queries';
-import type { LogIn, Session } from '../api/types';
+import type { LogIn, Session, SignUp } from '../api/types';
 
 const STORAGE_KEY = 'dauphine-ey:business-session';
 
@@ -28,6 +28,8 @@ api.setAccessToken(initialSession?.access_token ?? null);
 interface AuthValue {
   session: Session | null;
   logIn: (body: LogIn) => Promise<void>;
+  /** Creates a business account and logs in. */
+  signUp: (body: Omit<SignUp, 'role'>) => Promise<void>;
   logOut: () => void;
 }
 
@@ -54,6 +56,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logIn = useCallback(async (body: LogIn) => save(await api.logIn(body)), [save]);
+  const signUp = useCallback(
+    async (body: Omit<SignUp, 'role'>) => save(await api.signUp({ ...body, role: 'business' })),
+    [save],
+  );
   const logOut = useCallback(() => save(null), [save]);
 
   // Log out when the API says the session is no longer valid.
@@ -62,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setSessionExpiredHandler(null);
   }, [logOut]);
 
-  const value = useMemo(() => ({ session, logIn, logOut }), [session, logIn, logOut]);
+  const value = useMemo(() => ({ session, logIn, signUp, logOut }), [session, logIn, signUp, logOut]);
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Info } from 'lucide-react';
 import { Button, Card, TextField } from '@dauphine-ey/ui';
@@ -15,7 +15,6 @@ type LoginErrors = { email?: string; password?: string; form?: string };
 export function LoginPage() {
   const { t } = useTranslation();
   const { session, logIn } = useAuth();
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const returnPath = safeReturnPath(params.get('retour'));
 
@@ -24,8 +23,8 @@ export function LoginPage() {
   const [errors, setErrors] = useState<LoginErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Already logged in: go straight to the space.
-  if (session) return <Navigate to={returnPath} replace />;
+  // Once logged in, go to the page asked for, with the cursor on its content.
+  if (session) return <Navigate to={returnPath} replace state={{ focusContent: true }} />;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -43,9 +42,8 @@ export function LoginPage() {
 
     setIsSubmitting(true);
     try {
+      // Once saved, the page moves on by itself (see above).
       await logIn({ email: email.trim(), password });
-      // The login button disappears: ask the layout to put the focus on the page content.
-      navigate(returnPath, { replace: true, state: { focusContent: true } });
     } catch (error) {
       const wrongLogin = error instanceof ApiError && error.code === 'not_logged_in';
       setErrors({ form: t(wrongLogin ? 'errors.wrongLogin' : 'errors.generic') });

@@ -1,10 +1,10 @@
 /*
   Pages that only have their frame for now. Each one gets its real content in a later step:
-  requests (step 5), opening request (step 4), report (step 5), reviews, promo codes and sign-up (step 4 and 6).
+  requests and report (step 5), reviews and promo codes (step 6).
 */
-import { Link } from 'react-router';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { CircleCheck, Plus } from 'lucide-react';
 import type { ParseKeys } from 'i18next';
 import { ButtonLink } from '../components/ButtonLink';
 import { Page } from '../components/Page';
@@ -20,6 +20,8 @@ function ComingSoon({ title, needsEstablishment = true }: { title: ParseKeys; ne
 
 export function RequestsPage() {
   const { t } = useTranslation();
+  const { state } = useLocation();
+  const justSent = (state as { sent?: boolean } | null)?.sent === true;
   return (
     <Page
       title={t('requests.title')}
@@ -30,26 +32,18 @@ export function RequestsPage() {
         </ButtonLink>
       }
     >
+      {/* role="status": read by screen readers without interrupting them. */}
+      {justSent && (
+        <p role="status" className="flex items-start gap-2 rounded-2xl border-2 border-score-high p-4 font-medium text-ink">
+          <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-score-high" />
+          {t('requests.sent')}
+        </p>
+      )}
       <p className="text-ink-muted">{t('common.comingSoon')}</p>
     </Page>
   );
 }
 
-export const NewOpeningRequestPage = () => <ComingSoon title="newOpening.title" needsEstablishment={false} />;
 export const ReportPage = () => <ComingSoon title="report.title" />;
 export const ReviewsPage = () => <ComingSoon title="reviews.title" />;
 export const PromoCodesPage = () => <ComingSoon title="promoCodes.title" />;
-
-export function SignUpPage() {
-  const { t } = useTranslation();
-  return (
-    <div className="mx-auto max-w-md">
-      <Page title={t('signUp.title')}>
-        <p className="text-ink-muted">{t('common.comingSoon')}</p>
-        <Link to="/connexion" className="font-medium text-brand-700 underline underline-offset-4 focus-visible:focus-ring">
-          {t('signUp.backToLogin')}
-        </Link>
-      </Page>
-    </div>
-  );
-}

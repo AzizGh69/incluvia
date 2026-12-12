@@ -39,11 +39,28 @@
     "required": "This field is required.",
     "email": "Enter a valid email address, for example name@example.com.",
     "wrongLogin": "Wrong email address or password.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "tooLong": "This text is too long.",
+    "passwordShort": "The password must have at least 8 characters.",
+    "phone": "Enter a valid number, for example +216 71 000 000.",
+    "emailTaken": "An account already uses this email address. Log in instead.",
+    "positionRequired": "Place your establishment on the map.",
+    "positionOutside": "The marker must be in Tunisia."
   },
   "signUp": {
     "title": "Create an account",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "intro": "Create your establishment’s account, then ask for your first visit.",
+    "displayName": "Display name",
+    "displayNameHelp": "For example the name of your establishment.",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHelp": "At least 8 characters.",
+    "showPassword": "Show the password",
+    "submit": "Create the account",
+    "submitting": "Creating…",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -51,10 +68,40 @@
   },
   "requests": {
     "title": "Requests",
-    "new": "New opening request"
+    "new": "New opening request",
+    "sent": "Request sent. It will stay “Pending” until your scores are published."
   },
   "newOpening": {
-    "title": "Opening request"
+    "title": "Opening request",
+    "intro": "Describe your establishment. It will appear on the map once we have visited and your scores are published.",
+    "visitInfo": "After you send it, an auditor will visit your establishment like an ordinary customer, without telling you the date.",
+    "sectionPlace": "The establishment",
+    "name": "Name of the establishment",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "categories": {
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel",
+      "shop": "Shop",
+      "pharmacy": "Pharmacy",
+      "health": "Health (clinic, practice)",
+      "culture": "Culture and leisure",
+      "administration": "Public service",
+      "other": "Other"
+    },
+    "description": "Description",
+    "descriptionHelp": "Optional. What customers should know about your establishment.",
+    "sectionAddress": "Address and position",
+    "address": "Address",
+    "city": "City",
+    "phone": "Phone",
+    "phoneHelp": "Optional. For example +216 71 000 000.",
+    "sectionMessage": "Message",
+    "message": "Message for our team",
+    "messageHelp": "Optional. For example recent improvements.",
+    "submit": "Send the request",
+    "submitting": "Sending…"
   },
   "report": {
     "title": "Visit report"
@@ -74,5 +121,19 @@
     "title": "Page not found",
     "text": "This address matches no page of the business space.",
     "back": "Back to the dashboard"
+  },
+  "map": {
+    "legend": "Position on the map",
+    "title": "Map to place your establishment",
+    "instructions": "Click the map to place the marker, then drag it if needed. With a keyboard: move the map with the arrow keys, then use “Place the marker in the centre”.",
+    "placeAtCenter": "Place the marker in the centre",
+    "useMyLocation": "Use my location",
+    "locating": "Finding your location…",
+    "locationError": "Your location could not be found. Place the marker on the map.",
+    "noPosition": "No marker placed yet.",
+    "positionSet": "Marker placed: latitude {{lat}}, longitude {{lng}}.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "marker": "Marker for your establishment"
   }
 }

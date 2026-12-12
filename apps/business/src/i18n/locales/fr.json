@@ -39,11 +39,28 @@
     "required": "Ce champ est obligatoire.",
     "email": "Saisissez une adresse e-mail valide, par exemple nom@exemple.com.",
     "wrongLogin": "Adresse e-mail ou mot de passe incorrect.",
-    "generic": "Une erreur est survenue. Réessayez."
+    "generic": "Une erreur est survenue. Réessayez.",
+    "tooLong": "Ce texte est trop long.",
+    "passwordShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "phone": "Saisissez un numéro valide, par exemple +216 71 000 000.",
+    "emailTaken": "Un compte existe déjà avec cette adresse e-mail. Connectez-vous plutôt.",
+    "positionRequired": "Placez votre établissement sur la carte.",
+    "positionOutside": "Le repère doit être en Tunisie."
   },
   "signUp": {
     "title": "Créer un compte",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "intro": "Créez le compte de votre établissement, puis demandez votre première visite.",
+    "displayName": "Nom affiché",
+    "displayNameHelp": "Par exemple le nom de votre établissement.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "passwordHelp": "Au moins 8 caractères.",
+    "showPassword": "Afficher le mot de passe",
+    "submit": "Créer le compte",
+    "submitting": "Création…",
+    "haveAccount": "Déjà un compte ?",
+    "logIn": "Se connecter"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -51,10 +68,40 @@
   },
   "requests": {
     "title": "Demandes",
-    "new": "Nouvelle demande d’ouverture"
+    "new": "Nouvelle demande d’ouverture",
+    "sent": "Demande envoyée. Elle restera « En attente » jusqu’à la publication de vos scores."
   },
   "newOpening": {
-    "title": "Demande d’ouverture"
+    "title": "Demande d’ouverture",
+    "intro": "Décrivez votre établissement. Il apparaîtra sur la carte une fois notre visite faite et vos scores publiés.",
+    "visitInfo": "Après l’envoi, un auditeur visitera votre établissement comme un client ordinaire, sans vous prévenir de la date.",
+    "sectionPlace": "L’établissement",
+    "name": "Nom de l’établissement",
+    "category": "Catégorie",
+    "categoryPlaceholder": "Choisissez une catégorie",
+    "categories": {
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "hotel": "Hôtel",
+      "shop": "Commerce",
+      "pharmacy": "Pharmacie",
+      "health": "Santé (clinique, cabinet)",
+      "culture": "Culture et loisirs",
+      "administration": "Administration",
+      "other": "Autre"
+    },
+    "description": "Description",
+    "descriptionHelp": "Facultatif. Ce que les clients doivent savoir sur votre établissement.",
+    "sectionAddress": "Adresse et position",
+    "address": "Adresse",
+    "city": "Ville",
+    "phone": "Téléphone",
+    "phoneHelp": "Facultatif. Par exemple +216 71 000 000.",
+    "sectionMessage": "Message",
+    "message": "Message pour notre équipe",
+    "messageHelp": "Facultatif. Par exemple les aménagements faits récemment.",
+    "submit": "Envoyer la demande",
+    "submitting": "Envoi…"
   },
   "report": {
     "title": "Rapport de visite"
@@ -74,5 +121,19 @@
     "title": "Page introuvable",
     "text": "Cette adresse ne correspond à aucune page de l’espace établissement.",
     "back": "Retour au tableau de bord"
+  },
+  "map": {
+    "legend": "Position sur la carte",
+    "title": "Carte pour placer votre établissement",
+    "instructions": "Cliquez sur la carte pour poser le repère, puis faites-le glisser si besoin. Au clavier : déplacez la carte avec les flèches, puis utilisez « Placer le repère au centre ».",
+    "placeAtCenter": "Placer le repère au centre",
+    "useMyLocation": "Utiliser ma position",
+    "locating": "Recherche de votre position…",
+    "locationError": "Votre position est introuvable. Placez le repère sur la carte.",
+    "noPosition": "Aucun repère placé pour l’instant.",
+    "positionSet": "Repère placé : latitude {{lat}}, longitude {{lng}}.",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "marker": "Repère de votre établissement"
   }
 }

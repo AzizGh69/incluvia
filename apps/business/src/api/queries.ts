@@ -3,7 +3,7 @@
   remembers the answers, and gives each page its state: loading, error or data.
   Example in a page:  const report = useReport(establishmentId);  then report.isPending, report.error, report.data.
 */
-import { MutationCache, QueryCache, QueryClient, useQuery } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from './client';
 import { ApiError } from './client';
 
@@ -58,4 +58,17 @@ export function useReviews(establishmentId: string) {
 
 export function usePromoCodes(establishmentId: string) {
   return useQuery({ queryKey: queryKeys.promoCodes(establishmentId), queryFn: () => api.listPromoCodes(establishmentId) });
+}
+
+/** Sends an opening request, then refreshes the establishments and requests shown. */
+export function useSendOpeningRequest() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: api.sendOpeningRequest,
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.establishments }),
+        client.invalidateQueries({ queryKey: ['requests'] }),
+      ]),
+  });
 }
