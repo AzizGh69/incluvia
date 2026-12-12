@@ -27,13 +27,18 @@ function useVisibleBounds(): LngLatBounds | null {
  * cannot use a map, such as screen reader users. Each name links to the establishment page. The map
  * does not move behind it, so the list keeps the same places: going back finds the list as it was,
  * at the same scroll position, with the focus on the place just opened. Places are never grouped here.
+ * The assistant's actions apply here too: its filters hide the same places, and the places it shows
+ * replace the area (CONTEXT.md 8.9: the same information is available without the map).
  */
 export function PlaceList() {
   const { t } = useTranslation();
   const { strings, formatNumber } = useUi();
-  const { places } = usePlaces();
+  const { shownPlaces, highlightedIds } = usePlaces();
   const bounds = useVisibleBounds();
-  const visible = bounds ? places.filter((p) => bounds.contains([p.position.longitude, p.position.latitude])) : [];
+  // Places put forward by the assistant (show_places) are the whole list, in its order, like on the map.
+  const visible = highlightedIds
+    ? highlightedIds.map((id) => shownPlaces.find((p) => p.id === id)).filter((p) => p !== undefined)
+    : bounds ? shownPlaces.filter((p) => bounds.contains([p.position.longitude, p.position.latitude])) : [];
   const { key } = useLocation();
   const scroller = useRef<HTMLElement>(null);
 
@@ -47,9 +52,10 @@ export function PlaceList() {
   return (
     <section
       ref={scroller} aria-labelledby="place-list-title"
-      className="pointer-events-auto min-h-0 flex-1 overflow-y-auto rounded-2xl bg-surface p-4 text-ink shadow-control"
+      // On a large screen the open assistant panel is beside the list, at the end: the list stays clear of it.
+      className="pointer-events-auto min-h-0 flex-1 overflow-y-auto rounded-2xl bg-surface p-4 text-ink shadow-control sm:me-[max(0px,calc(var(--chat-inline,0px)-14px))]"
     >
-      <h2 id="place-list-title" className="mb-3 text-lg font-semibold">{t('list.title', { count: visible.length, n: formatNumber(visible.length) })}</h2>
+      <h2 id="place-list-title" className="mb-3 text-lg font-semibold">{t(highlightedIds ? 'list.shown' : 'list.title', { count: visible.length, n: formatNumber(visible.length) })}</h2>
       {visible.length === 0 && <p className="text-ink-muted">{t('list.empty')}</p>}
       <ul className="grid gap-3">
         {visible.map((place) => (

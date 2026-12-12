@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { ResetMapButton } from './assistant/MapChanges';
 import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { LoginPage } from './auth/LoginPage';
@@ -15,7 +16,7 @@ import { MyNeedSelect } from './places/MyNeedSelect';
 import { PlaceCard } from './places/PlaceCard';
 import { PlaceList } from './places/PlaceList';
 import { PlaceMarkers } from './places/PlaceMarkers';
-import { PlacesProvider } from './places/PlacesContext';
+import { PlacesProvider, usePlaces } from './places/PlacesContext';
 import { openerFor, placeMarkerButton } from './places/returnTo';
 import { loadMyNeed } from './places/useMyNeed';
 import { useView } from './places/useView';
@@ -60,6 +61,8 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation();
   const [view, setView] = useView();
   const { key } = useLocation();
+  const header = useRef<HTMLElement>(null);
+  useHeaderBottom(header);
 
   // Back from a page opened from a marker: the focus returns to that marker (the list and the card
   // handle their own links). Runs after the card's own effect, which leaves the focus alone then.
@@ -71,8 +74,9 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
   return (
     <>
       {/* Clicks pass through the gaps, so the map can still be dragged. */}
-      <div className="pointer-events-none absolute inset-0 z-2 flex flex-col gap-3 px-[14px] pt-[10px] pb-[max(96px,var(--spacing-map-credits))]">
-        <header className="pointer-events-auto rounded-[10px] border border-white/18 bg-linear-120 from-brand-night via-brand-deep via-48% to-brand-teal px-4 py-2.5 text-white shadow-control">
+      {/* At the bottom, room for the bubble and the map credits, and on a phone for the open assistant sheet. */}
+      <div className="pointer-events-none absolute inset-0 z-2 flex flex-col gap-3 px-[14px] pt-[10px] pb-[max(96px,var(--spacing-map-credits))] max-sm:pb-[max(96px,var(--chat-cover,0px),var(--spacing-map-credits))]">
+        <header ref={header} className="pointer-events-auto rounded-[10px] border border-white/18 bg-linear-120 from-brand-night via-brand-deep via-48% to-brand-teal px-4 py-2.5 text-white shadow-control">
           {/* On a phone, the language and the view switch go on their own line under the title, so neither is cut. */}
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div>
@@ -95,6 +99,7 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
             </button>
           </div>
         </header>
+        <AssistantNotice />
         {view === 'map' ? (
           <div className="flex items-start justify-between gap-3">
             <MapControls fullscreenTarget={root} />
@@ -107,4 +112,40 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
       {view === 'map' && <PlaceCard />}
     </>
   );
+}
+
+/** While the assistant's actions change the map or the list, says so, with the way back (CONTEXT.md 8.9). */
+function AssistantNotice() {
+  const { t } = useTranslation();
+  const { highlightedIds, filters } = usePlaces();
+  if (highlightedIds === null && filters === null) return null;
+  return (
+    // On a phone the open assistant sheet covers this place, and has the same button.
+    <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 self-start rounded-xl bg-surface px-3 py-1.5 text-sm text-ink shadow-control max-sm:in-data-chat-open:hidden">
+      <span>{t('assistant.map.changed')}</span>
+      <ResetMapButton />
+    </div>
+  );
+}
+
+/**
+ * Tells the assistant panel where the map screen's header ends (`--map-header-bottom`), so the panel
+ * stops under it and never covers its fields (language, "Mon besoin").
+ */
+function useHeaderBottom(header: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--map-header-bottom', `${Math.ceil(element.getBoundingClientRect().bottom)}px`);
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(element);
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--map-header-bottom');
+    };
+  }, [header]);
 }

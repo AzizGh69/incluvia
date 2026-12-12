@@ -17,7 +17,8 @@
   --shadow-control: 0 2px 8px rgb(13 47 71 / 0.22);
   /* Room the chat bubble takes at the bottom: 18 px from the edge, 60 px high, and a 12 px gap.
      Pages over the map keep it free (padding and scroll-padding), so the bubble never covers a field or button. */
-  --spacing-chat-bubble: 90px;
+  /* Room left under page content for the chat bubble, or for the open assistant panel (--chat-cover). */
+  --spacing-chat-bubble: max(90px, var(--chat-cover, 0px));
   /* Room kept above the map's scale and credits ("© Esri…", Q-02), measured by MapView. Nothing over
      the map (card, list, panels, chat) may cover them, in any language or width. */
   --spacing-map-credits: calc(var(--map-credits-height, 64px) + 8px);

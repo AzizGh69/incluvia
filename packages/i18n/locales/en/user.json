@@ -37,8 +37,7 @@
     "group": "Group of nearby places: choose it to zoom in"
   },
   "chat": {
-    "title": "Assistant",
-    "notConnected": "The chat is not connected yet."
+    "title": "Assistant"
   },
   "myNeed": {
     "label": "My need",
@@ -51,6 +50,9 @@
     "title_zero": "No places in the area shown",
     "title_one": "{{n}} place in the area shown",
     "title_other": "{{n}} places in the area shown",
+    "shown_zero": "No places shown by the assistant",
+    "shown_one": "{{n}} place shown by the assistant",
+    "shown_other": "{{n}} places shown by the assistant",
     "empty": "Move the map or zoom out to see other places."
   },
   "place": {
@@ -223,5 +225,71 @@
     "pending": "Sending…",
     "cancel": "Cancel",
     "posted": "Thank you! Your review is posted."
+  },
+  "assistant": {
+    "title": "Assistant",
+    "open": "Open the assistant",
+    "close": "Close the assistant",
+    "conversation": "Conversation with the assistant",
+    "intro": "Ask about the audited places, for example: \"I'm looking for a quiet café in Tunis\". You can write in English, French, Arabic or Tunisian.",
+    "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
+    "privacy": "The conversation is not saved anywhere: it is gone when you close the page.",
+    "input": "Your message",
+    "send": "Send",
+    "thinking": "The assistant is answering…",
+    "authorMe": "You",
+    "position": {
+      "use": "Use my location",
+      "locating": "Finding your location…",
+      "ready": "Your location will go with your next message, then it will be forgotten.",
+      "cancel": "Don't send it",
+      "denied": "Location refused or unavailable. Name a city in your message instead.",
+      "unsupported": "This browser does not give your location. Name a city in your message."
+    },
+    "mic": {
+      "start": "Speak",
+      "stop": "Stop recording",
+      "recording": "Recording. Press \"Stop recording\" when you are done.",
+      "transcribing": "Turning your message into text…",
+      "heard": "Recognised text: check it and correct it if needed, then send it.",
+      "help": "Recording stops by itself after {{seconds}} seconds. It is not kept.",
+      "denied": "The microphone is blocked. You can allow it in the browser settings, or type your message.",
+      "unsupported": "This browser cannot record your voice. You can type your message."
+    },
+    "voice": {
+      "readAloud": "Read answers aloud",
+      "listen": "Listen",
+      "stop": "Stop",
+      "listenLabel": "Listen to the answer",
+      "stopLabel": "Stop reading",
+      "unsupported": "Reading aloud is not possible in this browser. The answers stay written.",
+      "noVoice": "No voice on this device can read this message. The text stays on screen."
+    },
+    "places": {
+      "title": "Suggested places",
+      "reasons": "What was found",
+      "barriers": "Barriers found during the audit",
+      "open": "Open the page of {{name}}"
+    },
+    "map": {
+      "changed": "The map has been changed by the assistant.",
+      "reset": "Back to the normal map",
+      "shown_one": "The map shows {{n}} place.",
+      "shown_other": "The map shows {{n}} places.",
+      "shownIn_one": "The map shows {{n}} place in {{city}}.",
+      "shownIn_other": "The map shows {{n}} places in {{city}}.",
+      "focused": "The page of {{name}} is open.",
+      "moved": "The map has moved: {{label}}.",
+      "filtered": "Score shown: {{needs}}.",
+      "filteredMin": "Only places with a {{needs}} score of at least {{min}} out of 10 are shown.",
+      "unfiltered": "The assistant's filters are removed.",
+      "cleared": "The map is back to normal."
+    },
+    "errors": {
+      "tooMany": "Too many messages in a short time. Wait a minute, then try again.",
+      "unavailable": "The assistant is not available right now. You can still search on the map or in the list.",
+      "fileTooLarge": "The recording is too long. Speak for a shorter time, or type your message.",
+      "invalid": "This message cannot be sent. Shorten it, then try again."
+    }
   }
 }

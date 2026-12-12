@@ -35,6 +35,38 @@ The criterion names and the four results (ملائم، ملائم جزئيا، �
 
 The names of the needs, the score levels and "من 10" come from Hiba's components (`packages/ui/src/i18n.tsx`), not from this package. They need the same review.
 
+## Tunisian Derja in the fake assistant: needs a native Tunisian speaker
+
+Derja is not an interface language. Only the assistant writes it, in the script of the person's message (D-33). Until Aziz's assistant is built, the fake API (`apps/user/src/api/fakeAssistant.ts`) answers with the sentences below. They were written for the demo, **not by a native speaker**, and must be read by one before anyone outside the team sees them. They can also serve as the reviewed examples given to Gemini (docs/TUNISIAN.md, plan step 4).
+
+| Meaning | Arabic letters (`aeb-Arab`) | Arabizi (`aeb-Latn`) |
+| --- | --- | --- |
+| Here are the audited places I found in Tunis: … I show them on the map. | هاذوما البلايص المدققة اللي لقيتهم في تونس: … ورّيتهملك على الخريطة. | Hethom el blayes el mfa9dine elli l9ithom fi Tounes: … Warrithomlek 3al carta. |
+| I sorted them by the … score. | رتّبتهم حسب التقييم متاع … | Rattebthom 7asb el note mta3 … |
+| Careful: the problems found during the audit are written under each place. | رد بالك: المشاكل اللي تلقاو وقت التدقيق مكتوبة تحت كل بلاصة. | Rod belek: el machekel elli tal9aw wa9t el audit mektouba ta7t kol blasa. |
+| I found no audited place as you want, and I don't want to make things up. | ما لقيت حتى بلاصة مدققة كيما تحب، وما نحبش نخترع. | Ma l9it 7atta blasa mfa9da kima t7eb, w ma n7ebch nekhtera3. |
+| Sorry, I can't answer this, and I don't want to tell you something I'm not sure of. Tell me the city, the type of place and what you need, for example: … | سامحني، ما نعرفش نجاوبك على هاذي، وما نحبش نقلك حاجة موش متأكد منها. قلي المدينة ونوع البلاصة وشنوة تحتاج، مثلا: «نحب قهوة هادية في تونس». | Sama7ni, ma na3rafch njeweb 3la hethi, w ma n7ebch n9ollek 7aja mech mt2akked menha. 9olli el mdina, no3 el blasa w chnowa te7taj, mathalan: « n7eb 9ahwa hedya fi tounes ». |
+| Hello! Tell me the city, … | عسلامة! قلي المدينة … | 3aslema! 9olli el mdina … |
+| I'm moving the map to Sousse. | هاني نحرك الخريطة لـسوسة. | Hani n7arrek el carta l Soussa. |
+| The map is back as it was. | رجعت الخريطة كيما كانت. | Rajja3t el carta kima kenet. |
+| This is …, in Tunis: overall score 7 out of 10. I'm opening its page. | هاذي … في تونس: التقييم العام 7 على 10. هاني نحللك الصفحة متاعها. | Hethi … fi Tounes: el note el 3amma 7 3la 10. Hani n7allek el page mte3ha. |
+| Near you (Tunis) | قريب منك (تونس) | 9rib menek (Tounes) |
+| … score: 8 out of 10 | تقييم …: 8 على 10 | Note …: 8 3la 10 |
+| The needs | الحركة، التوحد والحواس، البصر، السمع | el 7araka, el autisme w el 7awas, el nadhar, el sma3 |
+
+Doubts to check in particular:
+
+- **Audited**: مدققة / mfa9dine sounds like accounting, as in Arabic above. Is there a natural Derja word, or is "audit" (borrowed from French) clearer?
+- **Problems or barriers**: مشاكل / machekel was chosen over عوائق, which is standard Arabic. Is it strong enough for a serious barrier?
+- **Score**: تقييم / note. Tunisians often say "note" in Arabizi. Is that fine next to the stars of reviews, which must not be confused with scores (CONTEXT.md 7)?
+- **Map**: خريطة in Arabic letters, "carta" in Arabizi. Is "carta" natural, or "kharita"?
+- **Autism**: "el autisme" in Arabizi, التوحد in Arabic letters. Which do people concerned prefer? The wording must be respectful (docs/TUNISIAN.md).
+- **Spelling of Arabizi**: 3, 7, 9 and 5 follow common use, but spellings vary (n7eb, nheb). Should the fake API detect more variants?
+- **Words used to detect Derja** (`DERJA_ARABIC` and `DERJA_LATIN` in fakeAssistant.ts): are some of them also standard Arabic or French, which would give a wrong guess?
+- In replies, the criterion names and results stay in Arabic (Arabic letters) or French (Arabizi), from the interface texts, and the auditors' notes stay as written (French in the sample). Is that acceptable for a Derja reply?
+
+The Arabic texts of the assistant panel (`assistant.*` in locales/ar/user.json) are standard Arabic like the rest of the interface, and need the same review as the table above.
+
 ## English: plain English, quick check
 
 - "Key" is used for the map legend (British English). "Legend" is also understood.
