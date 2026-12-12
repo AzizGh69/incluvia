@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, FlaskConical, MapPin, Phone } from 'lucide-react';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { useAuth } from '../auth/AuthContext';
+import { WRITE_REVIEW_HASH } from '../auth/redirect';
+import { AccountButton } from '../components/AccountButton';
 import { Button } from '@dauphine-ey/ui';
 import { isNotFound, type EstablishmentDetails } from '../api/types';
 import { establishmentQuery } from '../data/queries';
@@ -39,7 +42,10 @@ export function PlacePage() {
     // `key` starts each place at the top of the page, with the focus on its title.
     <div key={id} className="pointer-events-auto absolute inset-0 z-3 overflow-y-auto bg-canvas text-ink">
       <div className="mx-auto max-w-3xl px-4 pt-3 pb-28">
-        <BackToMap />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <BackToMap />
+          <AccountButton />
+        </div>
         {content}
       </div>
     </div>
@@ -72,7 +78,10 @@ function useKeepMapOnPlace(id: string, exists: boolean) {
 function BackToMap() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const inAppHistory = useLocation().key !== 'default';
+  const location = useLocation();
+  // After logging in, the login page was replaced in the history: going back would land on this page again.
+  const afterAuth = (location.state as { afterAuth?: boolean } | null)?.afterAuth === true;
+  const inAppHistory = location.key !== 'default' && !afterAuth;
   const back = (event: MouseEvent<HTMLAnchorElement>) => {
     const plainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
     if (inAppHistory && plainClick) {
@@ -92,12 +101,12 @@ function BackToMap() {
 }
 
 /** Puts the focus on the page's title when it appears, so screen readers start there, and names the browser tab after it. */
-function useFocusOnMount<T extends HTMLElement>(title: string) {
+function useFocusOnMount<T extends HTMLElement>(title: string, focus = true) {
   const { t } = useTranslation();
   const ref = useRef<T>(null);
   useEffect(() => {
-    ref.current?.focus();
-  }, [title]);
+    if (focus) ref.current?.focus();
+  }, [title]); // Only when the page appears: `focus` is read then, not followed.
   useEffect(() => {
     document.title = t('page.documentTitle', { name: title });
     return () => { document.title = t('app.title'); };
@@ -118,7 +127,11 @@ function Message({ title, text, children }: { title: string; text: string; child
 
 function PlaceContent({ place }: { place: EstablishmentDetails }) {
   const { t } = useTranslation();
-  const heading = useFocusOnMount<HTMLHeadingElement>(place.name);
+  // Back from the login page to write a review, the focus goes to the review form instead.
+  const { hash } = useLocation();
+  const { account } = useAuth();
+  const writing = hash === WRITE_REVIEW_HASH && account !== null;
+  const heading = useFocusOnMount<HTMLHeadingElement>(place.name, !writing);
   return (
     <article aria-labelledby="place-title" className="grid gap-8">
       <header>

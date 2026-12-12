@@ -1,6 +1,9 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Navigate, Route, Routes, useMatch } from 'react-router';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { LoginPage } from './auth/LoginPage';
+import { SignUpPage } from './auth/SignUpPage';
+import { AccountButton } from './components/AccountButton';
 import { ChatBubble } from './components/ChatBubble';
 import { LanguageSelect } from './components/LanguageSelect';
 import { Legend } from './components/Legend';
@@ -25,16 +28,22 @@ type View = 'map' | 'list';
 export function App() {
   const root = useRef<HTMLElement>(null);
   const [view, setView] = useState<View>('map');
+  // The establishment, login and sign-up pages cover the map, which stays mounted underneath.
   const onPlacePage = useMatch('/place/:id') !== null;
+  const onLogin = useMatch('/login') !== null;
+  const onSignUp = useMatch('/signup') !== null;
+  const covered = onPlacePage || onLogin || onSignUp;
 
   return (
     <main ref={root} className="relative h-dvh overflow-hidden bg-brand-night">
-      <MapView inert={view === 'list' || onPlacePage} hideLoading={onPlacePage}>
+      <MapView inert={view === 'list' || covered} hideLoading={covered}>
         <PlacesProvider initialNeed={loadMyNeed}>
           <PlaceMarkers />
           <Routes>
             <Route index element={<MapScreen root={root} view={view} setView={setView} />} />
             <Route path="place/:id" element={<PlacePage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="signup" element={<SignUpPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <ChatBubble />
@@ -60,6 +69,7 @@ function MapScreen({ root, view, setView }: { root: RefObject<HTMLElement | null
             </div>
             <div className="flex items-center gap-2 max-[480px]:w-full max-[480px]:justify-between">
               <LanguageSelect />
+              <AccountButton />
               <ViewSwitch />
             </div>
           </div>
