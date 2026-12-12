@@ -1,12 +1,11 @@
 /*
   The login session of the business space.
   It is kept in sessionStorage: it lasts while the tab is open and is forgotten when it closes.
-  When the backend is connected, Aziz may prefer a cookie the page cannot read (more secure):
-  only this file would change.
 */
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import * as api from '../api/client';
+import { ApiError } from '../api/client';
 import { setSessionExpiredHandler } from '../api/queries';
 import type { LogIn, Session, SignUp } from '../api/types';
 
@@ -55,7 +54,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
-  const logIn = useCallback(async (body: LogIn) => save(await api.logIn(body)), [save]);
+  const logIn = useCallback(
+    async (body: LogIn) => {
+      const next = await api.logIn(body);
+      // The same route serves every app: a visitor or an administrator has nothing to see here.
+      if (next.account.role !== 'business') throw new ApiError(403, 'forbidden', 'This is not a business account.');
+      save(next);
+    },
+    [save],
+  );
   const signUp = useCallback(
     async (body: Omit<SignUp, 'role'>) => save(await api.signUp({ ...body, role: 'business' })),
     [save],

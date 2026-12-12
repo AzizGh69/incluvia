@@ -969,7 +969,16 @@
                       "hearing": 7.5
                     },
                     "is_sample": true,
-                    "distance_m": null
+                    "distance_m": null,
+                    "promo_codes": [
+                      {
+                        "id": "60000000-0000-4000-8000-000000000001",
+                        "code": "BIENVENUE10",
+                        "description": "10 % sur les boissons chaudes.",
+                        "valid_from": "2026-12-01",
+                        "valid_until": "2027-01-31"
+                      }
+                    ]
                   },
                   {
                     "id": "20000000-0000-4000-8000-000000000002",
@@ -988,7 +997,8 @@
                       "hearing": 6
                     },
                     "is_sample": true,
-                    "distance_m": null
+                    "distance_m": null,
+                    "promo_codes": []
                   }
                 ]
               }
@@ -1058,6 +1068,15 @@
                   },
                   "is_sample": true,
                   "distance_m": null,
+                  "promo_codes": [
+                    {
+                      "id": "60000000-0000-4000-8000-000000000001",
+                      "code": "BIENVENUE10",
+                      "description": "10 % sur les boissons chaudes.",
+                      "valid_from": "2026-12-01",
+                      "valid_until": "2027-01-31"
+                    }
+                  ],
                   "address": "1 rue de l'Exemple",
                   "phone": null,
                   "description": "Café avec terrasse.",
@@ -1158,16 +1177,7 @@
                     }
                   ],
                   "review_count": 1,
-                  "average_stars": 4,
-                  "promo_codes": [
-                    {
-                      "id": "60000000-0000-4000-8000-000000000001",
-                      "code": "BIENVENUE10",
-                      "description": "10 % sur les boissons chaudes.",
-                      "valid_from": "2026-12-01",
-                      "valid_until": "2027-01-31"
-                    }
-                  ]
+                  "average_stars": 4
                 }
               }
             }
@@ -1211,7 +1221,7 @@
           "Reviews"
         ],
         "summary": "List Reviews",
-        "description": "Newest first.",
+        "description": "Newest first. Reviews hidden by an admin are left out.",
         "operationId": "list_reviews",
         "parameters": [
           {
@@ -1301,21 +1311,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       },
@@ -1324,7 +1319,7 @@
           "Reviews"
         ],
         "summary": "Post Review",
-        "description": "Sent as a form, because of the image. A review with bad words is not saved.",
+        "description": "Sent as a form, because of the image. A review with bad words is not saved. Otherwise it is visible at once.\n\nAn account can post 10 reviews in 24 hours. More answer 429.",
         "operationId": "post_review",
         "security": [
           {
@@ -1467,13 +1462,219 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet",
+          "503": {
+            "description": "Images unavailable",
             "content": {
               "application/json": {
                 "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
+                  "code": "images_unavailable",
+                  "message": "Images cannot be used for now. A review without an image still works.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/establishments/{establishment_id}/reviews/{review_id}/reports": {
+      "post": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Report Review",
+        "description": "Tells the admins that a review should not be there. It stays visible until one of them hides it.\n\nA second report by the same account changes nothing and gets the same answer.",
+        "operationId": "report_review",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "establishment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Establishment Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReviewReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "too_many_requests",
+                  "message": "Wait before trying again.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/review-images/{image_key}": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Get Review Image",
+        "description": "The address is in `image_url`. Answers 404 when the review is hidden.",
+        "operationId": "get_review_image",
+        "parameters": [
+          {
+            "name": "image_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Images unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "images_unavailable",
+                  "message": "Images cannot be used for now. A review without an image still works.",
                   "fields": []
                 },
                 "schema": {
@@ -1491,7 +1692,7 @@
           "User assistant"
         ],
         "summary": "Ask Assistant",
-        "description": "Answers with text and, when useful, actions for the map. Open to everyone.",
+        "description": "Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved.",
         "operationId": "ask_assistant",
         "requestBody": {
           "content": {
@@ -1570,7 +1771,16 @@
                           "hearing": 7.5
                         },
                         "is_sample": true,
-                        "distance_m": null
+                        "distance_m": null,
+                        "promo_codes": [
+                          {
+                            "id": "60000000-0000-4000-8000-000000000001",
+                            "code": "BIENVENUE10",
+                            "description": "10 % sur les boissons chaudes.",
+                            "valid_from": "2026-12-01",
+                            "valid_until": "2027-01-31"
+                          }
+                        ]
                       },
                       "reasons": [
                         "Score autisme / sensoriel : 6,5 sur 10",
@@ -1629,21 +1839,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                }
-              }
-            }
           }
         }
       }
@@ -1654,7 +1849,7 @@
           "User assistant"
         ],
         "summary": "Transcribe",
-        "description": "Speech to text.",
+        "description": "Speech to text. Tunisian is written in Arabic letters, and must be corrected by the person.",
         "operationId": "transcribe",
         "requestBody": {
           "content": {
@@ -1740,21 +1935,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                }
-              }
-            }
           }
         }
       }
@@ -1765,7 +1945,7 @@
           "User assistant"
         ],
         "summary": "Speak",
-        "description": "Text to speech.",
+        "description": "Text to speech, in the four languages. A sentence already read is answered at once, from a saved file.",
         "operationId": "speak",
         "requestBody": {
           "content": {
@@ -1779,7 +1959,7 @@
         },
         "responses": {
           "200": {
-            "description": "The audio. The final format depends on the chosen tool (Q-18).",
+            "description": "The audio.",
             "content": {
               "audio/mpeg": {
                 "schema": {
@@ -1814,21 +1994,6 @@
                 "example": {
                   "code": "too_many_requests",
                   "message": "Wait before trying again.",
-                  "fields": []
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 }
               }
@@ -2807,7 +2972,7 @@
           "Business: reviews"
         ],
         "summary": "List Own Reviews",
-        "description": "Newest first. Replying and reporting are not decided (Q-08, Q-09).",
+        "description": "The same reviews as the public list, newest first. Replying is not decided (Q-09).",
         "operationId": "list_own_reviews",
         "security": [
           {
@@ -2932,21 +3097,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -2957,7 +3107,7 @@
           "Business: promo codes"
         ],
         "summary": "List Promo Codes",
-        "description": "All the codes of the establishment, expired ones included.",
+        "description": "All the codes of the establishment, expired ones included. Newest first.",
         "operationId": "list_promo_codes",
         "security": [
           {
@@ -3059,21 +3209,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       },
@@ -3082,7 +3217,7 @@
           "Business: promo codes"
         ],
         "summary": "Create Promo Code",
-        "description": "Usage limits and admin approval are not decided (Q-10).",
+        "description": "The code is only displayed to users, on the map card and the page of the place (D-38). Nothing checks its use.",
         "operationId": "create_promo_code",
         "security": [
           {
@@ -3196,21 +3331,6 @@
                 "example": {
                   "code": "conflict",
                   "message": "The current status does not allow this.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -5222,6 +5342,387 @@
           }
         }
       }
+    },
+    "/api/admin/reviews": {
+      "get": {
+        "tags": [
+          "Admin: reviews"
+        ],
+        "summary": "List Admin Reviews",
+        "description": "Newest first. By default, only the visible reviews with a report that waits for a decision.",
+        "operationId": "list_admin_reviews",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "show",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReviewFilter",
+              "description": "`reported`: visible reviews with a report not handled yet.",
+              "default": "reported"
+            },
+            "description": "`reported`: visible reviews with a report not handled yet."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminReview_"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "70000000-0000-4000-8000-000000000001",
+                      "author_name": "Amal",
+                      "stars": 4,
+                      "comment": "Accueil patient et entrée facile en fauteuil.",
+                      "image_url": null,
+                      "created_at": "2026-12-11T14:30:00Z",
+                      "establishment": {
+                        "id": "20000000-0000-4000-8000-000000000001",
+                        "name": "Café Exemple",
+                        "category": "cafe",
+                        "city": "Tunis"
+                      },
+                      "status": "visible",
+                      "reports": [
+                        {
+                          "reason": "Ce commentaire donne le nom d'un employé.",
+                          "created_at": "2026-12-12T09:00:00Z",
+                          "handled": false
+                        }
+                      ]
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reviews/{review_id}/status": {
+      "post": {
+        "tags": [
+          "Admin: reviews"
+        ],
+        "summary": "Moderate Review",
+        "description": "Hides a review, or keeps it (`visible`, which also shows a hidden review again).\n\nBoth close the reports received so far. A hidden review no longer counts in the average.",
+        "operationId": "moderate_review",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReview"
+                },
+                "example": {
+                  "id": "70000000-0000-4000-8000-000000000001",
+                  "author_name": "Amal",
+                  "stars": 4,
+                  "comment": "Accueil patient et entrée facile en fauteuil.",
+                  "image_url": null,
+                  "created_at": "2026-12-11T14:30:00Z",
+                  "establishment": {
+                    "id": "20000000-0000-4000-8000-000000000001",
+                    "name": "Café Exemple",
+                    "category": "cafe",
+                    "city": "Tunis"
+                  },
+                  "status": "visible",
+                  "reports": [
+                    {
+                      "reason": "Ce commentaire donne le nom d'un employé.",
+                      "created_at": "2026-12-12T09:00:00Z",
+                      "handled": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reviews/{review_id}/image": {
+      "get": {
+        "tags": [
+          "Admin: reviews"
+        ],
+        "summary": "Get Admin Review Image",
+        "description": "Also for a hidden review. The browser must send the login token, so an `<img>` address is not enough.",
+        "operationId": "get_admin_review_image",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Images unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "images_unavailable",
+                  "message": "Images cannot be used for now. A review without an image still works.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5577,6 +6078,80 @@
           "audit"
         ],
         "title": "AdminRequestDetails"
+      },
+      "AdminReview": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "author_name": {
+            "type": "string",
+            "title": "Author Name"
+          },
+          "stars": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Stars"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "Path to add to the address of the API. It needs the login token, and also works for a hidden review."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "establishment": {
+            "$ref": "#/components/schemas/EstablishmentName"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewReport"
+            },
+            "type": "array",
+            "title": "Reports",
+            "description": "Oldest first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "author_name",
+          "stars",
+          "comment",
+          "image_url",
+          "created_at",
+          "establishment",
+          "status",
+          "reports"
+        ],
+        "title": "AdminReview"
       },
       "AssistantQuestion": {
         "properties": {
@@ -6032,7 +6607,7 @@
               }
             ],
             "title": "Image",
-            "description": "Location and device details are removed."
+            "description": "JPEG, PNG or WebP, 10 MB at most. Location and device details are removed."
           }
         },
         "type": "object",
@@ -6546,6 +7121,14 @@
             "title": "Distance M",
             "description": "Metres from the near position, rounded. Empty when the search has no near position."
           },
+          "promo_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PromoCode"
+            },
+            "type": "array",
+            "title": "Promo Codes",
+            "description": "Codes valid today, to display as they are."
+          },
           "description": {
             "anyOf": [
               {
@@ -6594,14 +7177,6 @@
             ],
             "title": "Average Stars",
             "description": "Empty when there is no review. Separate from the scores."
-          },
-          "promo_codes": {
-            "items": {
-              "$ref": "#/components/schemas/PromoCode"
-            },
-            "type": "array",
-            "title": "Promo Codes",
-            "description": "Codes valid today."
           }
         },
         "type": "object",
@@ -6614,13 +7189,13 @@
           "scores",
           "is_sample",
           "distance_m",
+          "promo_codes",
           "description",
           "address",
           "phone",
           "criteria",
           "review_count",
-          "average_stars",
-          "promo_codes"
+          "average_stars"
         ],
         "title": "EstablishmentDetails"
       },
@@ -6848,7 +7423,7 @@
           "ai_configured": {
             "type": "boolean",
             "title": "Ai Configured",
-            "description": "Whether a Gemini key is set. The status stays ok without it."
+            "description": "Whether an AI key is set. The status stays ok without it."
           }
         },
         "type": "object",
@@ -6962,6 +7537,14 @@
             ],
             "title": "Distance M",
             "description": "Metres from the near position, rounded. Empty when the search has no near position."
+          },
+          "promo_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PromoCode"
+            },
+            "type": "array",
+            "title": "Promo Codes",
+            "description": "Codes valid today, to display as they are."
           }
         },
         "type": "object",
@@ -6973,7 +7556,8 @@
           "position",
           "scores",
           "is_sample",
-          "distance_m"
+          "distance_m",
+          "promo_codes"
         ],
         "title": "MapEstablishment",
         "description": "A published place, with what the map needs to draw it."
@@ -7212,6 +7796,27 @@
           }
         ]
       },
+      "NewReviewReport": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "description": "Read by the admins only."
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "NewReviewReport",
+        "examples": [
+          {
+            "reason": "Ce commentaire donne le nom d'un employé."
+          }
+        ]
+      },
       "Ontology": {
         "properties": {
           "needs": {
@@ -7327,6 +7932,28 @@
           "total"
         ],
         "title": "Page[AdminRequest]"
+      },
+      "Page_AdminReview_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminReview"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of items on all pages."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[AdminReview]"
       },
       "Page_BusinessRequest_": {
         "properties": {
@@ -7632,7 +8259,8 @@
                 "type": "null"
               }
             ],
-            "title": "Image Url"
+            "title": "Image Url",
+            "description": "Path to add to the address of the API. Always a JPEG."
           },
           "created_at": {
             "type": "string",
@@ -7650,6 +8278,66 @@
           "created_at"
         ],
         "title": "Review"
+      },
+      "ReviewDecision": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReviewDecision",
+        "examples": [
+          {
+            "status": "hidden"
+          }
+        ]
+      },
+      "ReviewFilter": {
+        "type": "string",
+        "enum": [
+          "reported",
+          "hidden",
+          "all"
+        ],
+        "title": "ReviewFilter"
+      },
+      "ReviewReport": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "handled": {
+            "type": "boolean",
+            "title": "Handled",
+            "description": "True once an admin has hidden or kept the review after this report."
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "created_at",
+          "handled"
+        ],
+        "title": "ReviewReport",
+        "description": "Who sent it is not shown."
+      },
+      "ReviewStatus": {
+        "type": "string",
+        "enum": [
+          "visible",
+          "hidden"
+        ],
+        "title": "ReviewStatus"
       },
       "Role": {
         "type": "string",

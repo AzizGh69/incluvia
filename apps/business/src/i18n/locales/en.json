@@ -48,7 +48,11 @@
     "positionOutside": "The marker must be in Tunisia.",
     "codeFormat": "Use only letters, numbers, - or _, without spaces.",
     "codeTaken": "This code already exists. Choose another one.",
-    "dateOrder": "The end date must be after the start date."
+    "dateOrder": "The end date must be after the start date.",
+    "notBusiness": "This is not a business account.",
+    "network": "The server is not answering. Check your connection, then try again.",
+    "tooMany": "Too many attempts. Wait a little before trying again.",
+    "badWords": "This text contains words that are not allowed. Please edit it."
   },
   "signUp": {
     "title": "Create an account",
@@ -123,6 +127,7 @@
       "restaurant": "Restaurant",
       "hotel": "Hotel",
       "shop": "Shop",
+      "museum": "Museum",
       "pharmacy": "Pharmacy",
       "health": "Health (clinic, practice)",
       "culture": "Culture and leisure",

@@ -3,14 +3,20 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "tools/*"
   ],
   "scripts": {
     "dev:user": "npm run dev -w @dauphine-ey/user",
     "build:user": "npm run build -w @dauphine-ey/user",
     "dev:business": "npm run dev -w @dauphine-ey/business",
     "build:business": "npm run build -w @dauphine-ey/business",
+    "dev:admin": "npm run dev -w @dauphine-ey/admin",
+    "demo:admin": "npm run dev:demo -w @dauphine-ey/admin",
+    "build:admin": "npm run build -w @dauphine-ey/admin",
+    "test:admin": "npm run test -w @dauphine-ey/admin",
     "ui": "npm run dev -w @dauphine-ey/ui",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   }
 }

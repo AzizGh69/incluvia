@@ -1,0 +1,29 @@
+{
+  "name": "@dauphine-ey/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interface languages of the three apps (French, Arabic, English), with react-i18next. Each app has its own texts: locales/<language>/<app>.json.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./user": "./src/user.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@dauphine-ey/ui": "*",
+    "i18next": "^27.2.12",
+    "react-i18next": "^18.0.3"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "typescript": "^7.0.2"
+  }
+}

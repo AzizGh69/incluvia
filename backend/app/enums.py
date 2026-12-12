@@ -97,3 +97,14 @@ class ChunkSource(StrEnum):
     REPORT = "report"
     REVIEW = "review"
     GUIDANCE = "guidance"
+
+
+class ReviewStatus(StrEnum):
+    VISIBLE = "visible"
+    HIDDEN = "hidden"
+
+
+class ReviewFilter(StrEnum):
+    REPORTED = "reported"
+    HIDDEN = "hidden"
+    ALL = "all"

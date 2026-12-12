@@ -48,7 +48,11 @@
     "positionOutside": "Le repère doit être en Tunisie.",
     "codeFormat": "Utilisez seulement des lettres, des chiffres, - ou _, sans espaces.",
     "codeTaken": "Ce code existe déjà. Choisissez-en un autre.",
-    "dateOrder": "La date de fin doit être après la date de début."
+    "dateOrder": "La date de fin doit être après la date de début.",
+    "notBusiness": "Ce compte n’est pas un compte d’établissement.",
+    "network": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "tooMany": "Trop de tentatives. Attendez un peu avant de réessayer.",
+    "badWords": "Ce texte contient des mots qui ne sont pas acceptés. Modifiez-le."
   },
   "signUp": {
     "title": "Créer un compte",
@@ -123,6 +127,7 @@
       "restaurant": "Restaurant",
       "hotel": "Hôtel",
       "shop": "Commerce",
+      "museum": "Musée",
       "pharmacy": "Pharmacie",
       "health": "Santé (clinique, cabinet)",
       "culture": "Culture et loisirs",

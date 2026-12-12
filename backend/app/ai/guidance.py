@@ -61,6 +61,25 @@ kelb / كلب = dog; y5alliw / يخليو = they allow; yektbou / يكتبو = t
 lista, menu / منيو = menu; mouch / موش = not; behi / باهي = good, fine; normal / نورمال = fine, as usual
 """
 
+# Given to the speech tool, which then writes them as we do. In Arabic letters on purpose: "rampe" in Latin letters did not
+# help, رمب did (docs/TUNISIAN.md).
+SPOKEN_TUNISIAN = [
+    "رمب", "منحدر", "دروج", "كرسي متحرك", "توالات", "ميحاض", "ضيقة", "واسعة", "عالية", "واطية", "طاولة", "طواول", "الثنية",
+    "هادية", "رايضة", "رايض", "حس", "صداع", "ضو", "معبي", "كلب مساعدة", "لغة الإشارة", "منيو", "برايل", "توحد",
+    "بلاصة", "بلايص", "قهوة", "مطعم", "حانوت", "متحف", "برشا", "شوية", "فمة", "ما فماش", "عسلامة", "شنوة", "وين", "وقتاش",
+    "كيفاش", "قداش", "نلوّج", "نحب", "متاع", "اللي", "توا", "هكا", "موش", "باهي", "قريب",
+]
+
+# How the voice speaks. *Proposed*: the Tunisian one was heard and liked by Aziz, a Tunisian speaker.
+_TUNISIAN_VOICE = "warm native Tunisian from Tunis speaking everyday Tunisian Derja, not formal Arabic, not Egyptian"
+VOICE_STYLES = {
+    "fr": "warm, calm and clear French",
+    "en": "warm, calm and clear English",
+    "ar": "warm, calm and clear standard Arabic",
+    "aeb-Arab": _TUNISIAN_VOICE,
+    "aeb-Latn": _TUNISIAN_VOICE,
+}
+
 # Replies in each language: the tone and the spelling to follow.
 REPLY_EXAMPLES = {
     "fr": "C'est noté pour la rampe. Et les toilettes, est-ce qu'on y passe facilement ?",
@@ -92,4 +111,28 @@ NOTHING_APPLIES = {
     "fr": "Aucun critère noté ne s'applique à ce besoin.",
     "en": "No recorded criterion applies to this need.",
     "ar": "لا ينطبق أي معيار مسجل على هذه الحاجة.",
+}
+
+# For the user assistant. The last sentence was checked by Aziz, a Tunisian speaker. The others were not (docs/TUNISIAN.md).
+TUNISIAN_PLACE_WORDS = """
+blasa, blayes / بلاصة، بلايص = place, places; 9ahwa / قهوة = café; mat3am / مطعم = restaurant; 7anout / حانوت = shop;
+mat7af / متحف = museum; nlawwej, نلوّج = I am looking for; n7eb / نحب = I want; 9rib / قريب = near; wa9tech / وقتاش = when;
+chnowa / شنوة = what; win / وين = where; nosken / نسكن = I live; ahaya / اهية = here it is; jaw / جو = good mood; kifech / كيفاش = how; mte3 / متاع = of; elli / اللي = that, which
+Tone: "Samahni, ma najjemch na3tik ijeba tawa. 3awed jarreb ba3d chwaya."
+"""
+
+# *Proposed*: not checked by a Tunisian speaker yet (docs/TUNISIAN_REVIEW.md), except the one above.
+TUNISIAN_REPLIES = {
+    "aeb-Arab": """
+لقيتلك 2 بلايص ينجمو يساعدوك. Boutique Exemple في تونس رايضة وضوها خفيف.
+الدخلة ما فيهاش دروج، أما رد بالك: الثنية للتوالات ضيقة شوية.
+سامحني، ما لقيت حتى قهوة تساعدك هوني. تحب نلوّجلك في مدينة أخرى؟
+باهي، هاني وريتك سوسة عالخريطة. شنوة تحب تلقى غادي؟
+""",
+    "aeb-Latn": """
+L9itlek 2 blayes ynajmou ysa3douk. Boutique Exemple fi Tounes rayedha w dhawha khfif.
+El dakhla ma fihech droj, ama rod belek: eththniya lel toilettes dhay9a chwaya.
+Sama7ni, ma l9it 7atta 9ahwa tsa3dek houni. T7eb nlawwejlek fi mdina okhra?
+Behi, hani warritek Soussa 3al kharita. Chnowa t7eb tal9a ghadi?
+""",
 }

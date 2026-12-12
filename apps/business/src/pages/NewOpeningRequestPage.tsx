@@ -8,7 +8,7 @@ import { Button, Card } from '@dauphine-ey/ui';
 import { useSendOpeningRequest } from '../api/queries';
 import { Page } from '../components/Page';
 import { useEstablishment } from '../establishment/EstablishmentContext';
-import { FormAlert, FormSection, FormTextField, SelectField, focusFirstError, useErrorText } from '../forms/fields';
+import { FormAlert, FormSection, FormTextField, SelectField, errorText as apiErrorText, focusFirstError, useErrorText } from '../forms/fields';
 import { CATEGORIES, openingSchema, type OpeningInput, type OpeningOutput } from '../forms/schemas';
 import { PositionPicker } from '../map/PositionPicker';
 
@@ -43,8 +43,8 @@ export function NewOpeningRequestPage() {
       // Show the new establishment in the header, then the list of requests with a confirmation.
       select(request.establishment.id);
       navigate('/demandes', { state: { sent: true } });
-    } catch {
-      setFormError(t('errors.generic'));
+    } catch (error) {
+      setFormError(apiErrorText(t, error));
     }
   }, focusFirstError);
 

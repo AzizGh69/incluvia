@@ -33,9 +33,11 @@ The model was not trained on the corpora below. They were used to check that the
 | `qwen3:8b` | 100 % | 87 % | 3.8 s |
 | `qwen3:4b-instruct` | 97 % | 87 % | 2.3 s |
 
-Dauphine-Ey uses Gemini (D-24). Gemini was not tested in that project, so it needs the same test. A local model remains a possible backup.
+Dauphine-Ey uses Groq, then Gemini (D-36). A local model remains a possible backup.
 
 ## Speech
+
+Dauphine-Ey uses Gemini for both directions (D-40, results below). This table is about the earlier project.
 
 | Item | Status |
 | --- | --- |
@@ -77,6 +79,39 @@ The TunBERT project is archived, and the three original download links we tried 
 
 There is not enough to learn the subject from. We must write this vocabulary ourselves, in both scripts.
 
+## Results in Dauphine-Ey
+
+Measured on 2026-12-12 with `openai/gpt-oss-120b` on Groq. Script: `backend/scripts/evaluate_tunisian.py`.
+
+**Written or checked by Aziz, a Tunisian speaker:** 12 test messages in Arabic letters (kept as typed, mistakes included, and never given to the AI), the spellings of the 24 governorates (`backend/app/ai/cities.py`), and the sentence "Samahni, ma najjemch na3tik ijeba tawa. 3awed jarreb ba3d chwaya."
+
+**Not checked yet:** the other Tunisian words and sentences in `backend/app/ai/guidance.py`. They are in [TUNISIAN_REVIEW.md](TUNISIAN_REVIEW.md), ready to be corrected.
+
+| Run | As expected | What was wrong |
+| --- | --- | --- |
+| First | 11 of 12 | One check was too loose: the right count was 10. Asked for a city instead of helping, promised that dogs are accepted everywhere, said "noted" when nothing was recorded |
+| After new instructions | 10 of 12 | **Offered a noisy café as calm for an autistic child** |
+| Code chooses the places | 11 of 12 | One answer came in the wrong format |
+| Final design, full run | 12 of 12 | The answer about the guide dog was vague, and visit replies were in standard Arabic |
+
+After that run, one rule was added for each of these two points. The results check the places, the criteria and the actions. They do not say whether a sentence sounds Tunisian.
+
+**What we saw in the replies:** Tunisian in Arabic letters is mostly natural. In a visit, replies often fall back to standard Arabic ("تم تسجيل"). Arabizi is the weakest: understandable, sometimes odd ("Map t7arrak l'Sousse").
+
+## Tunisian speech (2026-12-12)
+
+Four Tunisian sentences were read by Gemini's voice, then written down by each tool. Aziz, a Tunisian speaker, listened to the voice and approved it.
+
+| Tool | Result |
+| --- | --- |
+| `whisper-large-v3` on Groq | Wrong words in 3 of 4 sentences: القاوة for القهوة, التوليد for toilettes, هكتو for هكا توا |
+| `gemini-transcribe-1` | Wrong words in 2 of 4: رومبل for rampe, and once على السلامة for عسلامة |
+| The same, with our list of words | No wrong word. Small differences of spelling remain, such as شنية for شنوة |
+
+The words must be given in Arabic letters. "rampe" and "toilettes" in Latin letters did not help.
+
+**Limits of this test:** a clean computer voice, made by Gemini itself, and sentences also used to choose the words. Real people, on a phone, with noise, were not tested.
+
 ## Plan for Dauphine-Ey (*Proposed*)
 
 We do not plan to train a model. The earlier results came from guiding one, and Gemini can be guided the same way.
@@ -85,7 +120,7 @@ We do not plan to train a model. The earlier results came from guiding one, and 
 2. Run it on Gemini, and compare with `qwen3:14b` if a suitable machine is available.
 3. Write an accessibility word list in Tunisian, with respectful terms, reviewed by native speakers and people concerned.
 4. Give Gemini reviewed Tunisian example sentences, and measure before and after.
-5. Record real Tunisian speech, with consent, to compare `whisper-tn-ct2`, `linto-asr-ar-tn` and Gemini.
+5. Record real Tunisian speech, with consent, and test Gemini on it.
 
 ## Reuse
 

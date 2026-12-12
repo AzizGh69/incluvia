@@ -7,7 +7,7 @@ import { Button, Card } from '@dauphine-ey/ui';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Page } from '../components/Page';
-import { FormAlert, FormTextField, focusFirstError } from '../forms/fields';
+import { FormAlert, FormTextField, errorText, focusFirstError } from '../forms/fields';
 import { signUpSchema, type SignUpInput } from '../forms/schemas';
 import { isLanguage } from '../i18n';
 
@@ -46,7 +46,7 @@ export function SignUpPage() {
         setError('email', { message: 'errors.emailTaken' });
         focusFirstError();
       } else {
-        setFormError(t('errors.generic'));
+        setFormError(errorText(t, error));
       }
     }
   }, focusFirstError);

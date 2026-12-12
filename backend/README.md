@@ -23,7 +23,7 @@ Invoke-RestMethod http://localhost:4010/api/establishments
 - TypeScript types can be generated: `npx -y openapi-typescript backend/openapi.json -o api.d.ts`.
 - Chat messages and the five map actions are under `POST /api/assistant/messages`. The audit chat is under `POST /api/admin/audits/{audit_id}/messages`.
 
-Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) and the business report. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process: with several processes each counts alone. The address is the one of the connection. Behind a hosting proxy, set `TRUSTED_PROXY_HOPS`.
+Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) the business report, and reviews with their images. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process: with several processes each counts alone. The address is the one of the connection. Behind a hosting proxy, set `TRUSTED_PROXY_HOPS`.
 
 On the real API, a route that is not built yet answers **501** with the code `not_built`.
 
@@ -107,7 +107,7 @@ The database must be running. The tests use their own temporary database, so you
 .\.venv\Scripts\python -m pytest
 ```
 
-The tests use a fake AI and never call Gemini.
+The tests use a fake AI and never call a provider.
 
 ## Hosting
 
@@ -133,7 +133,11 @@ It reads the current files, not the Git history. A key that was pushed must be r
 
 ## The audit and the AI
 
-Put the Gemini key in `.env` under `GeminiApiKEy`. Without it, the two AI routes answer 503 and a visit can be finished by hand.
+Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. Without any, the AI routes answer 503 and a visit can be finished by hand.
+
+**When a provider cannot answer** (D-36), the next one in `AI_PROVIDERS` is asked: after a quota error, a refused key, two invalid answers, a timeout or an outage. A provider with no quota left is then skipped for the time it asks for, or 5 minutes. If none answers, the route answers 503. The log names the provider, the model and the kind of error, never a key or a message.
+
+**Longest wait:** about 72 seconds for one answer with the default settings, when the three models fail in the slowest way (21 for each Groq model, 30 for Gemini). The assistant asks twice. In practice an answer takes 1 to 3 seconds.
 
 Steps of a visit, for an admin:
 
@@ -144,17 +148,43 @@ Steps of a visit, for an admin:
 
 | Setting | Use |
 | --- | --- |
-| `GEMINI_MODEL` | Model name. Default: `gemini-3.8-flash` (proposed, Q-02) |
+| `AI_PROVIDERS` | Order of the providers. Default: `groq,groq-second,gemini` |
+| `AI_SECONDS_PER_PROVIDER` | 30 seconds for all attempts at one provider |
+| `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
+| `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |
+| `GROQ_SECOND_MODEL` | Asked when the first Groq model has no quota left. Each model has its own limit, with the same key. Default: `qwen/qwen3.8-27b` |
+| `GEMINI_LISTENING_MODEL` | Speech to text. Default: `gemini-transcribe-1` |
+| `GEMINI_SPEAKING_MODEL`, `GEMINI_SECOND_SPEAKING_MODEL` | Text to speech. The second one is asked when the first cannot answer |
+| `GEMINI_VOICE` | Name of the voice. Default: `Kore` |
+| `SPEECH_FOLDER`, `SPEECH_FILES_KEPT` | Where the audio of the answers is kept, and how many files. Default: `data/speech`, 500 |
 | `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
+| `GROQ_TIMEOUT_SECONDS`, `GROQ_ATTEMPTS` | 10 seconds for one attempt, 2 attempts |
 | `ENV_FILE` | Path of another settings file. Useful in a git worktree, to use the `.env` of the main folder. Set it in the terminal, not in `.env` |
 
-**Evaluate the AI** with invented visits in the five languages. This makes 21 real calls. A free-tier key allows only 20 a day for the default model, so run it in parts:
+**The user assistant** (`app/ai/assistant.py`) works in three steps: the AI says what the person wants, our code chooses the places from the confirmed scores, and the AI writes the sentence from the facts of these places. On the free plan, about five messages in a row are answered by Groq before Gemini is needed (measured on 2026-12-12).
+
+**Test the Tunisian messages** of a native speaker, with about 20 real calls: `python scripts/evaluate_tunisian.py --provider groq --pause 30`. Results are added to `evaluations/tunisian.jsonl`.
+
+**Evaluate one model** with invented visits in the five languages. Each model is measured alone, without failover. This makes 21 real calls:
 
 ```powershell
-.\.venv\Scripts\python scripts\evaluate_audit_ai.py
+.\.venv\Scripts\python scripts\evaluate_audit_ai.py --provider groq --model openai/gpt-oss-120b --pause 27
 ```
 
-Add `--only aeb-Latn` (or `fr`, `en`, `ar`, `aeb-Arab`, `scores`) to run one part. The script stops after two failures in a row.
+- `--only aeb-Latn aeb-Arab` runs some languages (`fr`, `en`, `ar`, `aeb-Arab`, `aeb-Latn`, `scores`). `--max-calls 5` stops after 5 calls.
+- `--pause 27` keeps Groq under its limit of 8,000 tokens a minute. Gemini on a free key allows 20 requests a day.
+- Answers are saved at once in `evaluations/audit_ai.jsonl`, which is committed. Run the same command again to continue: a visit already measured with the same instructions is not sent again.
+- It stops at once on a quota error, and after two failures in a row.
+- `--report` prints the tables without any call. Results and comparison: [docs/TUNISIAN.md](../docs/TUNISIAN.md).
+
+## Reviews and images
+
+- `POST /api/establishments/{id}/reviews` is a form: `stars`, optional `comment` and `image`. The review is visible at once if the filter accepts it.
+- A logged-in user can report a review (`.../reviews/{review_id}/reports`). An admin reads the reports at `GET /api/admin/reviews` and hides or keeps the review with `POST /api/admin/reviews/{id}/status`. A hidden review disappears everywhere except for admins, with its image and its stars.
+- **Images:** JPEG, PNG or WebP, 10 MB at most. The picture is drawn again as a new JPEG of 1600 pixels at most, so the position, the device and everything else in the file are gone. Its name is random.
+- `image_url` is a path: add the address of the API in front of it. For admins, the image needs the login token.
+- Limits: 10 reviews in 24 hours for an account, 30 attempts and 20 reports an hour.
+- **Storage:** `data/images` locally (not in Git), an S3-compatible bucket online with the `S3_*` settings.
 
 ## The bad-word filter
 
@@ -169,7 +199,7 @@ verdict.refusals  # parts to show the user: start, end (in the original text), t
 ensure_comment_allowed(comment)  # raises the 422 `bad_words` error of the contract
 ```
 
-The review route (A8) calls `ensure_comment_allowed` before saving. Positions count Python characters; a browser counts UTF-16 units, so convert before highlighting.
+The review route calls `ensure_comment_allowed` before saving. Positions count Python characters; a browser counts UTF-16 units, so convert before highlighting.
 
 **Change the word lists.** They are in `app/moderation/words/`, one file per language: `fr.txt`, `en.txt`, `ar.txt`, `aeb-arab.txt` (Tunisian, Arabic letters) and `aeb-latn.txt` (Tunisian, Latin letters). The Arabic and Tunisian files are *Proposed*: no native speaker has read them. What they must check is in `words/REVIEW.md`.
 
@@ -211,9 +241,11 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | --- | --- |
 | `app/accounts`, `establishments`, `requests`, `audits`, `reviews`, `promo_codes` | One module per area: `models.py` (tables), `schemas.py` (API), `routes.py` |
 | `app/ontology` | Needs, criteria and allowed results, with their content |
-| `app/ai` | `client.py` (the only file that calls Gemini), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
+| `app/ai` | `client.py` (the only file that calls Gemini and Groq, and that switches between them), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). `assistant.py` (user assistant), `speech.py` (listening and reading aloud, with Gemini) |
 | `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
-| `app/moderation` | The bad-word filter and its word lists (`words/`). Not connected to the review route yet |
+| `app/moderation` | The bad-word filter and its word lists (`words/`). Used by the review route |
+| `app/images` | `clean.py` (makes an image safe), `storage.py` (local folder or S3) |
+| `app/body_limit.py` | Refuses a request larger than 11 MB before it is read |
 | `app/examples.py` | The example responses |
 | `migrations` | Database versions |
 

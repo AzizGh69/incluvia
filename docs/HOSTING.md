@@ -47,6 +47,7 @@ Type these in the hosting dashboard. Never write them in a file of the repositor
 | `JWT_SECRET` | A new random value: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `CORS_ORIGINS` | The addresses of the hosted interfaces, separated by commas. No `*` |
 | `TRUSTED_PROXY_HOPS` | Start with `1`, then check it (below) |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Storage of the review images, in any S3-compatible service (not chosen yet). Keep the bucket **private**: the API checks each image before giving it. Without it, posting an image answers 503 and the rest works |
 | `GeminiApiKEy` | Optional: without it, only the AI routes answer 503 |
 
 The API refuses to start if the secret is missing or short, if the web origins are not set or contain `*`, or if the database password is missing or is the local one. The error does not print the values.
@@ -100,7 +101,8 @@ Behind a proxy, `TRUSTED_PROXY_HOPS` must equal the number of proxies that add a
 
 - **One process.** Failed logins and sign-ups are counted in memory. With several processes or instances, each counts alone, so the limits are multiplied. A restart, including waking from sleep, resets them. The image starts one process: keep one instance, or move the counts to a shared store first.
 - **Do not ping the API to keep it awake.** It would keep the database awake too and use up its free hours.
-- **Files.** The free web service loses its files at each restart. Review images will need separate storage.
+- **Files.** The free web service loses its files at each restart. Review images therefore need the `S3_*` variables: without them, the hosted API refuses images instead of losing them.
+- **Memory.** Images are read one at a time, and very large ones are refused. On the tested files (48 megapixels in JPEG, 12 in PNG and WebP) this took about 190 MB at most, beside the rest of the API.
 
 ## Build and run the image locally
 

@@ -7,6 +7,7 @@
   "places": [
     {
       "key": "cafe-jasmin",
+      "promo_code": {"code": "JASMIN10", "description": "10 % sur les boissons chaudes."},
       "name": "Café Exemple Jasmin",
       "category": "cafe",
       "city": "Tunis",

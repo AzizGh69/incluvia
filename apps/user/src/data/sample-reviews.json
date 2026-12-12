@@ -1,0 +1,233 @@
+{
+  "20000000-0000-4000-8000-100000000001": [
+    {
+      "id": "70000000-0000-4000-8000-100000001000",
+      "author_name": "Youssef",
+      "stars": 4,
+      "comment": "Accueil chaleureux, la terrasse est agréable.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000001001",
+      "author_name": "Ines",
+      "stars": 3,
+      "comment": "Un peu serré à l'intérieur.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000001002",
+      "author_name": "Karim",
+      "stars": 5,
+      "comment": "Personnel patient, on m'a écrit le prix sans problème.",
+      "image_url": null,
+      "created_at": "2026-11-16T12:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000001003",
+      "author_name": "Salma",
+      "stars": 4,
+      "comment": null,
+      "image_url": null,
+      "created_at": "2026-11-10T13:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000001004",
+      "author_name": "Mehdi",
+      "stars": 4,
+      "comment": "Calme le matin, idéal pour lire.",
+      "image_url": null,
+      "created_at": "2026-10-28T14:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000001005",
+      "author_name": "Rim",
+      "stars": 3,
+      "comment": "Bruyant le midi.",
+      "image_url": null,
+      "created_at": "2026-10-22T15:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000001006",
+      "author_name": "Walid",
+      "stars": 5,
+      "comment": "Très bon café.",
+      "image_url": null,
+      "created_at": "2026-10-16T16:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000002": [
+    {
+      "id": "70000000-0000-4000-8000-100000002000",
+      "author_name": "Ines",
+      "stars": 5,
+      "comment": "Cuisine excellente et équipe attentionnée.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000002001",
+      "author_name": "Karim",
+      "stars": 2,
+      "comment": "Impossible d'entrer en fauteuil : trois marches et pas de rampe.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000002002",
+      "author_name": "Salma",
+      "stars": 4,
+      "comment": "Salle calme, très agréable.",
+      "image_url": null,
+      "created_at": "2026-11-16T12:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000003": [
+    {
+      "id": "70000000-0000-4000-8000-100000003000",
+      "author_name": "Karim",
+      "stars": 5,
+      "comment": "Pharmacien très patient.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000003001",
+      "author_name": "Salma",
+      "stars": 5,
+      "comment": null,
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000004": [
+    {
+      "id": "70000000-0000-4000-8000-100000004000",
+      "author_name": "Salma",
+      "stars": 3,
+      "comment": "Intéressant mais les salles sont sombres et bruyantes.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000004001",
+      "author_name": "Mehdi",
+      "stars": 4,
+      "comment": "Bonne visite, ascenseur pratique.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000005": [
+    {
+      "id": "70000000-0000-4000-8000-100000005000",
+      "author_name": "Mehdi",
+      "stars": 5,
+      "comment": "Chambre adaptée et personnel attentif.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000005001",
+      "author_name": "Rim",
+      "stars": 4,
+      "comment": "Petit-déjeuner très bon.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000006": [
+    {
+      "id": "70000000-0000-4000-8000-100000006000",
+      "author_name": "Rim",
+      "stars": 2,
+      "comment": "Trop bruyant et trop serré.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000006001",
+      "author_name": "Walid",
+      "stars": 3,
+      "comment": null,
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000007": [
+    {
+      "id": "70000000-0000-4000-8000-100000007000",
+      "author_name": "Walid",
+      "stars": 4,
+      "comment": "Grande salle, facile de circuler.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000007001",
+      "author_name": "Nour",
+      "stars": 4,
+      "comment": "Bon poisson.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000008": [
+    {
+      "id": "70000000-0000-4000-8000-100000008000",
+      "author_name": "Nour",
+      "stars": 5,
+      "comment": "Endroit très calme, parfait pour mon fils autiste.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000009": [
+    {
+      "id": "70000000-0000-4000-8000-100000009000",
+      "author_name": "Amal",
+      "stars": 2,
+      "comment": "Musique forte et lumières vives, difficile pour moi.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000009001",
+      "author_name": "Youssef",
+      "stars": 3,
+      "comment": "Bien rangé, mais très bruyant.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000010": [
+    {
+      "id": "70000000-0000-4000-8000-100000010000",
+      "author_name": "Youssef",
+      "stars": 1,
+      "comment": "Escalier raide pour descendre, aucune autre entrée.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    }
+  ],
+  "20000000-0000-4000-8000-100000000011": [],
+  "20000000-0000-4000-8000-100000000012": [
+    {
+      "id": "70000000-0000-4000-8000-100000012000",
+      "author_name": "Karim",
+      "stars": 4,
+      "comment": "Pain délicieux.",
+      "image_url": null,
+      "created_at": "2026-11-28T10:30:00Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-100000012001",
+      "author_name": "Salma",
+      "stars": 3,
+      "comment": "Le comptoir est haut, difficile à atteindre.",
+      "image_url": null,
+      "created_at": "2026-11-22T11:30:00Z"
+    }
+  ]
+}

@@ -49,6 +49,7 @@ export const CATEGORIES = [
   'restaurant',
   'hotel',
   'shop',
+  'museum',
   'pharmacy',
   'health',
   'culture',

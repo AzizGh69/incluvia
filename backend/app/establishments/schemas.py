@@ -47,6 +47,7 @@ class MapEstablishment(EstablishmentName):
     distance_m: float | None = Field(
         description="Metres from the near position, rounded. Empty when the search has no near position."
     )
+    promo_codes: list[PromoCode] = Field(description="Codes valid today, to display as they are.")
 
 
 class EstablishmentDetails(MapEstablishment):
@@ -56,7 +57,6 @@ class EstablishmentDetails(MapEstablishment):
     criteria: list[CriterionFinding]
     review_count: int
     average_stars: float | None = Field(description="Empty when there is no review. Separate from the scores.")
-    promo_codes: list[PromoCode] = Field(description="Codes valid today.")
 
 
 class BusinessEstablishment(EstablishmentName):

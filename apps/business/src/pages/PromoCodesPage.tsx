@@ -10,7 +10,7 @@ import type { PromoCode } from '../api/types';
 import { Page } from '../components/Page';
 import { LoadError, Loading } from '../components/QueryState';
 import { RequireEstablishment } from '../components/RequireEstablishment';
-import { FormAlert, FormTextField, focusFirstError } from '../forms/fields';
+import { FormAlert, FormTextField, errorText, focusFirstError } from '../forms/fields';
 import { promoCodeSchema, type PromoCodeInput, type PromoCodeOutput } from '../forms/schemas';
 import { useFormat } from '../format';
 
@@ -63,7 +63,7 @@ function NewPromoCode({ establishmentId }: { establishmentId: string }) {
         setError('code', { message: 'errors.codeTaken' });
         focusFirstError();
       } else {
-        setFormError(t('errors.generic'));
+        setFormError(errorText(t, error));
       }
     }
   }, focusFirstError);

@@ -5,7 +5,7 @@
 */
 
 export type Language = 'fr' | 'ar' | 'en' | 'aeb-Arab' | 'aeb-Latn';
-export type Role = 'user' | 'business' | 'admin';
+export type Role = 'user' | 'business' | 'association' | 'admin';
 
 export interface CurrentAccount {
   id: string;
@@ -176,6 +176,10 @@ export interface PromoCode extends NewPromoCode {
 /** Stable error codes from the contract. Test the code, never the message. */
 export type ErrorCode =
   | 'not_logged_in'
+  | 'invalid_credentials'
+  | 'bad_words'
+  | 'network'
+  | 'http_error'
   | 'forbidden'
   | 'not_found'
   | 'conflict'

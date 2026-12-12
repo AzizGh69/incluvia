@@ -12,7 +12,7 @@ import { ButtonLink } from '../components/ButtonLink';
 import { Page } from '../components/Page';
 import { LoadError, Loading } from '../components/QueryState';
 import { RequireEstablishment } from '../components/RequireEstablishment';
-import { FormAlert, FormTextField, focusFirstError } from '../forms/fields';
+import { FormAlert, FormTextField, errorText, focusFirstError } from '../forms/fields';
 import { updateSchema, type UpdateInput } from '../forms/schemas';
 import { useFormat } from '../format';
 
@@ -119,7 +119,7 @@ function UpdateForm({ establishmentId, onSent }: { establishmentId: string; onSe
       onSent();
     } catch (error) {
       const alreadyPending = error instanceof ApiError && error.code === 'conflict';
-      setFormError(t(alreadyPending ? 'requests.update.pending' : 'errors.generic'));
+      setFormError(alreadyPending ? t('requests.update.pending') : errorText(t, error));
     }
   }, focusFirstError);
 

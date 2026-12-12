@@ -6,13 +6,23 @@ import { useId, type ReactNode } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert } from 'lucide-react';
-import type { ParseKeys } from 'i18next';
+import type { ParseKeys, TFunction } from 'i18next';
 import { TextField, cx, useUi, type TextFieldProps } from '@dauphine-ey/ui';
+import { ApiError } from '../api/client';
 
 /** Translates an error written by the rules. */
 export function useErrorText() {
   const { t } = useTranslation();
   return (message: string | undefined) => (message ? t(message as ParseKeys) : undefined);
+}
+
+/** What to say when the API refuses a form, or does not answer. */
+export function errorText(t: TFunction, error: unknown) {
+  const code = error instanceof ApiError ? error.code : null;
+  if (code === 'network') return t('errors.network');
+  if (code === 'too_many_requests') return t('errors.tooMany');
+  if (code === 'bad_words') return t('errors.badWords');
+  return t('errors.generic');
 }
 
 /**

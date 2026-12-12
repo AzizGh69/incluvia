@@ -7,7 +7,7 @@ import { ApiError, IS_FAKE_API } from '../api/client';
 import { SAMPLE_ACCOUNT } from '../api/fakeData';
 import { safeReturnPath, useAuth } from '../auth/AuthContext';
 import { Page } from '../components/Page';
-import { focusFirstError } from '../forms/fields';
+import { errorText, focusFirstError } from '../forms/fields';
 import { EMAIL_PATTERN } from '../forms/schemas';
 
 type LoginErrors = { email?: string; password?: string; form?: string };
@@ -45,8 +45,13 @@ export function LoginPage() {
       // Once saved, the page moves on by itself (see above).
       await logIn({ email: email.trim(), password });
     } catch (error) {
-      const wrongLogin = error instanceof ApiError && error.code === 'not_logged_in';
-      setErrors({ form: t(wrongLogin ? 'errors.wrongLogin' : 'errors.generic') });
+      const code = error instanceof ApiError ? error.code : null;
+      setErrors({
+        form:
+          code === 'invalid_credentials' ? t('errors.wrongLogin')
+          : code === 'forbidden' ? t('errors.notBusiness')
+          : errorText(t, error),
+      });
     } finally {
       setIsSubmitting(false);
     }
