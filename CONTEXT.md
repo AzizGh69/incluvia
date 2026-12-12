@@ -249,7 +249,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 
 #### Hiba: charte graphique and business interface
 
-- **Stack:** Figma, Tailwind theme, Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
+- **Stack:** Figma, Tailwind theme, React Aria Components for accessible behaviour (*Proposed*), a preview page in `packages/ui` instead of Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
 - **Builds first:**
   - Logo, colours, typography, icons and map indicators.
   - Shared components: button, field, card, score badge, stars, chat message, status label.
@@ -290,6 +290,9 @@ packages/ui      Shared components and theme
 packages/i18n    Translations
 backend/         FastAPI project, with the AI in its own module
 ```
+
+- The repo root uses npm workspaces: run `npm install` once at the root, and an app can then import `@dauphine-ey/ui`.
+- `packages/ui` already holds the theme, the first shared components and a preview page (`npm run ui`). How to use them: [packages/ui/README.md](packages/ui/README.md).
 
 - One branch per task, named `area/short-description`, such as `admin/request-list`.
 - No direct pushes to `main` once the work is split. Each PR is reviewed by one other person.
@@ -423,3 +426,6 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Moved the backend to Aziz (D-21) and added the backend outline (section 8.8) |
 | 2026-12-12 | Direct commit | Assigned the business interface to Mariem Zitouna (D-22) |
 | 2026-12-12 | Direct commit | Split the work between four people and returned the business interface to Hiba (D-23) |
+| 2026-12-12 | ui/theme-and-components | Added `packages/ui`: theme, first shared components and a preview page (sections 8.4 and 8.6) |
+| 2026-12-12 | ui/theme-and-components | Added comfort settings in `packages/ui`: calm mode, text size and text spacing, kept on the device only |
+| 2026-12-12 | ui/theme-and-components | Adjusted the score colours after colour-blindness simulations, and added a colour-blindness simulator to the preview page |

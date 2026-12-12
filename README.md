@@ -53,6 +53,15 @@ npm run dev
 
 Then open http://localhost:5180.
 
+## Preview the theme and shared components
+
+```
+npm install
+npm run ui
+```
+
+Then open http://localhost:5181. The page shows the colours, typography and every shared component, in French, Arabic and English, and can run an automatic accessibility check. How to use the components in an app: [packages/ui/README.md](packages/ui/README.md).
+
 ## Project context
 
 [CONTEXT.md](CONTEXT.md) is the reference for the whole project: features, audit criteria, decisions and open questions. Read it before starting work, and update it in every PR.

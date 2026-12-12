@@ -1,0 +1,12 @@
+{
+  "name": "dauphine-ey",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "ui": "npm run dev -w @dauphine-ey/ui",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
