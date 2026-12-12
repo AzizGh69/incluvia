@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, and the business report are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, the business report, and reviews with images are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers. It has no screen for reported reviews yet.
 
 How to read it:
 
@@ -46,8 +46,8 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
-- **Reviews:** star rating, comment and image.
-- **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit. Built as a module (section 8.8), not connected to the review route yet.
+- **Reviews:** star rating, comment and image. A review appears at once, and users can report it (D-34). *API built, no screen yet.*
+- **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit. Connected to the review route (section 8.8).
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
   - answers questions about the map and its establishments;
   - acts on the map, for example by showing matching places or opening one;
@@ -68,6 +68,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 
 - Lists business accounts with their details and status, including those pending.
 - Shows opening requests and update requests.
+- Lists reported reviews, which an admin hides or keeps (D-34). *API built, no screen yet.*
 
 ### 4.3 Business
 
@@ -361,13 +362,15 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** the audit: conversation with Gemini, evidence, suggested scores, confirmation and business report. A visit can be finished by hand when the AI is unavailable.
 
-**Built since:** the bad-word filter, `backend/app/moderation`: rules and word lists in code, no AI and no external service. It is not connected to a route yet: the review route (reviews and images) will call it.
+**Built since:** the bad-word filter, `backend/app/moderation`: rules and word lists in code, no AI and no external service. The review route calls it.
+
+**Built since:** reviews: posting with an image, public and business lists, reports, and hiding by an admin (D-34). Images are drawn again as a new file, without any metadata, and kept outside the database.
 
 **Built since:** hosting preparation: a production image of the API (`backend/Dockerfile`), stricter settings outside local development, and a trusted proxy setting for the login limit. Nothing is hosted: the options are compared in [docs/HOSTING.md](docs/HOSTING.md) (Q-02).
 
 **Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
 
-**Not built yet:** every other route (reviews, promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
+**Not built yet:** every other route (promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
 
@@ -384,7 +387,8 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Links | `criterion_needs`, `criterion_results` | Needs a criterion counts towards, and results it allows | Each link to a need says if it is confirmed or still proposed. No weights (D-31) |
 | Evidence | `evidence` | Audit, criterion, result, note, extra details, source message | One per criterion and audit. No row means "not checked yet" |
 | Score | `scores` | Audit, need (empty for overall), suggested value, confirmed value, reason | Out of 10. Keeps both values. The suggestion can be empty if the AI was unavailable |
-| Review | `reviews` | Establishment, account, stars (1 to 5), comment, image name, date | Saved only after the bad-word filter |
+| Review | `reviews` | Establishment, account, stars (1 to 5), comment, image name, date, hidden date | Saved only after the bad-word filter. Hidden reviews are seen by admins only (D-34) |
+| Review report | `review_reports` | Review, account, reason, date, handled date | One per account and review. For admins only, and they do not see who sent it |
 | Promo code | `promo_codes` | Establishment, code, description, validity dates | Other rules are open (Q-10) |
 | Document chunk | `document_chunks` | Source, text, language, embedding, embedding model | For RAG. The embedding size is free until a model is chosen |
 
@@ -402,11 +406,11 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Ontology | Needs, criteria and results, with their names | Public |
 | Login | Sign up, log in, current account | Everyone |
 | Map | Establishments in the visible area or near a position, establishment details | Public |
-| Reviews | List; create | Public; logged-in users |
+| Reviews | List, image; create, report | Public; logged-in users |
 | User assistant | Send a message, get text, map actions and the places behind the answer | Public |
 | Voice | Speech to text, text to speech | Public, with a request limit |
 | Business | Own establishments, opening and update requests, report, reviews, promo codes | Business, own data only |
-| Admin | Accounts, requests, plan a visit or reject | Admin |
+| Admin | Accounts, requests, plan a visit or reject, reported reviews, hide or keep a review | Admin |
 | Audit | Start, messages, evidence, suggested scores, confirm | Admin |
 
 - Chat messages have the same shape in both chats: `id`, `author`, `text`, `language`, `created_at`.
@@ -418,7 +422,6 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | --- | --- | --- |
 | Further criteria | Q-05 | New criteria are rows in the ontology |
 | Interface in Derja | Q-07 | Accepts both scripts as an account language |
-| Review moderation and reporting | Q-08 | No moderation field. The bad-word filter does not decide it |
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
 | Promo code limits and approval | Q-10 | Validity dates only |
 | Categories of establishment | D-32 (sample only) | Free text. Sample data uses `cafe`, `restaurant`, `shop` and `museum` |
@@ -456,6 +459,16 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 - A word that is also needed to talk about disability or service dogs (dog, blind, deaf, autistic, wheelchair...) is never refused alone. It is refused only after an insulting frame ("espèce de", "يا", "you stupid"). When a word is both ordinary and insulting, the lists accept it. Some strong profanity is refused even as a complaint ("this place is shit").
 - A user quoting an insult they received is refused too: the filter reads words, not intent.
 - Texts of real users from public corpora were used only to check the lists on a local computer. None is in the repository.
+
+**Choices made while building the reviews (*Proposed*)**
+
+- Reporting needs a user account, like posting. A business cannot report a review: it was not decided. One report per account and review, with a reason in free text.
+- An admin hides a review or keeps it. Both close its reports. A hidden review can be shown again.
+- Limits: 10 reviews in 24 hours per account, 30 attempts and 20 reports an hour. An account can post several reviews on the same place.
+- A user cannot edit or delete a review yet. *To decide:* they should be able to remove their own text and image.
+- Images: JPEG, PNG or WebP, 10 MB at most, saved as a JPEG of 1600 pixels at most. They are given by the API, not by the storage, so that hiding a review also hides its image.
+- Online without image storage, posting an image answers 503 `images_unavailable` and reviews without an image still work. The storage service is not chosen (Q-02).
+- The bad-word filter reads the comment only. The name shown beside a review is not filtered, and nothing looks at the content of an image: both rely on reports.
 
 **Rules the backend enforces**
 
@@ -558,6 +571,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-31 | Scores have no formula and no weights. The AI suggests each need score and the overall score from the recorded evidence, with reasons, and the auditor confirms all five (section 5.4, answers part of Q-05) | 2026-12-12 |
 | D-32 | The demo sample covers Tunis, Ariana and Ben Arous, with cafés, restaurants, shops and museums (answers Q-12 for the sample only). The cities and categories for the real launch are not decided yet | 2026-12-12 |
 | D-33 | ***Proposed, waiting for the project owner.*** Independent associations carry out the audits, openly, and an admin reviews and publishes (section 4.4). It would replace D-06, and D-27 for visits only. D-30 hides visits from businesses because they are undercover, so it must be confirmed again or changed (Q-21) | 2026-12-12 |
+| D-34 | A review appears at once if it passes the bad-word filter. Users can report it, and an admin can hide it (answers Q-08) | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -566,7 +580,6 @@ The backend checks every action before sending it, for example that the place ex
 | Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. *Proposed* hosting: Render (API) with Neon (database), both free and in Frankfurt; other options in [docs/HOSTING.md](docs/HOSTING.md). Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1)? Section 5.2 lists some to consider. The calculation is settled (D-31). | Sample audits |
 | Q-07 | The assistant speaks Derja. Is the interface itself also translated into Derja, and in which script? | Translations and chat |
-| Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
@@ -623,3 +636,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Hosting preparation (A2) | Added the API image, production settings, the trusted proxy setting and a comparison of hosting options. Hosting stays open (Q-02). No decision changed |
 | 2026-12-12 | Branch `admin/association-audits` | Built the admin app and the association audit workspace in `apps/admin`, with a fictional server for the demo and the tests. Proposed D-33 (associations instead of undercover visits), section 4.4, and Q-21 and Q-22. D-06 stays decided until the owner confirms. The proposed TanStack Table is not used: the lists are short, and a plain table does the job |
 | 2026-12-12 | Branch `admin/association-audits` | Admin app run against the real backend. Planning a visit is now separate from opening it, the refusal form warns never to mention a visit (D-30), an expired session is explained, and categories are shown in French. No decision changed |
+| 2026-12-12 | Reviews and images (#18) | Built reviews, images, reports and hiding in `backend/` (section 8.8). D-34 answers Q-08. No interface uses them yet |

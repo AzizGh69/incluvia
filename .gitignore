@@ -23,5 +23,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# Review images in local development
+backend/data/images/
+
 # Downloaded language corpora (fetched by backend/scripts/fetch_tunisian_corpus.py)
 backend/data/tunisian/corpus/
