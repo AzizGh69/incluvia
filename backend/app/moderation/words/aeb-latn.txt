@@ -1,0 +1,182 @@
+# Tunisian Arabic (Derja) bad words, written in Latin letters (arabizi).
+# Status: PROPOSED. Written by an AI assistant, NOT checked by native speakers. Tunisian speakers of the
+# team must read it before it is trusted.
+#
+# How to change this file: see "Change the word lists" in backend/README.md.
+# Write each word once, in any common spelling. These variants are treated as the same letter:
+#   3 7 9 5 8 2 as letters (7 = h, 9 = q, 5 = kh, 8 = gh, 2 is dropped; 3 stays a letter), e/a, o/ou/u, y/i, doubled letters,
+#   capitals, accents, and separators between letters ("z.e.b.i", "z e b i"). A "k" and a "9" are NOT the
+#   same, so list "kahba" and "9a7ba" both. Endings (k, ek, ha, ou, ni...) and "el", "l", "ya" in front
+#   are added automatically.
+# "kelb" (dog), a guide dog and the words for disabled people are never refused alone: see [context:...].
+
+[insult]
+9a7ab
+ka7ab
+zebi
+zbi
+zobi
+zeb
+9a7ba
+ka7ba
+kahba
+9a7b
+mnayek
+mnayka
+manyek
+manyouk
+mnayk
+nikomek
+nikmek
+nikmok
+nik omek
+nik ommek
+nik ommak
+=nik
+3ahira
+3ahra
+sarmouta
+sarmout
+charmouta
+charmout
+khra
+5ra
+5rouya
+dayouth
+diyouth
+nal3an bou
+nal3an abouk
+nal3an ommek
+yel3an bou
+yel3an abouk
+yel3an omek
+yel3an dinek
+kosomek
+kosmek
+kos omek
+kos ommek
+kahlouch
+zamel
+zaml
+bou el 9a7ba
+weld el 9a7ba
+wled el 9a7ba
+weld el 7aram
+wled el 7aram
+weld el kelb
+wled el kelb
+ben el kelb
+
+[sexual]
+zeb
+tnik
+ynik
+nnik
+nayek
+tnayek
+nnayek
+ynayek
+nayka
+nikni
+kosi
+
+[hate]
+miboun
+mibouna
+miboune
+mibown
+zamel
+zaml
+zenji
+kahlouch
+kahlouche
+
+[threat]
+n9atlek
+naktlek
+nkatlek
+nokotlek
+n9otlek
+nedbahek
+ndbhek
+nkasserlek
+
+[context:insult]
+ghabi
+8abi
+hbil
+habil
+mahboul
+9awed
+9awad
+
+[context:animal]
+kelb
+klab
+kleb
+7mar
+hmar
+bhim
+bahim
+bahima
+7allouf
+hallouf
+5anzir
+khanzir
+5nzir
+9erd
+7aywen
+hayawen
+
+[context:plain]
+mo3a9
+m3a9
+mou3a9
+a3ma
+3ma
+atrach
+atrech
+a5ras
+akhras
+a3raj
+asam
+yahoudi
+yhoudi
+
+[frames]
+ya
+
+[frames:insult]
+inti
+enti
+nta
+inta
+ntaya
+ntiya
+enta
+weld
+wled
+ould
+
+[frames:animal]
+inti
+enti
+nta
+inta
+ntaya
+ntiya
+enta
+weld
+wled
+ould
+ben
+ibn
+
+[allow]
+kont
+konti
+konna
+kontou
+zebouna
+zebounet
+zbouna

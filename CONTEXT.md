@@ -46,7 +46,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
 - **Reviews:** star rating, comment and image.
-- **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
+- **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit. Built as a module (section 8.8), not connected to the review route yet.
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
   - answers questions about the map and its establishments;
   - acts on the map, for example by showing matching places or opening one;
@@ -342,6 +342,8 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** the audit: conversation with Gemini, evidence, suggested scores, confirmation and business report. A visit can be finished by hand when the AI is unavailable.
 
+**Built since:** the bad-word filter, `backend/app/moderation`: rules and word lists in code, no AI and no external service. It is not connected to a route yet: the review route (reviews and images) will call it.
+
 **Not built yet:** every other route (reviews, promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
@@ -393,7 +395,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | --- | --- | --- |
 | Further criteria | Q-05 | New criteria are rows in the ontology |
 | Interface in Derja | Q-07 | Accepts both scripts as an account language |
-| Review moderation and reporting | Q-08 | No moderation field |
+| Review moderation and reporting | Q-08 | No moderation field. The bad-word filter does not decide it |
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
 | Promo code limits and approval | Q-10 | Validity dates only |
 | Categories of establishment | D-32 (sample only) | Free text. Sample data uses `cafe`, `restaurant`, `shop` and `museum` |
@@ -422,6 +424,15 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 - Notes and reasons are written in the language of the business account (Arabic or French instead of Derja, until sentences are reviewed).
 - Sentences of the AI that mention a date, a time, the auditor, an employee or what someone said are removed. Text typed by an auditor is never changed. *Idea, not built:* warn the auditor before confirming when their own text contains such a sentence.
 - A message sent while the AI is unavailable is kept, and read with the next one.
+
+**Choices made while building the bad-word filter (*Proposed*)**
+
+- The module returns whether the comment is accepted and each refused part with its position in the original text, its category (insult, sexual, hate, threat) and the list that matched. The route answers 422 `bad_words` as in the contract, which has no field for positions: sending them needs a change of the contract, not made here.
+- Lists: `app/moderation/words/`, one file per language (French, English, standard Arabic, Tunisian in Arabic letters, Tunisian in Latin letters). The Arabic and Tunisian lists are *Proposed* and **not reviewed by native speakers**; `words/REVIEW.md` says what to check.
+- The filter ignores capitals, accents, Arabic diacritics and letter variants, repeated letters, separators between letters, digits and symbols used as letters, and arabizi spelling variants. It matches whole words and their real forms, so an innocent word that contains a bad word is accepted.
+- A word that is also needed to talk about disability or service dogs (dog, blind, deaf, autistic, wheelchair...) is never refused alone. It is refused only after an insulting frame ("espèce de", "يا", "you stupid"). When a word is both ordinary and insulting, the lists accept it. Some strong profanity is refused even as a complaint ("this place is shit").
+- A user quoting an insult they received is refused too: the filter reads words, not intent.
+- Texts of real users from public corpora were used only to check the lists on a local computer. None is in the repository.
 
 **Rules the backend enforces**
 
@@ -579,4 +590,5 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |
 | 2026-12-12 | Backend accounts and requests | Built login, roles, business and admin requests and the map search. Added the proposed choices in section 8.8. No decision changed |
 | 2026-12-12 | Audit chatbot and report | Built the audit, suggested scores, confirmation and business report. Scores have no formula (D-31, section 5.4). Q-05 now covers only further criteria. Added the proposed choices in section 8.8 |
+| 2026-12-12 | Bad-word filter (A9) | Built `backend/app/moderation`: filter, word lists in five languages (Arabic and Tunisian *Proposed*, not reviewed by native speakers) and tests. Not connected to the review route yet. No decision changed |
 | 2026-12-12 | Backend sample data (A3) | Added `python -m app.sample.load`: fictional places in Tunis, Ariana and Ben Arous, in four categories (D-32). Q-12 answered for the sample only |
