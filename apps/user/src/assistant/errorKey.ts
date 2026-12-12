@@ -9,6 +9,7 @@ export function assistantErrorKey(error: unknown) {
     case ERROR_CODES.fileTooLarge: return 'assistant.errors.fileTooLarge';
     case ERROR_CODES.invalidInput: return 'assistant.errors.invalid';
     case ERROR_CODES.noVoice: return 'assistant.voice.noVoice';
+    case ERROR_CODES.offline: return 'errors.offline';
     case ERROR_CODES.network: return 'errors.network';
     default: return 'errors.unknown';
   }

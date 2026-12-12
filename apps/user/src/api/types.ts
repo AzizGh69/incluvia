@@ -55,7 +55,7 @@ export class ApiError extends Error {
   }
 }
 
-/** The error codes the user app tests. All but `network_error` and `no_voice` come from backend/app/errors.py. */
+/** The error codes the user app tests. All but `network_error`, `no_voice` and `offline` come from backend/app/errors.py. */
 export const ERROR_CODES = {
   /** No session, or it expired (for example on /auth/me or when posting a review). */
   notLoggedIn: 'not_logged_in',
@@ -75,6 +75,8 @@ export const ERROR_CODES = {
   noVoice: 'no_voice',
   /** Not from the API: the request did not reach it (no connection, server down). */
   network: 'network_error',
+  /** Not from the API: the browser is offline, so nothing was sent (api/offline.ts). */
+  offline: 'offline',
 } as const;
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.code === ERROR_CODES.notFound;

@@ -192,6 +192,7 @@
     "summaryTitle": "Le formulaire contient des erreurs :"
   },
   "errors": {
+    "offline": "Vous êtes hors ligne : rien n’a été envoyé. Ce que vous avez écrit reste ici : réessayez quand la connexion revient.",
     "network": "Connexion impossible. Vérifiez votre connexion internet, puis réessayez.",
     "tooMany": "Trop d’essais en peu de temps. Attendez une minute, puis réessayez.",
     "sessionExpired": "Votre session a expiré. Votre avis n’est pas envoyé.",
@@ -300,5 +301,15 @@
       "fileTooLarge": "L’enregistrement est trop long. Parlez moins longtemps, ou écrivez votre message.",
       "invalid": "Ce message ne peut pas être envoyé. Raccourcissez-le, puis réessayez."
     }
+  },
+  "pwa": {
+    "offline": "Vous êtes hors ligne : la carte et les nouvelles informations ne peuvent pas se charger.",
+    "update": "Nouvelle version disponible.",
+    "reload": "Recharger",
+    "later": "Plus tard",
+    "draft": "Recharger effacera le texte que vous êtes en train d’écrire. Envoyez-le d’abord, ou rechargez quand même.",
+    "reloadAnyway": "Recharger quand même",
+    "install": "Installer l’app",
+    "iosHelp": "Sur iPhone ou iPad, dans Safari : touchez Partager, puis « Sur l’écran d’accueil »."
   }
 }

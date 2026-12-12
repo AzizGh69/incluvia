@@ -4,6 +4,7 @@ import { browserCanSpeak, speakWithBrowser } from './browserSpeech.ts';
 import type { Api } from './contract.ts';
 import { createHttpApi } from './http.ts';
 import { createMockApi } from './mock.ts';
+import { refuseWhenOffline } from './offline.ts';
 import type { EstablishmentDetails, Language } from './types.ts';
 
 /*
@@ -29,7 +30,8 @@ const fake = apiUrl ? null : createMockApi({
 });
 
 export const usingFakeApi = fake !== null;
-export const api: Api = fake ?? createHttpApi(apiUrl!);
+// Offline, nothing is sent, with the fake API as with the real one (offline.ts).
+export const api: Api = refuseWhenOffline(fake ?? createHttpApi(apiUrl!));
 export const { signUp, logIn, getMe, postReview, askAssistant, transcribe, speak } = api;
 
 /** Reviews posted with the fake API, shown at the top of the sample reviews. Empty with the real API. */

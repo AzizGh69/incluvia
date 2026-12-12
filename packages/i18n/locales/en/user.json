@@ -186,6 +186,7 @@
     "summaryTitle": "There is a problem with the form:"
   },
   "errors": {
+    "offline": "You are offline: nothing was sent. What you wrote stays here: try again when the connection is back.",
     "network": "Cannot connect. Check your internet connection, then try again.",
     "tooMany": "Too many tries in a short time. Wait one minute, then try again.",
     "sessionExpired": "Your session has expired. Your review was not sent.",
@@ -291,5 +292,15 @@
       "fileTooLarge": "The recording is too long. Speak for a shorter time, or type your message.",
       "invalid": "This message cannot be sent. Shorten it, then try again."
     }
+  },
+  "pwa": {
+    "offline": "You are offline: the map and new information cannot load.",
+    "update": "A new version is available.",
+    "reload": "Reload",
+    "later": "Later",
+    "draft": "Reloading will erase the text you are writing. Send it first, or reload anyway.",
+    "reloadAnyway": "Reload anyway",
+    "install": "Install the app",
+    "iosHelp": "On iPhone or iPad, in Safari: tap Share, then “Add to Home Screen”."
   }
 }

@@ -4,6 +4,7 @@ import { textDirection, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread } from '@dauphine-ey/ui';
 import { QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from '../api';
 import { FormAlert } from '../components/form/FormAlert';
+import { mapFrameBox } from '../map/mapFrame';
 import { assistantErrorKey } from './errorKey';
 import { MapChanges, ResetMapButton } from './MapChanges';
 import { RecommendedPlaces } from './RecommendedPlaces';
@@ -28,8 +29,10 @@ function useCoverHeight(panel: RefObject<HTMLElement | null>, open: boolean) {
     const update = () => {
       const box = element.getBoundingClientRect();
       if (box.height === 0) return; // Hidden: nothing is covered.
-      const fromEnd = getComputedStyle(element).direction === 'rtl' ? box.right : window.innerWidth - box.left;
-      root.style.setProperty('--chat-cover', `${Math.ceil(window.innerHeight - box.top + 8)}px`);
+      // Measured in the map's frame, which the notch, the home bar and the notices above it leave out.
+      const frame = mapFrameBox();
+      const fromEnd = getComputedStyle(element).direction === 'rtl' ? box.right - frame.left : frame.right - box.left;
+      root.style.setProperty('--chat-cover', `${Math.ceil(frame.bottom - box.top + 8)}px`);
       root.style.setProperty('--chat-inline', `${Math.ceil(fromEnd + 8)}px`);
     };
     update();
@@ -128,7 +131,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     <section
       ref={panel} id={id} aria-labelledby={titleId} hidden={!open}
       onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}
-      style={{ height: 'min(var(--chat-sheet-max), calc(100dvh - max(90px, var(--spacing-map-credits)) - var(--map-header-bottom, 0px) - 16px))' }}
+      style={{ height: 'min(var(--chat-sheet-max), calc(100% - max(90px, var(--spacing-map-credits)) - var(--map-header-bottom, 0px) - 16px))' }}
       className="pointer-events-auto absolute inset-x-2 bottom-[max(90px,var(--spacing-map-credits))] z-3 flex flex-col overflow-hidden rounded-2xl border border-line-subtle bg-surface text-ink shadow-control [--chat-sheet-max:62dvh] sm:inset-x-auto sm:end-[18px] sm:w-[min(420px,calc(100%-36px))] sm:[--chat-sheet-max:44rem]"
     >
       <header className="flex items-center justify-between gap-2 border-b border-line-subtle px-3 py-1.5">

@@ -11,6 +11,9 @@ export const queryClient = new QueryClient({
       // Retry a failed call twice, but not a place that does not exist.
       retry: (failures, error) => !isNotFound(error) && failures < 2,
       staleTime: 5 * 60 * 1000,
+      // Offline, try once anyway instead of waiting: the sample places are in the app, and a call to the
+      // API fails at once with a page that says so. Retries wait for the connection to come back.
+      networkMode: 'offlineFirst',
     },
   },
 });

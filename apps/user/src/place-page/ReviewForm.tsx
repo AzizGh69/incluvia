@@ -60,6 +60,9 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   };
 
   const mutation = useMutation({
+    // Offline, TanStack Query would pause the review and send it by itself once back online. Instead the
+    // request runs, is refused at once (api/offline.ts) and the form says so: the person decides when to send.
+    networkMode: 'always',
     mutationFn: (input: ReviewInput) => postReview(token ?? '', placeId, input),
     onSuccess: async (review) => {
       // The page and its list are loaded again: the new review comes first, and the count and average change.

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { LanguageProvider } from '@dauphine-ey/i18n';
@@ -104,5 +104,37 @@ describe('review form: account that is not a visitor (403 forbidden)', () => {
     expect(document.querySelectorAll<HTMLInputElement>('#review-stars input[type="radio"]')[3].checked).toBe(true);
     // Logging in again would not help a business account: no link to the login page.
     expect(document.querySelector('[role="alert"] a')).toBeNull();
+  });
+});
+
+describe('review form: offline', () => {
+  afterEach(() => {
+    cleanup();
+    saveToken(null);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+    window.dispatchEvent(new Event('online'));
+  });
+
+  it('says clearly that nothing was sent, and keeps the stars and the comment', async () => {
+    await i18n.changeLanguage('fr');
+    const visitor = await signUp({
+      email: 'hors-ligne@example.tn', password: 'un-long-mot-de-passe', display_name: 'Visiteur', role: 'user', language: 'fr',
+    });
+    saveToken(visitor.access_token);
+    renderForm();
+    fireEvent.click(document.querySelectorAll<HTMLInputElement>('#review-stars input[type="radio"]')[4]);
+    const comment = document.getElementById('review-comment') as HTMLTextAreaElement;
+    fireEvent.change(comment, { target: { value: 'Rampe à l’entrée, mais toilettes étroites.' } });
+
+    // As the browser does: TanStack Query listens to this event too, and would pause the request.
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+    act(() => { window.dispatchEvent(new Event('offline')); });
+    fireEvent.submit(comment.form!);
+
+    await waitFor(() => expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+      'Vous êtes hors ligne : rien n’a été envoyé. Ce que vous avez écrit reste ici : réessayez quand la connexion revient.',
+    ));
+    expect(comment.value).toBe('Rampe à l’entrée, mais toilettes étroites.');
+    expect(document.querySelectorAll<HTMLInputElement>('#review-stars input[type="radio"]')[4].checked).toBe(true);
   });
 });

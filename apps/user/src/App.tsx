@@ -10,6 +10,7 @@ import { LanguageSelect } from './components/LanguageSelect';
 import { Legend } from './components/Legend';
 import { MapControls } from './components/MapControls';
 import { ViewSwitch } from './components/ViewSwitch';
+import { mapFrameBox } from './map/mapFrame';
 import { MapView } from './map/MapView';
 import { PlacePage } from './place-page/PlacePage';
 import { MyNeedSelect } from './places/MyNeedSelect';
@@ -17,6 +18,9 @@ import { PlaceCard } from './places/PlaceCard';
 import { PlaceList } from './places/PlaceList';
 import { PlaceMarkers } from './places/PlaceMarkers';
 import { PlacesProvider, usePlaces } from './places/PlacesContext';
+import { InstallButton } from './pwa/InstallButton';
+import { OfflineBanner } from './pwa/OfflineBanner';
+import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { openerFor, placeMarkerButton } from './places/returnTo';
 import { loadMyNeed } from './places/useMyNeed';
 import { useView } from './places/useView';
@@ -37,21 +41,31 @@ export function App() {
   const covered = onPlacePage || onLogin || onSignUp;
 
   return (
-    <main ref={root} className="relative h-dvh overflow-hidden bg-brand-night">
-      <MapView inert={view === 'list' || covered} hideLoading={covered}>
-        <PlacesProvider initialNeed={loadMyNeed}>
-          <PlaceMarkers />
-          <Routes>
-            <Route index element={<MapScreen root={root} />} />
-            <Route path="place/:id" element={<PlacePage />} />
-            <Route path="login" element={<LoginPage />} />
-            <Route path="signup" element={<SignUpPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          {/* The assistant is not offered while logging in: its bubble would cover the form on a phone. */}
-          {!onLogin && !onSignUp && <ChatBubble />}
-        </PlacesProvider>
-      </MapView>
+    // Installed on a phone, the app is drawn under the notch and the rounded corners (viewport-fit=cover):
+    // the safe-area margins keep the map, its credits ("© Esri"), the controls and the bubble clear of them.
+    <main
+      ref={root}
+      className="flex h-dvh flex-col overflow-hidden bg-brand-night pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
+    >
+      {/* Above the map, not over it: they never cover the banner, the credits or a field. */}
+      <OfflineBanner />
+      <UpdatePrompt />
+      <div data-map-frame className="relative min-h-0 flex-1">
+        <MapView inert={view === 'list' || covered} hideLoading={covered}>
+          <PlacesProvider initialNeed={loadMyNeed}>
+            <PlaceMarkers />
+            <Routes>
+              <Route index element={<MapScreen root={root} />} />
+              <Route path="place/:id" element={<PlacePage />} />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="signup" element={<SignUpPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            {/* The assistant is not offered while logging in: its bubble would cover the form on a phone. */}
+            {!onLogin && !onSignUp && <ChatBubble />}
+          </PlacesProvider>
+        </MapView>
+      </div>
     </main>
   );
 }
@@ -103,7 +117,10 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
         {view === 'map' ? (
           <div className="flex items-start justify-between gap-3">
             <MapControls fullscreenTarget={root} />
-            <Legend />
+            <div className="grid justify-items-end gap-2">
+              <Legend />
+              <InstallButton />
+            </div>
           </div>
         ) : (
           <PlaceList />
@@ -137,7 +154,8 @@ function useHeaderBottom(header: RefObject<HTMLElement | null>) {
     const element = header.current;
     if (!element) return;
     const root = document.documentElement;
-    const update = () => root.style.setProperty('--map-header-bottom', `${Math.ceil(element.getBoundingClientRect().bottom)}px`);
+    // From the top of the map's frame, so a notice shown above it does not change it.
+    const update = () => root.style.setProperty('--map-header-bottom', `${Math.ceil(element.getBoundingClientRect().bottom - mapFrameBox().top)}px`);
     update();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(element);
