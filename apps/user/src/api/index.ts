@@ -1,6 +1,10 @@
+import { userResources } from '@dauphine-ey/i18n/user';
+import samplePlaces from '../data/sample-establishments.json';
+import { browserCanSpeak, speakWithBrowser } from './browserSpeech.ts';
 import type { Api } from './contract.ts';
 import { createHttpApi } from './http.ts';
 import { createMockApi } from './mock.ts';
+import type { EstablishmentDetails, Language } from './types.ts';
 
 /*
  * The one switch between the fake API and the real one: VITE_API_URL (in apps/user/.env.local).
@@ -8,13 +12,30 @@ import { createMockApi } from './mock.ts';
  * Screens import from here only, so they do not change.
  */
 const apiUrl = import.meta.env.VITE_API_URL?.trim();
-const fake = apiUrl ? null : createMockApi({ storage: sessionStorage, delayMs: 500 });
+
+/** The interface language, which the fake assistant uses when a message gives no clue of its own. */
+const interfaceLanguage = (): Language => {
+  const lang = document.documentElement.lang;
+  return lang === 'ar' || lang === 'en' ? lang : 'fr';
+};
+
+const fake = apiUrl ? null : createMockApi({
+  storage: sessionStorage,
+  delayMs: 500,
+  places: samplePlaces as EstablishmentDetails[],
+  labels: (language) => userResources[language].criteriaSection,
+  fallbackLanguage: interfaceLanguage,
+  speech: speakWithBrowser,
+});
 
 export const usingFakeApi = fake !== null;
 export const api: Api = fake ?? createHttpApi(apiUrl!);
-export const { signUp, logIn, getMe, postReview } = api;
+export const { signUp, logIn, getMe, postReview, askAssistant, transcribe, speak } = api;
 
 /** Reviews posted with the fake API, shown at the top of the sample reviews. Empty with the real API. */
 export const postedReviews = (placeId: string) => fake?.postedReviews(placeId) ?? [];
+
+/** Whether replies can be read aloud: the browser's voices with the fake API, the API's audio otherwise. */
+export const canReadAloud = () => (usingFakeApi ? browserCanSpeak() : typeof Audio !== 'undefined');
 
 export * from './contract.ts';

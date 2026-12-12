@@ -1,7 +1,11 @@
-import { ApiError, ERROR_CODES, type CurrentAccount, type FieldError, type Review } from './types.ts';
 import {
-  COMMENT_MAX, DISPLAY_NAME_MAX, IMAGE_MAX_BYTES, PASSWORD_MAX, PASSWORD_MIN, isAcceptedImage, type Api,
+  ApiError, ERROR_CODES, type CurrentAccount, type EstablishmentDetails, type FieldError, type Language, type Review,
+} from './types.ts';
+import {
+  AUDIO_MAX_BYTES, COMMENT_MAX, DISPLAY_NAME_MAX, HISTORY_MAX, HISTORY_TEXT_MAX, IMAGE_MAX_BYTES, PASSWORD_MAX,
+  PASSWORD_MIN, QUESTION_MAX, isAcceptedImage, type Api, type Playback,
 } from './contract.ts';
+import { FAKE_TRANSCRIPTIONS, createFakeAssistant, type ReplyLabels } from './fakeAssistant.ts';
 
 /*
  * FAKE API, for the demo and the tests. On main, the routes for accounts and the map are built, but the
@@ -16,8 +20,17 @@ import {
  */
 export const FAKE_BAD_WORDS = ['motinterdit', 'badword', 'kelmamamnou3a', 'كلمةممنوعة'] as const;
 
-/** Fake request limits (CONTEXT.md 8.8): logins and sign-ups per tab, reviews per account, each per minute. */
-export const FAKE_LIMITS = { auth: 10, reviews: 5, windowMs: 60_000 } as const;
+/**
+ * Fake request limits (CONTEXT.md 8.8): logins and sign-ups per tab, reviews per account, assistant
+ * messages and voice requests per tab, each per minute.
+ */
+export const FAKE_LIMITS = { auth: 10, reviews: 5, assistant: 20, windowMs: 60_000 } as const;
+
+/**
+ * FAKE test word: a message containing it gets 503 `ai_unavailable`, so that a tester can see how the
+ * chat behaves when Gemini is down. The real API answers 503 by itself.
+ */
+export const FAKE_OUTAGE_WORD = 'test-panne';
 
 const MESSAGES = {
   [ERROR_CODES.notLoggedIn]: 'Log in to use this route.',
@@ -29,6 +42,7 @@ const MESSAGES = {
   [ERROR_CODES.invalidInput]: 'Some fields are invalid.',
   [ERROR_CODES.badWords]: 'The comment contains words that are not allowed.',
   [ERROR_CODES.tooManyRequests]: 'Wait before trying again.',
+  [ERROR_CODES.aiUnavailable]: 'The AI is not available. The rest of the app still works.',
 } as const;
 
 const STATUS = {
@@ -41,6 +55,7 @@ const STATUS = {
   [ERROR_CODES.invalidInput]: 422,
   [ERROR_CODES.badWords]: 422,
   [ERROR_CODES.tooManyRequests]: 429,
+  [ERROR_CODES.aiUnavailable]: 503,
 } as const;
 
 const fail = (code: keyof typeof MESSAGES, fields: FieldError[] = []) =>
@@ -66,6 +81,14 @@ export interface MockOptions {
   /** Fake network delay, so the screens show their "sending" state. */
   delayMs?: number;
   now?: () => number;
+  /** The places the fake assistant answers from: the sample places. Without them, it knows none. */
+  places?: EstablishmentDetails[];
+  /** Interface labels (criteria, results) for the fake assistant's reasons and barriers. */
+  labels?: (language: 'fr' | 'ar' | 'en') => ReplyLabels;
+  /** The language of a reply when the message gives no clue, and of the fake transcription. */
+  fallbackLanguage?: () => Language;
+  /** Reads a text aloud. The app passes the browser's voice (browserSpeech.ts); tests pass a fake. */
+  speech?: (text: string, language: Language) => Playback;
 }
 
 export interface MockApi extends Api {
@@ -88,7 +111,12 @@ const containsFakeBadWord = (text: string) => {
 
 const publicAccount = ({ passwordHash: _, ...account }: StoredAccount): CurrentAccount => account;
 
-export function createMockApi({ storage, delayMs = 0, now = Date.now }: MockOptions = {}): MockApi {
+const NO_LABELS: ReplyLabels = { criteria: {}, results: {} };
+
+export function createMockApi({
+  storage, delayMs = 0, now = Date.now, places = [], labels = () => NO_LABELS, fallbackLanguage = () => 'fr', speech,
+}: MockOptions = {}): MockApi {
+  const answer = createFakeAssistant({ places, labels, fallbackLanguage, now });
   const load = (): FakeDatabase => {
     try {
       const saved = storage?.getItem(STORAGE_KEY);
@@ -197,6 +225,35 @@ export function createMockApi({ storage, delayMs = 0, now = Date.now }: MockOpti
       };
       reviews.set(placeId, [review, ...(reviews.get(placeId) ?? [])]);
       return review;
+    },
+
+    // The assistant keeps nothing: no conversation, no position, no need (CONTEXT.md 8.9).
+    async askAssistant(question) {
+      await wait();
+      limit('assistant', FAKE_LIMITS.assistant);
+      const text = question.text.trim();
+      const wrong = [
+        (text.length === 0 || text.length > QUESTION_MAX) && 'text',
+        (question.history.length > HISTORY_MAX || question.history.some((m) => m.text.length > HISTORY_TEXT_MAX)) && 'history',
+      ].filter((field): field is string => typeof field === 'string');
+      if (wrong.length > 0) throw invalid(...wrong);
+      if (text.toLowerCase().includes(FAKE_OUTAGE_WORD)) throw fail(ERROR_CODES.aiUnavailable);
+      return answer({ ...question, text });
+    },
+
+    async transcribe(audio, language) {
+      await wait();
+      limit('assistant', FAKE_LIMITS.assistant);
+      if (audio.size > AUDIO_MAX_BYTES) throw fail(ERROR_CODES.fileTooLarge);
+      // The recording is not listened to, nor kept: the fake always "hears" the contract's example.
+      const heard = language ?? fallbackLanguage();
+      return { text: FAKE_TRANSCRIPTIONS[heard], language: heard };
+    },
+
+    async speak(text, language) {
+      limit('assistant', FAKE_LIMITS.assistant);
+      if (!speech) throw new ApiError(0, { code: ERROR_CODES.noVoice, message: 'No voice on this device.', fields: [] });
+      return speech(text, language);
     },
 
     postedReviews: (placeId) => reviews.get(placeId) ?? [],

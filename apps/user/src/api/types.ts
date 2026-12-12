@@ -23,6 +23,16 @@ export type LogIn = Schemas['LogIn'];
 export type Session = Schemas['Session'];
 export type CurrentAccount = Schemas['CurrentAccount'];
 export type Language = Schemas['Language'];
+export type Position = Schemas['Position'];
+
+// The user assistant (CONTEXT.md 8.9).
+export type AssistantQuestion = Schemas['AssistantQuestion'];
+export type AssistantReply = Schemas['AssistantReply'];
+export type ChatMessage = Schemas['ChatMessage'];
+export type HistoryMessage = Schemas['HistoryMessage'];
+export type RecommendedPlace = Schemas['RecommendedPlace'];
+export type MapAction = AssistantReply['actions'][number];
+export type Transcription = Schemas['Transcription'];
 
 /** Paging of the list routes, such as the reviews: `limit` items from `offset`, newest first. */
 export interface Paging {
@@ -45,7 +55,7 @@ export class ApiError extends Error {
   }
 }
 
-/** The error codes the user app tests. All but `network_error` come from backend/app/errors.py. */
+/** The error codes the user app tests. All but `network_error` and `no_voice` come from backend/app/errors.py. */
 export const ERROR_CODES = {
   /** No session, or it expired (for example on /auth/me or when posting a review). */
   notLoggedIn: 'not_logged_in',
@@ -59,6 +69,10 @@ export const ERROR_CODES = {
   invalidInput: 'invalid_input',
   badWords: 'bad_words',
   tooManyRequests: 'too_many_requests',
+  /** The assistant or the voice cannot answer now (Gemini or the voice tool unavailable). */
+  aiUnavailable: 'ai_unavailable',
+  /** Not from the API: this device has no voice to read the text aloud (speechSynthesis). */
+  noVoice: 'no_voice',
   /** Not from the API: the request did not reach it (no connection, server down). */
   network: 'network_error',
 } as const;
