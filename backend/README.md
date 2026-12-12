@@ -84,11 +84,15 @@ The database must be running. The tests use their own temporary database, so you
 .\.venv\Scripts\python -m pytest
 ```
 
-The tests use a fake AI and never call Gemini.
+The tests use a fake AI and never call a provider.
 
 ## The audit and the AI
 
-Put the Gemini key in `.env` under `GeminiApiKEy`. Without it, the two AI routes answer 503 and a visit can be finished by hand.
+Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. Without any, the two AI routes answer 503 and a visit can be finished by hand.
+
+**When a provider cannot answer** (D-32), the next one in `AI_PROVIDERS` is asked: after a quota error, a refused key, two invalid answers, a timeout or an outage. A provider with no quota left is then skipped for the time it asks for, or 5 minutes. If none answers, the route answers 503. The log names the provider, the model and the kind of error, never a key or a message.
+
+**Longest wait:** about 51 seconds with the default settings, when both providers fail in the slowest way (30 for Gemini, 21 for Groq). Each further provider can add at most `AI_SECONDS_PER_PROVIDER`.
 
 Steps of a visit, for an admin:
 
@@ -99,17 +103,25 @@ Steps of a visit, for an admin:
 
 | Setting | Use |
 | --- | --- |
-| `GEMINI_MODEL` | Model name. Default: `gemini-3.8-flash` (proposed, Q-02) |
+| `AI_PROVIDERS` | Order of the providers. Default: `gemini,groq` |
+| `AI_SECONDS_PER_PROVIDER` | 30 seconds for all attempts at one provider |
+| `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
+| `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |
 | `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
+| `GROQ_TIMEOUT_SECONDS`, `GROQ_ATTEMPTS` | 10 seconds for one attempt, 2 attempts |
 | `ENV_FILE` | Path of another settings file. Useful in a git worktree, to use the `.env` of the main folder. Set it in the terminal, not in `.env` |
 
-**Evaluate the AI** with invented visits in the five languages. This makes 21 real calls. A free-tier key allows only 20 a day for the default model, so run it in parts:
+**Evaluate one model** with invented visits in the five languages. Each model is measured alone, without failover. This makes 21 real calls:
 
 ```powershell
-.\.venv\Scripts\python scripts\evaluate_audit_ai.py
+.\.venv\Scripts\python scripts\evaluate_audit_ai.py --provider groq --model openai/gpt-oss-120b --pause 27
 ```
 
-Add `--only aeb-Latn` (or `fr`, `en`, `ar`, `aeb-Arab`, `scores`) to run one part. The script stops after two failures in a row.
+- `--only aeb-Latn aeb-Arab` runs some languages (`fr`, `en`, `ar`, `aeb-Arab`, `aeb-Latn`, `scores`). `--max-calls 5` stops after 5 calls.
+- `--pause 27` keeps Groq under its limit of 8,000 tokens a minute. Gemini on a free key allows 20 requests a day.
+- Answers are saved at once in `evaluations/audit_ai.jsonl`, which is committed. Run the same command again to continue: a visit already measured with the same instructions is not sent again.
+- It stops at once on a quota error, and after two failures in a row.
+- `--report` prints the tables without any call. Results and comparison: [docs/TUNISIAN.md](../docs/TUNISIAN.md).
 
 ## Change the API or the database
 
@@ -135,7 +147,7 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | --- | --- |
 | `app/accounts`, `establishments`, `requests`, `audits`, `reviews`, `promo_codes` | One module per area: `models.py` (tables), `schemas.py` (API), `routes.py` |
 | `app/ontology` | Needs, criteria and allowed results, with their content |
-| `app/ai` | `client.py` (the only file that calls Gemini), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
+| `app/ai` | `client.py` (the only file that calls Gemini and Groq, and that switches between them), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
 | `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
 | `app/examples.py` | The example responses |
 | `migrations` | Database versions |

@@ -184,8 +184,9 @@ class GeminiClient(ProviderClient):
 # Groq guarantees the schema ("strict") only for some models. The others may return an invalid answer, which is
 # refused here like any other. List: https://console.groq.com/docs/structured-outputs
 GROQ_STRICT_MODELS = {"openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"}
-# Includes the hidden reasoning. An answer of the audit AI needs less than 1,000.
-GROQ_MAX_ANSWER_TOKENS = 4096
+# Includes the hidden reasoning. The audit AI uses less than 1,000. Groq refused requests when this was higher: it seems
+# to count it as used when it accepts a request, and the limit is 8,000 tokens a minute.
+GROQ_MAX_ANSWER_TOKENS = 2048
 
 
 def strict_schema(output: type[BaseModel]) -> dict[str, Any]:
