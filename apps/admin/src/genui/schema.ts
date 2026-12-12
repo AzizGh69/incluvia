@@ -90,3 +90,13 @@ export function cardsFor(
       props: { suggestedResult: item.result, note: item.note, details: item.details, source: item.source },
     }));
 }
+
+/** The last card that the assistant chose for each criterion: the form shows this one. */
+export function latestCards(messages: AuditMessage[], evidence: Evidence[]): Partial<Record<CriterionCode, UiInstruction>> {
+  const latest: Partial<Record<CriterionCode, UiInstruction>> = {};
+  messages.forEach((message, index) => {
+    if (message.author !== 'chatbot') return;
+    for (const card of cardsFor(message, messages[index - 1], evidence)) if ('criterionId' in card) latest[card.criterionId] = card;
+  });
+  return latest;
+}

@@ -27,10 +27,23 @@ async function checkWidth(page: Page) {
   expect(extra).toBeLessThanOrEqual(0);
 }
 
+/** On a phone the assistant is a sheet, opened by a button. On a wide screen it is always there. */
+async function openAssistant(page: Page) {
+  await expect(page.getByRole('region', { name: 'Formulaire de visite' })).toBeVisible();
+  const button = page.getByRole('button', { name: 'Assistant', exact: true });
+  if (await button.isVisible()) await button.click();
+}
+
+async function closeAssistant(page: Page) {
+  const button = page.getByRole('button', { name: 'Fermer l’assistant' });
+  if (await button.isVisible()) await button.click();
+}
+
 async function evaluateByHand(page: Page, criterion: string, result: string) {
-  await page.getByRole('button', { name: `Évaluer : ${criterion}` }).click();
-  await page.getByRole('radio', { name: result, exact: true }).check();
-  await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+  const form = page.getByRole('region', { name: criterion, exact: true });
+  await form.getByRole('button', { name: `Évaluer : ${criterion}` }).click();
+  await form.getByRole('radio', { name: result, exact: true }).check();
+  await form.getByRole('button', { name: 'Confirmer', exact: true }).click();
 }
 
 test('request, mission, audit with a cut, report, correction, publication', async ({ page }) => {
@@ -49,13 +62,18 @@ test('request, mission, audit with a cut, report, correction, publication', asyn
 
   // The connection drops during the visit, and the page is reloaded.
   const field = page.getByLabel(/Votre observation/);
-  await expect(field).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Formulaire de visite' })).toBeVisible();
   await page.getByLabel('Simuler une coupure de connexion').check();
+  await openAssistant(page);
+  await expect(field).toBeVisible();
   await field.fill(observation);
   await page.getByRole('button', { name: 'Garder' }).click();
   await expect(page.getByText('Pas encore envoyé')).toBeVisible();
   await page.reload();
+  await openAssistant(page);
   await expect(page.getByText(observation)).toBeVisible();
+  await checkAccessibility(page);
+  await closeAssistant(page);
   const offline = page.getByLabel('Simuler une coupure de connexion');
   if (await offline.isChecked()) await offline.uncheck();
   await page.getByRole('button', { name: 'Envoyer maintenant' }).click();
@@ -68,7 +86,7 @@ test('request, mission, audit with a cut, report, correction, publication', asyn
   for (const name of ['Ambiance', 'Communication écrite']) {
     const card = page.getByRole('region', { name });
     await card.getByRole('button', { name: 'Confirmer' }).click();
-    await expect(card.getByRole('button', { name: 'Modifier' })).toBeVisible();
+    await expect(card.getByRole('button', { name: /^Modifier/ })).toBeVisible();
   }
   await expect(page.getByText('3 critères vérifiés sur 10')).toBeVisible();
   await checkAccessibility(page);
@@ -131,7 +149,7 @@ test('a contradiction can be clarified with the keyboard only', async ({ page })
   await page.keyboard.press('Tab');
   await expect(card.getByRole('button', { name: 'Clarifier' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(card.getByText('Clarifiée :')).toBeVisible();
+  await expect(page.getByText(/Contradiction clarifiée/)).toBeVisible();
 });
 
 test('the skip link is the first stop', async ({ page }) => {
