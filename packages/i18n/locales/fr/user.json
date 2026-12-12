@@ -122,11 +122,99 @@
     "posted": "Publié le {{date}}",
     "more": "Voir plus d’avis",
     "loadingMore": "Chargement des avis…",
-    "error": "Les avis n’ont pas pu être chargés."
+    "error": "Les avis n’ont pas pu être chargés.",
+    "imageAlt": "Image jointe à l’avis de {{name}}"
   },
   "promoSection": {
     "title": "Codes promo",
     "until": "Valable jusqu’au {{date}}",
     "noEnd": "Sans date de fin"
+  },
+  "account": {
+    "logIn": "Se connecter",
+    "logOut": "Se déconnecter",
+    "loggedOut": "Déconnexion effectuée."
+  },
+  "auth": {
+    "back": "Retour",
+    "email": "Adresse email",
+    "password": "Mot de passe",
+    "passwordHelp": "{{min}} caractères au minimum.",
+    "showPassword": "Afficher le mot de passe",
+    "displayName": "Nom affiché",
+    "displayNameHelp": "Il apparaîtra à côté de vos avis. Un prénom ou un pseudonyme suffit.",
+    "logIn": {
+      "title": "Se connecter",
+      "intro": "Un compte sert seulement à écrire des avis. Tout le reste de la carte est accessible sans compte.",
+      "submit": "Se connecter",
+      "pending": "Connexion…",
+      "noAccount": "Pas encore de compte ?",
+      "toSignUp": "Créer un compte"
+    },
+    "signUp": {
+      "title": "Créer un compte",
+      "intro": "Un compte sert seulement à écrire des avis. Tout le reste de la carte est accessible sans compte.",
+      "privacy": "Nous ne vous demandons rien sur un handicap.",
+      "submit": "Créer mon compte",
+      "pending": "Création du compte…",
+      "hasAccount": "Déjà un compte ?",
+      "toLogIn": "Se connecter"
+    },
+    "errors": {
+      "emailMissing": "Entrez votre adresse email.",
+      "emailInvalid": "Entrez une adresse email valide, par exemple nom@exemple.tn.",
+      "emailTaken": "Un compte existe déjà avec cette adresse email. Connectez-vous, ou utilisez une autre adresse.",
+      "emailTakenShort": "Cette adresse email est déjà utilisée.",
+      "passwordMissing": "Entrez votre mot de passe.",
+      "passwordShort": "Le mot de passe doit avoir au moins {{min}} caractères.",
+      "passwordLong": "Le mot de passe doit avoir {{max}} caractères au maximum.",
+      "displayNameMissing": "Entrez le nom à afficher à côté de vos avis.",
+      "displayNameLong": "Le nom affiché doit avoir {{max}} caractères au maximum.",
+      "wrongCredentials": "Adresse email ou mot de passe incorrect. Vérifiez-les, puis réessayez."
+    }
+  },
+  "form": {
+    "summaryTitle": "Le formulaire contient des erreurs :"
+  },
+  "errors": {
+    "network": "Connexion impossible. Vérifiez votre connexion internet, puis réessayez.",
+    "tooMany": "Trop d’essais en peu de temps. Attendez une minute, puis réessayez.",
+    "sessionExpired": "Votre session a expiré. Votre avis n’est pas envoyé.",
+    "unknown": "Une erreur est survenue. Réessayez dans un instant."
+  },
+  "reviewForm": {
+    "write": "Écrire un avis",
+    "accountNeeded": "Il faut un compte pour écrire un avis. Le reste de la page est accessible sans compte.",
+    "title": "Votre avis",
+    "intro": "Vos étoiles donnent votre avis. Elles sont séparées des scores d’accessibilité, qui viennent des audits.",
+    "postingAs": "Publié sous le nom <name>{{name}}</name>.",
+    "stars": "Votre note",
+    "starsMissing": "Choisissez une note de 1 à 5 étoiles.",
+    "comment": "Commentaire (facultatif)",
+    "commentHelp": "{{max}} caractères au maximum. Déjà écrits : {{used}}.",
+    "remaining_one": "Il reste {{n}} caractère.",
+    "remaining_many": "Il reste {{n}} caractères.",
+    "remaining_other": "Il reste {{n}} caractères.",
+    "badWords": "Ce commentaire contient des mots qui ne sont pas acceptés. Modifiez-le, puis renvoyez votre avis.",
+    "blocked": "Votre avis n’est pas publié : le commentaire doit être modifié. Le reste de votre avis est gardé.",
+    "notSent": "Votre avis n’est pas envoyé. Corrigez ce qui est indiqué, puis renvoyez-le.",
+    "image": "Image (facultatif)",
+    "imageHelp": "JPEG, PNG ou WebP, {{max}} au maximum. La position et les informations de l’appareil sont retirées de l’image.",
+    "chooseImage": "Choisir une image",
+    "changeImage": "Changer d’image",
+    "removeImage": "Retirer l’image",
+    "imagePreview": "Aperçu de l’image choisie : {{name}}",
+    "imageType": "Ce fichier n’est pas une image JPEG, PNG ou WebP. Choisissez une autre image.",
+    "imageTooLarge": "Cette image est trop lourde ({{size}}). Choisissez une image de {{max}} au maximum.",
+    "imageTooLargeServer": "Cette image est trop lourde. Choisissez une image de {{max}} au maximum.",
+    "invalid": {
+      "stars": "Choisissez une note de 1 à 5 étoiles.",
+      "comment": "Vérifiez le commentaire.",
+      "image": "Choisissez une autre image."
+    },
+    "submit": "Publier l’avis",
+    "pending": "Envoi en cours…",
+    "cancel": "Annuler",
+    "posted": "Merci ! Votre avis est publié."
   }
 }

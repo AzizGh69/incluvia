@@ -20,6 +20,13 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Chiens d'assistance | كلاب المساعدة | Or كلاب الإرشاد for guide dogs only? |
 | Publié le … | نُشر في … | |
 | Plural forms | مكانًا، رأيًا، آراء… | Arabic has six forms (zero, one, two, few, many, other). Check each one in locales/ar/user.json. |
+| Log in, log out | تسجيل الدخول، تسجيل الخروج | Common on websites. Is دخول / خروج alone clearer on a small button? |
+| Nom affiché | الاسم الظاهر | Or الاسم المعروض? |
+| Mot de passe | كلمة المرور | Or كلمة السر, more usual in Tunisia? |
+| Your rating (stars) | تقديرك بالنجوم | Chosen to avoid تقييم, which is the word for scores. |
+| Write a review | اكتب رأيك | Imperative, like the other buttons. Check the tone. |
+| Bad words refused | كلمات غير مقبولة | Polite on purpose. Check it does not sound like an accusation. |
+| Characters left | بقي حرف واحد، بقيت 3 أحرف… | Six plural forms, said near the 2000-character limit. |
 | Months | فيفري، أوت… | Dates use the ar-TN format, which gives the Tunisian month names. Keep them, or use فبراير, أغسطس? |
 
 The criterion names and the four results (ملائم، ملائم جزئيا، غير ملائم، لا ينطبق) are copied from the backend ontology (`backend/app/ontology/content.py`), where they are already marked as needing human review. Correct them there first, then here, so both say the same.

@@ -119,11 +119,98 @@
     "posted": "Posted on {{date}}",
     "more": "See more reviews",
     "loadingMore": "Loading reviews…",
-    "error": "The reviews could not be loaded."
+    "error": "The reviews could not be loaded.",
+    "imageAlt": "Image added to {{name}}’s review"
   },
   "promoSection": {
     "title": "Promo codes",
     "until": "Valid until {{date}}",
     "noEnd": "No end date"
+  },
+  "account": {
+    "logIn": "Log in",
+    "logOut": "Log out",
+    "loggedOut": "You are logged out."
+  },
+  "auth": {
+    "back": "Back",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHelp": "At least {{min}} characters.",
+    "showPassword": "Show password",
+    "displayName": "Display name",
+    "displayNameHelp": "It will appear next to your reviews. A first name or a nickname is enough.",
+    "logIn": {
+      "title": "Log in",
+      "intro": "You need an account only to write reviews. Everything else on the map works without one.",
+      "submit": "Log in",
+      "pending": "Logging in…",
+      "noAccount": "No account yet?",
+      "toSignUp": "Create an account"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "intro": "You need an account only to write reviews. Everything else on the map works without one.",
+      "privacy": "We do not ask you anything about a disability.",
+      "submit": "Create my account",
+      "pending": "Creating your account…",
+      "hasAccount": "Already have an account?",
+      "toLogIn": "Log in"
+    },
+    "errors": {
+      "emailMissing": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address, such as name@example.tn.",
+      "emailTaken": "An account already uses this email address. Log in, or use another address.",
+      "emailTakenShort": "This email address is already used.",
+      "passwordMissing": "Enter your password.",
+      "passwordShort": "The password must have at least {{min}} characters.",
+      "passwordLong": "The password must have {{max}} characters at most.",
+      "displayNameMissing": "Enter the name to show next to your reviews.",
+      "displayNameLong": "The display name must have {{max}} characters at most.",
+      "wrongCredentials": "Wrong email address or password. Check them, then try again."
+    }
+  },
+  "form": {
+    "summaryTitle": "There is a problem with the form:"
+  },
+  "errors": {
+    "network": "Cannot connect. Check your internet connection, then try again.",
+    "tooMany": "Too many tries in a short time. Wait one minute, then try again.",
+    "sessionExpired": "Your session has expired. Your review was not sent.",
+    "unknown": "Something went wrong. Try again in a moment."
+  },
+  "reviewForm": {
+    "write": "Write a review",
+    "accountNeeded": "You need an account to write a review. The rest of this page works without one.",
+    "title": "Your review",
+    "intro": "Your stars give your opinion. They are kept apart from the accessibility scores, which come from audits.",
+    "postingAs": "Posted under the name <name>{{name}}</name>.",
+    "stars": "Your rating",
+    "starsMissing": "Choose a rating from 1 to 5 stars.",
+    "comment": "Comment (optional)",
+    "commentHelp": "{{max}} characters at most. Written so far: {{used}}.",
+    "remaining_one": "{{n}} character left.",
+    "remaining_other": "{{n}} characters left.",
+    "badWords": "This comment contains words that are not accepted. Edit it, then send your review again.",
+    "blocked": "Your review is not published: the comment must be edited. The rest of your review is kept.",
+    "notSent": "Your review was not sent. Fix what is shown, then send it again.",
+    "image": "Image (optional)",
+    "imageHelp": "JPEG, PNG or WebP, {{max}} at most. The location and device details are removed from the image.",
+    "chooseImage": "Choose an image",
+    "changeImage": "Change image",
+    "removeImage": "Remove image",
+    "imagePreview": "Preview of the chosen image: {{name}}",
+    "imageType": "This file is not a JPEG, PNG or WebP image. Choose another image.",
+    "imageTooLarge": "This image is too large ({{size}}). Choose an image of {{max}} at most.",
+    "imageTooLargeServer": "This image is too large. Choose an image of {{max}} at most.",
+    "invalid": {
+      "stars": "Choose a rating from 1 to 5 stars.",
+      "comment": "Check the comment.",
+      "image": "Choose another image."
+    },
+    "submit": "Post review",
+    "pending": "Sending…",
+    "cancel": "Cancel",
+    "posted": "Thank you! Your review is posted."
   }
 }
