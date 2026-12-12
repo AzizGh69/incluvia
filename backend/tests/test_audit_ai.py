@@ -1,0 +1,179 @@
+"""What the code guarantees whatever the AI answers."""
+
+import pytest
+
+from app.ai import guidance
+from app.ai.audit import CHAT_INSTRUCTIONS, Recorded, read_message, suggest_scores
+from app.ai.privacy import is_revealing, sounds_like_a_customer, without_revealing_sentences
+from app.enums import Language
+from app.ontology.content import CRITERIA
+from tests.helpers import FakeAi, chat_turn, score_sheet
+
+
+def read(turn, message="Il y a une rampe large à l'entrée.", recorded=(), language=None):
+    ai = FakeAi(turn)
+    outcome = read_message(
+        ai, category="cafe", recorded=list(recorded), conversation=[], message=message, language=language, note_language="fr"
+    )
+    return outcome, ai
+
+
+def test_nothing_is_recorded_without_the_auditors_own_words():
+    outcome, _ = read(
+        chat_turn(
+            ("wheelchair_ramps", "une rampe large", "met", "Rampe large à l'entrée."),
+            ("table_height", "les tables sont basses", "met", "Tables basses."),
+            reply="C'est noté pour la rampe et les tables.",
+        )
+    )
+    assert [f.criterion for f in outcome.findings] == ["wheelchair_ramps"]
+    # The reply claimed more than what was kept, so it is replaced.
+    assert "Hauteur des tables" in outcome.reply and "noté pour" not in outcome.reply
+
+
+@pytest.mark.parametrize("quote", ["", "  ", "...", "؟"])
+def test_an_empty_quote_proves_nothing(quote):
+    outcome, _ = read(chat_turn(("wheelchair_ramps", quote, "met", "Rampe.")))
+    assert outcome.findings == []
+
+
+def test_quotes_ignore_case_accents_and_punctuation():
+    outcome, _ = read(chat_turn(("wheelchair_ramps", "Une rampe large, a l’entree", "met", "Rampe large.")))
+    assert len(outcome.findings) == 1
+    outcome, _ = read(
+        chat_turn(("wheelchair_ramps", "فمة منحدر", "met", "Rampe."), language="aeb-Arab"), message="فمّة مُنحدر في الباب"
+    )
+    assert len(outcome.findings) == 1
+
+
+def test_an_unclear_criterion_is_asked_about_not_recorded():
+    outcome, _ = read(
+        chat_turn(
+            ("ambiance", "ça va", "partly_met", "Correct."), unclear=["ambiance"], reply="Il y a du bruit ?"
+        ),
+        message="L'ambiance, ça va",
+    )
+    assert outcome.findings == [] and outcome.reply == "Il y a du bruit ?"
+
+
+@pytest.mark.parametrize("language", list(Language))
+def test_the_service_dog_question_is_proposed_until_it_is_answered(language):
+    question = guidance.SERVICE_DOG_QUESTION[language]
+    outcome, _ = read(chat_turn(language=language))
+    assert outcome.questions == [question]
+    pets_only = Recorded("animal_friendly", "met", "Animaux acceptés.", {})
+    assert read(chat_turn(language=language), recorded=[pets_only])[0].questions == [question]
+    answered = Recorded("animal_friendly", "met", None, {"service_dogs_accepted": False})
+    assert read(chat_turn(language=language), recorded=[answered])[0].questions == []
+
+
+def test_service_dogs_are_kept_when_the_result_changes():
+    known = Recorded("animal_friendly", "met", None, {"service_dogs_accepted": True})
+    outcome, _ = read(
+        chat_turn(("animal_friendly", "pas les chats", "partly_met", "Chiens d'assistance seulement.")),
+        message="En fait, pas les chats",
+        recorded=[known],
+    )
+    assert outcome.findings[0].details == {"service_dogs_accepted": True}
+
+
+def test_questions_never_reveal_the_visit():
+    outcome, _ = read(
+        chat_turn(questions=["C'est pour un audit, avez-vous une rampe ?", "Vous avez un menu en braille ?"])
+    )
+    assert outcome.questions[0] == "Vous avez un menu en braille ?" and len(outcome.questions) == 2
+    assert not sounds_like_a_customer("Quel est votre score d'accessibilité ?")
+    assert all(sounds_like_a_customer(q) and not is_revealing(q.replace("je peux", "")) for q in [guidance.SERVICE_DOG_QUESTION["fr"]])
+
+
+REVEALING = [
+    "Très calme ce matin.", "Bruyant à midi.", "Vu le 12/12/2026.", "À 10h30, la salle est pleine.", "Calme le mardi.",
+    "L'auditeur a vu une rampe.", "Pendant la visite, la rampe était fermée.", "Le serveur accepte les chiens.",
+    "Le personnel a dit que les chiens sont acceptés.", "J'ai vu une rampe.", "The waiter said dogs are fine.",
+    "I saw a ramp.", "Quiet in the morning.", "Crowded on 12 March.", "Busy at 5 pm.", "The manager signs.",
+    "قال النادل إن الكلاب مقبولة.", "المكان هادئ اليوم.", "هادئ في الصباح.", "لاحظ المدقق وجود منحدر.", "مزدحم يوم الجمعة.",
+]
+HARMLESS = [
+    "Rampe large à l'entrée.", "Passage de 1.20 m, porte de 80-90 cm.", "Deux marches sans rampe.", "2/3 des tables sont basses.",
+    "Le personnel répond par écrit.", "Aucun employeur.", "Staff may write on paper.", "Visitors can sit at low tables.",
+    "Service dogs are accepted.", "Le menu est affiché, mais pas en braille.", "منحدر واسع عند المدخل.",
+    "لا توجد قائمة بطريقة برايل.", "يقبل المكان كلاب المساعدة.", "Musique forte et lumière vive.", "ممر ضيق بين الطاولات.",
+]
+
+
+@pytest.mark.parametrize("text", REVEALING)
+def test_revealing_sentences_are_removed(text):
+    assert without_revealing_sentences(f"Rampe large. {text}") == "Rampe large."
+
+
+@pytest.mark.parametrize("text", HARMLESS)
+def test_harmless_sentences_are_kept(text):
+    assert without_revealing_sentences(text) == text
+
+
+def test_notes_are_protected_but_the_result_is_kept():
+    outcome, _ = read(chat_turn(("wheelchair_ramps", "rampe", "met", "Le serveur a dit qu'il y a une rampe.")))
+    assert outcome.findings[0].note is None and outcome.findings[0].result == "met"
+
+
+# Scores
+
+ALL = [Recorded(code, "met", "Adapté.") for code in CRITERIA]
+
+
+def by_area(suggestions):
+    return {item.area: item for item in suggestions}
+
+
+def test_five_scores_rounded_to_half_points():
+    scores = by_area(suggest_scores(FakeAi(score_sheet(mobility=8.3)), ALL, "fr"))
+    assert list(scores) == ["overall", "mobility", "sensory", "vision", "hearing"]
+    assert scores["mobility"].value == 8.5 and scores["mobility"].reason == "Rampe large."
+
+
+def test_not_applicable_is_never_shown_to_the_ai():
+    recorded = [Recorded("wheelchair_ramps", "met", "Rampe."), Recorded("table_height", "not_applicable", "Debout.")]
+    ai = FakeAi(score_sheet())
+    suggest_scores(ai, recorded, "fr")
+    assert [item["criterion"] for item in ai.calls[0]["data"]["evidence"]] == ["wheelchair_ramps"]
+
+
+def test_missing_evidence_is_stated_never_scored():
+    recorded = [Recorded("wheelchair_ramps", "met", "Rampe.")]
+    # The AI invents scores for needs without evidence: they are ignored.
+    scores = by_area(suggest_scores(FakeAi(score_sheet()), recorded, "fr"))
+    assert scores["mobility"].value == 8
+    assert scores["mobility"].reason == "Rampe large. Non vérifié : Hauteur des tables, Espace de circulation, Accès aux toilettes."
+    assert scores["hearing"].value is None
+    assert scores["hearing"].reason == "Non vérifié : Langue des signes, Communication écrite, Alertes visuelles."
+    assert "Menu en braille" in scores["overall"].reason
+
+
+def test_a_need_where_nothing_applies_has_no_score():
+    recorded = [Recorded(code, "not_applicable" if "hearing" in CRITERIA[code]["needs"] else "met") for code in CRITERIA]
+    scores = by_area(suggest_scores(FakeAi(score_sheet(hearing=None)), recorded, "en"))
+    assert scores["hearing"].value is None and "No recorded criterion applies" in scores["hearing"].reason
+
+
+def test_without_any_evidence_the_ai_is_not_called():
+    ai = FakeAi()
+    assert all(item.value is None and item.reason for item in suggest_scores(ai, [], "ar"))
+    assert ai.calls == []
+
+
+def test_a_missing_score_is_refused():
+    with pytest.raises(ValueError):
+        suggest_scores(FakeAi(score_sheet(vision=None)), ALL, "fr")
+
+
+def test_reasons_are_protected():
+    sheet = score_sheet(reason="Rampe large. Le serveur a dit que c'était calme ce matin.")
+    assert {item.reason for item in suggest_scores(FakeAi(sheet), ALL, "fr")} == {"Rampe large."}
+
+
+def test_guidance_covers_everything():
+    assert set(guidance.RESULTS) == set(CRITERIA)
+    assert set(guidance.SCORE_LEVELS) == {"overall", "mobility", "sensory", "vision", "hearing"}
+    for texts in (guidance.REPLY_EXAMPLES, guidance.SERVICE_DOG_QUESTION, guidance.SAY_AGAIN):
+        assert set(texts) == set(Language)
+    assert all(code in CHAT_INSTRUCTIONS for code in CRITERIA)

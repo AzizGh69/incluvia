@@ -8,8 +8,10 @@ from sqlalchemy import case, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 
 from app.audits.models import Audit, Evidence, Score
-from app.enums import AuditStatus, NeedCode
+from app.enums import AuditStatus, CriterionCode, NeedCode
+from app.ontology.models import CriterionNeed
 from app.requests.models import Request
+from app.schemas import CriterionFinding
 
 AREAS = ("overall", *NeedCode)
 
@@ -56,3 +58,27 @@ def has_criterion_met(scores, criterion: str):
 
 def score_set(row) -> dict[str, float]:
     return {area: float(getattr(row, area)) for area in AREAS}
+
+
+def criterion_needs(session) -> dict[str, list[str]]:
+    needs: dict[str, list[str]] = {}
+    for link in session.scalars(select(CriterionNeed).order_by(CriterionNeed.need_code)):
+        needs.setdefault(link.criterion_code, []).append(link.need_code)
+    return needs
+
+
+def criterion_findings(session, audit_id) -> list[CriterionFinding]:
+    """What was found, as shown to the public and to the business."""
+    needs = criterion_needs(session)
+    evidence = session.scalars(select(Evidence).where(Evidence.audit_id == audit_id)).all()
+    order = list(CriterionCode)
+    return [
+        CriterionFinding(
+            criterion=item.criterion_code,
+            needs=needs.get(item.criterion_code, []),
+            result=item.result_code,
+            note=item.note,
+            details=item.details,
+        )
+        for item in sorted(evidence, key=lambda item: order.index(item.criterion_code))
+    ]
