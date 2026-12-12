@@ -61,7 +61,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Prototype built:* an image refused when it is chosen (wrong type or too large) or by the API (413) is read out at once by screen readers, and the focus goes back to the image button, which stays marked invalid and linked to the message. Errors found when sending are listed in the error summary instead, so nothing is read twice.
   - *Proposed* (issue #2): "Se déconnecter" is in the map banner and at the top of the establishment page, next to the way back. On a phone it keeps a short visible text ("Déconnexion", "خروج", "Log out"), and its name is the text shown.
   - *Prototype built:* the assistant's bubble is hidden on the login and sign-up pages. The pages over the map keep the bubble's height free at their bottom, so it never covers a field or a button.
-- **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
+- **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit. Built as a module (section 8.8), not connected to the review route yet.
   - *Prototype built:* when the API answers `bad_words` (D-10), the review is not published: a polite message in the interface language asks to edit the comment, the focus goes to it, and the stars, comment and image stay filled in. The fake API refuses a few invented test words only (`FAKE_BAD_WORDS`); the real filter is Aziz's, in the API. Image moderation and reporting a review are not built (Q-08).
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
   - answers questions about the map and its establishments;
@@ -281,7 +281,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
   - Lists of business accounts and requests, with filters by status (section 6).
   - Audit chat designed for a phone and discreet enough to look like ordinary messaging, because visits are undercover.
   - Score confirmation: each suggested score with its reasons and recorded details, editable before publishing.
-  - Sample audits for the demo, clearly identifiable as sample data (Q-12).
+  - Sample audits for the demo, clearly identifiable as sample data (the sample places are in `backend/app/sample/`, D-32).
 - **Does not build:** the audit chatbot's questions and score suggestions.
 - **Needs from others:** components (Hiba), accounts, requests and audit chat APIs (Aziz).
 - **Order:** dashboard with fake data, request details, audit chat, score confirmation.
@@ -361,6 +361,12 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** the audit: conversation with Gemini, evidence, suggested scores, confirmation and business report. A visit can be finished by hand when the AI is unavailable.
 
+**Built since:** the bad-word filter, `backend/app/moderation`: rules and word lists in code, no AI and no external service. It is not connected to a route yet: the review route (reviews and images) will call it.
+
+**Built since:** hosting preparation: a production image of the API (`backend/Dockerfile`), stricter settings outside local development, and a trusted proxy setting for the login limit. Nothing is hosted: the options are compared in [docs/HOSTING.md](docs/HOSTING.md) (Q-02).
+
+**Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
+
 **Not built yet:** every other route (reviews, promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
@@ -370,7 +376,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Data | Table | Contains | Notes |
 | --- | --- | --- | --- |
 | Account | `accounts` | Email, hashed password, role, name shown, language | Roles: user, business, admin (D-27) |
-| Establishment | `establishments` | Name, category, description, address, city, phone, position, owner account, visible on map, sample data or not | Several per business account (D-29). Hidden from the map by default. Category is free text until Q-12 is answered |
+| Establishment | `establishments` | Name, category, description, address, city, phone, position, owner account, visible on map, sample data or not | Several per business account (D-29). Hidden from the map by default. Category is free text, and the real list is not decided yet (D-32) |
 | Request | `requests` | Establishment, type (opening or update), status, message, rejection reason, dates | Statuses in section 6. The database refuses a rejection without a reason |
 | Audit | `audits` | Request, auditor, status, planned, start, end and confirmation times | One per request. For admins only |
 | Audit message | `audit_messages` | Audit, author (auditor or chatbot), text, language, time | For admins only |
@@ -411,10 +417,10 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Subject | Question | What the schema does for now |
 | --- | --- | --- |
 | Further criteria | Q-05 | New criteria are rows in the ontology |
-| Review moderation and reporting | Q-08 | No moderation field |
+| Review moderation and reporting | Q-08 | No moderation field. The bad-word filter does not decide it |
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
 | Promo code limits and approval | Q-10 | Validity dates only |
-| Categories of establishment | Q-12 | Free text |
+| Categories of establishment | D-32 (sample only) | Free text. Sample data uses `cafe`, `restaurant`, `shop` and `museum` |
 | Audit photos | Q-13 | Nothing stored |
 | Audio format | Q-18 | MP3 in the contract, can change |
 | Sending a rejected request again | Q-20 | Each request is separate, so either answer is possible |
@@ -425,7 +431,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 - An admin can reject a request that is pending, visit planned or visited. The business sees only the rejection and its reason.
 - A visit can be planned only for a `pending` request. Any other status change answers 409.
 - `distance_m` was added to the map places (empty without a near position). `min_score` applies to each chosen need, or to the overall score without a need.
-- Login: an unknown email and a wrong password both answer 401 `invalid_credentials`. 5 failed attempts per email and address, or 30 per address, in 15 minutes give 429. Counts are kept in memory. Admins are created with `python -m app.create_admin`.
+- Login: an unknown email and a wrong password both answer 401 `invalid_credentials`. 5 failed attempts per email and address, or 30 per address, in 15 minutes give 429. Counts are kept in memory, so each process counts alone. The address is the one of the connection; behind a hosting proxy, `TRUSTED_PROXY_HOPS` says how much of `X-Forwarded-For` to believe (0 by default). Admins are created with `python -m app.create_admin`.
 
 **Choices made while building the audit (*Proposed*)**
 
@@ -440,6 +446,15 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 - Notes and reasons are written in the language of the business account (Arabic or French instead of Derja, until sentences are reviewed).
 - Sentences of the AI that mention a date, a time, the auditor, an employee or what someone said are removed. Text typed by an auditor is never changed. *Idea, not built:* warn the auditor before confirming when their own text contains such a sentence.
 - A message sent while the AI is unavailable is kept, and read with the next one.
+
+**Choices made while building the bad-word filter (*Proposed*)**
+
+- The module returns whether the comment is accepted and each refused part with its position in the original text, its category (insult, sexual, hate, threat) and the list that matched. The route answers 422 `bad_words` as in the contract, which has no field for positions: sending them needs a change of the contract, not made here.
+- Lists: `app/moderation/words/`, one file per language (French, English, standard Arabic, Tunisian in Arabic letters, Tunisian in Latin letters). The Arabic and Tunisian lists are *Proposed* and **not reviewed by native speakers**; `words/REVIEW.md` says what to check.
+- The filter ignores capitals, accents, Arabic diacritics and letter variants, repeated letters, separators between letters, digits and symbols used as letters, and arabizi spelling variants. It matches whole words and their real forms, so an innocent word that contains a bad word is accepted.
+- A word that is also needed to talk about disability or service dogs (dog, blind, deaf, autistic, wheelchair...) is never refused alone. It is refused only after an insulting frame ("espèce de", "يا", "you stupid"). When a word is both ordinary and insulting, the lists accept it. Some strong profanity is refused even as a complaint ("this place is shit").
+- A user quoting an insult they received is refused too: the filter reads words, not intent.
+- Texts of real users from public corpora were used only to check the lists on a local computer. None is in the repository.
 
 **Rules the backend enforces**
 
@@ -540,18 +555,18 @@ The backend checks every action before sending it, for example that the place ex
 | D-29 | One business account can manage several establishments (answers Q-11) | 2026-12-12 |
 | D-30 | A business gets no sign that a visit is coming. It sees its request as pending until it is published or rejected | 2026-12-12 |
 | D-31 | Scores have no formula and no weights. The AI suggests each need score and the overall score from the recorded evidence, with reasons, and the auditor confirms all five (section 5.4, answers part of Q-05) | 2026-12-12 |
+| D-32 | The demo sample covers Tunis, Ariana and Ben Arous, with cafés, restaurants, shops and museums (answers Q-12 for the sample only). The cities and categories for the real launch are not decided yet | 2026-12-12 |
 | D-32 | Tunisian Derja is used only by the chatbots, not in the interface, in both Arabic script and Latin script (Arabizi). The chatbot answers in the script the person uses. The interface languages are French, Arabic and English (answers Q-07) | 2026-12-12 |
 
 ## 10. Open questions
 
 | ID | Question | Needed before |
 | --- | --- | --- |
-| Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
+| Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. *Proposed* hosting: Render (API) with Neon (database), both free and in Frankfurt; other options in [docs/HOSTING.md](docs/HOSTING.md). Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1)? Section 5.2 lists some to consider. The calculation is settled (D-31). | Sample audits |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
-| Q-12 | Which categories of establishment are included, and in which Tunisian cities do we start? | Sample data |
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
 | Q-14 | Is the service free for businesses? | Business space |
 | Q-15 | What is the demo date, and which flows must be shown? | Planning |
@@ -597,6 +612,11 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |
 | 2026-12-12 | Backend accounts and requests | Built login, roles, business and admin requests and the map search. Added the proposed choices in section 8.8. No decision changed |
 | 2026-12-12 | Audit chatbot and report | Built the audit, suggested scores, confirmation and business report. Scores have no formula (D-31, section 5.4). Q-05 now covers only further criteria. Added the proposed choices in section 8.8 |
+| 2026-12-12 | Bad-word filter (A9) | Built `backend/app/moderation`: filter, word lists in five languages (Arabic and Tunisian *Proposed*, not reviewed by native speakers) and tests. Not connected to the review route yet. No decision changed |
+| 2026-12-12 | Backend sample data (A3) | Added `python -m app.sample.load`: fictional places in Tunis, Ariana and Ben Arous, in four categories (D-32). Q-12 answered for the sample only |
+| 2026-12-12 | Fixes after review | Report sentences about hearing ("audition", "auditif") are no longer removed as if they named the auditor. The bad-word filter refuses more insults aimed at disabled people and accepts "ya kelb l mousa3da" (guide dog). No decision changed |
+| 2026-12-12 | Automatic checks (A2) | Added checks on each pull request and on `main`: backend, frontend and committed secrets (section 8.8). No decision changed |
+| 2026-12-12 | Hosting preparation (A2) | Added the API image, production settings, the trusted proxy setting and a comparison of hosting options. Hosting stays open (Q-02). No decision changed |
 | 2026-12-12 | Branch `user/sample-places` (issue #2) | Showed 12 sample establishments with their scores on the map, and proposed the "Mon besoin" selector and the list view (section 4.1) |
 | 2026-12-12 | Branch `user/place-page` (issue #2) | Added the establishment page with types generated from the API contract, and `tools/api-types` (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/languages` (issue #2) | Derja is for the chatbots only and the interface is in French, Arabic and English (D-32, answers Q-07). Added `packages/i18n` and the user app in three languages with right-to-left Arabic (sections 4.1, 8, 8.6, 8.8, 8.9) |

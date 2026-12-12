@@ -1,0 +1,231 @@
+# English bad words.
+# Status: DRAFT written for this project. Please read it before the demo.
+#
+# How to change this file: see "Change the word lists" in backend/README.md.
+# Words about disability (blind, deaf, dumb...) and animals (dog...) are never refused alone: reviews must
+# be able to say "I am blind" or "my guide dog". They are under [context:...] and refused only after an
+# insulting frame such as "you stupid" or "son of a".
+
+[insult]
+fuck
+fuckin
+fucking
+fucker
+fuckers
+motherfucker
+mother fucker
+fck
+fuk
+fvck
+shit
+shitty
+shite
+bullshit
+bitch
+bitches
+bastard
+asshole
+arsehole
+asshat
+dickhead
+cunt
+twat
+slut
+whore
+wanker
+bollocks
+douche
+douchebag
+scumbag
+piece of shit
+son of a bitch
+piss off
+fuck off
+fuck you
+screw you
+go to hell
+eat shit
+
+[sexual]
+blowjob
+handjob
+cumshot
+dildo
+jerk off
+porn star
+
+[hate]
+nigger
+nigga
+faggot
+tranny
+paki
+gook
+kike
+wetback
+towelhead
+raghead
+retard
+retarded
+spastic
+spaz
+mongoloid
+sand nigger
+fuck muslims
+fuck arabs
+fuck jews
+dirty arab
+dirty jew
+filthy jew
+filthy arab
+go back to your country
+
+[threat]
+=kys
+kill yourself
+i will kill you
+i ll kill you
+ill kill you
+i would kill you
+i m going to kill you
+i am going to kill you
+i m gonna kill you
+i am gonna kill you
+gonna kill you
+i will stab you
+i will shoot you
+i will beat you
+i ll beat you
+i will rape
+i ll rape
+die bitch
+hope you die
+you should die
+
+[context:insult]
+idiot
+idiots
+moron
+morons
+imbecile
+fool
+jerk
+prick
+loser
+creep
+
+[context:animal]
+dog
+dogs
+pig
+pigs
+swine
+cow
+donkey
+ass
+animal
+rat
+snake
+monkey
+trash
+scum
+
+[context:hate]
+arab
+jew
+muslim
+african
+gypsy
+
+[context:disability]
+cripple
+crippled
+midget
+gimp
+
+[context:plain]
+blind
+deaf
+mute
+autistic
+handicapped
+disabled
+dumb
+mental
+
+[frames]
+fucking
+fuckin
+son of a
+bunch of
+piece of
+sack of
+you fucking
+
+[frames:insult]
+is a
+is an
+was a
+what a
+such a
+you are a
+you are an
+you re a
+you re an
+youre a
+u are a
+u r a
+ur a
+you stupid
+you dumb
+shut up you
+
+[frames:animal]
+you stupid
+you filthy
+shut up you
+go away you
+stupid
+filthy
+
+[frames:hate]
+dirty
+filthy
+stupid
+ugly
+damn
+you stupid
+go back you
+
+[frames:disability]
+stupid
+dirty
+filthy
+ugly
+damn
+you
+shut up you
+
+[frames:plain]
+you stupid
+you dumb
+you filthy
+you dirty
+shut up you
+go away you
+
+[allow]
+assistant
+class
+classic
+cocktail
+peacock
+hancock
+scunthorpe
+essex
+assess
+grass
+bassist
+analysis
+cumberland
+document

@@ -100,4 +100,12 @@ def test_secret_is_compulsory_outside_local_development():
     for secret in (None, LOCAL_JWT_SECRET, "too-short"):
         with pytest.raises(ValidationError):
             Settings(_env_file=None, environment="production", jwt_secret=secret)
-    assert Settings(_env_file=None, environment="production", jwt_secret="x" * 40).signing_secret == "x" * 40
+    # Outside local development the other settings must be explicit too (test_production_settings.py).
+    accepted = Settings(
+        _env_file=None,
+        environment="production",
+        jwt_secret="x" * 40,
+        cors_origins="https://app.example.org",
+        database_url="postgresql://api:not-the-local-one@db.example.org/api",
+    )
+    assert accepted.signing_secret == "x" * 40
