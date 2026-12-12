@@ -1,17 +1,18 @@
 import { useMap, type Mode } from '../map/MapContext';
+import { TEXTS } from '../texts';
 import { Icon, type IconName } from './Icon';
 
 // The prototype's third mode, the keyboard satellite flight, is left out on purpose: see Mode in MapContext.ts.
 const MODES: { mode: Mode; label: string; icon: IconName }[] = [
-  { mode: 'plan', label: 'Plan', icon: 'plan' },
-  { mode: '3d', label: '3D', icon: 'cube' },
+  { mode: 'plan', label: TEXTS.map.modes.plan, icon: 'plan' },
+  { mode: '3d', label: TEXTS.map.modes['3d'], icon: 'cube' },
 ];
 
 /** Plan / 3D switch in the banner. */
 export function ViewSwitch() {
   const { map, mode, setMode } = useMap();
   return (
-    <div role="group" aria-label="Mode d’affichage" className="flex gap-0.5 rounded-[10px] border border-white/18 bg-white/10 p-[3px]">
+    <div role="group" aria-label={TEXTS.map.modes.group} className="flex gap-0.5 rounded-[10px] border border-white/18 bg-white/10 p-[3px]">
       {MODES.map((m) => (
         <button
           key={m.mode} type="button" aria-label={m.label} aria-pressed={mode === m.mode} disabled={!map}
