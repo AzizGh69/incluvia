@@ -2,7 +2,7 @@
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 
-**Status:** project definition. The only code so far is the map in the user app, without establishments yet. The first version will be a demo for a school / EY challenge, covering Tunisia.
+**Status:** foundations. The repo contains the map in the user app, without establishments yet, the shared components, the database and the API contract. The first version will be a demo for a school / EY challenge, covering Tunisia.
 
 ## How it works
 
@@ -62,6 +62,10 @@ npm run ui
 ```
 
 Then open http://localhost:5181. The page shows the colours, typography and every shared component, in French, Arabic and English, and can run an automatic accessibility check. How to use the components in an app: [packages/ui/README.md](packages/ui/README.md).
+
+## Backend and API contract
+
+The contract is [backend/openapi.json](backend/openapi.json), with an example response for every route. [backend/README.md](backend/README.md) explains how to get a fake API from it, and how to run the real backend.
 
 ## Project context
 

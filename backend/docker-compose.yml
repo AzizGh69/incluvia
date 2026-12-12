@@ -1,0 +1,26 @@
+# Start the database:  docker compose up -d --wait
+# The login below is for local development only.
+name: dauphine-ey
+
+services:
+  database:
+    build: ./database
+    image: dauphine-ey-database:17
+    environment:
+      POSTGRES_USER: dauphine
+      POSTGRES_PASSWORD: dauphine
+      POSTGRES_DB: dauphine_ey
+    ports:
+      # 5434 avoids a clash with a PostgreSQL already running on 5432.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1 waits for the real server, not the temporary one used during the first start.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dauphine", "-d", "dauphine_ey"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  database:
