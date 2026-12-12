@@ -36,6 +36,19 @@ export function MapView({ inert = false, hideLoading = false, children }: { iner
     credits?.setAttribute('aria-label', t('map.attribution'));
   }, [map, t]);
 
+  // The height of the scale and credits in the bottom corner, for the card and panels to stay above it.
+  useEffect(() => {
+    const corner = map?.getContainer().querySelector<HTMLElement>('.maplibregl-ctrl-bottom-left');
+    if (!corner) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty('--map-credits-height', `${corner.offsetHeight}px`));
+    observer.observe(corner);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--map-credits-height');
+    };
+  }, [map]);
+
   const { mode, setMode } = useMapMode(map);
   const state = useMemo(() => ({ map, mode, setMode }), [map, mode, setMode]);
 

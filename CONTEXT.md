@@ -562,3 +562,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/reviews` (issue #2) | The fake API's average of stars is computed from their sum and number, and rounded only where it is shown |
 | 2026-12-12 | Branch `user/reviews` (issue #2) | Kept the map or list view in the address, so going back from a place returns to the list (section 4.1, *Proposed*) |
 | 2026-12-12 | Branch `user/reviews` (issue #2) | Grouped nearby markers so none covers another's score or focus outline (section 4.1, *Proposed*) |
+| 2026-12-12 | Branch `user/reviews` (issue #2) | Kept the map credits ("© Esri…") always visible: written out instead of folded, and nothing over the map (card, list, panels, chat) covers them, in every width and language. Q-02 is still open: Esri's terms must still be checked before a public launch |

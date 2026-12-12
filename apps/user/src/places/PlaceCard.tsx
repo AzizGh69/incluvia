@@ -50,11 +50,12 @@ export function PlaceCard() {
   };
 
   return (
-    // Phones: across the bottom, above the chat bubble. Wider screens: beside the map controls.
+    // Phones: across the bottom, above the chat bubble. Wider screens: beside the map controls. Always
+    // above the map's credits, which must stay visible (Q-02).
     <section
       aria-labelledby="place-card-title"
       onKeyDown={(e) => { if (e.key === 'Escape') close(); }}
-      className="pointer-events-auto absolute start-[14px] end-[14px] bottom-[90px] z-3 max-h-[calc(100dvh-260px)] overflow-y-auto sm:end-auto sm:start-[72px] sm:bottom-[18px] sm:max-h-[calc(100dvh-200px)] sm:w-[min(380px,calc(100%-170px))] rounded-2xl border border-line-subtle bg-surface p-4 text-ink shadow-control"
+      className="pointer-events-auto absolute start-[14px] end-[14px] bottom-[max(90px,var(--spacing-map-credits))] z-3 max-h-[calc(100dvh-260px)] overflow-y-auto sm:end-auto sm:start-[72px] sm:bottom-map-credits sm:max-h-[calc(100dvh-180px-var(--spacing-map-credits))] sm:w-[min(380px,calc(100%-170px))] rounded-2xl border border-line-subtle bg-surface p-4 text-ink shadow-control"
     >
       <h2 id="place-card-title" ref={heading} tabIndex={-1} className="text-lg font-semibold">{place.name}</h2>
       <p className="mb-3 text-sm text-ink-muted">{place.category} · {place.city}</p>

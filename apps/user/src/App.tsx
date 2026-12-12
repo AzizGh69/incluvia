@@ -71,7 +71,7 @@ function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
   return (
     <>
       {/* Clicks pass through the gaps, so the map can still be dragged. */}
-      <div className="pointer-events-none absolute inset-0 z-2 flex flex-col gap-3 px-[14px] pt-[10px] pb-[96px]">
+      <div className="pointer-events-none absolute inset-0 z-2 flex flex-col gap-3 px-[14px] pt-[10px] pb-[max(96px,var(--spacing-map-credits))]">
         <header className="pointer-events-auto rounded-[10px] border border-white/18 bg-linear-120 from-brand-night via-brand-deep via-48% to-brand-teal px-4 py-2.5 text-white shadow-control">
           {/* On a phone, the language and the view switch go on their own line under the title, so neither is cut. */}
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">

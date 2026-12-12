@@ -50,7 +50,9 @@ export function createTunisiaMap(container: HTMLElement): maplibregl.Map {
     attributionControl: false,
   });
 
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+  // Never folded into an "i" button (compact mode folds it as soon as the map is dragged): Esri's
+  // terms ask for its credits to stay visible (Q-02). Nothing over the map may cover them (index.css).
+  map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-left');
   map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
 
   map.on('move', () => {
