@@ -265,7 +265,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
   - Lists of business accounts and requests, with filters by status (section 6).
   - Audit chat designed for a phone and discreet enough to look like ordinary messaging, because visits are undercover.
   - Score confirmation: each suggested score with its reasons and recorded details, editable before publishing.
-  - Sample audits for the demo, clearly identifiable as sample data (Q-12).
+  - Sample audits for the demo, clearly identifiable as sample data (the sample places are in `backend/app/sample/`, D-32).
 - **Does not build:** the audit chatbot's questions and score suggestions.
 - **Needs from others:** components (Hiba), accounts, requests and audit chat APIs (Aziz).
 - **Order:** dashboard with fake data, request details, audit chat, score confirmation.
@@ -353,7 +353,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Data | Table | Contains | Notes |
 | --- | --- | --- | --- |
 | Account | `accounts` | Email, hashed password, role, name shown, language | Roles: user, business, admin (D-27) |
-| Establishment | `establishments` | Name, category, description, address, city, phone, position, owner account, visible on map, sample data or not | Several per business account (D-29). Hidden from the map by default. Category is free text until Q-12 is answered |
+| Establishment | `establishments` | Name, category, description, address, city, phone, position, owner account, visible on map, sample data or not | Several per business account (D-29). Hidden from the map by default. Category is free text, and the real list is not decided yet (D-32) |
 | Request | `requests` | Establishment, type (opening or update), status, message, rejection reason, dates | Statuses in section 6. The database refuses a rejection without a reason |
 | Audit | `audits` | Request, auditor, status, planned, start, end and confirmation times | One per request. For admins only |
 | Audit message | `audit_messages` | Audit, author (auditor or chatbot), text, language, time | For admins only |
@@ -398,7 +398,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Review moderation and reporting | Q-08 | No moderation field. The bad-word filter does not decide it |
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
 | Promo code limits and approval | Q-10 | Validity dates only |
-| Categories of establishment | Q-12 | Free text |
+| Categories of establishment | D-32 (sample only) | Free text. Sample data uses `cafe`, `restaurant`, `shop` and `museum` |
 | Audit photos | Q-13 | Nothing stored |
 | Audio format | Q-18 | MP3 in the contract, can change |
 | Sending a rejected request again | Q-20 | Each request is separate, so either answer is possible |
@@ -533,6 +533,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-29 | One business account can manage several establishments (answers Q-11) | 2026-12-12 |
 | D-30 | A business gets no sign that a visit is coming. It sees its request as pending until it is published or rejected | 2026-12-12 |
 | D-31 | Scores have no formula and no weights. The AI suggests each need score and the overall score from the recorded evidence, with reasons, and the auditor confirms all five (section 5.4, answers part of Q-05) | 2026-12-12 |
+| D-32 | The demo sample covers Tunis, Ariana and Ben Arous, with cafés, restaurants, shops and museums (answers Q-12 for the sample only). The cities and categories for the real launch are not decided yet | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -544,7 +545,6 @@ The backend checks every action before sending it, for example that the place ex
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
-| Q-12 | Which categories of establishment are included, and in which Tunisian cities do we start? | Sample data |
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
 | Q-14 | Is the service free for businesses? | Business space |
 | Q-15 | What is the demo date, and which flows must be shown? | Planning |
@@ -591,3 +591,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Backend accounts and requests | Built login, roles, business and admin requests and the map search. Added the proposed choices in section 8.8. No decision changed |
 | 2026-12-12 | Audit chatbot and report | Built the audit, suggested scores, confirmation and business report. Scores have no formula (D-31, section 5.4). Q-05 now covers only further criteria. Added the proposed choices in section 8.8 |
 | 2026-12-12 | Bad-word filter (A9) | Built `backend/app/moderation`: filter, word lists in five languages (Arabic and Tunisian *Proposed*, not reviewed by native speakers) and tests. Not connected to the review route yet. No decision changed |
+| 2026-12-12 | Backend sample data (A3) | Added `python -m app.sample.load`: fictional places in Tunis, Ariana and Ben Arous, in four categories (D-32). Q-12 answered for the sample only |
