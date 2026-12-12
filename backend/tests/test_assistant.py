@@ -10,12 +10,15 @@ import pytest
 from app.ai import speech
 from app.ai.assistant import REPLY_INSTRUCTIONS, WISH_INSTRUCTIONS, Place, Wish, answer
 from app.ai.client import AiUnavailable, get_ai
-from app.ai.languages import is_tunisian, settle
+from app.ai.languages import is_arabizi, is_tunisian, settle
 from app.config import settings
 from app.database import SessionLocal
 from app.establishments.models import Establishment
 from app.main import app
 from app.sample.load import load_sample
+
+
+HERE = (10.2189, 36.7533)  # Ben Arous
 
 
 class TwoStepAi:
@@ -45,9 +48,9 @@ def place(number, scores=None, city="Tunis", category="cafe", **criteria):
     )
 
 
-def ask(listed, text="Je cherche un lieu", language=None, has_position=False, **turn):
+def ask(listed, text="Je cherche un lieu", language=None, position=None, history=(), **turn):
     ai = TwoStepAi(**turn)
-    return answer(ai, text=text, language=language, history=[], places=listed, has_position=has_position), ai
+    return answer(ai, text=text, language=language, history=list(history), places=listed, position=position), ai
 
 
 def chosen(result):
@@ -83,7 +86,7 @@ def test_a_place_that_accepts_only_guide_dogs_suits():
 def test_at_most_three_places_the_nearest_first_with_a_position():
     listed = [place(n, {"overall": n}) for n in range(1, 6)]
     assert chosen(ask(listed)[0]) == ["5", "4", "3"]
-    assert chosen(ask(listed, near_me=True, has_position=True)[0]) == ["1", "2", "3"]
+    assert chosen(ask(listed, near_me=True, position=HERE)[0]) == ["1", "2", "3"]
     result, ai = ask(listed, near_me=True)
     assert chosen(result) == [] and "does not know where they are" in ai.sent[1]
 
@@ -186,6 +189,54 @@ def test_the_position_is_not_sent_to_the_ai(sample):
     assert reply.json()["places"][0]["establishment"]["name"] == "Café Exemple Jasmin"
     assert reply.json()["places"][0]["establishment"]["distance_m"] < 100
     assert "10.179" not in "".join(ai.sent) and "36.799" not in "".join(ai.sent)
+
+
+def test_the_assistant_knows_where_the_person_is():
+    # Reported by Aziz: with a shared position, it kept asking for the city.
+    result, ai = ask([place(1), place(2)], position=HERE)
+    assert '"near_city": "Ben Arous"' in ai.sent[0]
+    assert chosen(result) == ["1", "2"]  # The nearest first, without the words "near me".
+    for kind in ("unclear", "greeting"):
+        assert "Never ask where they are" in ask([place(1)], position=HERE, kind=kind)[1].sent[1]
+        assert "in which city" in ask([place(1)], kind=kind)[1].sent[1]
+
+
+@pytest.mark.parametrize(
+    "promise",
+    ["Ma fama hata moshkel kbir.", "Ma fama hata 7aja okhra t9alleb 3liha.", "ما فمة حتى مشكل.", "Il n'y a aucun autre obstacle.",
+     "There are no other barriers."],
+)
+def test_a_reply_never_promises_that_a_place_has_no_problem(promise):
+    arabic = "فمة" in promise
+    first = "الدخلة ما فيهاش دروج." if arabic else "Entrée bla droj."
+    result, _ = ask([place(1)], language="aeb-Arab" if arabic else "aeb-Latn", reply=f"{first} {promise}")
+    assert result.text == first
+
+
+def test_no_steps_is_still_said():
+    assert ask([place(1)], language="aeb-Latn", reply="Ma famech droj.")[0].text == "Ma famech droj."
+
+
+def test_one_french_word_does_not_end_a_conversation_in_tunisian():
+    earlier = [{"author": "user", "text": "n7eb nemchi l blasa"}, {"author": "assistant", "text": "Behi."},
+               {"author": "user", "text": "Ben Arous"}]
+    assert ask([place(1)], text="café", history=earlier, reply="Behi.")[0].language == "aeb-Latn"
+    assert ask([place(1)], text="café")[0].language == "fr"
+    assert ask([place(1)], text="Je cherche plutôt un café", history=earlier)[0].language == "fr"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("ahaya win nosken", True),
+        ("par exemple café au bien restaurant wla 7ata espace najem no5rej fih", True),
+        ("Je cherche un café ouvert à 9h pour 3 personnes", False),
+        ("la 3eme rue", False),
+        ("Where can I go near the 5th street?", False),
+    ],
+)
+def test_tunisian_in_latin_letters_is_recognised(text, expected):
+    assert is_arabizi(text) is expected
 
 
 def test_the_ai_is_unavailable_and_the_limit(sample):

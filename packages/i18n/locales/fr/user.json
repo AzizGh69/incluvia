@@ -251,18 +251,19 @@
     "position": {
       "use": "Utiliser ma position",
       "locating": "Recherche de votre position…",
-      "ready": "Votre position partira avec votre prochain message, puis elle sera oubliée.",
-      "cancel": "Ne pas l’envoyer",
-      "denied": "Position refusée ou indisponible. Indiquez plutôt une ville dans votre message.",
-      "unsupported": "Ce navigateur ne donne pas la position. Indiquez une ville dans votre message."
+      "ready": "Votre position est partagée avec l’assistant jusqu’à la fermeture de la page. Elle n’est pas enregistrée.",
+      "cancel": "Ne plus partager ma position",
+      "denied": "La position est bloquée. Autorisez-la dans les réglages du navigateur, ou indiquez une ville dans votre message.",
+      "unsupported": "Ce navigateur ne donne pas la position. Indiquez une ville dans votre message.",
+      "unavailable": "Votre position est introuvable pour le moment. Réessayez, ou indiquez une ville dans votre message."
     },
     "mic": {
       "start": "Parler",
       "stop": "Arrêter l’enregistrement",
-      "recording": "Enregistrement en cours. Appuyez sur « Arrêter l’enregistrement » quand vous avez fini.",
+      "recording": "Parlez. L’enregistrement s’arrête seul quand vous avez fini.",
       "transcribing": "Transcription de votre message…",
       "heard": "Texte reconnu : vérifiez-le et corrigez-le si besoin, puis envoyez-le.",
-      "help": "L’enregistrement s’arrête seul après {{seconds}} secondes. Votre voix est envoyée à Google pour devenir du texte. Nous ne la gardons pas.",
+      "help": "L’enregistrement s’arrête seul quand vous avez fini de parler, ou après {{seconds}} secondes. Votre voix est envoyée à Google pour devenir du texte. Nous ne la gardons pas.",
       "denied": "Le micro est refusé. Vous pouvez l’autoriser dans les réglages du navigateur, ou écrire votre message.",
       "unsupported": "Ce navigateur ne permet pas d’enregistrer la voix. Vous pouvez écrire votre message.",
       "unavailable": "Le micro n’est pas disponible pour le moment. Vous pouvez écrire votre message.",

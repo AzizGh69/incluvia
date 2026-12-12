@@ -14,8 +14,30 @@ def is_tunisian(text: str) -> bool:
     return bool(_TUNISIAN.search(text))
 
 
-def settle(language: str, text: str) -> str:
-    """The language named by the AI, corrected: the script is read from the text, not believed."""
+# Tunisian in Latin letters: words that French and English do not have, or a digit used as a letter, as in "n7eb".
+_ARABIZI = re.compile(
+    r"\b(?:n[7h]eb|nheb|najj?em|nosken|noskon|wla|wala|chnowa|chnia|barcha|famma|fama|blasa|mta3|mte3|elli|bech|bch"
+    r"|tawa|aslema|behi|kifech|[a-z]*[a-z][3579][a-z]+|[3579](?!eme|km|min|pm|am|rd|th)[a-z]{2,})\b",
+    re.IGNORECASE,
+)
+
+
+def is_arabizi(text: str) -> bool:
+    """One word can be a typing mistake or a name: two are needed, unless the message is short."""
+    found = len(_ARABIZI.findall(text))
+    return found >= 2 or (found == 1 and len(text.split()) <= 3)
+
+
+def settle(language: str, text: str, earlier: list[str] | None = None) -> str:
+    """The language named by the AI, corrected: the script is read from the text, not believed.
+
+    `earlier` are the last messages of the person. "café" alone does not mean that they changed to French.
+    """
+    if language in ("fr", "en"):
+        if is_arabizi(text):
+            return "aeb-Latn"
+        if len(text.split()) <= 2 and any(is_arabizi(said) or is_tunisian(said) for said in (earlier or [])[-3:]):
+            return "aeb-Latn"
     arabic, latin = len(re.findall(r"[\u0600-\u06ff]", text)), len(re.findall(r"[a-zA-ZÀ-ÿ]", text))
     if arabic > latin:
         return "aeb-Arab" if language.startswith("aeb") or is_tunisian(text) else "ar"

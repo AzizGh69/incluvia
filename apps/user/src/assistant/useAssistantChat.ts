@@ -34,7 +34,7 @@ export function useAssistantChat() {
   const latest = useRef({ places, navigate, entries, pathname });
   latest.current = { places, navigate, entries, pathname };
 
-  const send = useCallback(async (text: string, position: Position | null) => {
+  const send = useCallback(async (text: string, findPosition: () => Promise<Position | null>) => {
     const question = text.trim();
     if (!question) return false;
     const mine: ChatEntry = { id: crypto.randomUUID(), author: 'user', text: question, language: null, places: [], done: [] };
@@ -43,6 +43,7 @@ export function useAssistantChat() {
     setPending(true);
     setError(null);
     try {
+      const position = await findPosition();
       const reply = await askAssistant({ text: question, language: null, history, position });
       const { places: state, navigate: go } = latest.current;
       const target: ActionTarget = {

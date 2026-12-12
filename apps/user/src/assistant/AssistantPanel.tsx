@@ -8,7 +8,7 @@ import { assistantErrorKey, microphoneErrorKey, voiceErrorKey } from './errorKey
 import { MapChanges, ResetMapButton } from './MapChanges';
 import { RecommendedPlaces } from './RecommendedPlaces';
 import { useAssistantChat } from './useAssistantChat';
-import { usePositionOnce } from './usePositionOnce';
+import { usePosition } from './usePosition';
 import { useReadAloud } from './useReadAloud';
 import { useRecorder } from './useRecorder';
 
@@ -64,7 +64,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
   const [voiceNotice, setVoiceNotice] = useState<{ id: string; key: string } | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
   const chat = useAssistantChat();
-  const position = usePositionOnce();
+  const position = usePosition();
   const voice = useReadAloud(useCallback((messageId: string, error: unknown) => {
     setVoiceNotice({ id: messageId, key: voiceErrorKey(error) });
   }, []));
@@ -113,7 +113,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     setText('');
     setStatus('');
     setMicError(null);
-    if (!(await chat.send(sent, position.take()))) setText(sent);
+    if (!(await chat.send(sent, position.current))) setText(sent);
     field.current?.focus();
   };
 
@@ -229,18 +229,19 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
               type="button"
               disabled={!recorder.supported || recorder.denied || recorder.state === 'asking' || recorder.state === 'transcribing'}
               onClick={recording ? recorder.stop : () => void recorder.start()}
+              aria-label={t(recording ? 'assistant.mic.stop' : 'assistant.mic.start')}
               className={`${button} border px-3 ${recording ? 'border-danger bg-danger text-white' : 'border-line bg-surface text-ink hover:bg-canvas'}`}
             >
               {recording
-                ? <><Square aria-hidden className="size-4 fill-current" /><span aria-hidden className="motion-safe:animate-pulse">●</span>{t('assistant.mic.stop')}</>
-                : <><Mic aria-hidden className="size-5" />{t('assistant.mic.start')}</>}
+                ? <><Square aria-hidden className="size-4 fill-current" /><span aria-hidden className="motion-safe:animate-pulse">●</span></>
+                : <Mic aria-hidden className="size-5" />}
             </button>
             {position.state === 'ready' ? (
-              <button type="button" onClick={position.forget} className={`${secondary} text-sm`}>
+              <button type="button" onClick={position.forget} className={`${secondary} border-brand-700 text-sm`}>
                 <LocateFixed aria-hidden className="size-4" />{t('assistant.position.cancel')}
               </button>
             ) : (
-              <button type="button" onClick={position.ask} disabled={position.state === 'locating'} className={`${secondary} text-sm`}>
+              <button type="button" onClick={position.ask} disabled={['locating', 'denied', 'unsupported'].includes(position.state)} className={`${secondary} text-sm`}>
                 <LocateFixed aria-hidden className="size-4" />{t('assistant.position.use')}
               </button>
             )}

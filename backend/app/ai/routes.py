@@ -81,7 +81,7 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
         # Enough to understand "the first one". More would use up the limit per minute of the free plan.
         history=[{"author": item.author, "text": item.text[:500]} for item in body.history[-6:]],
         places=places,
-        has_position=body.position is not None,
+        position=(body.position.longitude, body.position.latitude) if body.position else None,
     )
     return AssistantReply(
         message={

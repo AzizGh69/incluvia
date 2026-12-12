@@ -117,7 +117,7 @@ NOTHING_APPLIES = {
 TUNISIAN_PLACE_WORDS = """
 blasa, blayes / بلاصة، بلايص = place, places; 9ahwa / قهوة = café; mat3am / مطعم = restaurant; 7anout / حانوت = shop;
 mat7af / متحف = museum; nlawwej, نلوّج = I am looking for; n7eb / نحب = I want; 9rib / قريب = near; wa9tech / وقتاش = when;
-chnowa / شنوة = what; win / وين = where; kifech / كيفاش = how; mte3 / متاع = of; elli / اللي = that, which
+chnowa / شنوة = what; win / وين = where; nosken / نسكن = I live; ahaya / اهية = here it is; jaw / جو = good mood; kifech / كيفاش = how; mte3 / متاع = of; elli / اللي = that, which
 Tone: "Samahni, ma najjemch na3tik ijeba tawa. 3awed jarreb ba3d chwaya."
 """
 
