@@ -8,6 +8,8 @@
   "scripts": {
     "dev:user": "npm run dev -w @dauphine-ey/user",
     "build:user": "npm run build -w @dauphine-ey/user",
+    "dev:business": "npm run dev -w @dauphine-ey/business",
+    "build:business": "npm run build -w @dauphine-ey/business",
     "ui": "npm run dev -w @dauphine-ey/ui",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }
