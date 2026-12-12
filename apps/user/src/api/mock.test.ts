@@ -40,16 +40,17 @@ describe('fake API: accounts', () => {
     assert.equal(error.code, 'conflict');
   });
 
-  it('answers 401 for a wrong password, and the same for an unknown email', async () => {
+  it('answers 401 invalid_credentials for a wrong password, and the same for an unknown email', async () => {
     const api = createMockApi();
     await api.signUp(account);
     const wrong = await errorOf(() => api.logIn({ email: account.email, password: 'pas-le-bon-mot' }));
     const unknown = await errorOf(() => api.logIn({ email: 'personne@example.tn', password: account.password }));
     for (const error of [wrong, unknown]) {
       assert.equal(error.status, 401);
-      assert.equal(error.code, 'not_logged_in');
+      assert.equal(error.code, 'invalid_credentials');
+      assert.equal(error.message, 'Wrong email or password.'); // backend/app/accounts/routes.py
     }
-    assert.equal(wrong.message, unknown.message);
+    assert.deepEqual(wrong.fields, unknown.fields);
     const session = await api.logIn({ email: account.email, password: account.password });
     assert.equal(session.account.display_name, 'Amal');
   });
@@ -111,6 +112,14 @@ describe('fake API: reviews', () => {
       assert.equal(error.code, 'bad_words');
       assert.deepEqual(error.fields.map((f) => f.field), ['comment']);
     }
+    assert.equal(api.postedReviews(place).length, 0);
+  });
+
+  it('answers 403 forbidden to a business account, before checking the review, and saves nothing', async () => {
+    const api = createMockApi();
+    const business = await api.signUp({ ...account, email: 'cafe@example.tn', role: 'business' });
+    const error = await errorOf(() => api.postReview(business.access_token, place, { stars: 0, comment: null, image: null }));
+    assert.deepEqual([error.status, error.code, error.fields], [403, 'forbidden', []]);
     assert.equal(api.postedReviews(place).length, 0);
   });
 

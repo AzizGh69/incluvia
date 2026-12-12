@@ -16,6 +16,7 @@
       "hearing": 7
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Café de quartier avec une terrasse.",
     "address": "1 avenue de l'Exemple, Tunis",
     "phone": "+216 00 000 001",
@@ -144,6 +145,7 @@
       "hearing": 8
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Restaurant de cuisine tunisienne, salle à l'étage.",
     "address": "2 rue de l'Exemple, Tunis",
     "phone": "+216 00 000 002",
@@ -264,6 +266,7 @@
       "hearing": 9
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Pharmacie de garde le week-end.",
     "address": "3 rue de l'Exemple, Tunis",
     "phone": "+216 00 000 003",
@@ -384,6 +387,7 @@
       "hearing": 7
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Petit musée d'histoire locale.",
     "address": "4 place de l'Exemple, Tunis",
     "phone": null,
@@ -504,6 +508,7 @@
       "hearing": 7
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Hôtel au bord de la mer, avec un restaurant.",
     "address": "5 rue de l'Exemple, Tunis",
     "phone": "+216 00 000 005",
@@ -639,6 +644,7 @@
       "hearing": 5
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Café animé près du port.",
     "address": "6 avenue de l'Exemple, Sousse",
     "phone": "+216 00 000 006",
@@ -759,6 +765,7 @@
       "hearing": 6
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Restaurant de poisson avec une grande salle.",
     "address": "7 rue de l'Exemple, Sousse",
     "phone": "+216 00 000 007",
@@ -879,6 +886,7 @@
       "hearing": 9
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Bibliothèque municipale avec une salle de lecture.",
     "address": "8 rue de l'Exemple, Sousse",
     "phone": "+216 00 000 008",
@@ -999,6 +1007,7 @@
       "hearing": 6
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Grand supermarché sur deux niveaux.",
     "address": "9 boulevard de l'Exemple, Sousse",
     "phone": "+216 00 000 009",
@@ -1119,6 +1128,7 @@
       "hearing": 4
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Petit café en sous-sol.",
     "address": "10 avenue de l'Exemple, Sfax",
     "phone": "+216 00 000 010",
@@ -1239,6 +1249,7 @@
       "hearing": 10
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Clinique avec un accueil adapté.",
     "address": "11 rue de l'Exemple, Sfax",
     "phone": "+216 00 000 011",
@@ -1359,6 +1370,7 @@
       "hearing": 8
     },
     "is_sample": true,
+    "distance_m": null,
     "description": "Lieu fictif pour la démonstration. Boulangerie à emporter.",
     "address": "12 rue de l'Exemple, Sfax",
     "phone": null,

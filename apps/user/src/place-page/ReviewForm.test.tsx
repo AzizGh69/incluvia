@@ -3,7 +3,9 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { LanguageProvider } from '@dauphine-ey/i18n';
+import { signUp } from '../api';
 import { AuthProvider } from '../auth/AuthContext';
+import { saveToken } from '../auth/session';
 import { i18n } from '../i18n';
 import { ReviewForm } from './ReviewForm';
 
@@ -74,5 +76,33 @@ describe('review form: refused image', () => {
     fireEvent.submit(input.form!);
     await waitFor(() => expect(document.activeElement?.closest('#review-stars')).not.toBeNull());
     expect(document.getElementById('review-image-error')).toBeNull();
+  });
+});
+
+describe('review form: account that is not a visitor (403 forbidden)', () => {
+  afterEach(() => { cleanup(); saveToken(null); });
+
+  it('says that only visitor accounts post reviews, and keeps the stars and the comment', async () => {
+    await i18n.changeLanguage('fr');
+    const business = await signUp({
+      email: 'cafe@example.tn', password: 'un-long-mot-de-passe', display_name: 'Café', role: 'business', language: 'fr',
+    });
+    saveToken(business.access_token);
+    renderForm();
+    fireEvent.click(document.querySelectorAll<HTMLInputElement>('#review-stars input[type="radio"]')[3]);
+    const comment = document.getElementById('review-comment') as HTMLTextAreaElement;
+    fireEvent.change(comment, { target: { value: 'Entrée large et accueil patient.' } });
+    fireEvent.submit(comment.form!);
+
+    await waitFor(
+      () => expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+        'Seuls les comptes visiteurs peuvent publier un avis. Votre avis n’est pas envoyé, il reste écrit ici.',
+      ),
+      { timeout: 3000 },
+    );
+    expect(comment.value).toBe('Entrée large et accueil patient.');
+    expect(document.querySelectorAll<HTMLInputElement>('#review-stars input[type="radio"]')[3].checked).toBe(true);
+    // Logging in again would not help a business account: no link to the login page.
+    expect(document.querySelector('[role="alert"] a')).toBeNull();
   });
 });

@@ -203,6 +203,7 @@
     "remaining_other": "{{n}} characters left.",
     "badWords": "This comment contains words that are not accepted. Edit it, then send your review again.",
     "blocked": "Your review is not published: the comment must be edited. The rest of your review is kept.",
+    "forbidden": "Only visitor accounts can post a review. Your review is not sent; it stays written here.",
     "notSent": "Your review was not sent. Fix what is shown, then send it again.",
     "image": "Image (optional)",
     "imageHelp": "JPEG, PNG or WebP, {{max}} at most. The location and device details are removed from the image.",

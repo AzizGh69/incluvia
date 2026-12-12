@@ -80,6 +80,9 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
         show(Object.fromEntries(fields.map((f) => [f, t(`reviewForm.invalid.${f}`)])));
       } else if (code === ERROR_CODES.notLoggedIn) {
         setAlert({ text: t('errors.sessionExpired'), logIn: true });
+      } else if (code === ERROR_CODES.forbidden) {
+        // A business or admin account: logging in again would not help. Everything typed stays in the form.
+        setAlert({ text: t('reviewForm.forbidden') });
       } else {
         setAlert({ text: t(generalErrorKey(error)) });
       }

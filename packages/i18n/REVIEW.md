@@ -21,6 +21,7 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Publié le … | نُشر في … | |
 | Plural forms | مكانًا، رأيًا، آراء… | Arabic has six forms (zero, one, two, few, many, other). Check each one in locales/ar/user.json. |
 | Log in, log out | تسجيل الدخول، تسجيل الخروج | Common on websites. On a phone the button shows the short دخول / خروج: are they clear enough? |
+| « Seuls les comptes visiteurs peuvent publier un avis » (a business account tries to post a review) | يمكن لحسابات الزوار فقط نشر رأي | « Comptes visiteurs » follows آراء الزوار of the reviews. Is حسابات الزوار clear for an account that is not a business, or is حساب مستخدم better? |
 | « 3 lieux, zoomer » (a group of markers) | 3 أماكن، تكبير ; 2 مكانان ; 11 مكانًا | The number is written in digits so that it matches the visible count. Is the agreement after a digit natural, especially مكانان for 2? |
 | Nom affiché | الاسم الظاهر | Or الاسم المعروض? |
 | Mot de passe | كلمة المرور | Or كلمة السر, more usual in Tunisia? |

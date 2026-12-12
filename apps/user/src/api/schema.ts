@@ -53,6 +53,9 @@ export interface paths {
         /**
          * Log In
          * @description The same route serves the three interfaces. The role is in the answer.
+         *
+         *     An unknown email and a wrong password get the same answer (401, `invalid_credentials`). After
+         *     5 failed attempts for one email, or 30 from one address, in 15 minutes, it answers 429.
          */
         post: operations["log_in"];
         delete?: never;
@@ -108,6 +111,10 @@ export interface paths {
         /**
          * Search Establishments
          * @description Published places in the visible area (the four edges), or near a position. Without both: every place.
+         *
+         *     Only places shown on the map, with the scores of their last confirmed audit. With a near position,
+         *     the nearest come first and `distance_m` is filled. `min_score` applies to each chosen `need`, or to the
+         *     overall score when no need is chosen. A `need` alone does not filter.
          */
         get: operations["search_establishments"];
         put?: never;
@@ -231,7 +238,7 @@ export interface paths {
         };
         /**
          * List Own Establishments
-         * @description One business account can own several establishments.
+         * @description One business account can own several establishments. Oldest first.
          */
         get: operations["list_own_establishments"];
         put?: never;
@@ -409,7 +416,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Accounts */
+        /**
+         * List Accounts
+         * @description Newest first. `has_pending_request` keeps the accounts with a request that is not finished.
+         */
         get: operations["list_accounts"];
         put?: never;
         post?: never;
@@ -443,7 +453,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Requests */
+        /**
+         * List Requests
+         * @description Newest first.
+         */
         get: operations["list_requests"];
         put?: never;
         post?: never;
@@ -482,6 +495,9 @@ export interface paths {
         /**
          * Change Request Status
          * @description Plans the visit, which creates the audit, or rejects the request with a reason.
+         *
+         *     A visit can be planned only for a `pending` request. A request can be rejected until it is
+         *     published or rejected. Anything else answers 409.
          */
         post: operations["change_request_status"];
         delete?: never;
@@ -502,6 +518,9 @@ export interface paths {
         /**
          * Start Audit
          * @description Starts the visit planned for a request. Calling it again returns the same audit.
+         *
+         *     Any admin can carry out the visit: the one who starts it becomes its auditor. Answers 409 when no visit
+         *     is planned, or when the request was rejected.
          */
         post: operations["start_audit"];
         delete?: never;
@@ -546,6 +565,9 @@ export interface paths {
         /**
          * Send Audit Message
          * @description Sends a message to the audit chatbot, and returns its answer with what it recorded.
+         *
+         *     Only while the visit is in progress. If the AI is unavailable (503), the message is kept and is read again
+         *     with the next one. Send the same text again to get its answer, or record the criteria by hand.
          */
         post: operations["send_audit_message"];
         delete?: never;
@@ -565,6 +587,10 @@ export interface paths {
         /**
          * Save Evidence
          * @description Records or corrects a criterion by hand, without the AI.
+         *
+         *     Possible from the start of the visit until the scores are confirmed. Changing a criterion after
+         *     scores were suggested removes the reasons it makes wrong: ask for suggestions again, or write the reasons
+         *     when confirming.
          */
         put: operations["save_evidence"];
         post?: never;
@@ -585,10 +611,11 @@ export interface paths {
         put?: never;
         /**
          * Suggest Scores
-         * @description Ends the visit and asks the AI for scores with reasons.
+         * @description Ends the visit and asks the AI for scores with reasons, from the recorded evidence only (D-31).
          *
-         *     How the scores are calculated is not decided (Q-05). If the AI is unavailable (503), the visit
-         *     still ends and the auditor can confirm scores chosen by hand.
+         *     Criteria not recorded are named in the reasons. A need without any usable evidence gets no value. If the AI
+         *     is unavailable (503), the visit still ends and the auditor can confirm scores chosen by hand. Can be called
+         *     again until the scores are confirmed.
          */
         post: operations["suggest_scores"];
         delete?: never;
@@ -609,6 +636,8 @@ export interface paths {
         /**
          * Confirm Scores
          * @description Publishes the confirmed scores: the place appears on the map and the business gets its report.
+         *
+         *     Answers 409 before the end of the visit, or while one of the ten criteria is not recorded.
          */
         post: operations["confirm_scores"];
         delete?: never;
@@ -1171,6 +1200,11 @@ export interface components {
              * @description True for demo data. Must be visible to the user.
              */
             is_sample: boolean;
+            /**
+             * Distance M
+             * @description Metres from the near position, rounded. Empty when the search has no near position.
+             */
+            distance_m: number | null;
             /** Description */
             description: string | null;
             /** Address */
@@ -1367,6 +1401,11 @@ export interface components {
              * @description True for demo data. Must be visible to the user.
              */
             is_sample: boolean;
+            /**
+             * Distance M
+             * @description Metres from the near position, rounded. Empty when the search has no near position.
+             */
+            distance_m: number | null;
         };
         /**
          * MoveMap
@@ -1663,6 +1702,24 @@ export interface components {
          */
         ScoreConfirmation: {
             scores: components["schemas"]["ScoreSet"];
+            /** @description Optional. Replaces reasons shown in the report: do not say who visited or when. A reason that is left out keeps the AI's text. */
+            reasons?: components["schemas"]["ScoreReasons"] | null;
+        };
+        /**
+         * ScoreReasons
+         * @description Only the reasons to replace. An empty text or null removes a reason.
+         */
+        ScoreReasons: {
+            /** Overall */
+            overall?: string | null;
+            /** Mobility */
+            mobility?: string | null;
+            /** Sensory */
+            sensory?: string | null;
+            /** Vision */
+            vision?: string | null;
+            /** Hearing */
+            hearing?: string | null;
         };
         /**
          * ScoreSet
@@ -2006,22 +2063,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     log_in: {
@@ -2107,22 +2148,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     get_current_account: {
@@ -2178,22 +2203,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -2695,7 +2704,8 @@ export interface operations {
                      *           "vision": 5,
                      *           "hearing": 7.5
                      *         },
-                     *         "is_sample": true
+                     *         "is_sample": true,
+                     *         "distance_m": null
                      *       },
                      *       {
                      *         "id": "20000000-0000-4000-8000-000000000002",
@@ -2713,7 +2723,8 @@ export interface operations {
                      *           "vision": 6,
                      *           "hearing": 6
                      *         },
-                     *         "is_sample": true
+                     *         "is_sample": true,
+                     *         "distance_m": null
                      *       }
                      *     ]
                      */
@@ -2730,22 +2741,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -2789,6 +2784,7 @@ export interface operations {
                      *         "hearing": 7.5
                      *       },
                      *       "is_sample": true,
+                     *       "distance_m": null,
                      *       "address": "1 rue de l'Exemple",
                      *       "phone": null,
                      *       "description": "Café avec terrasse.",
@@ -2930,22 +2926,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -3273,7 +3253,8 @@ export interface operations {
                      *               "vision": 5,
                      *               "hearing": 7.5
                      *             },
-                     *             "is_sample": true
+                     *             "is_sample": true,
+                     *             "distance_m": null
                      *           },
                      *           "reasons": [
                      *             "Score autisme / sensoriel : 6,5 sur 10",
@@ -3644,22 +3625,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     get_own_establishment: {
@@ -3769,22 +3734,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     send_opening_request: {
@@ -3868,22 +3817,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -4013,22 +3946,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     list_own_requests: {
@@ -4138,22 +4055,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     get_own_request: {
@@ -4251,22 +4152,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -4489,22 +4374,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -4965,22 +4834,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     get_account: {
@@ -5089,22 +4942,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     list_requests: {
@@ -5197,22 +5034,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -5344,22 +5165,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -5517,22 +5322,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     start_audit: {
@@ -5684,22 +5473,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     get_audit: {
@@ -5833,22 +5606,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     list_audit_messages: {
@@ -5947,22 +5704,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -6121,22 +5862,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
             /** @description AI unavailable */
             503: {
                 headers: {
@@ -6271,22 +5996,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -6455,22 +6164,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -6805,22 +6498,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */

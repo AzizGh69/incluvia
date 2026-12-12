@@ -47,7 +47,13 @@ export class ApiError extends Error {
 
 /** The error codes the user app tests. All but `network_error` come from backend/app/errors.py. */
 export const ERROR_CODES = {
+  /** No session, or it expired (for example on /auth/me or when posting a review). */
   notLoggedIn: 'not_logged_in',
+  /** Login only: unknown email or wrong password, with the same answer for both. */
+  invalidCredentials: 'invalid_credentials',
+  /** The account's role cannot use the route, such as a business account posting a review. */
+  forbidden: 'forbidden',
+  notFound: 'not_found',
   conflict: 'conflict',
   fileTooLarge: 'file_too_large',
   invalidInput: 'invalid_input',
@@ -57,4 +63,4 @@ export const ERROR_CODES = {
   network: 'network_error',
 } as const;
 
-export const isNotFound = (error: unknown) => error instanceof ApiError && error.code === 'not_found';
+export const isNotFound = (error: unknown) => error instanceof ApiError && error.code === ERROR_CODES.notFound;

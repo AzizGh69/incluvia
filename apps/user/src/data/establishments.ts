@@ -18,8 +18,9 @@ const notFound = () => new ApiError(404, { code: 'not_found', message: 'No such 
 
 /** GET /api/establishments, without the search filters yet: every place, with what the map needs. */
 export async function getEstablishments(): Promise<MapEstablishment[]> {
-  return places.map(({ id, name, category, city, position, scores, is_sample }) => ({
-    id, name, category, city, position, scores, is_sample,
+  // `distance_m` is null: the map does not search near a position yet. A distance is shown only once it is not null.
+  return places.map(({ id, name, category, city, position, scores, is_sample, distance_m }) => ({
+    id, name, category, city, position, scores, is_sample, distance_m,
   }));
 }
 

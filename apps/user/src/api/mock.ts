@@ -21,7 +21,10 @@ export const FAKE_LIMITS = { auth: 10, reviews: 5, windowMs: 60_000 } as const;
 
 const MESSAGES = {
   [ERROR_CODES.notLoggedIn]: 'Log in to use this route.',
-  [ERROR_CODES.conflict]: 'The current status does not allow this.',
+  [ERROR_CODES.invalidCredentials]: 'Wrong email or password.',
+  [ERROR_CODES.forbidden]: 'This account cannot use this route.',
+  [ERROR_CODES.notFound]: 'No such item.',
+  [ERROR_CODES.conflict]: 'An account already uses this email.',
   [ERROR_CODES.fileTooLarge]: 'The file is too large.',
   [ERROR_CODES.invalidInput]: 'Some fields are invalid.',
   [ERROR_CODES.badWords]: 'The comment contains words that are not allowed.',
@@ -30,6 +33,9 @@ const MESSAGES = {
 
 const STATUS = {
   [ERROR_CODES.notLoggedIn]: 401,
+  [ERROR_CODES.invalidCredentials]: 401,
+  [ERROR_CODES.forbidden]: 403,
+  [ERROR_CODES.notFound]: 404,
   [ERROR_CODES.conflict]: 409,
   [ERROR_CODES.fileTooLarge]: 413,
   [ERROR_CODES.invalidInput]: 422,
@@ -152,7 +158,7 @@ export function createMockApi({ storage, delayMs = 0, now = Date.now }: MockOpti
       const email = body.email.trim().toLowerCase();
       const account = db.accounts.find((a) => a.email === email);
       // The same answer for an unknown email and a wrong password, so the form does not reveal who has an account.
-      if (!account || account.passwordHash !== (await hash(email, body.password))) throw fail(ERROR_CODES.notLoggedIn);
+      if (!account || account.passwordHash !== (await hash(email, body.password))) throw fail(ERROR_CODES.invalidCredentials);
       return openSession(account);
     },
 
@@ -164,6 +170,8 @@ export function createMockApi({ storage, delayMs = 0, now = Date.now }: MockOpti
     async postReview(token, placeId, { stars, comment, image }) {
       await wait();
       const account = accountOf(token);
+      // Only visitor accounts post reviews (`user_only` in backend/app/reviews/routes.py), checked before the form.
+      if (account.role !== 'user') throw fail(ERROR_CODES.forbidden);
       limit(`reviews:${account.id}`, FAKE_LIMITS.reviews);
       const text = comment?.trim() || null;
       const wrong = [

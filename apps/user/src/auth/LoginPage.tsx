@@ -47,7 +47,7 @@ export function LoginPage() {
     } catch (error) {
       setPending(false);
       setAlert(
-        error instanceof ApiError && error.code === ERROR_CODES.notLoggedIn
+        error instanceof ApiError && error.code === ERROR_CODES.invalidCredentials
           ? t('auth.errors.wrongCredentials')
           : t(generalErrorKey(error)),
       );
