@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@dauphine-ey/ui/theme.css";
 
 /*
  * Temporary colours, taken from the map prototype.
