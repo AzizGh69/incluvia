@@ -344,6 +344,8 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** the bad-word filter, `backend/app/moderation`: rules and word lists in code, no AI and no external service. It is not connected to a route yet: the review route (reviews and images) will call it.
 
+**Built since:** hosting preparation: a production image of the API (`backend/Dockerfile`), stricter settings outside local development, and a trusted proxy setting for the login limit. Nothing is hosted: the options are compared in [docs/HOSTING.md](docs/HOSTING.md) (Q-02).
+
 **Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
 
 **Not built yet:** every other route (reviews, promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
@@ -411,7 +413,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 - An admin can reject a request that is pending, visit planned or visited. The business sees only the rejection and its reason.
 - A visit can be planned only for a `pending` request. Any other status change answers 409.
 - `distance_m` was added to the map places (empty without a near position). `min_score` applies to each chosen need, or to the overall score without a need.
-- Login: an unknown email and a wrong password both answer 401 `invalid_credentials`. 5 failed attempts per email and address, or 30 per address, in 15 minutes give 429. Counts are kept in memory. Admins are created with `python -m app.create_admin`.
+- Login: an unknown email and a wrong password both answer 401 `invalid_credentials`. 5 failed attempts per email and address, or 30 per address, in 15 minutes give 429. Counts are kept in memory, so each process counts alone. The address is the one of the connection; behind a hosting proxy, `TRUSTED_PROXY_HOPS` says how much of `X-Forwarded-For` to believe (0 by default). Admins are created with `python -m app.create_admin`.
 
 **Choices made while building the audit (*Proposed*)**
 
@@ -541,7 +543,7 @@ The backend checks every action before sending it, for example that the place ex
 
 | ID | Question | Needed before |
 | --- | --- | --- |
-| Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
+| Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. *Proposed* hosting: Render (API) with Neon (database), both free and in Frankfurt; other options in [docs/HOSTING.md](docs/HOSTING.md). Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1)? Section 5.2 lists some to consider. The calculation is settled (D-31). | Sample audits |
 | Q-07 | The assistant speaks Derja. Is the interface itself also translated into Derja, and in which script? | Translations and chat |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
@@ -596,3 +598,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Backend sample data (A3) | Added `python -m app.sample.load`: fictional places in Tunis, Ariana and Ben Arous, in four categories (D-32). Q-12 answered for the sample only |
 | 2026-12-12 | Fixes after review | Report sentences about hearing ("audition", "auditif") are no longer removed as if they named the auditor. The bad-word filter refuses more insults aimed at disabled people and accepts "ya kelb l mousa3da" (guide dog). No decision changed |
 | 2026-12-12 | Automatic checks (A2) | Added checks on each pull request and on `main`: backend, frontend and committed secrets (section 8.8). No decision changed |
+| 2026-12-12 | Hosting preparation (A2) | Added the API image, production settings, the trusted proxy setting and a comparison of hosting options. Hosting stays open (Q-02). No decision changed |

@@ -23,7 +23,7 @@ Invoke-RestMethod http://localhost:4010/api/establishments
 - TypeScript types can be generated: `npx -y openapi-typescript backend/openapi.json -o api.d.ts`.
 - Chat messages and the five map actions are under `POST /api/assistant/messages`. The audit chat is under `POST /api/admin/audits/{audit_id}/messages`.
 
-Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) and the business report. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process.
+Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) and the business report. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process: with several processes each counts alone. The address is the one of the connection. Behind a hosting proxy, set `TRUSTED_PROXY_HOPS`.
 
 On the real API, a route that is not built yet answers **501** with the code `not_built`.
 
@@ -95,7 +95,7 @@ Load the **sample places** so the map and the interfaces have something to show.
 - **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category` (`cafe`, `restaurant`, `shop` or `museum`), `city` (`Tunis`, `Ariana` or `Ben Arous`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only.
 - Phone numbers are not allowed. The command checks the file before it writes anything.
 
-**Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), set `JWT_SECRET` to a random value of 32 characters or more, or the API refuses to start.
+**Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), the API refuses to start unless `JWT_SECRET` is a random value of 32 characters or more, `CORS_ORIGINS` is set without `*`, and `DATABASE_URL` has a password other than the local one.
 
 **Stop the database** with `docker compose down`. Adding `-v` also deletes its data.
 
@@ -108,6 +108,10 @@ The database must be running. The tests use their own temporary database, so you
 ```
 
 The tests use a fake AI and never call Gemini.
+
+## Hosting
+
+`Dockerfile` builds the API alone, without tests or development tools, and runs it as a user without rights. Migrations are a separate step. The comparison of hosting options and the steps to deploy are in [docs/HOSTING.md](../docs/HOSTING.md). Nothing is hosted yet.
 
 ## Checks on each pull request
 
