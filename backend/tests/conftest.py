@@ -23,6 +23,8 @@ settings.gemini_api_key = settings.groq_api_key = None
 settings.s3_bucket = ""
 _images = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 settings.image_folder = Path(_images.name)
+_speech = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+settings.speech_folder = Path(_speech.name)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -31,7 +33,7 @@ from tests.helpers import make_admin, sign_up  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.accounts.routes import failed_logins_per_address, failed_logins_per_email, sign_ups_per_address  # noqa: E402
-from app.ai.routes import assistant_messages, transcriptions  # noqa: E402
+from app.ai.routes import assistant_messages, readings, transcriptions  # noqa: E402
 from app.ontology.load import load_ontology  # noqa: E402
 from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
 
@@ -39,7 +41,7 @@ from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
 def reset_limits():
     for limiter in (
         failed_logins_per_email, failed_logins_per_address, sign_ups_per_address, review_attempts, report_attempts,
-        assistant_messages, transcriptions,
+        assistant_messages, transcriptions, readings,
     ):
         limiter.reset()
 

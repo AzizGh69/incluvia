@@ -4,7 +4,7 @@ import { textDirection, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread } from '@dauphine-ey/ui';
 import { QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from '../api';
 import { FormAlert } from '../components/form/FormAlert';
-import { assistantErrorKey } from './errorKey';
+import { assistantErrorKey, microphoneErrorKey, voiceErrorKey } from './errorKey';
 import { MapChanges, ResetMapButton } from './MapChanges';
 import { RecommendedPlaces } from './RecommendedPlaces';
 import { useAssistantChat } from './useAssistantChat';
@@ -62,10 +62,11 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
   const [voiceNotice, setVoiceNotice] = useState<{ id: string; key: string } | null>(null);
+  const [micError, setMicError] = useState<string | null>(null);
   const chat = useAssistantChat();
   const position = usePositionOnce();
   const voice = useReadAloud(useCallback((messageId: string, error: unknown) => {
-    setVoiceNotice({ id: messageId, key: assistantErrorKey(error) });
+    setVoiceNotice({ id: messageId, key: voiceErrorKey(error) });
   }, []));
   const recorder = useRecorder(
     ({ text: heard }) => {
@@ -74,7 +75,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
       setStatus(t('assistant.mic.heard'));
       field.current?.focus();
     },
-    (error) => chat.setError(error),
+    (error) => { setStatus(''); setMicError(microphoneErrorKey(error)); },
   );
 
   useCoverHeight(panel, open);
@@ -100,6 +101,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
   }, [last?.id]);
 
   useEffect(() => {
+    if (recorder.state === 'recording') setMicError(null);
     if (recorder.state === 'recording') setStatus(t('assistant.mic.recording'));
     else if (recorder.state === 'transcribing') setStatus(t('assistant.mic.transcribing'));
   }, [recorder.state, t]);
@@ -110,6 +112,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     const sent = text;
     setText('');
     setStatus('');
+    setMicError(null);
     if (!(await chat.send(sent, position.take()))) setText(sent);
     field.current?.focus();
   };
@@ -189,6 +192,9 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
                     </button>
                   </span>
                 )}
+                <span role="status" className="mt-1 block whitespace-normal text-sm text-ink-muted empty:hidden">
+                  {voice.preparing && voice.playingId === entry.id ? t('assistant.voice.preparing') : null}
+                </span>
                 {voiceNotice?.id === entry.id && <span className="mt-1 block whitespace-normal text-sm text-ink-muted">{t(voiceNotice.key as 'assistant.voice.noVoice')}</span>}
               </ChatMessage>
             ))}
@@ -196,7 +202,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
       </div>
 
       <div className="border-t border-line-subtle px-3 pt-2 pb-3">
-        <FormAlert>{chat.error ? t(assistantErrorKey(chat.error) as 'errors.unknown') : null}</FormAlert>
+        <FormAlert>{chat.error ? t(assistantErrorKey(chat.error) as 'errors.unknown') : micError && t(micError as 'errors.unknown')}</FormAlert>
         <p role="status" className="text-sm empty:hidden">
           {chat.pending ? <span className="motion-safe:animate-pulse">{t('assistant.thinking')}</span> : status}
         </p>

@@ -77,7 +77,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Prototype built:* the conversation lives in memory only: not on the server, not in `localStorage` or `sessionStorage`. At most the last 20 messages are sent with a question. The position is sent only after "Utiliser ma position", with the next message only, then forgotten. A need mentioned in the chat changes the markers for the conversation but is not saved, and does not change "Mon besoin".
   - *Prototype built:* voice is optional (D-26). "Parler" asks for the microphone, shows that it is recording and stops on a second press (or after 60 seconds). The recognised text goes into the field, where the person can correct it; nothing is sent by itself and the recording is not kept. Reading aloud is off by default; each answer has "Écouter" and "Arrêter". When the browser cannot record or read aloud, or the microphone is refused, the buttons are disabled with an explanation. Errors 413, 429 and 503 show a text chosen from their code. Focus goes to the field on opening and back to the bubble on closing, Escape closes the panel, and new messages are announced.
   - *Proposed* (issue #2): the chat is a panel beside the map on a large screen and a sheet at the bottom on a phone. It stops under the map's banner and above the map credits, so it never covers "© Esri" (Q-02) or the banner's fields; pages under it keep room at their bottom and scroll a focused field above it.
-  - *Proposed* (issue #2): with the fake API, answers are read aloud by the browser's own voices (`speechSynthesis`), as a stand-in only. Arabizi has no voice there. The real voices are Aziz's choice (Q-18).
+  - *Proposed* (issue #2): with the fake API, answers are read aloud by the browser's own voices (`speechSynthesis`), as a stand-in only. Arabizi has no voice there. With the real API, Gemini's voice reads them (D-40).
   - *Proposed* (issue #2): `set_filters` shows the first need's score on the markers and hides places under `min_score`. Criteria are not filtered in the app, since the map has no criteria per place; they wait for the search API. When the person is on a page over the map, an answer that changes the map goes back to it.
   - *Proposed* (issue #2): recordings stop after 60 seconds and the fake API refuses audio over 5 MB (413). The contract sets no limit yet. When a message gives no clue of its language (a city name alone), the fake answers in the conversation's language, else the interface's.
 - **Access:** the map and chat are open to everyone. An account is needed only to post a review.
@@ -400,7 +400,7 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
 
-**Also built:** the user assistant, speech to text, and promo codes. **Not built:** text to speech (`/assistant/speech` answers 501: the app uses the voices of the device) and the routes of the associations (Q-22).
+**Also built:** the user assistant, speech to text, text to speech, and promo codes. **Not built:** the routes of the associations (Q-22).
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
 
@@ -454,7 +454,6 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
 | Categories of establishment | D-32 (sample only) | Free text. Sample data uses `cafe`, `restaurant`, `shop` and `museum` |
 | Audit photos | Q-13 | Nothing stored |
-| Audio format | Q-18 | MP3 in the contract, can change |
 | Sending a rejected request again | Q-20 | Each request is separate, so either answer is possible |
 
 **Choices made while building (*Proposed*)**
@@ -561,8 +560,11 @@ The backend checks every action before sending it, for example that the place ex
 - Voice is optional: everything works by text, for people who cannot hear or speak.
 - Our earlier project has a local voice service (FastAPI, faster-whisper, Piper) for French, English and Arabic that can serve as a starting point. It has no Tunisian voice.
 - What we learned about Tunisian in the earlier project is in [docs/TUNISIAN.md](docs/TUNISIAN.md).
-- Derja is the main risk, for both recognition and speech. Test it with real recordings before choosing a tool (Q-18).
-- Until then, the user app's fake API reads answers with the browser's voices and returns a fixed transcription (*Proposed*, section 4.1).
+- Gemini listens and speaks, for the four languages (D-40). Tunisian is not in Google's list of supported languages: it works, but Google does not promise it. It still needs a test with real people on real phones.
+- We give Gemini a list of words (accessibility, cities, names of the places), so that it writes them as we do. The list is in `backend/app/ai/guidance.py`.
+- The sound of an answer is kept in a folder of the server, without its text, so that the same sentence plays at once. The last 500 are kept (*Proposed*).
+- **Privacy:** on Google's free plan, Google can use what we send to improve its products. This is accepted for the demo only. Before real users, move to a paid plan or another tool. The chat says that the voice goes to Google.
+- With the fake API, the app reads answers with the browser's voices and returns a fixed transcription.
 
 ## 9. Decisions
 
@@ -604,9 +606,10 @@ The backend checks every action before sending it, for example that the place ex
 | D-34 | A review appears at once if it passes the bad-word filter. Users can report it, and an admin can hide it (answers Q-08) | 2026-12-12 |
 | D-35 | Tunisian Derja is used only by the chatbots, not in the interface, in both Arabic script and Latin script (Arabizi). The chatbot answers in the script the person uses. The interface languages are French, Arabic and English (answers Q-07) | 2026-12-12 |
 | D-36 | Groq answers first (`openai/gpt-oss-120b`, then `qwen/qwen3.8-27b`), and Gemini is the backup. Free plans only for the demo: no budget | 2026-12-12 |
-| D-37 | Voice: people can speak to the assistant (Whisper on Groq). Answers are read aloud by the voices of the device in French, English and Arabic. Tunisian answers are written only, until a good voice is found | 2026-12-12 |
+| D-37 | Voice: people can speak to the assistant (Whisper on Groq). Answers are read aloud by the voices of the device in French, English and Arabic. Tunisian answers are written only, until a good voice is found. **Replaced by D-40** | 2026-12-12 |
 | D-38 | A promo code is a text that a business adds, and that users see when they open the place. Nothing checks or counts its use, and no admin approves it (answers Q-10) | 2026-12-12 |
 | D-39 | A place is not published while a criterion is unchecked. The admin can ask for details | 2026-12-12 |
+| D-40 | Gemini is the only voice tool: it turns speech into text (`gemini-transcribe-1`) and reads the answers aloud in the four languages. The microphone has no other tool behind it: when Gemini cannot answer, the person types. The sound of the answers is saved to be played again. We do not use several keys of one provider to get around its limit (answers Q-18) | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -618,7 +621,6 @@ The backend checks every action before sending it, for example that the place ex
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
 | Q-14 | Is the service free for businesses? | Business space |
 | Q-16 | Is "Dauphine-Ey" the product name or only the repo name? | Branding |
-| Q-18 | Which tools do we use for speech, especially for Derja? If no good Derja voice exists, is a standard Arabic voice acceptable? | Voice |
 | Q-19 | Do auditors also need voice during a visit? | Audit chat |
 | Q-20 | After a rejection, can a business correct and resend its request, or must it create a new one? | Request logic |
 | Q-22 | For D-33, the backend needs: an `association` role, missions, contradictions, unknown criteria, the source of each observation, internal correction reasons, and a second audit for one request after a refused report (`audits.request_id` is unique today). Details: `apps/admin/docs/API_INTEGRATION.md`. They are not built before the demo (D-33). When are they built, how does an association get its account, and which associations can be approved? | Connection of the admin app |
@@ -685,3 +687,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/assistant` (issue #2) | Built the assistant's chat in the user app with a fake API that follows the contract: scripted answers from the sample places in the language and script of the message (D-33), map actions run in order (D-25), recommended places with their barriers, optional voice with the browser as a stand-in (D-26). Q-18 stays open (sections 4.1 and 8.9, *Proposed* choices marked) |
 | 2026-12-12 | Branch `user/integrate-app` (issues #2, #19, #20, #26) | Merged `main` into `user/assistant` and connected the user app to the real backend: places, reviews, reports. Its screens replace the first, French-only version of #26. Added "Signaler", text kept after an expired session, categories in three languages, a message when places cannot be loaded, and a 10 MB image limit like the API's (section 4.1). The focus outline is blue on light pages, where yellow was too pale. The decision on Derja, D-33 in the rows of `user/languages` and `user/assistant` above, is now D-35: `main` uses D-33 and D-34 |
 | 2026-12-12 | Branch `claude/demo-ai` (issues #17, #23, #25, #30, #35) | Groq first, then Gemini (D-36). Built the user assistant, speech to text (D-37) and promo codes (D-38), shown on the map card and higher on the page. The AI understands the request and writes the sentence, and our code chooses the places from the confirmed scores: a place under 5 out of 10 for a need is not recommended for it (*Proposed*). Settled D-33 (associations visit undercover) and D-39. Added 12 Tunisian messages written by Aziz as a test, and spellings of cities he checked ([docs/TUNISIAN.md](docs/TUNISIAN.md)) |
+| 2026-12-12 | Branch `claude/gemini-voice` | Gemini replaces Whisper for speech to text, and reads the answers aloud in the four languages, with saved audio (D-40, answers Q-18). Corrected the privacy text of the chat, which now says that the voice goes to Google ([docs/TUNISIAN.md](docs/TUNISIAN.md)) |

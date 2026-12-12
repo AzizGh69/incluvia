@@ -61,6 +61,25 @@ kelb / كلب = dog; y5alliw / يخليو = they allow; yektbou / يكتبو = t
 lista, menu / منيو = menu; mouch / موش = not; behi / باهي = good, fine; normal / نورمال = fine, as usual
 """
 
+# Given to the speech tool, which then writes them as we do. In Arabic letters on purpose: "rampe" in Latin letters did not
+# help, رمب did (docs/TUNISIAN.md).
+SPOKEN_TUNISIAN = [
+    "رمب", "منحدر", "دروج", "كرسي متحرك", "توالات", "ميحاض", "ضيقة", "واسعة", "عالية", "واطية", "طاولة", "طواول", "الثنية",
+    "هادية", "رايضة", "رايض", "حس", "صداع", "ضو", "معبي", "كلب مساعدة", "لغة الإشارة", "منيو", "برايل", "توحد",
+    "بلاصة", "بلايص", "قهوة", "مطعم", "حانوت", "متحف", "برشا", "شوية", "فمة", "ما فماش", "عسلامة", "شنوة", "وين", "وقتاش",
+    "كيفاش", "قداش", "نلوّج", "نحب", "متاع", "اللي", "توا", "هكا", "موش", "باهي", "قريب",
+]
+
+# How the voice speaks. *Proposed*: the Tunisian one was heard and liked by Aziz, a Tunisian speaker.
+_TUNISIAN_VOICE = "warm native Tunisian from Tunis speaking everyday Tunisian Derja, not formal Arabic, not Egyptian"
+VOICE_STYLES = {
+    "fr": "warm, calm and clear French",
+    "en": "warm, calm and clear English",
+    "ar": "warm, calm and clear standard Arabic",
+    "aeb-Arab": _TUNISIAN_VOICE,
+    "aeb-Latn": _TUNISIAN_VOICE,
+}
+
 # Replies in each language: the tone and the spelling to follow.
 REPLY_EXAMPLES = {
     "fr": "C'est noté pour la rampe. Et les toilettes, est-ce qu'on y passe facilement ?",

@@ -1945,7 +1945,7 @@
           "User assistant"
         ],
         "summary": "Speak",
-        "description": "Text to speech. Not built: the app reads answers aloud with the voices of the device.",
+        "description": "Text to speech, in the four languages. A sentence already read is answered at once, from a saved file.",
         "operationId": "speak",
         "requestBody": {
           "content": {
@@ -1959,7 +1959,7 @@
         },
         "responses": {
           "200": {
-            "description": "The audio. The final format depends on the chosen tool (Q-18).",
+            "description": "The audio.",
             "content": {
               "audio/mpeg": {
                 "schema": {
@@ -1994,21 +1994,6 @@
                 "example": {
                   "code": "too_many_requests",
                   "message": "Wait before trying again.",
-                  "fields": []
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 }
               }

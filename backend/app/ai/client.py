@@ -145,6 +145,7 @@ class ProviderClient:
 class GeminiClient(ProviderClient):
     name = "gemini"
     key_setting = "GeminiApiKEy"
+    api_version: str | None = None  # The default of the library.
 
     def _connect(self) -> Any:
         if self._sdk is None:
@@ -157,6 +158,7 @@ class GeminiClient(ProviderClient):
             self._sdk = genai.Client(
                 api_key=self.api_key,
                 http_options=types.HttpOptions(
+                    api_version=self.api_version,
                     timeout=int(self.timeout_seconds * 1000),
                     # Attempts are counted in ProviderClient, in one place.
                     retry_options=types.HttpRetryOptions(attempts=1),
@@ -299,12 +301,20 @@ def _key(secret: SecretStr | None) -> str | None:
     return secret.get_secret_value().strip() if secret else None
 
 
-def groq_sdk() -> Any:
-    """For speech, which does not go through `generate`."""
-    key = _key(settings.groq_api_key)
+@lru_cache(maxsize=1)
+def _speech_client(key: str) -> GeminiClient:
+    client = GeminiClient(key, settings.gemini_listening_model, settings.gemini_timeout_seconds, 1)
+    client.api_version = "v1beta"  # The voice models are not found elsewhere.
+    return client
+
+
+def gemini_sdk() -> Any:
+    """For speech, which does not go through `generate`. The client is kept: the library closes one nobody holds."""
+    key = _key(settings.gemini_api_key)
     if not key:
+        log.warning("Speech is not configured: GeminiApiKEy is empty")
         raise AiUnavailable("not_configured")
-    return GroqClient(key, settings.groq_speech_model, settings.groq_timeout_seconds, 1)._connect()
+    return _speech_client(key)._connect()
 
 
 def provider_client(name: str, model: str | None = None, attempts: int | None = None) -> ProviderClient:
