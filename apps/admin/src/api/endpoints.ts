@@ -41,8 +41,9 @@ export const api = {
   account: (id: string) => request(`/admin/accounts/${id}`, adminAccountDetailsSchema),
   requests: () => all('/admin/requests', adminRequestSchema),
   request: (id: string) => request(`/admin/requests/${id}`, adminRequestDetailsSchema),
-  planVisit: (id: string) =>
-    request(`/admin/requests/${id}/status`, adminRequestDetailsSchema, post({ status: 'visit_planned' })),
+  /** `plannedFor` is an ISO date with its time zone. */
+  planVisit: (id: string, plannedFor?: string) =>
+    request(`/admin/requests/${id}/status`, adminRequestDetailsSchema, post({ status: 'visit_planned', planned_for: plannedFor })),
   rejectRequest: (id: string, reason: string) =>
     request(`/admin/requests/${id}/status`, adminRequestDetailsSchema, post({ status: 'rejected', rejection_reason: reason })),
   startAdminAudit: (requestId: string) => request('/admin/audits', auditDetailsSchema, post({ request_id: requestId })),

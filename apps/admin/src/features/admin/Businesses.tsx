@@ -8,6 +8,7 @@ import { Empty, formatDate, Loaded, PageTitle, Pill, Select, simplify, textLink 
 import { AccountStatusLabel, RequestStatusLabel } from '../../components/labels';
 import { Table } from '../../components/Table';
 import { config } from '../../config';
+import { categoryLabel } from '../../domain/ontology';
 
 export function Businesses() {
   const accounts = useQuery(queries.accounts());
@@ -47,7 +48,7 @@ export function Businesses() {
               caption="Comptes des entreprises" rows={rows} rowKey={(row) => row.id}
               columns={[
                 { title: 'Entreprise', cell: (row) => <Link to={`/admin/businesses/${row.id}`} className={textLink}>{row.display_name}</Link> },
-                { title: 'Catégorie', cell: (row) => [...new Set(placesOf(row.id).map((place) => place.category))].join(', ') || '—' },
+                { title: 'Catégorie', cell: (row) => [...new Set(placesOf(row.id).map((place) => categoryLabel(place.category)))].join(', ') || '—' },
                 { title: 'Ville', cell: (row) => [...new Set(placesOf(row.id).map((place) => place.city))].join(', ') || '—' },
                 { title: 'Contact', cell: (row) => <span className="break-all">{row.email}</span> },
                 { title: 'Compte', cell: (row) => <AccountStatusLabel status={row.status} /> },

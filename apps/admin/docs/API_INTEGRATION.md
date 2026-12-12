@@ -3,7 +3,8 @@
 Status of every route the app calls, against `backend/openapi.json` on `main` (2026-12-12).
 
 **What was checked:** our schemas accept the example answer of every existing route below, and the codes are the same on both sides (`src/test/contract.test.ts`). The normal build was run in a browser with those examples (`e2e/api.spec.ts`).
-**What was not checked:** a running backend with its database. Docker was not available on the machine used.
+The app was also run against the real backend and its database, with the sample data and no AI key ([TEST_REPORT.md](TEST_REPORT.md)).
+**What was not checked:** answers of a real AI.
 
 Errors use the body `{code, message, fields}` of the backend. `501 not_built`, `503 ai_unavailable`, `409 conflict`, `401` and `403` each have their own message.
 
@@ -16,7 +17,7 @@ All start with `/api`.
 | `POST /auth/login` | Login |
 | `GET /admin/accounts`, `GET /admin/accounts/{id}` | Businesses |
 | `GET /admin/requests`, `GET /admin/requests/{id}` | Requests |
-| `POST /admin/requests/{id}/status` | Plan a visit, refuse a request |
+| `POST /admin/requests/{id}/status` | Plan a visit (optional date), refuse a request |
 | `POST /admin/audits`, `GET /admin/audits/{id}` | Start and read an audit |
 | `GET` and `POST /admin/audits/{id}/messages` | Conversation |
 | `PUT /admin/audits/{id}/evidence/{criterion}` | Confirm or correct a criterion |

@@ -25,6 +25,8 @@ export function Dashboard() {
   const stats = dashboardStats(accounts.data, requests.data, associations.data, missions.data);
   const tiles: [string, number | undefined, string][] = [
     ['Demandes en attente', stats.pendingRequests, '/admin/requests?status=pending'],
+    // With associations, the missions say more.
+    ['Visites prévues', config.associationApi ? undefined : requests.data.filter((item) => item.status === 'visit_planned').length, '/admin/requests?status=visit_planned'],
     ['Rapports à examiner', stats.toReview, '/admin/reports?status=submitted'],
     ['Précisions demandées', stats.returned, '/admin/reports?status=returned'],
     ['Audits en cours', stats.inProgress, '/admin/requests?status=visit_planned'],

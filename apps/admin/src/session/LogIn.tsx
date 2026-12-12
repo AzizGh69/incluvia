@@ -18,7 +18,7 @@ const demoLogins = [
 ];
 
 export function LogIn() {
-  const { account, logIn } = useSession();
+  const { account, expired, logIn } = useSession();
   const { state } = useLocation();
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } });
   const real = useMutation({ mutationFn: ({ email, password }: z.infer<typeof schema>) => api.logIn(email, password), onSuccess: logIn, gcTime: 0 });
@@ -34,6 +34,11 @@ export function LogIn() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center p-4">
       <PageTitle title="Connexion">Espace de l’administration et des associations d’audit.</PageTitle>
+      {expired && (
+        <div className="mb-4">
+          <Notice tone="warning" title="Votre connexion a expiré" live>Connectez-vous de nouveau pour revenir à la même page.</Notice>
+        </div>
+      )}
       {config.demo ? (
         <Card as="section" headingLevel={2} title="Démonstration : choisir un rôle">
           <p className="mb-4 text-ink-muted">Connexion fictive, sans mot de passe. Aucune donnée réelle, aucune association partenaire réelle.</p>

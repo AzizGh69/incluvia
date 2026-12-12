@@ -24,7 +24,7 @@ Open http://localhost:5174 and choose a role. Everything is fictional and stays 
 2. Copy `.env.example` to `.env.local` in this folder.
 3. Run `npm run dev:admin` from the root and log in.
 
-An admin can then use the requests, plan and carry out a visit, and publish. Missions and associations need routes that the backend does not have: those pages say so. This mode has been tested against the example answers of `openapi.json`, not yet against a running backend.
+An admin can then use the requests, plan and carry out a visit, and publish. Missions and associations need routes that the backend does not have: those pages say so. This mode was run by a script against the real backend and database, with the sample data and without an AI key ([docs/TEST_REPORT.md](docs/TEST_REPORT.md)). Real AI answers have not been tried.
 
 ## Commands
 

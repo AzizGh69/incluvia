@@ -12,7 +12,7 @@ Three ideas carry the work:
 - **What is not known stays visible.** Contradictions, unknown criteria and barriers have their own state, and block or precede the publication.
 - **Nothing is lost during a visit.** Messages and confirmations are kept on the device until the server accepts them.
 
-**Not done:** the app has not been run against the real backend, and the association routes do not exist there. The replacement of undercover visits (D-33) waits for the project owner.
+**Not done:** the app has not been used with a real AI, and the association routes do not exist in the backend. The replacement of undercover visits (D-33) waits for the project owner.
 
 ## 2. Initial repository assessment
 
@@ -226,7 +226,7 @@ In short: 14 existing operations are used and match the contract. The associatio
 
 ## 15. Limitations
 
-- Not run with the real backend, its database or Gemini.
+- Run with the real backend and its database, but never with Gemini.
 - The assistant of the demo recognises keywords. It shows the interface, not the quality of an AI.
 - A correction reason is not stored by the current backend. The screen says so.
 - After a request is assigned, the administration cannot take it back. The association must decline, or the report be refused.
@@ -237,7 +237,7 @@ In short: 14 existing operations are used and match the contract. The associatio
 
 ## 16. Future improvements
 
-1. Association routes in the backend, then a test with a real database.
+1. Association routes in the backend, if D-33 is confirmed.
 2. Test with a screen reader, and with associations.
 3. Open the app without any connection, with a service worker.
 4. Translations and Arabic.

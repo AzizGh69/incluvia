@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, and the business report are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It has not been run against the real backend yet.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, and the business report are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
 
 How to read it:
 
@@ -622,3 +622,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Automatic checks (A2) | Added checks on each pull request and on `main`: backend, frontend and committed secrets (section 8.8). No decision changed |
 | 2026-12-12 | Hosting preparation (A2) | Added the API image, production settings, the trusted proxy setting and a comparison of hosting options. Hosting stays open (Q-02). No decision changed |
 | 2026-12-12 | Branch `admin/association-audits` | Built the admin app and the association audit workspace in `apps/admin`, with a fictional server for the demo and the tests. Proposed D-33 (associations instead of undercover visits), section 4.4, and Q-21 and Q-22. D-06 stays decided until the owner confirms. The proposed TanStack Table is not used: the lists are short, and a plain table does the job |
+| 2026-12-12 | Branch `admin/association-audits` | Admin app run against the real backend. Planning a visit is now separate from opening it, the refusal form warns never to mention a visit (D-30), an expired session is explained, and categories are shown in French. No decision changed |

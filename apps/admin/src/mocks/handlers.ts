@@ -335,7 +335,7 @@ export const handlers = [
       request.rejection_reason = body.rejection_reason;
     } else {
       if (request.status !== 'pending') throw conflict('Only a pending request can be planned.');
-      state.audits.push(newAudit(request, account.id));
+      state.audits.push({ ...newAudit(request, account.id), planned_for: body.planned_for ?? null });
     }
     request.status = body.status;
     request.updated_at = now();

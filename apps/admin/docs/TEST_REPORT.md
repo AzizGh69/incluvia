@@ -7,13 +7,28 @@ Run on 2026-12-12, on Windows 11 with Node.js 24.22.1 and Chromium from Playwrig
 | Check | Command | Result |
 | --- | --- | --- |
 | Types, all workspaces | `npm run typecheck` (root) | No error |
-| Unit, component, integration | `npm test` | 90 of 90 passed, 6 files |
+| Unit, component, integration | `npm test` | 95 of 95 passed, 6 files |
 | Browser | `npm run test:e2e` | 10 of 10 passed: 5 tests on a desktop size and on a phone size |
 | Normal build | `npm run build` | Succeeds. Warning: the main file is 598 kB (187 kB compressed) |
 | Demo build | `npm run build:demo` | Succeeds |
 | Fictional data in the normal build | Search in `dist/` | None found |
 
 Code coverage was not measured, so no percentage is given.
+
+## Run against the real backend
+
+Done on 2026-12-12 with the API, PostgreSQL and the sample data, in Chromium. No AI key was set. The script is not in the repo.
+
+| Checked | Result |
+| --- | --- |
+| Login: wrong password, business account, administrator | Refused, refused, accepted |
+| Main pages, details and filter, on a phone size | Displayed, without horizontal scrolling |
+| Plan a visit with a date, then open it later | Works. The business still sees `pending`, and not the date |
+| Refuse a request, on a desktop size | Works. The business reads the reason |
+| Request changed by someone else in the meantime (409) | Clear message |
+| AI unavailable (503) | The message is kept after a refresh, and not duplicated |
+| Ten criteria and five scores by hand, then publication | The place is public only after the confirmation |
+| Expired session | Explained on the login page, then back to the same page |
 
 ## What is tested
 
@@ -47,7 +62,8 @@ Each of the first four now has a test that failed before the correction.
 
 ## Not tested
 
-- The real backend, PostgreSQL and Gemini. Docker was not running on this machine.
+- Gemini, or any other real AI.
+- A whole visit with the keyboard only.
 - Firefox, Safari and a real phone.
 - A screen reader, and people with disabilities. axe finds only part of the problems.
 - Arabic and right-to-left layout.

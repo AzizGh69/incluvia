@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { request } from '../api/client';
+import { config } from '../config';
 import { publicEstablishmentSchema } from '../api/schemas';
 import { auditId, DEMO, establishmentId, missionId, requestId } from '../mocks/ids';
 import { readState, writeState } from '../mocks/store';
@@ -143,6 +144,47 @@ describe('administration', () => {
     await waitFor(() => expect(readState().requests[0]).toMatchObject({ status: 'rejected', rejection_reason: 'Adresse introuvable' }));
   });
 
+  it('warns that the reason of a refusal must not mention a visit', async () => {
+    const { user } = open(`/admin/requests/${requestId(1)}`, 'admin');
+    await user.click(await button('Refuser la demande'));
+    expect(screen.getByLabelText(/Motif du refus/)).toHaveAccessibleDescription(/Ne parlez jamais d’une visite/);
+  });
+
+  it('shows the category in French', async () => {
+    open(`/admin/requests/${requestId(1)}`, 'admin');
+    expect(await screen.findByText('Café')).toBeInTheDocument();
+    expect(screen.queryByText('cafe')).toBeNull();
+  });
+
+  // As with the real backend of today.
+  describe('without associations on the server', () => {
+    const { associationApi } = config;
+    beforeEach(() => { config.associationApi = false; });
+    afterEach(() => { config.associationApi = associationApi; });
+
+    it('plans a visit without starting it, then opens it', async () => {
+      const { user, router } = open(`/admin/requests/${requestId(1)}`, 'admin');
+      fireEvent.change(await screen.findByLabelText(/Date et heure de la visite/), { target: { value: '2026-12-20T10:30' } });
+      expect(screen.queryByRole('button', { name: 'Ouvrir l’audit' })).toBeNull();
+      await user.click(await button('Planifier la visite'));
+      expect(await screen.findByText(/Visite prévue le/)).toHaveTextContent('10:30');
+      expect(readState().requests[0].status).toBe('visit_planned');
+      expect(readState().audits.at(-1)).toMatchObject({
+        status: 'planned', started_at: null, planned_for: new Date('2026-12-20T10:30').toISOString(),
+      });
+      await user.click(await button('Ouvrir l’audit'));
+      await waitFor(() => expect(router.state.location.pathname).toBe(`/admin/audits/${readState().audits.at(-1)!.id}`));
+      expect(readState().audits.at(-1)!.status).toBe('in_progress');
+    });
+
+    it('plans a visit without a date', async () => {
+      const { user } = open(`/admin/requests/${requestId(1)}`, 'admin');
+      await user.click(await button('Planifier la visite'));
+      expect(await screen.findByText(/Visite prévue, sans date/)).toBeInTheDocument();
+      expect(readState().audits.at(-1)!.planned_for).toBeNull();
+    });
+  });
+
   it('sends a report back, and the association can read why', async () => {
     const { user, unmount } = open(`/admin/reports/${auditId(2)}`, 'admin');
     await user.click(await button('Demander des précisions'));
@@ -201,6 +243,19 @@ describe('roles', () => {
   it('sends a visitor to the login', async () => {
     const { router } = open('/admin/requests');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+  });
+
+  it('says that the session expired, but not after a normal logout', async () => {
+    server.use(http.get(`${API}/admin/requests`, () => HttpResponse.json({ code: 'not_logged_in', message: 'x' }, { status: 401 })));
+    const { router, unmount } = open('/admin/requests', 'admin');
+    expect(await screen.findByText('Votre connexion a expiré')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+    unmount();
+    server.resetHandlers();
+    const { user } = open('/admin', 'admin');
+    await user.click(await button(/connecter/));
+    expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeInTheDocument();
+    expect(screen.queryByText('Votre connexion a expiré')).toBeNull();
   });
 
   it('refuses the administration to an association', async () => {

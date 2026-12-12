@@ -6,14 +6,14 @@ import { api } from '../../api/endpoints';
 import { queries } from '../../api/queries';
 import { REQUEST_STATUSES, type AdminRequestDetails, type Mission, type RequestStatus, type RequestType } from '../../api/schemas';
 import {
-  Choices, Empty, ErrorNotice, formatDate, linkButton, Loaded, Notice, PageTitle, ReasonForm, Select, simplify, textLink,
+  Choices, Empty, ErrorNotice, formatDate, formatDateTime, linkButton, Loaded, Notice, PageTitle, ReasonForm, Select, simplify, textLink,
 } from '../../components/common';
 import { History } from '../../components/History';
 import { MissionLabel, REQUEST_STATUS_LABELS, REQUEST_TYPE_LABELS, RequestStatusLabel } from '../../components/labels';
 import { Table } from '../../components/Table';
 import { config } from '../../config';
 import { missionByRequest } from '../../domain/dashboard';
-import { AREA_LABELS } from '../../domain/ontology';
+import { AREA_LABELS, categoryLabel } from '../../domain/ontology';
 
 export function Requests() {
   const requests = useQuery(queries.requests());
@@ -101,7 +101,7 @@ export function RequestDetails() {
                   <dt className="text-ink-muted">Statut</dt>
                   <dd><RequestStatusLabel status={data.status} /></dd>
                   <dt className="text-ink-muted">Catégorie</dt>
-                  <dd>{data.establishment.category}</dd>
+                  <dd>{categoryLabel(data.establishment.category)}</dd>
                   <dt className="text-ink-muted">Adresse</dt>
                   <dd>{data.establishment.address}, {data.establishment.city}</dd>
                   <dt className="text-ink-muted">Position</dt>
@@ -164,10 +164,7 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
   });
   // Without associations on the server, an administrator carries out the audit, as the backend allows today.
   const visit = useMutation({
-    mutationFn: async () => {
-      if (request.status === 'pending') await api.planVisit(request.id);
-      return api.startAdminAudit(request.id);
-    },
+    mutationFn: () => api.startAdminAudit(request.id),
     onSuccess: async (audit) => {
       await refresh();
       await navigate(`/admin/audits/${audit.id}`);
@@ -190,9 +187,20 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
           <Notice tone="warning" title="Le rapport précédent a été refusé"><p>{mission.reason}</p></Notice>
         )}
         {request.status === 'pending' && config.associationApi && <Assignment request={request} onAssigned={refresh} />}
-        {!config.associationApi && ['pending', 'visit_planned'].includes(request.status) && (
+        {!config.associationApi && request.status === 'pending' && !rejecting && (
           <>
             <Notice>Ce serveur ne gère pas encore les associations. Un administrateur peut réaliser l’audit.</Notice>
+            <PlanVisit requestId={request.id} onPlanned={refresh} />
+          </>
+        )}
+        {!config.associationApi && request.status === 'visit_planned' && (
+          <>
+            <p>
+              {request.audit?.planned_for
+                ? <>Visite prévue le <strong>{formatDateTime(request.audit.planned_for)}</strong></>
+                : 'Visite prévue, sans date.'}
+              {request.audit && `, par ${request.audit.auditor.display_name}`}
+            </p>
             <Button className="self-start" isDisabled={visit.isPending} onPress={() => visit.mutate()}>
               {visit.isPending ? 'Ouverture…' : 'Ouvrir l’audit'}
             </Button>
@@ -206,7 +214,7 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
         {/* A request given to an association is decided through its report. */}
         {open && !active && (rejecting ? (
           <ReasonForm
-            danger label="Motif du refus" description="L’entreprise pourra lire ce motif." submit="Confirmer le refus"
+            danger label="Motif du refus" description="L’entreprise lira ce motif. Ne parlez jamais d’une visite, prévue ou faite : ni date, ni auditeur." submit="Confirmer le refus"
             isPending={reject.isPending} onSubmit={(reason) => reject.mutate(reason)} onCancel={() => setRejecting(false)}
           />
         ) : (
@@ -215,6 +223,32 @@ function Decision({ request, mission }: { request: AdminRequestDetails; mission:
         <ErrorNotice error={reject.error} />
       </div>
     </Card>
+  );
+}
+
+/** Planning starts nothing: the visit is opened later, on site. */
+function PlanVisit({ requestId, onPlanned }: { requestId: string; onPlanned: () => unknown }) {
+  const [when, setWhen] = useState('');
+  const plan = useMutation({
+    // The field gives the local time of the device.
+    mutationFn: () => api.planVisit(requestId, when ? new Date(when).toISOString() : undefined),
+    onSuccess: onPlanned,
+  });
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!plan.isPending) plan.mutate();
+      }}
+    >
+      <TextField
+        label="Date et heure de la visite (facultatif)" type="datetime-local" value={when} onChange={setWhen} className="max-w-72"
+        description="L’entreprise ne voit ni cette date, ni qu’une visite est prévue."
+      />
+      <ErrorNotice error={plan.error} />
+      <Button type="submit" className="self-start" isDisabled={plan.isPending}>{plan.isPending ? 'Envoi…' : 'Planifier la visite'}</Button>
+    </form>
   );
 }
 
