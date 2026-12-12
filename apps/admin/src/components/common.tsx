@@ -10,7 +10,7 @@ export const textLink = 'font-medium text-brand-700 underline underline-offset-4
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="mb-6">
-      <title>{`${title} · Dauphine-Ey`}</title>
+      <title>{`${title} · Incluvia`}</title>
       <h1 className="text-2xl font-semibold text-ink">{title}</h1>
       {children && <div className="mt-1 max-w-prose text-ink-muted">{children}</div>}
     </header>

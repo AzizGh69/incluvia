@@ -14,7 +14,7 @@ export function PublicLayout() {
       <header className="border-b border-line-subtle bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3">
           <div className="me-auto">
-            <p className="text-sm font-medium text-brand-700">Dauphine-Ey</p>
+            <p className="text-sm font-medium text-brand-700">Incluvia</p>
             <p className="text-lg font-bold text-ink">{t('app.name')}</p>
           </div>
           <LanguageSelect />

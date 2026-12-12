@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { installable } from '../../tools/pwa/plugin';
 
 const app = installable({
-  name: 'Dauphine-Ey : espace établissement',
-  shortName: 'Dauphine-Ey Pro',
+  name: 'Incluvia : espace établissement',
+  shortName: 'Incluvia Pro',
   description: 'Vos demandes, votre rapport et vos avis.',
   color: '#124366',
   icon: 'business',

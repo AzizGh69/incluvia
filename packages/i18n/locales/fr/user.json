@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Dauphine-Ey",
+    "title": "Incluvia",
     "subtitle": "Carte interactive de la Tunisie",
     "loading": "Chargement de la carte de la Tunisie…"
   },
@@ -68,7 +68,7 @@
   },
   "page": {
     "back": "Retour à la carte",
-    "documentTitle": "{{name}} · Dauphine-Ey",
+    "documentTitle": "{{name}} · Incluvia",
     "loading": "Chargement du lieu…",
     "notFound": {
       "title": "Lieu introuvable",

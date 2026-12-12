@@ -1,8 +1,8 @@
-# Dauphine-Ey: Project Context
+# Incluvia: Project Context
 
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
 **Stage:** Foundations. The user app (`apps/user`) has the map with the establishments, their page, login and reviews, in French, Arabic and English, on sample data or on the real backend. Its assistant's chat still uses a fake API. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, the business report, and reviews with images are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
 
 How to read it:
@@ -13,7 +13,7 @@ How to read it:
 
 ## 1. Purpose
 
-People with disabilities and autistic people often cannot tell in advance whether a place will suit them. Dauphine-Ey gives them an interactive map of establishments with accessibility scores based on real visits, so they can choose where to go.
+People with disabilities and autistic people often cannot tell in advance whether a place will suit them. Incluvia gives them an interactive map of establishments with accessibility scores based on real visits, so they can choose where to go.
 
 The first version is a **demo for a school / EY challenge**, covering **Tunisia**. It should show the main flows working from end to end. Sample data is acceptable where needed, but must be identifiable as sample data.
 
@@ -625,6 +625,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-48 | The demo is online under the temporary name "Incluvia": three sites on Cloudflare Pages, and the API on a computer of the team behind a tunnel ([docs/HOSTING.md](docs/HOSTING.md), option D). The hosting of a real launch stays open (Q-02), and so does the name (Q-16). | 2026-12-12 |
 | D-49 | Everyone runs the same version with `python run.py`: the sample data is in the repo, and the AI keys are not. They are kept on Cloudflare, behind a relay with an access key given in private (`backend/scripts/online_ai.js`) | 2026-12-12 |
 | D-50 | The landing page takes the main address, `incluvia.pages.dev`, and the map moves to `incluvia-map.pages.dev` at the next publication. It is made for visitors first, then businesses, under the temporary name "Incluvia" (Q-16 stays open) | 2026-12-12 |
+| D-51 | Every app shows the name "Incluvia". "Dauphine-Ey" stays the name of the repository, the packages, the database and the settings saved on devices: renaming those would log people out and lose their choices (answers part of Q-16) | 2026-12-13 |
 
 ## 10. Open questions
 
@@ -635,7 +636,7 @@ The backend checks every action before sending it, for example that the place ex
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
 | Q-14 | Is the service free for businesses? | Business space |
-| Q-16 | Is "Dauphine-Ey" the product name or only the repo name? | Branding |
+| Q-16 | Is "Incluvia", shown in every app since D-51, the final name? Which logo goes with it? | Branding |
 | Q-19 | Do auditors also need voice during a visit? | Audit chat |
 | Q-20 | After a rejection, can a business correct and resend its request, or must it create a new one? | Request logic |
 | Q-22 | Part of D-33 still exists only in the demo of the admin app: an association that accepts or declines, the list of its regions and expertise, contradictions, unknown criteria, and a second audit after a refused report. Are they needed? Accounts and visits are built (D-43). | Later version |
@@ -711,3 +712,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `claude/visit-form-first` | Visit screen: the form with the ten criteria is now the main part, and the assistant is a side panel (a sheet on a phone). Its cards appear in the form, and the conversation links to them |
 | 2026-12-12 | Branch `claude/landing-page` | Added the landing page (D-50, section 4.1) and the new address of the map. Its Arabic needs a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)) |
 | 2026-12-13 | Branch `claude/honest-evidence` | Visit assistant: saying that a ramp, tables or toilets exist is no longer recorded as suitable, it asks whether they can be used. Notes and replies in the wrong language are refused, and "what next?" gets an answer. New Tunisian sentences in `guidance.py` need a native speaker's review |
+| 2026-12-13 | Branch `claude/rename-incluvia` | Replaced the visible name "Dauphine-Ey" with "Incluvia" in the apps, their page titles and their installed names (D-51) |
