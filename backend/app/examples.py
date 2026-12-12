@@ -61,6 +61,7 @@ CAFE_ON_MAP = CAFE_NAME | {
     "position": {"longitude": 10.1815, "latitude": 36.8065},
     "scores": CAFE_SCORES,
     "is_sample": True,
+    "distance_m": None,
 }
 RESTAURANT_ON_MAP = {
     "id": RESTAURANT_ID,
@@ -70,6 +71,7 @@ RESTAURANT_ON_MAP = {
     "position": {"longitude": 10.6411, "latitude": 35.8256},
     "scores": {"overall": 5.5, "mobility": 3, "sensory": 7, "vision": 6, "hearing": 6},
     "is_sample": True,
+    "distance_m": None,
 }
 
 

@@ -1,0 +1,115 @@
+# Tunisian Arabic (Derja) bad words, written in Arabic letters.
+# Status: PROPOSED. Written by an AI assistant, NOT checked by native speakers. Tunisian speakers of the
+# team must read it before it is trusted. Words from the standard Arabic list (ar.txt) also apply.
+#
+# How to change this file: see "Change the word lists" in backend/README.md.
+# Prefixes and endings are added automatically, and letter variants (ڨ ق، ڤ ف، گ ك), diacritics and repeated
+# letters are ignored. A dog (كلب), a guide dog and the words for disabled people are never refused alone.
+
+[insult]
+منيوك
+منيوكة
+منيوكين
+سرموطة
+سرموط
+زبي
+ناكك
+كسمك
+كسامك
+كس امك
+نيك امك
+ربي ينعل
+ينعل بو
+يلعن بو
+يلعن بوك
+ولد القحبة
+ولد الحرام
+وليد القحبة
+وليد الحرام
+خرا عليك
+تفو عليك
+
+[sexual]
+زب
+كسي
+طيزي
+
+[hate]
+ميبون
+ميبونة
+مابون
+زامل
+زوامل
+كحلوش
+كحلوشة
+
+[threat]
+نقتلك
+نقتلكم
+نذبحك
+نذبحكم
+نكسرلك راسك
+نحرقك
+نقطع راسك
+نضربك
+
+[context:insult]
+خماج
+خامج
+خمج
+مسخ
+هبيل
+مهبول
+هبيلة
+مهبولة
+قواد
+
+[context:animal]
+بهيم
+بهيمة
+حلوف
+حلاليف
+كلب
+كلاب
+حمار
+خنزير
+قرد
+تيس
+جحش
+
+[context:plain]
+معاق
+معوق
+منغولي
+اعمى
+اطرش
+اصم
+اخرس
+اعرج
+كسيح
+متوحد
+متوحدة
+
+[frames]
+يا
+
+[frames:insult]
+انت
+انتي
+انتوما
+نتا
+نتي
+ولد
+وليد
+
+[frames:animal]
+انت
+انتي
+انتوما
+نتا
+نتي
+ولد
+وليد
+اولاد
+ولاد
+ابن

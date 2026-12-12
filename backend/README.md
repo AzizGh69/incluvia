@@ -23,6 +23,8 @@ Invoke-RestMethod http://localhost:4010/api/establishments
 - TypeScript types can be generated: `npx -y openapi-typescript backend/openapi.json -o api.d.ts`.
 - Chat messages and the five map actions are under `POST /api/assistant/messages`. The audit chat is under `POST /api/admin/audits/{audit_id}/messages`.
 
+Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) and the business report. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process: with several processes each counts alone. The address is the one of the connection. Behind a hosting proxy, set `TRUSTED_PROXY_HOPS`.
+
 On the real API, a route that is not built yet answers **501** with the code `not_built`.
 
 ## Run the backend
@@ -64,7 +66,36 @@ Start the API:
 - Documentation: http://localhost:8000/api/docs
 - Health check: http://localhost:8000/api/health
 
-**Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`.
+Create an admin account (no route does it). The password is typed twice and not displayed:
+
+```powershell
+.\.venv\Scripts\python -m app.create_admin --email you@example.com --name "Your name"
+```
+
+Load the **sample places** so the map and the interfaces have something to show. They are fictional (every name contains "Exemple") and can be run again safely:
+
+```powershell
+.\.venv\Scripts\python -m app.sample.load
+```
+
+- Nine places are published and appear on the map. One visit is planned, one request is pending and one is rejected: they do not appear on the map.
+- Sample accounts end with `@sample.example`. Their password is random and nobody knows it. To log in to the sample business and admin accounts locally, add `--set-password` and type a password (it is not displayed):
+
+```powershell
+.\.venv\Scripts\python -m app.sample.load --set-password
+```
+
+- Remove only the sample data (anything else is left alone):
+
+```powershell
+.\.venv\Scripts\python -m app.sample.load --remove
+```
+
+- The command refuses to run when `ENVIRONMENT` is not `local`, unless you add `--allow-non-local`. It refuses to remove sample places that have a real review or promo code.
+- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category` (`cafe`, `restaurant`, `shop` or `museum`), `city` (`Tunis`, `Ariana` or `Ben Arous`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only.
+- Phone numbers are not allowed. The command checks the file before it writes anything.
+
+**Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), the API refuses to start unless `JWT_SECRET` is a random value of 32 characters or more, `CORS_ORIGINS` is set without `*`, and `DATABASE_URL` has a password other than the local one.
 
 **Stop the database** with `docker compose down`. Adding `-v` also deletes its data.
 
@@ -75,6 +106,86 @@ The database must be running. The tests use their own temporary database, so you
 ```powershell
 .\.venv\Scripts\python -m pytest
 ```
+
+The tests use a fake AI and never call Gemini.
+
+## Hosting
+
+`Dockerfile` builds the API alone, without tests or development tools, and runs it as a user without rights. Migrations are a separate step. The comparison of hosting options and the steps to deploy are in [docs/HOSTING.md](../docs/HOSTING.md). Nothing is hosted yet.
+
+## Checks on each pull request
+
+GitHub runs these on every pull request and on every push to `main` (`.github/workflows/checks.yml`):
+
+| Check | What fails it |
+| --- | --- |
+| Backend | A migration or a test that fails, or an `openapi.json` that is out of date |
+| Frontend | `npm ci`, the type check or the build of an app or package |
+| No secrets in files | A committed `.env` file, or something that looks like an API key or a private key |
+
+No secret is needed and the AI is never called. To run the last check before pushing, from the repo root:
+
+```powershell
+python .github/scripts/check_secrets.py
+```
+
+It reads the current files, not the Git history. A key that was pushed must be replaced, even after it is removed.
+
+## The audit and the AI
+
+Put the Gemini key in `.env` under `GeminiApiKEy`. Without it, the two AI routes answer 503 and a visit can be finished by hand.
+
+Steps of a visit, for an admin:
+
+1. `POST /api/admin/requests/{id}/status` plans it, then `POST /api/admin/audits` starts it.
+2. `POST /api/admin/audits/{id}/messages` for the conversation, or `PUT .../evidence/{criterion}` by hand.
+3. `POST .../suggested-scores` ends the visit, even when the AI is unavailable.
+4. `POST .../confirm` publishes. It needs the ten criteria and the five scores. `reasons` is optional and replaces texts of the AI.
+
+| Setting | Use |
+| --- | --- |
+| `GEMINI_MODEL` | Model name. Default: `gemini-3.8-flash` (proposed, Q-02) |
+| `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
+| `ENV_FILE` | Path of another settings file. Useful in a git worktree, to use the `.env` of the main folder. Set it in the terminal, not in `.env` |
+
+**Evaluate the AI** with invented visits in the five languages. This makes 21 real calls. A free-tier key allows only 20 a day for the default model, so run it in parts:
+
+```powershell
+.\.venv\Scripts\python scripts\evaluate_audit_ai.py
+```
+
+Add `--only aeb-Latn` (or `fr`, `en`, `ar`, `aeb-Arab`, `scores`) to run one part. The script stops after two failures in a row.
+
+## The bad-word filter
+
+`app/moderation` decides if a review comment is accepted (D-10). It uses rules and word lists only: no AI, no key, no network, so it is fast, free, private and works when the AI is down.
+
+```python
+from app.moderation import check_comment, ensure_comment_allowed
+
+verdict = check_comment("some comment")
+verdict.accepted  # True or False
+verdict.refusals  # parts to show the user: start, end (in the original text), text, category, language
+ensure_comment_allowed(comment)  # raises the 422 `bad_words` error of the contract
+```
+
+The review route (A8) calls `ensure_comment_allowed` before saving. Positions count Python characters; a browser counts UTF-16 units, so convert before highlighting.
+
+**Change the word lists.** They are in `app/moderation/words/`, one file per language: `fr.txt`, `en.txt`, `ar.txt`, `aeb-arab.txt` (Tunisian, Arabic letters) and `aeb-latn.txt` (Tunisian, Latin letters). The Arabic and Tunisian files are *Proposed*: no native speaker has read them. What they must check is in `words/REVIEW.md`.
+
+- One word or phrase per line, under a category: `[insult]`, `[sexual]`, `[hate]`, `[threat]`. Text after `#` is a comment. Write a word once, in any usual spelling: capitals, accents, Arabic diacritics and letter variants, repeated letters, separators between letters and digits used as letters (`3 7 9 5 8 2` in arabizi, `0 1 3 4 @ $ !` as leetspeak) are handled by the code, and so are the usual endings and prefixes.
+- A line starting with `=` matches only that exact spelling. Words of one or two letters always do.
+- **Never put an ordinary word alone in a category.** A word that is also needed in reviews (dog, blind, deaf, autistic, wheelchair, disabled) goes under `[context:GROUP]` and is refused only after an insulting frame listed under `[frames]` or `[frames:GROUP]` ("espèce de", "يا", "you stupid"). Groups: `insult`, `animal`, `hate`, `disability`, `plain`. Frames apply to the context words of their own language only (the Latin-letter Tunisian list also accepts French and English frames).
+- `[allow]` lists words that must never be refused although they look like a listed word.
+- After a change, run the tests. They check every word of the lists and two test sets: `tests/moderation_heldout.py` (written before the lists; do not tune the lists on it) and `tests/moderation_tuning.py` (add new cases here).
+
+To see how the filter does on the downloaded public comments (`python backend/scripts/fetch_tunisian_corpus.py download`), without copying any of them:
+
+```powershell
+.\.venv\Scripts\python scripts\measure_moderation.py --top 40
+```
+
+Add `--show 30` to read a sample of refused and accepted lines on your screen. These are an estimate only: no native speaker has read them. Never commit corpus texts.
 
 ## Change the API or the database
 
@@ -100,10 +211,12 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | --- | --- |
 | `app/accounts`, `establishments`, `requests`, `audits`, `reviews`, `promo_codes` | One module per area: `models.py` (tables), `schemas.py` (API), `routes.py` |
 | `app/ontology` | Needs, criteria and allowed results, with their content |
-| `app/ai` | User assistant, voice and the table for AI search. No other module imports it, except `main.py` and `models.py` |
+| `app/ai` | `client.py` (the only file that calls Gemini), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
+| `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
+| `app/moderation` | The bad-word filter and its word lists (`words/`). Not connected to the review route yet |
 | `app/examples.py` | The example responses |
 | `migrations` | Database versions |
 
 **To build a route that answers 501:** replace `not_built(...)` with the logic, pass `built=True` to `documented(...)`, then export the contract.
 
-**Privacy rule:** answers outside `/api/admin` must never contain the auditor, the audit messages or the visit time. Tests check the models. They cannot check text typed by an auditor, so notes and reasons must not mention them either.
+**Privacy rule:** answers outside `/api/admin` must never contain the auditor, the audit messages or the visit time. Tests check the models. They cannot check text typed by an auditor, so notes and reasons must not mention them either. Text written by the AI is filtered.

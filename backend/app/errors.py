@@ -21,10 +21,11 @@ class ErrorResponse(BaseModel):
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, fields: list[dict[str, str]] | None = None):
         self.status = status
         self.code = code
         self.message = message
+        self.fields = fields
 
 
 def not_built(feature: str) -> NoReturn:
@@ -74,7 +75,7 @@ def _answer(status: int, code: str, message: str, fields: list[dict[str, str]] |
 def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     def api_error(_: Request, error: ApiError) -> JSONResponse:
-        return _answer(error.status, error.code, error.message)
+        return _answer(error.status, error.code, error.message, error.fields)
 
     @app.exception_handler(HTTPException)
     def http_error(_: Request, error: HTTPException) -> JSONResponse:

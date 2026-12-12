@@ -30,6 +30,10 @@ class RequestStatus(StrEnum):
     REJECTED = "rejected"
 
 
+# A request that is not finished: the business waits for the result (D-30).
+OPEN_STATUSES = (RequestStatus.PENDING, RequestStatus.VISIT_PLANNED, RequestStatus.VISITED)
+
+
 class BusinessRequestStatus(StrEnum):
     """What a business sees. A request stays "pending" until it is published or rejected (D-30).
 
