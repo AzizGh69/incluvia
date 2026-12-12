@@ -11,7 +11,7 @@ export interface ChatEntry {
   id: string;
   author: 'user' | 'assistant';
   text: string;
-  /** The reply's language (D-33), for its `lang`. Null for the person's own messages. */
+  /** The reply's language (D-35), for its `lang`. Null for the person's own messages. */
   language: Language | null;
   places: RecommendedPlace[];
   /** The map actions that ran, for the text that says how the map changed. */

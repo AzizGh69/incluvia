@@ -52,7 +52,7 @@ def names_in(schema, seen=None) -> set[str]:
 
 def success_content(operation: dict) -> dict:
     status = next(status for status in operation["responses"] if status.startswith("2"))
-    return operation["responses"][status]["content"]
+    return operation["responses"][status].get("content", {})
 
 
 # Health
@@ -99,7 +99,7 @@ def test_exported_contract_is_up_to_date():
 def test_examples_match_the_models(path, method, operation):
     content = success_content(operation)
     if "application/json" not in content:
-        assert operation["operationId"] == "speak"
+        assert operation["operationId"] in {"speak", "report_review", "get_review_image", "get_admin_review_image"}
         return
     route = next(r for r in iter_route_contexts(app.routes) if r.name == operation["operationId"])
     TypeAdapter(route.response_model).validate_python(content["application/json"]["example"], extra="forbid")
@@ -126,6 +126,8 @@ BUILT = {
     "get_request", "change_request_status", "search_establishments", "get_establishment",
     "list_own_establishments", "get_own_establishment", "start_audit", "get_audit", "list_audit_messages",
     "send_audit_message", "save_evidence", "suggest_scores", "confirm_scores", "get_report",
+    "list_reviews", "post_review", "report_review", "get_review_image", "list_own_reviews", "list_admin_reviews",
+    "moderate_review", "get_admin_review_image",
 }
 
 
@@ -134,7 +136,7 @@ def required_role(path: str, method: str) -> str | None:
         return "admin"
     if path.startswith("/api/business"):
         return "business"
-    if path.endswith("/reviews") and method == "post":
+    if path.endswith(("/reviews", "/reports")) and method == "post":
         return "user"
     return "any" if path == "/api/auth/me" else None
 

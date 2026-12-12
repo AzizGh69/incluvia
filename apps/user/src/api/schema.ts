@@ -154,15 +154,59 @@ export interface paths {
         };
         /**
          * List Reviews
-         * @description Newest first.
+         * @description Newest first. Reviews hidden by an admin are left out.
          */
         get: operations["list_reviews"];
         put?: never;
         /**
          * Post Review
-         * @description Sent as a form, because of the image. A review with bad words is not saved.
+         * @description Sent as a form, because of the image. A review with bad words is not saved. Otherwise it is visible at once.
+         *
+         *     An account can post 10 reviews in 24 hours. More answer 429.
          */
         post: operations["post_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/establishments/{establishment_id}/reviews/{review_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Review
+         * @description Tells the admins that a review should not be there. It stays visible until one of them hides it.
+         *
+         *     A second report by the same account changes nothing and gets the same answer.
+         */
+        post: operations["report_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review-images/{image_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Review Image
+         * @description The address is in `image_url`. Answers 404 when the review is hidden.
+         */
+        get: operations["get_review_image"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -374,7 +418,7 @@ export interface paths {
         };
         /**
          * List Own Reviews
-         * @description Newest first. Replying and reporting are not decided (Q-08, Q-09).
+         * @description The same reviews as the public list, newest first. Replying is not decided (Q-09).
          */
         get: operations["list_own_reviews"];
         put?: never;
@@ -646,6 +690,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Admin Reviews
+         * @description Newest first. By default, only the visible reviews with a report that waits for a decision.
+         */
+        get: operations["list_admin_reviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reviews/{review_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moderate Review
+         * @description Hides a review, or keeps it (`visible`, which also shows a hidden review again).
+         *
+         *     Both close the reports received so far. A hidden review no longer counts in the average.
+         */
+        post: operations["moderate_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reviews/{review_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Review Image
+         * @description Also for a hidden review. The browser must send the login token, so an `<img>` address is not enough.
+         */
+        get: operations["get_admin_review_image"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -807,6 +913,37 @@ export interface components {
             /** @description Empty until a visit is planned. */
             audit: components["schemas"]["AuditSummary"] | null;
         };
+        /** AdminReview */
+        AdminReview: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Author Name */
+            author_name: string;
+            /** Stars */
+            stars: number;
+            /** Comment */
+            comment: string | null;
+            /**
+             * Image Url
+             * @description Path to add to the address of the API. It needs the login token, and also works for a hidden review.
+             */
+            image_url: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            establishment: components["schemas"]["EstablishmentName"];
+            status: components["schemas"]["ReviewStatus"];
+            /**
+             * Reports
+             * @description Oldest first.
+             */
+            reports: components["schemas"]["ReviewReport"][];
+        };
         /**
          * AssistantQuestion
          * @example {
@@ -965,7 +1102,7 @@ export interface components {
             comment?: string | null;
             /**
              * Image
-             * @description Location and device details are removed.
+             * @description JPEG, PNG or WebP, 10 MB at most. Location and device details are removed.
              */
             image?: string | null;
         };
@@ -1500,6 +1637,19 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /**
+         * NewReviewReport
+         * @example {
+         *       "reason": "Ce commentaire donne le nom d'un employé."
+         *     }
+         */
+        NewReviewReport: {
+            /**
+             * Reason
+             * @description Read by the admins only.
+             */
+            reason: string;
+        };
         /** Ontology */
         Ontology: {
             /** Needs */
@@ -1545,6 +1695,16 @@ export interface components {
         Page_AdminRequest_: {
             /** Items */
             items: components["schemas"]["AdminRequest"][];
+            /**
+             * Total
+             * @description Number of items on all pages.
+             */
+            total: number;
+        };
+        /** Page[AdminReview] */
+        Page_AdminReview_: {
+            /** Items */
+            items: components["schemas"]["AdminReview"][];
             /**
              * Total
              * @description Number of items on all pages.
@@ -1674,7 +1834,10 @@ export interface components {
             stars: number;
             /** Comment */
             comment: string | null;
-            /** Image Url */
+            /**
+             * Image Url
+             * @description Path to add to the address of the API. Always a JPEG.
+             */
             image_url: string | null;
             /**
              * Created At
@@ -1682,6 +1845,43 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * ReviewDecision
+         * @example {
+         *       "status": "hidden"
+         *     }
+         */
+        ReviewDecision: {
+            status: components["schemas"]["ReviewStatus"];
+        };
+        /**
+         * ReviewFilter
+         * @enum {string}
+         */
+        ReviewFilter: "reported" | "hidden" | "all";
+        /**
+         * ReviewReport
+         * @description Who sent it is not shown.
+         */
+        ReviewReport: {
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Handled
+             * @description True once an admin has hidden or kept the review after this report.
+             */
+            handled: boolean;
+        };
+        /**
+         * ReviewStatus
+         * @enum {string}
+         */
+        ReviewStatus: "visible" | "hidden";
         /**
          * Role
          * @enum {string}
@@ -3004,22 +3204,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     post_review: {
@@ -3157,16 +3341,191 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
+            /** @description Images unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "code": "images_unavailable",
+                     *       "message": "Images cannot be used for now. A review without an image still works.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewReviewReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_review_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                image_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Images unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "images_unavailable",
+                     *       "message": "Images cannot be used for now. A review without an image still works.",
                      *       "fields": []
                      *     }
                      */
@@ -4478,22 +4837,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -6498,6 +6841,324 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_admin_reviews: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description `reported`: visible reviews with a report not handled yet. */
+                show?: components["schemas"]["ReviewFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "70000000-0000-4000-8000-000000000001",
+                     *           "author_name": "Amal",
+                     *           "stars": 4,
+                     *           "comment": "Accueil patient et entrée facile en fauteuil.",
+                     *           "image_url": null,
+                     *           "created_at": "2026-12-11T14:30:00Z",
+                     *           "establishment": {
+                     *             "id": "20000000-0000-4000-8000-000000000001",
+                     *             "name": "Café Exemple",
+                     *             "category": "cafe",
+                     *             "city": "Tunis"
+                     *           },
+                     *           "status": "visible",
+                     *           "reports": [
+                     *             {
+                     *               "reason": "Ce commentaire donne le nom d'un employé.",
+                     *               "created_at": "2026-12-12T09:00:00Z",
+                     *               "handled": false
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_AdminReview_"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    moderate_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "70000000-0000-4000-8000-000000000001",
+                     *       "author_name": "Amal",
+                     *       "stars": 4,
+                     *       "comment": "Accueil patient et entrée facile en fauteuil.",
+                     *       "image_url": null,
+                     *       "created_at": "2026-12-11T14:30:00Z",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "status": "visible",
+                     *       "reports": [
+                     *         {
+                     *           "reason": "Ce commentaire donne le nom d'un employé.",
+                     *           "created_at": "2026-12-12T09:00:00Z",
+                     *           "handled": false
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminReview"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_admin_review_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Images unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "images_unavailable",
+                     *       "message": "Images cannot be used for now. A review without an image still works.",
                      *       "fields": []
                      *     }
                      */

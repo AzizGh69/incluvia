@@ -168,7 +168,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
               </ChatMessage>
             ) : (
               <ChatMessage key={entry.id} from="assistant">
-                {/* Each answer in its own language and direction: Tunisian in Arabic letters right to left, Arabizi left to right (D-33). */}
+                {/* Each answer in its own language and direction: Tunisian in Arabic letters right to left, Arabizi left to right (D-35). */}
                 <span lang={entry.language ?? undefined} dir={textDirection(entry.text)} className="block">{entry.text}</span>
                 <MapChanges done={entry.done} />
                 {entry.places.length > 0 && <RecommendedPlaces places={entry.places} headingId={`${entry.id}-places`} />}
