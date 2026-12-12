@@ -114,6 +114,17 @@ docker build -t dauphine-ey-api backend
 
 It needs the variables of the table above. Migrations are a separate step, for example `docker run --rm <variables> dauphine-ey-api python -m alembic upgrade head`.
 
+## Hosting the user app (installable, PWA)
+
+The user app is static files: `npm run build:user` writes them to `apps/user/dist`. Any static host works (the same provider as the API, or a free static host), with these settings:
+
+- **HTTPS is required.** Browsers run a service worker and offer to install the app only over HTTPS (`localhost` is the only exception, for tests).
+- **Never cache `sw.js` in the browser or a CDN:** `Cache-Control: no-cache` on `/sw.js` (and on `/index.html` and `/manifest.webmanifest`). Otherwise phones keep an old version and never see "Nouvelle version disponible". The files in `/assets/` have a hash in their name and can be cached for a year (`Cache-Control: public, max-age=31536000, immutable`).
+- **MIME types:** `manifest.webmanifest` as `application/manifest+json`, `sw.js` as `text/javascript`, `tunisia-mask.geojson` as `application/geo+json` (or `application/json`).
+- **Every address of the app serves `index.html`** (`/place/…`, `/login`, `/signup`), so a shared link or a reload works the first time, before the service worker is installed.
+- **Serve the app at the root of its domain** (`start_url` and `scope` are `/`). Another path needs Vite's `base` and the manifest changed together.
+- `VITE_API_URL` is read when building: set it before `npm run build:user`. The service worker never caches the API, whatever its address.
+
 ## Sources
 
 - Render: [pricing](https://render.com/pricing), [free plan](https://render.com/docs/free), [extensions](https://render.com/docs/postgresql-extensions), [regions](https://render.com/docs/regions), [variables](https://render.com/docs/configure-environment-variables), [Docker](https://render.com/docs/docker), [deployments](https://render.com/docs/deploys)

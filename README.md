@@ -54,9 +54,27 @@ Then open http://localhost:5180. To check a production build, run `npm run build
 
 The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). All of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
 
-Login, sign-up and the review form use a fake API (`apps/user/src/api/mock.ts`): on `main`, Aziz's routes for accounts and the map are built, but the reviews still answer 501. In the fake API, accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, copy `apps/user/.env.example` to `apps/user/.env.local` and set `VITE_API_URL`, then restart `npm run dev:user`.
+Login, sign-up, the review form and the assistant use a fake API (`apps/user/src/api/mock.ts`) unless `VITE_API_URL` is set: on `main`, Aziz's routes for accounts, the map and reviews are built, but the promo codes and the assistant still answer 501. In the fake API, accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, copy `apps/user/.env.example` to `apps/user/.env.local` and set `VITE_API_URL`, then restart `npm run dev:user`.
 
 The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
+
+### Test the installed app (PWA)
+
+The service worker that makes the app installable and opens it offline is built by `npm run build:user` only, never by `npm run dev:user`. To test it:
+
+```
+npm run build:user
+npm run preview -w @dauphine-ey/user
+```
+
+Then open http://localhost:5180 in Chrome (port 5180, so stop `npm run dev:user` first) and press F12 → Application:
+
+- **Manifest**: no error, the icons are shown. The "Installer l'app" button appears under "Légende".
+- **Service workers**: active. **Cache storage**: only the app's files, never an Esri tile, an API answer or audio.
+- **Network → Offline**, then reload: the app opens, with the offline notice, and a sample place's page opens. Sending a review or a chat message says that nothing was sent, and keeps the text.
+- After another `npm run build:user` with a small change, reload: "Nouvelle version disponible" offers "Recharger".
+
+To start again from nothing: Application → Storage → "Clear site data".
 
 ## Run the admin app
 
