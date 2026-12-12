@@ -9,7 +9,7 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
   const { t } = useTranslation();
 
   useEffect(() => {
-    document.title = `${title} · ${t('app.name')} · Dauphine-Ey`;
+    document.title = `${title} · ${t('app.name')} · Incluvia`;
   }, [title, t]);
 
   return (

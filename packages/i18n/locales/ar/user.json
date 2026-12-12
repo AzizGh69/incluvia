@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Dauphine-Ey",
+    "title": "Incluvia",
     "subtitle": "خريطة تفاعلية لتونس",
     "loading": "جارٍ تحميل خريطة تونس…"
   },
@@ -78,7 +78,7 @@
   },
   "page": {
     "back": "العودة إلى الخريطة",
-    "documentTitle": "{{name}} · Dauphine-Ey",
+    "documentTitle": "{{name}} · Incluvia",
     "loading": "جارٍ تحميل المكان…",
     "notFound": {
       "title": "المكان غير موجود",

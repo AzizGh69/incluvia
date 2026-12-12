@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Dauphine-Ey",
+    "title": "Incluvia",
     "subtitle": "Interactive map of Tunisia",
     "loading": "Loading the map of Tunisia…"
   },
@@ -64,7 +64,7 @@
   },
   "page": {
     "back": "Back to the map",
-    "documentTitle": "{{name}} · Dauphine-Ey",
+    "documentTitle": "{{name}} · Incluvia",
     "loading": "Loading the place…",
     "notFound": {
       "title": "Place not found",
