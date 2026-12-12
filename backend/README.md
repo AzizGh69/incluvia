@@ -109,6 +109,24 @@ The database must be running. The tests use their own temporary database, so you
 
 The tests use a fake AI and never call Gemini.
 
+## Checks on each pull request
+
+GitHub runs these on every pull request and on every push to `main` (`.github/workflows/checks.yml`):
+
+| Check | What fails it |
+| --- | --- |
+| Backend | A migration or a test that fails, or an `openapi.json` that is out of date |
+| Frontend | `npm ci`, the type check or the build of an app or package |
+| No secrets in files | A committed `.env` file, or something that looks like an API key or a private key |
+
+No secret is needed and the AI is never called. To run the last check before pushing, from the repo root:
+
+```powershell
+python .github/scripts/check_secrets.py
+```
+
+It reads the current files, not the Git history. A key that was pushed must be replaced, even after it is removed.
+
 ## The audit and the AI
 
 Put the Gemini key in `.env` under `GeminiApiKEy`. Without it, the two AI routes answer 503 and a visit can be finished by hand.

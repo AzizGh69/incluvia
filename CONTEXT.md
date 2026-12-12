@@ -344,6 +344,8 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** the bad-word filter, `backend/app/moderation`: rules and word lists in code, no AI and no external service. It is not connected to a route yet: the review route (reviews and images) will call it.
 
+**Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
+
 **Not built yet:** every other route (reviews, promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
@@ -593,3 +595,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Bad-word filter (A9) | Built `backend/app/moderation`: filter, word lists in five languages (Arabic and Tunisian *Proposed*, not reviewed by native speakers) and tests. Not connected to the review route yet. No decision changed |
 | 2026-12-12 | Backend sample data (A3) | Added `python -m app.sample.load`: fictional places in Tunis, Ariana and Ben Arous, in four categories (D-32). Q-12 answered for the sample only |
 | 2026-12-12 | Fixes after review | Report sentences about hearing ("audition", "auditif") are no longer removed as if they named the auditor. The bad-word filter refuses more insults aimed at disabled people and accepts "ya kelb l mousa3da" (guide dog). No decision changed |
+| 2026-12-12 | Automatic checks (A2) | Added checks on each pull request and on `main`: backend, frontend and committed secrets (section 8.8). No decision changed |
