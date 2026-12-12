@@ -90,7 +90,7 @@ Behind a proxy, `TRUSTED_PROXY_HOPS` must equal the number of proxies that add a
 1. From a computer, send 31 failed logins, each with another email and an invented `X-Forwarded-For` header:
 
    ```powershell
-   1..31 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code} " -H "Content-Type: application/json" -H "X-Forwarded-For: 198.51.100.$_" -d "{\""email\"":\""test$_@example.com\"",\""password\"":\""wrong-password\""}" https://<your service>.onrender.com/api/auth/login }
+   1..31 | ForEach-Object { "{`"email`":`"test$_@example.com`",`"password`":`"wrong-password`"}" | curl.exe -s -o NUL -w "%{http_code} " -H "Content-Type: application/json" -H "X-Forwarded-For: 198.51.100.$_" -d "@-" https://<your service>.onrender.com/api/auth/login }
    ```
 
    The last one must answer `429`. If all answer `401`, the invented address is believed: lower the number.
