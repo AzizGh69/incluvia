@@ -3,7 +3,7 @@
     python scripts/online.py setup      once: a separate database with the sample data, and random passwords
     python scripts/online.py logins     easy logins for a demo: user, business, association and admin
     python scripts/online.py keys       sends the AI keys of .env to Cloudflare, and uses them from there
-    python scripts/online.py publish    builds the three apps and sends them to Cloudflare Pages
+    python scripts/online.py publish    builds the three apps and the landing page, and sends them to Cloudflare Pages
     python scripts/online.py start      starts the API and its tunnel, checks them, and restarts what stops
     python scripts/online.py health     says whether each part works, from this computer and from the internet
 
@@ -34,7 +34,12 @@ NAME = "dauphine_online"  # Of the database, and of the only user that can open 
 API = "http://127.0.0.1:8020"
 TUNNEL_STATE = "127.0.0.1:20299"
 # App of this repository: name of its site, https://<name>.pages.dev.
-SITES = {"user": "incluvia", "admin": "incluvia-admin", "business": "incluvia-business"}
+# The landing page comes last: it replaces the map at that address, so the map must already be at its new one.
+SITES = {"user": "incluvia-map", "admin": "incluvia-admin", "business": "incluvia-business", "landing": "incluvia"}
+# Where the landing page leads.
+LINKS = {f"VITE_{name}_URL": f"https://{SITES[app]}.pages.dev" for name, app in (("MAP", "user"), ("BUSINESS", "business"), ("ADMIN", "admin"))}
+# Addresses of the map from the time it was where the landing page is now. Links to them still work.
+OLD_LINKS = "".join(f"{path} {LINKS['VITE_MAP_URL']}{to} 302\n" for path, to in (("/place/*", "/place/:splat"), ("/login", "/login"), ("/signup", "/signup")))
 SAMPLE_DOMAIN = "sample.example"
 STORE = "incluvia-link"
 WRANGLER = "wrangler@4.173.1"
@@ -223,11 +228,13 @@ def publish() -> None:
         # Each site calls its own address, and online_api.js passes the calls on.
         subprocess.run(
             [npm, "run", "build", "-w", f"@dauphine-ey/{app}"], cwd=REPO, check=True, stdout=subprocess.DEVNULL,
-            env=os.environ | {"VITE_API_URL": f"https://{site}.pages.dev", "VITE_SHORT_LOGINS": SAMPLE_DOMAIN},
+            env=os.environ | {"VITE_API_URL": f"https://{site}.pages.dev", "VITE_SHORT_LOGINS": SAMPLE_DOMAIN, **LINKS},
         )
         folder = DATA / "pages" / site
         shutil.rmtree(folder, ignore_errors=True)
         shutil.copytree(REPO / "apps" / app / "dist", folder / "dist")
+        if app == "landing":
+            (folder / "dist" / "_redirects").write_text(OLD_LINKS, encoding="utf-8")
         (folder / "functions" / "api").mkdir(parents=True)
         shutil.copy(Path(__file__).with_name("online_api.js"), folder / "functions" / "api" / "[[path]].js")
         deploy(site, folder, f'[[kv_namespaces]]\nbinding = "LINK"\nid = "{store}"\n')

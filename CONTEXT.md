@@ -82,6 +82,8 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Proposed* (issue #2): recordings stop after 60 seconds and the fake API refuses audio over 5 MB (413). The contract sets no limit yet. When a message gives no clue of its language (a city name alone), the fake answers in the conversation's language, else the interface's.
 - **Access:** the map and chat are open to everyone. An account is needed only to post a review.
 
+**Landing page** (`apps/landing`, D-50): presents the project to visitors, then to businesses, in French, Arabic and English. Its example shows a fictional place with 8 out of 10 overall and 2 for mobility. It calls no API, so it works when the server is off. It says nothing about a price for businesses (Q-14).
+
 ### 4.2 Admin
 
 **Audit chatbot**, used inside the establishment:
@@ -359,6 +361,7 @@ A change to a shared item needs a review from at least one person who uses it.
 apps/user        User app, with the map moved from the first prototype
 apps/admin       Admin interface
 apps/business    Business interface
+apps/landing     Landing page, with links to the three apps
 packages/ui      Shared components and theme
 packages/i18n    Interface languages (react-i18next): French, Arabic, English, one file per app
 backend/         FastAPI project, with the AI in its own module
@@ -621,6 +624,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-47 | The three apps can be installed and open without a network. Only their own files are kept on the device, never an answer of the server. The icon is temporary (Q-16) | 2026-12-12 |
 | D-48 | The demo is online under the temporary name "Incluvia": three sites on Cloudflare Pages, and the API on a computer of the team behind a tunnel ([docs/HOSTING.md](docs/HOSTING.md), option D). The hosting of a real launch stays open (Q-02), and so does the name (Q-16). | 2026-12-12 |
 | D-49 | Everyone runs the same version with `python run.py`: the sample data is in the repo, and the AI keys are not. They are kept on Cloudflare, behind a relay with an access key given in private (`backend/scripts/online_ai.js`) | 2026-12-12 |
+| D-50 | The landing page takes the main address, `incluvia.pages.dev`, and the map moves to `incluvia-map.pages.dev` at the next publication. It is made for visitors first, then businesses, under the temporary name "Incluvia" (Q-16 stays open) | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -705,3 +709,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `claude/finish-plan` | The demo is online on `incluvia.pages.dev`, with a health check and automatic restart (D-48) |
 | 2026-12-12 | Branch `claude/short-logins` | `python run.py` sets up and starts the whole project, and the AI keys can be kept on Cloudflare (D-49). Short logins for the online demo. In the visit chat, Enter sends and short French with mistakes is no longer taken for Tunisian. Gemini Lite is now asked second: clearer Tunisian and a larger free limit than the second Groq model |
 | 2026-12-12 | Branch `claude/visit-form-first` | Visit screen: the form with the ten criteria is now the main part, and the assistant is a side panel (a sheet on a phone). Its cards appear in the form, and the conversation links to them |
+| 2026-12-12 | Branch `claude/landing-page` | Added the landing page (D-50, section 4.1) and the new address of the map. Its Arabic needs a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)) |

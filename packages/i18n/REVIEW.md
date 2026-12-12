@@ -34,6 +34,16 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Characters left | بقي حرف واحد، بقيت 3 أحرف… | Six plural forms, said near the 2000-character limit. |
 | Months | فيفري، أوت… | Dates use the ar-TN format, which gives the Tunisian month names. Keep them, or use فبراير, أغسطس? |
 
+**Landing page** (`locales/ar/landing.json`): every text is new and needs the same review. Doubts:
+
+| Text (French) | Arabic used | Doubt |
+| --- | --- | --- |
+| Un 8 sur 10 peut cacher un escalier. | تقييم 8 من 10 قد يخفي درجًا. | The main title. Is درج clear as "staircase", or is سلّم or دروج better in Tunisia? |
+| Client ordinaire | حريف عادي | حريف is the Tunisian usage. Is زبون better for a formal text? |
+| Comptoir | المنضدة | Or الكونتوار? |
+
+The page also shows one Tunisian sentence, "n7eb 9ahwa hedya fi tounes", taken from the examples below.
+
 The criterion names and the four results (ملائم، ملائم جزئيا، غير ملائم، لا ينطبق) are copied from the backend ontology (`backend/app/ontology/content.py`), where they are already marked as needing human review. Correct them there first, then here, so both say the same.
 
 The names of the needs, the score levels and "من 10" come from Hiba's components (`packages/ui/src/i18n.tsx`), not from this package. They need the same review.
