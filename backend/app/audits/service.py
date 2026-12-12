@@ -82,6 +82,9 @@ def save_finding(
         select(Evidence).where(Evidence.audit_id == audit.id, Evidence.criterion_code == finding.criterion)
     )
     if row and (row.result_code, row.note, row.details) == (finding.result, finding.note, finding.details):
+        if source_message_id is None:
+            row.source_message_id = None  # A person confirmed what the AI had understood.
+            session.flush()
         return None
     if row is None:
         row = Evidence(audit_id=audit.id, criterion_code=finding.criterion)

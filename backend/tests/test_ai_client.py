@@ -94,6 +94,17 @@ def test_an_answer_refused_by_the_check_is_tried_again():
     assert ask(ai, check=check).value == 7 and len(calls) == 2
 
 
+def test_an_answer_with_a_null_character_is_tried_again():
+    """Such a text cannot be saved: a visit lost a message because of one."""
+
+    class Text(BaseModel):
+        value: str
+
+    ai, calls = gemini('{"value": "lumi\\u0000re"}', '{"value": "lumière"}')
+    assert ai.generate(instructions="rules", data="data", output=Text).value == "lumière"
+    assert len(calls) == 2
+
+
 def test_the_real_library_times_out(monkeypatch):
     """The real Google library, pointed at a local address that never answers."""
     import socket

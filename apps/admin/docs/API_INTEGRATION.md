@@ -8,6 +8,9 @@ The app was also run against the real backend and its database, with the sample 
 
 Errors use the body `{code, message, fields}` of the backend. `501 not_built`, `503 ai_unavailable`, `409 conflict`, `401` and `403` each have their own message.
 
+
+> **Built (D-43):** association members have accounts, created by an admin, and carry out the visits given to them (`POST /admin/accounts`, `/association/audits/…`). What follows about missions, contradictions and unknown criteria is still only proposed (Q-22).
+
 ## Routes that exist
 
 All start with `/api`.
