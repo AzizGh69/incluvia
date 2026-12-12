@@ -29,7 +29,8 @@ const fake = apiUrl ? null : createMockApi({
 });
 
 export const usingFakeApi = fake !== null;
-const real = apiUrl ? createHttpApi(apiUrl) : null;
+// The API has no voice yet (Q-18): answers are read by the voices of the device, which is free and sends nothing.
+const real = apiUrl ? { ...createHttpApi(apiUrl), speak: async (...input: Parameters<typeof speakWithBrowser>) => speakWithBrowser(...input) } : null;
 export const api: Api = fake ?? real!;
 /** Null with the fake API: the places then come from the sample files (data/establishments.ts). */
 export const placesApi: PlacesApi | null = real;
@@ -39,7 +40,7 @@ export const reportReview: Api['reportReview'] = (...input) => api.reportReview(
 /** Reviews posted with the fake API, shown at the top of the sample reviews. Empty with the real API. */
 export const postedReviews = (placeId: string) => fake?.postedReviews(placeId) ?? [];
 
-/** Whether replies can be read aloud: the browser's voices with the fake API, the API's audio otherwise. */
-export const canReadAloud = () => (usingFakeApi ? browserCanSpeak() : typeof Audio !== 'undefined');
+/** Whether replies can be read aloud, with the voices of the device. */
+export const canReadAloud = browserCanSpeak;
 
 export * from './contract.ts';

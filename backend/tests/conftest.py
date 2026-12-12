@@ -31,6 +31,7 @@ from tests.helpers import make_admin, sign_up  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.accounts.routes import failed_logins_per_address, failed_logins_per_email, sign_ups_per_address  # noqa: E402
+from app.ai.routes import assistant_messages, transcriptions  # noqa: E402
 from app.ontology.load import load_ontology  # noqa: E402
 from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
 
@@ -38,6 +39,7 @@ from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
 def reset_limits():
     for limiter in (
         failed_logins_per_email, failed_logins_per_address, sign_ups_per_address, review_attempts, report_attempts,
+        assistant_messages, transcriptions,
     ):
         limiter.reset()
 

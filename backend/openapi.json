@@ -969,7 +969,16 @@
                       "hearing": 7.5
                     },
                     "is_sample": true,
-                    "distance_m": null
+                    "distance_m": null,
+                    "promo_codes": [
+                      {
+                        "id": "60000000-0000-4000-8000-000000000001",
+                        "code": "BIENVENUE10",
+                        "description": "10 % sur les boissons chaudes.",
+                        "valid_from": "2026-12-01",
+                        "valid_until": "2027-01-31"
+                      }
+                    ]
                   },
                   {
                     "id": "20000000-0000-4000-8000-000000000002",
@@ -988,7 +997,8 @@
                       "hearing": 6
                     },
                     "is_sample": true,
-                    "distance_m": null
+                    "distance_m": null,
+                    "promo_codes": []
                   }
                 ]
               }
@@ -1058,6 +1068,15 @@
                   },
                   "is_sample": true,
                   "distance_m": null,
+                  "promo_codes": [
+                    {
+                      "id": "60000000-0000-4000-8000-000000000001",
+                      "code": "BIENVENUE10",
+                      "description": "10 % sur les boissons chaudes.",
+                      "valid_from": "2026-12-01",
+                      "valid_until": "2027-01-31"
+                    }
+                  ],
                   "address": "1 rue de l'Exemple",
                   "phone": null,
                   "description": "Café avec terrasse.",
@@ -1158,16 +1177,7 @@
                     }
                   ],
                   "review_count": 1,
-                  "average_stars": 4,
-                  "promo_codes": [
-                    {
-                      "id": "60000000-0000-4000-8000-000000000001",
-                      "code": "BIENVENUE10",
-                      "description": "10 % sur les boissons chaudes.",
-                      "valid_from": "2026-12-01",
-                      "valid_until": "2027-01-31"
-                    }
-                  ]
+                  "average_stars": 4
                 }
               }
             }
@@ -1682,7 +1692,7 @@
           "User assistant"
         ],
         "summary": "Ask Assistant",
-        "description": "Answers with text and, when useful, actions for the map. Open to everyone.",
+        "description": "Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved.",
         "operationId": "ask_assistant",
         "requestBody": {
           "content": {
@@ -1761,7 +1771,16 @@
                           "hearing": 7.5
                         },
                         "is_sample": true,
-                        "distance_m": null
+                        "distance_m": null,
+                        "promo_codes": [
+                          {
+                            "id": "60000000-0000-4000-8000-000000000001",
+                            "code": "BIENVENUE10",
+                            "description": "10 % sur les boissons chaudes.",
+                            "valid_from": "2026-12-01",
+                            "valid_until": "2027-01-31"
+                          }
+                        ]
                       },
                       "reasons": [
                         "Score autisme / sensoriel : 6,5 sur 10",
@@ -1820,21 +1839,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                }
-              }
-            }
           }
         }
       }
@@ -1845,7 +1849,7 @@
           "User assistant"
         ],
         "summary": "Transcribe",
-        "description": "Speech to text.",
+        "description": "Speech to text. Tunisian is written in Arabic letters, and must be corrected by the person.",
         "operationId": "transcribe",
         "requestBody": {
           "content": {
@@ -1931,21 +1935,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                }
-              }
-            }
           }
         }
       }
@@ -1956,7 +1945,7 @@
           "User assistant"
         ],
         "summary": "Speak",
-        "description": "Text to speech.",
+        "description": "Text to speech. Not built: the app reads answers aloud with the voices of the device.",
         "operationId": "speak",
         "requestBody": {
           "content": {
@@ -3133,7 +3122,7 @@
           "Business: promo codes"
         ],
         "summary": "List Promo Codes",
-        "description": "All the codes of the establishment, expired ones included.",
+        "description": "All the codes of the establishment, expired ones included. Newest first.",
         "operationId": "list_promo_codes",
         "security": [
           {
@@ -3235,21 +3224,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       },
@@ -3258,7 +3232,7 @@
           "Business: promo codes"
         ],
         "summary": "Create Promo Code",
-        "description": "Usage limits and admin approval are not decided (Q-10).",
+        "description": "The code is only displayed to users, on the map card and the page of the place (D-38). Nothing checks its use.",
         "operationId": "create_promo_code",
         "security": [
           {
@@ -3372,21 +3346,6 @@
                 "example": {
                   "code": "conflict",
                   "message": "The current status does not allow this.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -7177,6 +7136,14 @@
             "title": "Distance M",
             "description": "Metres from the near position, rounded. Empty when the search has no near position."
           },
+          "promo_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PromoCode"
+            },
+            "type": "array",
+            "title": "Promo Codes",
+            "description": "Codes valid today, to display as they are."
+          },
           "description": {
             "anyOf": [
               {
@@ -7225,14 +7192,6 @@
             ],
             "title": "Average Stars",
             "description": "Empty when there is no review. Separate from the scores."
-          },
-          "promo_codes": {
-            "items": {
-              "$ref": "#/components/schemas/PromoCode"
-            },
-            "type": "array",
-            "title": "Promo Codes",
-            "description": "Codes valid today."
           }
         },
         "type": "object",
@@ -7245,13 +7204,13 @@
           "scores",
           "is_sample",
           "distance_m",
+          "promo_codes",
           "description",
           "address",
           "phone",
           "criteria",
           "review_count",
-          "average_stars",
-          "promo_codes"
+          "average_stars"
         ],
         "title": "EstablishmentDetails"
       },
@@ -7593,6 +7552,14 @@
             ],
             "title": "Distance M",
             "description": "Metres from the near position, rounded. Empty when the search has no near position."
+          },
+          "promo_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PromoCode"
+            },
+            "type": "array",
+            "title": "Promo Codes",
+            "description": "Codes valid today, to display as they are."
           }
         },
         "type": "object",
@@ -7604,7 +7571,8 @@
           "position",
           "scores",
           "is_sample",
-          "distance_m"
+          "distance_m",
+          "promo_codes"
         ],
         "title": "MapEstablishment",
         "description": "A published place, with what the map needs to draw it."

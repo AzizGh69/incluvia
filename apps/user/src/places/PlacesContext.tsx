@@ -86,7 +86,8 @@ function visiblePadding(map: maplibregl.Map): PaddingOptions {
   const px = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
   const { width, height } = map.getContainer().getBoundingClientRect();
   const wide = width >= 640; // The panel is beside the map from Tailwind's `sm`, a sheet below it under.
-  const top = Math.min(Math.max(80, px('--map-header-bottom') + 40), height / 3);
+  // On phones, the message "changed by the assistant" then shows under the header: leave room for it too.
+  const top = Math.min(Math.max(80, px('--map-header-bottom') + (wide ? 40 : 130)), height * 0.4);
   const bottom = Math.min(Math.max(80, wide ? 0 : px('--chat-cover') + 20), height - top - 80);
   const side = wide ? Math.min(px('--chat-inline'), width - 200) : 0;
   const rtl = document.documentElement.dir === 'rtl';

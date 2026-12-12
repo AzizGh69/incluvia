@@ -8,7 +8,7 @@ from app.database import Base, Timestamps, UuidKey
 
 
 class PromoCode(Timestamps, Base):
-    """Usage limits and admin approval are open (Q-10)."""
+    """Only displayed to users. Nothing checks or counts its use (D-38)."""
 
     __tablename__ = "promo_codes"
     __table_args__ = (

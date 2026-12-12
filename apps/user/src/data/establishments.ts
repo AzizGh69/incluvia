@@ -16,12 +16,18 @@ const reviews = sampleReviews as Record<string, ReviewPage['items']>;
 
 const notFound = () => new ApiError(404, { code: 'not_found', message: 'No such item.', fields: [] });
 
+/** The API sends only the codes valid today; the sample file also holds an expired one. */
+function validToday(codes: EstablishmentDetails['promo_codes']) {
+  const today = new Date().toISOString().slice(0, 10);
+  return codes.filter((c) => (!c.valid_from || c.valid_from <= today) && (!c.valid_until || today <= c.valid_until));
+}
+
 /** GET /api/establishments, without the search filters yet: every place, with what the map needs. */
 export async function getEstablishments(): Promise<MapEstablishment[]> {
   if (placesApi) return placesApi.getEstablishments();
   // `distance_m` is null: the map does not search near a position yet. A distance is shown only once it is not null.
-  return places.map(({ id, name, category, city, position, scores, is_sample, distance_m }) => ({
-    id, name, category, city, position, scores, is_sample, distance_m,
+  return places.map(({ id, name, category, city, position, scores, is_sample, distance_m, promo_codes }) => ({
+    id, name, category, city, position, scores, is_sample, distance_m, promo_codes: validToday(promo_codes),
   }));
 }
 
@@ -30,12 +36,7 @@ export async function getEstablishment(id: string): Promise<EstablishmentDetails
   if (placesApi) return placesApi.getEstablishment(id);
   const place = places.find((p) => p.id === id);
   if (!place) throw notFound();
-  // The API sends only the codes valid today; the sample file also holds an expired one.
-  const today = new Date().toISOString().slice(0, 10);
-  const promo_codes = place.promo_codes.filter(
-    (c) => (!c.valid_from || c.valid_from <= today) && (!c.valid_until || today <= c.valid_until),
-  );
-  return { ...place, promo_codes, ...withPostedReviews(place) };
+  return { ...place, promo_codes: validToday(place.promo_codes), ...withPostedReviews(place) };
 }
 
 /**

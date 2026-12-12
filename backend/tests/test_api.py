@@ -127,7 +127,7 @@ BUILT = {
     "list_own_establishments", "get_own_establishment", "start_audit", "get_audit", "list_audit_messages",
     "send_audit_message", "save_evidence", "suggest_scores", "confirm_scores", "get_report",
     "list_reviews", "post_review", "report_review", "get_review_image", "list_own_reviews", "list_admin_reviews",
-    "moderate_review", "get_admin_review_image",
+    "moderate_review", "get_admin_review_image", "ask_assistant", "transcribe", "list_promo_codes", "create_promo_code",
 }
 
 
@@ -278,7 +278,7 @@ def test_the_rest_works_when_the_ai_breaks(database, monkeypatch):
     def broken(*_args, **_kwargs):
         raise RuntimeError("AI is down")
 
-    monkeypatch.setattr("app.ai.routes.not_built", broken)
+    monkeypatch.setattr("app.ai.routes.assistant.answer", broken)
     client = TestClient(app, raise_server_exceptions=False)
     assert client.post("/api/assistant/messages", json={"text": "Bonjour"}).status_code == 500
     assert client.get("/api/health").status_code == 200

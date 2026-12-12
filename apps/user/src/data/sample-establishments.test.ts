@@ -11,10 +11,11 @@ import type { EstablishmentDetails, MapEstablishment } from '../api/types.ts';
  */
 const MAP_FIELDS: Record<keyof MapEstablishment, true> = {
   id: true, name: true, category: true, city: true, position: true, scores: true, is_sample: true, distance_m: true,
+  promo_codes: true,
 };
 const DETAILS_FIELDS: Record<keyof EstablishmentDetails, true> = {
   ...MAP_FIELDS,
-  description: true, address: true, phone: true, criteria: true, review_count: true, average_stars: true, promo_codes: true,
+  description: true, address: true, phone: true, criteria: true, review_count: true, average_stars: true,
 };
 
 const places = JSON.parse(readFileSync(new URL('./sample-establishments.json', import.meta.url), 'utf8')) as Record<string, unknown>[];

@@ -155,6 +155,7 @@ function PlaceContent({ place }: { place: EstablishmentDetails }) {
       </header>
 
       <ScoresSection scores={place.scores} />
+      <PromoSection codes={place.promo_codes} />
       <CriteriaSection scores={place.scores} findings={place.criteria} />
 
       <section aria-labelledby="info-title">
@@ -189,7 +190,6 @@ function PlaceContent({ place }: { place: EstablishmentDetails }) {
       </section>
 
       <ReviewsSection placeId={place.id} reviewCount={place.review_count} averageStars={place.average_stars} />
-      <PromoSection codes={place.promo_codes} />
     </article>
   );
 }

@@ -41,7 +41,40 @@ LONGITUDE = func.ST_X(cast(Establishment.position, Geometry(srid=4326)))
 LATITUDE = func.ST_Y(cast(Establishment.position, Geometry(srid=4326)))
 
 
-def _map_place(row, distance=None) -> dict:
+def valid_promo_codes(session: Session, establishment_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[PromoCodeOut]]:
+    """The codes that a user may see today, by establishment."""
+    today = date.today()
+    codes: dict[uuid.UUID, list[PromoCodeOut]] = {}
+    for code in session.scalars(
+        select(PromoCode)
+        .where(
+            PromoCode.establishment_id.in_(establishment_ids),
+            (PromoCode.valid_from.is_(None)) | (PromoCode.valid_from <= today),
+            (PromoCode.valid_until.is_(None)) | (PromoCode.valid_until >= today),
+        )
+        .order_by(PromoCode.code)
+    ):
+        codes.setdefault(code.establishment_id, []).append(PromoCodeOut.model_validate(code, from_attributes=True))
+    return codes
+
+
+def published_places():
+    """The query for the places shown on the map, with their last confirmed scores."""
+    scores = confirmed_scores(last_confirmed_audits())
+    query = (
+        select(Establishment, scores, LONGITUDE.label("lon"), LATITUDE.label("lat"))
+        .join(scores, scores.c.establishment_id == Establishment.id)
+        .where(Establishment.visible_on_map.is_(True))
+    )
+    return query, scores
+
+
+def map_places(session: Session, rows) -> list[dict]:
+    codes = valid_promo_codes(session, [row.Establishment.id for row in rows])
+    return [_map_place(row, codes, getattr(row, "distance", None)) for row in rows]
+
+
+def _map_place(row, codes: dict[uuid.UUID, list[PromoCodeOut]], distance=None) -> dict:
     place = row.Establishment
     return {
         "id": place.id,
@@ -52,6 +85,7 @@ def _map_place(row, distance=None) -> dict:
         "scores": score_set(row),
         "is_sample": place.is_sample,
         "distance_m": round(distance) if distance is not None else None,
+        "promo_codes": codes.get(place.id, []),
     }
 
 
@@ -63,12 +97,7 @@ def search_establishments(search: Annotated[MapSearch, Query()], session: Db) ->
     the nearest come first and `distance_m` is filled. `min_score` applies to each chosen `need`, or to the
     overall score when no need is chosen. A `need` alone does not filter.
     """
-    scores = confirmed_scores(last_confirmed_audits())
-    query = (
-        select(Establishment, scores, LONGITUDE.label("lon"), LATITUDE.label("lat"))
-        .join(scores, scores.c.establishment_id == Establishment.id)
-        .where(Establishment.visible_on_map.is_(True))
-    )
+    query, scores = published_places()
     if search.west is not None:
         area = func.ST_MakeEnvelope(search.west, search.south, search.east, search.north, 4326)
         query = query.where(func.ST_Intersects(cast(Establishment.position, Geometry(srid=4326)), area))
@@ -88,19 +117,13 @@ def search_establishments(search: Annotated[MapSearch, Query()], session: Db) ->
         query = query.where(func.lower(Establishment.category) == search.category.lower())
     query = query.order_by(distance if distance is not None else Establishment.name, Establishment.id)
     rows = session.execute(query.limit(search.limit)).all()
-    return [_map_place(row, getattr(row, "distance", None)) for row in rows]
+    return map_places(session, rows)
 
 
 @router.get("/{establishment_id}", responses=documented(examples.CAFE_DETAILS, 404, built=True))
 def get_establishment(establishment_id: uuid.UUID, session: Db) -> EstablishmentDetails:
     """Everything on the establishment page, except the list of reviews."""
-    audits = last_confirmed_audits()
-    scores = confirmed_scores(audits)
-    row = session.execute(
-        select(Establishment, scores, LONGITUDE.label("lon"), LATITUDE.label("lat"))
-        .join(scores, scores.c.establishment_id == Establishment.id)
-        .where(Establishment.id == establishment_id, Establishment.visible_on_map.is_(True))
-    ).first()
+    row = session.execute(published_places()[0].where(Establishment.id == establishment_id)).first()
     if row is None:
         raise ApiError(404, "not_found", "No such item.")
     place = row.Establishment
@@ -109,25 +132,14 @@ def get_establishment(establishment_id: uuid.UUID, session: Db) -> Establishment
             Review.establishment_id == place.id, Review.hidden_at.is_(None)
         )
     ).one()
-    today = date.today()
-    codes = session.scalars(
-        select(PromoCode)
-        .where(
-            PromoCode.establishment_id == place.id,
-            (PromoCode.valid_from.is_(None)) | (PromoCode.valid_from <= today),
-            (PromoCode.valid_until.is_(None)) | (PromoCode.valid_until >= today),
-        )
-        .order_by(PromoCode.code)
-    ).all()
     return EstablishmentDetails(
-        **_map_place(row),
+        **map_places(session, [row])[0],
         description=place.description,
         address=place.address,
         phone=place.phone,
         criteria=criterion_findings(session, row.audit_id),
         review_count=count,
         average_stars=round(float(average), 1) if average is not None else None,
-        promo_codes=[PromoCodeOut.model_validate(code, from_attributes=True) for code in codes],
     )
 
 

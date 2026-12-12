@@ -93,3 +93,27 @@ NOTHING_APPLIES = {
     "en": "No recorded criterion applies to this need.",
     "ar": "لا ينطبق أي معيار مسجل على هذه الحاجة.",
 }
+
+# For the user assistant. The last sentence was checked by Aziz, a Tunisian speaker. The others were not (docs/TUNISIAN.md).
+TUNISIAN_PLACE_WORDS = """
+blasa, blayes / بلاصة، بلايص = place, places; 9ahwa / قهوة = café; mat3am / مطعم = restaurant; 7anout / حانوت = shop;
+mat7af / متحف = museum; nlawwej, نلوّج = I am looking for; n7eb / نحب = I want; 9rib / قريب = near; wa9tech / وقتاش = when;
+chnowa / شنوة = what; win / وين = where; kifech / كيفاش = how; mte3 / متاع = of; elli / اللي = that, which
+Tone: "Samahni, ma najjemch na3tik ijeba tawa. 3awed jarreb ba3d chwaya."
+"""
+
+# *Proposed*: not checked by a Tunisian speaker yet (docs/TUNISIAN_REVIEW.md), except the one above.
+TUNISIAN_REPLIES = {
+    "aeb-Arab": """
+لقيتلك 2 بلايص ينجمو يساعدوك. Boutique Exemple في تونس رايضة وضوها خفيف.
+الدخلة ما فيهاش دروج، أما رد بالك: الثنية للتوالات ضيقة شوية.
+سامحني، ما لقيت حتى قهوة تساعدك هوني. تحب نلوّجلك في مدينة أخرى؟
+باهي، هاني وريتك سوسة عالخريطة. شنوة تحب تلقى غادي؟
+""",
+    "aeb-Latn": """
+L9itlek 2 blayes ynajmou ysa3douk. Boutique Exemple fi Tounes rayedha w dhawha khfif.
+El dakhla ma fihech droj, ama rod belek: eththniya lel toilettes dhay9a chwaya.
+Sama7ni, ma l9it 7atta 9ahwa tsa3dek houni. T7eb nlawwejlek fi mdina okhra?
+Behi, hani warritek Soussa 3al kharita. Chnowa t7eb tal9a ghadi?
+""",
+}

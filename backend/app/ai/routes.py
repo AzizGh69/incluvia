@@ -1,28 +1,128 @@
+import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
+from geoalchemy2 import Geography
+from sqlalchemy import cast, func, select
+from sqlalchemy.orm import Session
 
 from app import examples
+from app.ai import assistant, speech
+from app.ai.client import AiClient, get_ai
 from app.ai.schemas import AssistantQuestion, AssistantReply, SpeechRequest, Transcription
+from app.audits.models import Evidence
+from app.client_address import client_address
+from app.database import get_session
 from app.enums import Language
-from app.errors import documented, error_doc, not_built
+from app.errors import ApiError, documented, error_doc, not_built
+from app.establishments.models import Establishment
+from app.establishments.routes import map_places, published_places
+from app.rate_limit import AttemptLimiter
+from app.schemas import Position
 
 router = APIRouter(prefix="/assistant", tags=["User assistant"])
 
+Db = Annotated[Session, Depends(get_session)]
+Ai = Annotated[AiClient, Depends(get_ai)]
+Address = Annotated[str, Depends(client_address)]
 
-@router.post("/messages", responses=documented(examples.ASSISTANT_REPLY, 429, 503))
-def ask_assistant(body: AssistantQuestion) -> AssistantReply:
-    """Answers with text and, when useful, actions for the map. Open to everyone."""
-    not_built("The assistant")
+# Open to everyone, so one address must not use up the AI for the others.
+assistant_messages = AttemptLimiter(max_attempts=20, window_seconds=60)
+transcriptions = AttemptLimiter(max_attempts=10, window_seconds=60)
 
 
-@router.post("/transcriptions", responses=documented(examples.TRANSCRIPTION, 413, 429, 503))
+def _check_limit(limiter: AttemptLimiter, address: str) -> None:
+    if limiter.is_blocked(address):
+        raise ApiError(429, "too_many_requests", "Too many requests. Wait before trying again.")
+    limiter.add(address)
+
+
+def _places(session: Session, position: Position | None) -> tuple[list[assistant.Place], dict[str, dict]]:
+    """The published places, the nearest first when the position is known, with what the map shows of each."""
+    query, scores = published_places()
+    distance = None
+    if position:
+        point = cast(func.ST_SetSRID(func.ST_MakePoint(position.longitude, position.latitude), 4326), Geography)
+        distance = func.ST_Distance(Establishment.position, point).label("distance")
+        query = query.add_columns(distance)
+    query = query.order_by(distance if distance is not None else scores.c.overall.desc(), Establishment.id)
+    rows = session.execute(query.limit(assistant.MAX_LISTED)).all()
+    found: dict[uuid.UUID, dict[str, tuple[str, str | None]]] = {}
+    for item in session.scalars(select(Evidence).where(Evidence.audit_id.in_([row.audit_id for row in rows]))):
+        found.setdefault(item.audit_id, {})[item.criterion_code] = (item.result_code, item.note)
+    shown = {str(place["id"]): place for place in map_places(session, rows)}
+    places = [
+        assistant.Place(
+            id=str(row.Establishment.id),
+            name=row.Establishment.name,
+            category=row.Establishment.category,
+            city=row.Establishment.city,
+            scores=shown[str(row.Establishment.id)]["scores"],
+            criteria=found.get(row.audit_id, {}),
+        )
+        for row in rows
+    ]
+    return places, shown
+
+
+@router.post("/messages", responses=documented(examples.ASSISTANT_REPLY, 429, 503, built=True))
+def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address) -> AssistantReply:
+    """Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved."""
+    _check_limit(assistant_messages, address)
+    places, shown = _places(session, body.position)
+    # The database connection is given back before the wait for the AI.
+    session.rollback()
+    result = assistant.answer(
+        ai,
+        text=body.text,
+        language=body.language,
+        # Enough to understand "the first one". More would use up the limit per minute of the free plan.
+        history=[{"author": item.author, "text": item.text[:500]} for item in body.history[-6:]],
+        places=places,
+        has_position=body.position is not None,
+    )
+    return AssistantReply(
+        message={
+            "id": uuid.uuid4(),
+            "author": "assistant",
+            "text": result.text,
+            "language": result.language,
+            "created_at": datetime.now(UTC),
+        },
+        actions=result.actions,
+        places=[
+            {"establishment": shown[item.place.id], "reasons": item.reasons, "barriers": item.barriers}
+            for item in result.recommendations
+        ],
+    )
+
+
+@router.post("/transcriptions", responses=documented(examples.TRANSCRIPTION, 413, 422, 429, 503, built=True))
 def transcribe(
+    address: Address,
     audio: Annotated[UploadFile, File(description="A short recording. It is not kept.")],
     language: Annotated[Language | None, Form(description="Leave empty to detect it.")] = None,
 ) -> Transcription:
-    """Speech to text."""
-    not_built("Speech to text")
+    """Speech to text. Tunisian is written in Arabic letters, and must be corrected by the person."""
+    _check_limit(transcriptions, address)
+    content_type = (audio.content_type or "").split(";")[0].strip().lower()
+    if content_type not in speech.TYPES:
+        raise _invalid_audio("This type of audio is not accepted.")
+    data = audio.file.read(speech.MAX_AUDIO_BYTES + 1)
+    if len(data) > speech.MAX_AUDIO_BYTES:
+        raise ApiError(413, "file_too_large", f"The recording is larger than {speech.MAX_AUDIO_BYTES // 1024 // 1024} MB.")
+    if not data:
+        raise _invalid_audio("The recording is empty.")
+    try:
+        text, spoken = speech.transcribe(data, content_type, language)
+    except speech.NothingHeard:
+        raise _invalid_audio("Nobody is heard in the recording.") from None
+    return Transcription(text=text, language=spoken)
+
+
+def _invalid_audio(message: str) -> ApiError:
+    return ApiError(422, "invalid_input", "Some fields are invalid.", [{"field": "audio", "message": message}])
 
 
 @router.post(
@@ -37,5 +137,5 @@ def transcribe(
     | {status: error_doc(status) for status in (429, 501, 503)},
 )
 def speak(body: SpeechRequest) -> Response:
-    """Text to speech."""
+    """Text to speech. Not built: the app reads answers aloud with the voices of the device."""
     not_built("Text to speech")

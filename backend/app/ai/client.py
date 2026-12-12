@@ -23,6 +23,9 @@ RETRY_STATUSES = {408, 500, 502, 503, 504, 529}
 SHORTEST_ATTEMPT_SECONDS = 3
 LONGEST_QUOTA_PAUSE_SECONDS = 3600
 
+# Errors of Groq when its model wrote something unusable, although the request was right: worth another attempt.
+GROQ_UNREADABLE = {"json_validate_failed", "output_parse_failed", "tool_use_failed"}
+
 Reason = Literal["not_configured", "quota", "timeout", "outage", "invalid_answer", "refused"]
 
 
@@ -43,14 +46,14 @@ class AiClient(Protocol):
         ...
 
 
-def _reason(error: Exception) -> Reason:
+def failure_reason(error: Exception) -> Reason:
     status = getattr(error, "status_code", None)
     if status == 429:
         return "quota"
     if status in (408, 504) or (status is None and "timeout" in type(error).__name__.lower()):
         return "timeout"
-    if _error_code(error) == "json_validate_failed":
-        return "invalid_answer"  # Groq: the model did not follow the schema.
+    if _error_code(error) in GROQ_UNREADABLE:
+        return "invalid_answer"
     return "outage" if status is None or status in RETRY_STATUSES else "refused"
 
 
@@ -125,7 +128,7 @@ class ProviderClient:
                 reason = "invalid_answer"
                 self._log_failure(attempt, reason, error)
             except Exception as error:
-                reason, retry_after = _reason(error), _retry_after(error)
+                reason, retry_after = failure_reason(error), _retry_after(error)
                 self._log_failure(attempt, reason, error)
                 if reason in ("quota", "refused"):
                     break
@@ -134,7 +137,8 @@ class ProviderClient:
     def _log_failure(self, attempt: int, reason: Reason, error: Exception) -> None:
         status = getattr(error, "status_code", None)
         log.warning(
-            "%s (%s) attempt %s: %s (%s, status %s)", self.name, self.model, attempt, reason, type(error).__name__, status
+            "%s (%s) attempt %s: %s (%s, status %s, code %s)",
+            self.name, self.model, attempt, reason, type(error).__name__, status, _error_code(error),
         )
 
 
@@ -295,6 +299,14 @@ def _key(secret: SecretStr | None) -> str | None:
     return secret.get_secret_value().strip() if secret else None
 
 
+def groq_sdk() -> Any:
+    """For speech, which does not go through `generate`."""
+    key = _key(settings.groq_api_key)
+    if not key:
+        raise AiUnavailable("not_configured")
+    return GroqClient(key, settings.groq_speech_model, settings.groq_timeout_seconds, 1)._connect()
+
+
 def provider_client(name: str, model: str | None = None, attempts: int | None = None) -> ProviderClient:
     """One provider alone, without failover. The evaluation script uses it to measure a chosen model."""
     if name == "gemini":
@@ -305,13 +317,15 @@ def provider_client(name: str, model: str | None = None, attempts: int | None = 
             attempts or settings.gemini_attempts,
             settings.ai_seconds_per_provider,
         )
-    return GroqClient(
+    client = GroqClient(
         _key(settings.groq_api_key),
-        model or settings.groq_model,
+        model or (settings.groq_second_model if name == "groq-second" else settings.groq_model),
         settings.groq_timeout_seconds,
         attempts or settings.groq_attempts,
         settings.ai_seconds_per_provider,
     )
+    client.name = name  # Groq counts its limits per model, so a quota error of one model does not stop the other.
+    return client
 
 
 @lru_cache

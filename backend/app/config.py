@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")
     # The order in which providers are asked, separated by commas (D-36). One without a key is skipped.
-    ai_providers: str = "groq,gemini"
+    ai_providers: str = "groq,groq-second,gemini"
     # For all attempts at one provider. The longest wait for an answer is this, once per provider.
     ai_seconds_per_provider: float = Field(default=30, gt=0, le=120)
     # How long a provider is skipped after a quota error, when it does not say it itself.
@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     gemini_timeout_seconds: float = Field(default=30, gt=0, le=120)
     gemini_attempts: int = Field(default=2, ge=1, le=5)
     groq_model: str = "openai/gpt-oss-120b"
+    # Asked when the first model has no quota left: Groq gives each model its own limit, with the same key.
+    groq_second_model: str = "qwen/qwen3.8-27b"
+    groq_speech_model: str = "whisper-large-v3"
     groq_timeout_seconds: float = Field(default=10, gt=0, le=120)
     groq_attempts: int = Field(default=2, ge=1, le=5)
     # "local" on a developer's computer. Any other value makes JWT_SECRET compulsory.
@@ -71,7 +74,7 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        keys = {"gemini": self.gemini_api_key, "groq": self.groq_api_key}
+        keys = {"gemini": self.gemini_api_key, "groq": self.groq_api_key, "groq-second": self.groq_api_key}
         return any(key and key.get_secret_value().strip() for name, key in keys.items() if name in self.provider_order)
 
     @property
@@ -81,8 +84,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def refuse_unknown_provider(self) -> "Settings":
-        if not self.provider_order or set(self.provider_order) - {"gemini", "groq"}:
-            raise ValueError("AI_PROVIDERS must list gemini, groq or both, separated by commas.")
+        if not self.provider_order or set(self.provider_order) - {"gemini", "groq", "groq-second"}:
+            raise ValueError("AI_PROVIDERS must list groq, groq-second or gemini, separated by commas.")
         return self
 
     @model_validator(mode="after")

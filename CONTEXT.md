@@ -72,7 +72,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - acts on the map, for example by showing matching places or opening one;
   - recommends places that suit the person's needs, and says why;
   - can read its answers aloud.
-  - *Prototype built:* the chat in the user app (`apps/user/src/assistant`), with Hiba's chat components. On `main` the assistant's routes still answer 501, so a fake API answers in their documented shape (`askAssistant`, `transcribe`, `speak` in `apps/user/src/api`, behind the same `VITE_API_URL` switch). It knows only a few scripted requests about the sample places (a quiet café in Tunis, a place name, a city, "efface"), and says it does not know otherwise. Every reason and barrier it gives comes from the sample data, and scores are quoted as they are (D-31). It answers in the language and script of the message (D-35): Tunisian in Arabic letters, Arabizi, French, Arabic or English. Its Tunisian sentences need a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)). A note in the panel says the answers are a demo from a fake API.
+  - *Prototype built:* the chat in the user app (`apps/user/src/assistant`), with Hiba's chat components. With `VITE_API_URL` set, the real assistant answers (section 8.9). Without it, a fake API answers in its documented shape (`askAssistant`, `transcribe`, `speak` in `apps/user/src/api`, behind the same `VITE_API_URL` switch). It knows only a few scripted requests about the sample places (a quiet café in Tunis, a place name, a city, "efface"), and says it does not know otherwise. Every reason and barrier it gives comes from the sample data, and scores are quoted as they are (D-31). It answers in the language and script of the message (D-35): Tunisian in Arabic letters, Arabizi, French, Arabic or English. Its Tunisian sentences need a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)). A note in the panel says the answers are a demo from a fake API.
   - *Prototype built:* the answer's map actions run in order with the map's functions; an unknown action or place is skipped. They work with grouped markers and with the list view, which then shows the same places. A short text under the answer says what changed ("La carte montre 1 lieu à Tunis"), and "Revenir à la carte normale" undoes it. Under the answer, cards for the recommended places give the name, the five scores, the reasons and, always when there are any, the barriers, framed and titled; each card opens the place's page.
   - *Prototype built:* the conversation lives in memory only: not on the server, not in `localStorage` or `sessionStorage`. At most the last 20 messages are sent with a question. The position is sent only after "Utiliser ma position", with the next message only, then forgotten. A need mentioned in the chat changes the markers for the conversation but is not saved, and does not change "Mon besoin".
   - *Prototype built:* voice is optional (D-26). "Parler" asks for the microphone, shows that it is recording and stops on a second press (or after 60 seconds). The recognised text goes into the field, where the person can correct it; nothing is sent by itself and the recording is not kept. Reading aloud is off by default; each answer has "Écouter" and "Arrêter". When the browser cannot record or read aloud, or the microphone is refused, the buttons are disabled with an explanation. Errors 413, 429 and 503 show a text chosen from their code. Focus goes to the field on opening and back to the bubble on closing, Escape closes the panel, and new messages are announced.
@@ -231,7 +231,7 @@ Use these terms consistently in code, interfaces and PRs.
 | User mobile app | Installable web app (PWA), reusing the map prototype |
 | Map | MapLibre |
 | Backend | FastAPI (Python) |
-| AI provider | Gemini API. The key is `GeminiApiKEy` in `backend/.env`, which is never committed |
+| AI provider | Groq, then Gemini (D-36). The keys are `Groq` and `GeminiApiKEy` in `backend/.env`, which is never committed |
 | Database | PostgreSQL, with PostGIS for positions and pgvector for AI search |
 | Ontology | PostgreSQL tables: need → criterion → evidence → score |
 
@@ -331,8 +331,8 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
   - Report with the overall score, the four need scores and the recorded details behind them.
   - List of the establishment's reviews (Q-09).
   - Update request, describing the services added since the last visit.
-  - Creation and list of promo codes (Q-10).
-- **Throughout:** accessibility checks on the three interfaces, the demo scenario and the pitch (Q-15).
+  - Creation and list of promo codes (D-38).
+- **Throughout:** accessibility checks on the three interfaces, the demo scenario and the pitch.
 - **Does not build:** score calculation, the content of the report.
 - **Needs from others:** the list of components each interface requires (Mariem Barhoumi, Fatma), accounts, requests, reports, reviews and promo code APIs (Aziz).
 - **Order:** colours and typography, shared components, mock-ups, business screens with fake data, accessibility review, demo.
@@ -373,7 +373,7 @@ tools/api-types  Generates the API's TypeScript types from backend/openapi.json
 
 ### 8.7 Phases (*Proposed*)
 
-Dates depend on the demo date (Q-15).
+The demo is on the evening of 2026-12-12.
 
 | Phase | Goal | Result |
 | --- | --- | --- |
@@ -400,7 +400,7 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built since:** automatic checks on each pull request and on `main`: the backend tests with the contract, the type check and build of the interfaces, and a search for committed secrets (`.github/workflows/checks.yml`).
 
-**Not built yet:** every other route (promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
+**Also built:** the user assistant, speech to text, and promo codes. **Not built:** text to speech (`/assistant/speech` answers 501: the app uses the voices of the device) and the routes of the associations (Q-22).
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
 
@@ -419,7 +419,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Score | `scores` | Audit, need (empty for overall), suggested value, confirmed value, reason | Out of 10. Keeps both values. The suggestion can be empty if the AI was unavailable |
 | Review | `reviews` | Establishment, account, stars (1 to 5), comment, image name, date, hidden date | Saved only after the bad-word filter. Hidden reviews are seen by admins only (D-34) |
 | Review report | `review_reports` | Review, account, reason, date, handled date | One per account and review. For admins only, and they do not see who sent it |
-| Promo code | `promo_codes` | Establishment, code, description, validity dates | Other rules are open (Q-10) |
+| Promo code | `promo_codes` | Establishment, code, description, validity dates | Displayed only (D-38) |
 | Document chunk | `document_chunks` | Source, text, language, embedding, embedding model | For RAG. The embedding size is free until a model is chosen |
 
 **Results of a criterion** (*Proposed*): `met`, `partly_met`, `not_met` and `not_applicable`, shown as "Suitable", "Partly suitable", "Not suitable" and "Not applicable". The same four apply to every criterion. Service dogs are noted in the details of the animal criterion.
@@ -452,7 +452,6 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | --- | --- | --- |
 | Further criteria | Q-05 | New criteria are rows in the ontology |
 | Replies to reviews, contested scores | Q-09 | Nothing stored |
-| Promo code limits and approval | Q-10 | Validity dates only |
 | Categories of establishment | D-32 (sample only) | Free text. Sample data uses `cafe`, `restaurant`, `shop` and `museum` |
 | Audit photos | Q-13 | Nothing stored |
 | Audio format | Q-18 | MP3 in the contract, can change |
@@ -574,7 +573,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-03 | Three roles: user (mobile app), admin, business | 2026-12-12 |
 | D-04 | Scores are shown as one overall score plus one per need | 2026-12-12 |
 | D-05 | Four needs are scored: mobility, autism / sensory, vision, hearing | 2026-12-12 |
-| D-06 | Auditors visit undercover. ***Proposed:* replaced by D-33** | 2026-12-12 |
+| D-06 | Auditors visit undercover. Confirmed with D-33: the associations visit undercover too | 2026-12-12 |
 | D-07 | The AI suggests a score and the auditor confirms it | 2026-12-12 |
 | D-08 | Only audited places appear on the map | 2026-12-12 |
 | D-09 | Languages are French, Arabic, Tunisian Derja and English | 2026-12-12 |
@@ -592,7 +591,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-21 | Aziz builds the backend and database as well as the AI. Mariem Zitouna does not work on the backend. Other areas are unchanged | 2026-12-12 |
 | D-22 | Mariem Zitouna builds the business interface. Hiba focuses on the charte graphique, shared components, accessibility and the demo (answers Q-17). **Replaced by D-23** | 2026-12-12 |
 | D-23 | The work is split between four people: Aziz, Mariem Barhoumi, Fatma and Hiba. Mariem Zitouna is not part of the split, and Hiba builds the business interface | 2026-12-12 |
-| D-24 | The AI uses the Gemini API | 2026-12-12 |
+| D-24 | The AI uses the Gemini API. Since D-36, Gemini is the last of three models asked | 2026-12-12 |
 | D-25 | The user assistant answers questions about the map, acts on it and recommends places, in French, Arabic, Derja and English (answers Q-01) | 2026-12-12 |
 | D-26 | The project includes speech to text and text to speech | 2026-12-12 |
 | D-27 | All admins have the same permissions. Any admin can carry out a visit, confirm scores and manage accounts (answers Q-03) | 2026-12-12 |
@@ -601,9 +600,13 @@ The backend checks every action before sending it, for example that the place ex
 | D-30 | A business gets no sign that a visit is coming. It sees its request as pending until it is published or rejected | 2026-12-12 |
 | D-31 | Scores have no formula and no weights. The AI suggests each need score and the overall score from the recorded evidence, with reasons, and the auditor confirms all five (section 5.4, answers part of Q-05) | 2026-12-12 |
 | D-32 | The demo sample covers Tunis, Ariana and Ben Arous, with cafés, restaurants, shops and museums (answers Q-12 for the sample only). The cities and categories for the real launch are not decided yet | 2026-12-12 |
-| D-33 | ***Proposed, waiting for the project owner.*** Independent associations carry out the audits, openly, and an admin reviews and publishes (section 4.4). It would replace D-06, and D-27 for visits only. D-30 hides visits from businesses because they are undercover, so it must be confirmed again or changed (Q-21) | 2026-12-12 |
+| D-33 | The associations are the people who carry out the visits for us, with our platform, and **undercover like any auditor**: D-06 and D-30 stay, so a business sees nothing about a visit. An admin reviews and publishes. For the demo, the association space runs on the fictional server; its backend is not built | 2026-12-12 |
 | D-34 | A review appears at once if it passes the bad-word filter. Users can report it, and an admin can hide it (answers Q-08) | 2026-12-12 |
 | D-35 | Tunisian Derja is used only by the chatbots, not in the interface, in both Arabic script and Latin script (Arabizi). The chatbot answers in the script the person uses. The interface languages are French, Arabic and English (answers Q-07) | 2026-12-12 |
+| D-36 | Groq answers first (`openai/gpt-oss-120b`, then `qwen/qwen3.8-27b`), and Gemini is the backup. Free plans only for the demo: no budget | 2026-12-12 |
+| D-37 | Voice: people can speak to the assistant (Whisper on Groq). Answers are read aloud by the voices of the device in French, English and Arabic. Tunisian answers are written only, until a good voice is found | 2026-12-12 |
+| D-38 | A promo code is a text that a business adds, and that users see when they open the place. Nothing checks or counts its use, and no admin approves it (answers Q-10) | 2026-12-12 |
+| D-39 | A place is not published while a criterion is unchecked. The admin can ask for details | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -612,16 +615,13 @@ The backend checks every action before sending it, for example that the place ex
 | Q-02 | Which Gemini model and hosting do we use? *Proposed:* `gemini-3.8-flash`, on a paid key: the current key is on the free tier, limited to 20 requests a day for this model (measured on 2026-12-12), which is about one or two visits, and Google may use free-tier data to improve its products. *Proposed* hosting: Render (API) with Neon (database), both free and in Frankfurt; other options in [docs/HOSTING.md](docs/HOSTING.md). Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1)? Section 5.2 lists some to consider. The calculation is settled (D-31). | Sample audits |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
-| Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
 | Q-14 | Is the service free for businesses? | Business space |
-| Q-15 | What is the demo date, and which flows must be shown? | Planning |
 | Q-16 | Is "Dauphine-Ey" the product name or only the repo name? | Branding |
 | Q-18 | Which tools do we use for speech, especially for Derja? If no good Derja voice exists, is a standard Arabic voice acceptable? | Voice |
 | Q-19 | Do auditors also need voice during a visit? | Audit chat |
 | Q-20 | After a rejection, can a business correct and resend its request, or must it create a new one? | Request logic |
-| Q-21 | If associations audit openly (D-33), does the business see that a visit is planned, and by which association? Today D-30 hides it. Who writes the association's agreement, and which associations can be approved? | Association routes in the backend |
-| Q-22 | For D-33, the backend needs: an `association` role, missions, contradictions, unknown criteria, the source of each observation, internal correction reasons, and a second audit for one request after a refused report (`audits.request_id` is unique today). Details: `apps/admin/docs/API_INTEGRATION.md`. Are they built before the demo, or is the demo run with the fictional server? | Connection of the admin app |
+| Q-22 | For D-33, the backend needs: an `association` role, missions, contradictions, unknown criteria, the source of each observation, internal correction reasons, and a second audit for one request after a refused report (`audits.request_id` is unique today). Details: `apps/admin/docs/API_INTEGRATION.md`. They are not built before the demo (D-33). When are they built, how does an association get its account, and which associations can be approved? | Connection of the admin app |
 
 ## 11. Keeping this file current
 
@@ -684,3 +684,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/assistant` (issue #2) | Merged `main`, which now uses D-32 for the demo sample. The decision on Derja (interface in French, Arabic and English; Derja for the chatbots only, answers Q-07) is renumbered again, from D-32 to D-33, the next free number. Q-07 stays out of section 10 |
 | 2026-12-12 | Branch `user/assistant` (issue #2) | Built the assistant's chat in the user app with a fake API that follows the contract: scripted answers from the sample places in the language and script of the message (D-33), map actions run in order (D-25), recommended places with their barriers, optional voice with the browser as a stand-in (D-26). Q-18 stays open (sections 4.1 and 8.9, *Proposed* choices marked) |
 | 2026-12-12 | Branch `user/integrate-app` (issues #2, #19, #20, #26) | Merged `main` into `user/assistant` and connected the user app to the real backend: places, reviews, reports. Its screens replace the first, French-only version of #26. Added "Signaler", text kept after an expired session, categories in three languages, a message when places cannot be loaded, and a 10 MB image limit like the API's (section 4.1). The focus outline is blue on light pages, where yellow was too pale. The decision on Derja, D-33 in the rows of `user/languages` and `user/assistant` above, is now D-35: `main` uses D-33 and D-34 |
+| 2026-12-12 | Branch `claude/demo-ai` (issues #17, #23, #25, #30, #35) | Groq first, then Gemini (D-36). Built the user assistant, speech to text (D-37) and promo codes (D-38), shown on the map card and higher on the page. The AI understands the request and writes the sentence, and our code chooses the places from the confirmed scores: a place under 5 out of 10 for a need is not recommended for it (*Proposed*). Settled D-33 (associations visit undercover) and D-39. Added 12 Tunisian messages written by Aziz as a test, and spellings of cities he checked ([docs/TUNISIAN.md](docs/TUNISIAN.md)) |
