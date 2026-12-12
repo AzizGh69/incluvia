@@ -68,8 +68,8 @@ def test_ontology_links(session):
         "written_communication": {"hearing": True},
         "visual_alerts": {"hearing": True},
         "braille_menu": {"vision": False},
-        "ambiance": {"autism": False},
-        "animal_friendly": {"vision": False, "autism": False},
+        "ambiance": {"sensory": False},
+        "animal_friendly": {"vision": False, "sensory": False},
     }
     for criterion in criteria:
         assert "not_applicable" in {result.result_code for result in criterion.results}
@@ -105,7 +105,7 @@ def test_new_places_are_hidden(session, audit):
 
 
 def test_scores_keep_both_values_for_each_need_and_overall(session, audit):
-    for need in (None, "mobility", "autism", "vision", "hearing"):
+    for need in (None, "mobility", "sensory", "vision", "hearing"):
         session.add(Score(audit_id=audit.id, need_code=need, suggested_value=6.5, confirmed_value=7))
     session.flush()
     assert session.scalar(select(func.count()).select_from(Score)) == 5

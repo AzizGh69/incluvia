@@ -2,7 +2,7 @@
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 
-**Status:** foundations. The repo contains a prototype of the map, the database and the API contract. The first version will be a demo for a school / EY challenge, covering Tunisia.
+**Status:** foundations. The repo contains the map in the user app, without establishments yet, the shared components, the database and the API contract. The first version will be a demo for a school / EY challenge, covering Tunisia.
 
 ## How it works
 
@@ -41,17 +41,27 @@ Planned languages: French, Arabic, Tunisian Derja and English.
 
 The plans are proposals. If something in yours should change, edit it in a PR.
 
-## Run the map prototype
+## Run the user app
 
-Requires Node.js.
+Requires Node.js. The apps and shared packages are npm workspaces, installed together from the root of the repo:
 
 ```
-cd map
 npm install
-npm run dev
+npm run dev:user
 ```
 
-Then open http://localhost:5180.
+Then open http://localhost:5180. To check a production build, run `npm run build:user`.
+
+The user app shows the map of Tunisia with its controls. It has no establishments yet: they come in the next step (issue #2).
+
+## Preview the theme and shared components
+
+```
+npm install
+npm run ui
+```
+
+Then open http://localhost:5181. The page shows the colours, typography and every shared component, in French, Arabic and English, and can run an automatic accessibility check. How to use the components in an app: [packages/ui/README.md](packages/ui/README.md).
 
 ## Backend and API contract
 

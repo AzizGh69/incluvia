@@ -34,7 +34,7 @@ class ScoreSet(BaseModel):
 
     overall: ScoreValue
     mobility: ScoreValue
-    autism: ScoreValue
+    sensory: ScoreValue
     vision: ScoreValue
     hearing: ScoreValue
 

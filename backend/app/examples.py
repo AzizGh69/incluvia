@@ -56,7 +56,7 @@ ONTOLOGY = {
 
 # Places
 CAFE_NAME = {"id": CAFE_ID, "name": "Café Exemple", "category": "cafe", "city": "Tunis"}
-CAFE_SCORES = {"overall": 7, "mobility": 8, "autism": 6.5, "vision": 5, "hearing": 7.5}
+CAFE_SCORES = {"overall": 7, "mobility": 8, "sensory": 6.5, "vision": 5, "hearing": 7.5}
 CAFE_ON_MAP = CAFE_NAME | {
     "position": {"longitude": 10.1815, "latitude": 36.8065},
     "scores": CAFE_SCORES,
@@ -68,7 +68,7 @@ RESTAURANT_ON_MAP = {
     "category": "restaurant",
     "city": "Sousse",
     "position": {"longitude": 10.6411, "latitude": 35.8256},
-    "scores": {"overall": 5.5, "mobility": 3, "autism": 7, "vision": 6, "hearing": 6},
+    "scores": {"overall": 5.5, "mobility": 3, "sensory": 7, "vision": 6, "hearing": 6},
     "is_sample": True,
 }
 
@@ -153,7 +153,7 @@ REPORT = {
     "scores": [
         {"area": "overall", "value": 7, "reason": "Entrée facile, mais peu d'aide pour les personnes aveugles."},
         {"area": "mobility", "value": 8, "reason": "Rampe et tables adaptées. Passage étroit au comptoir."},
-        {"area": "autism", "value": 6.5, "reason": "Calme le matin, bruyant à midi."},
+        {"area": "sensory", "value": 6.5, "reason": "Calme le matin, bruyant à midi."},
         {"area": "vision", "value": 5, "reason": "Pas de menu en braille."},
         {"area": "hearing", "value": 7.5, "reason": "Communication écrite possible."},
     ],
@@ -271,7 +271,7 @@ ASSISTANT_REPLY = {
     # All five actions, to show their format. A real answer has fewer.
     "actions": [
         {"type": "clear"},
-        {"type": "set_filters", "needs": ["autism"], "criteria": [], "min_score": 6},
+        {"type": "set_filters", "needs": ["sensory"], "criteria": [], "min_score": 6},
         {
             "type": "move_map",
             "label": "Tunis",

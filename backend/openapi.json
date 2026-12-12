@@ -368,7 +368,7 @@
                       }
                     },
                     {
-                      "code": "autism",
+                      "code": "sensory",
                       "names": {
                         "fr": {
                           "text": "Autisme / sensoriel",
@@ -646,7 +646,7 @@
                         }
                       },
                       "needs": [
-                        "autism"
+                        "sensory"
                       ],
                       "results": [
                         "met",
@@ -672,7 +672,7 @@
                         }
                       },
                       "needs": [
-                        "autism",
+                        "sensory",
                         "vision"
                       ],
                       "results": [
@@ -1009,7 +1009,7 @@
                     "scores": {
                       "overall": 7,
                       "mobility": 8,
-                      "autism": 6.5,
+                      "sensory": 6.5,
                       "vision": 5,
                       "hearing": 7.5
                     },
@@ -1027,7 +1027,7 @@
                     "scores": {
                       "overall": 5.5,
                       "mobility": 3,
-                      "autism": 7,
+                      "sensory": 7,
                       "vision": 6,
                       "hearing": 6
                     },
@@ -1110,7 +1110,7 @@
                   "scores": {
                     "overall": 7,
                     "mobility": 8,
-                    "autism": 6.5,
+                    "sensory": 6.5,
                     "vision": 5,
                     "hearing": 7.5
                   },
@@ -1195,7 +1195,7 @@
                     {
                       "criterion": "ambiance",
                       "needs": [
-                        "autism"
+                        "sensory"
                       ],
                       "result": "partly_met",
                       "note": "Calme le matin, bruyant à midi.",
@@ -1204,7 +1204,7 @@
                     {
                       "criterion": "animal_friendly",
                       "needs": [
-                        "autism",
+                        "sensory",
                         "vision"
                       ],
                       "result": "met",
@@ -1598,7 +1598,7 @@
                     {
                       "type": "set_filters",
                       "needs": [
-                        "autism"
+                        "sensory"
                       ],
                       "criteria": [],
                       "min_score": 6
@@ -1637,7 +1637,7 @@
                         "scores": {
                           "overall": 7,
                           "mobility": 8,
-                          "autism": 6.5,
+                          "sensory": 6.5,
                           "vision": 5,
                           "hearing": 7.5
                         },
@@ -1960,7 +1960,7 @@
                     "scores": {
                       "overall": 7,
                       "mobility": 8,
-                      "autism": 6.5,
+                      "sensory": 6.5,
                       "vision": 5,
                       "hearing": 7.5
                     }
@@ -2085,7 +2085,7 @@
                   "scores": {
                     "overall": 7,
                     "mobility": 8,
-                    "autism": 6.5,
+                    "sensory": 6.5,
                     "vision": 5,
                     "hearing": 7.5
                   }
@@ -2784,7 +2784,7 @@
                       "reason": "Rampe et tables adaptées. Passage étroit au comptoir."
                     },
                     {
-                      "area": "autism",
+                      "area": "sensory",
                       "value": 6.5,
                       "reason": "Calme le matin, bruyant à midi."
                     },
@@ -2876,7 +2876,7 @@
                     {
                       "criterion": "ambiance",
                       "needs": [
-                        "autism"
+                        "sensory"
                       ],
                       "result": "partly_met",
                       "note": "Calme le matin, bruyant à midi.",
@@ -2885,7 +2885,7 @@
                     {
                       "criterion": "animal_friendly",
                       "needs": [
-                        "autism",
+                        "sensory",
                         "vision"
                       ],
                       "result": "met",
@@ -4908,7 +4908,7 @@
                 "example": {
                   "criterion": "animal_friendly",
                   "needs": [
-                    "autism",
+                    "sensory",
                     "vision"
                   ],
                   "result": "met",
@@ -5085,7 +5085,7 @@
                     ]
                   },
                   {
-                    "area": "autism",
+                    "area": "sensory",
                     "suggested_value": 6.5,
                     "confirmed_value": null,
                     "reason": "Calme le matin, bruyant à midi.",
@@ -5390,7 +5390,7 @@
                     {
                       "criterion": "ambiance",
                       "needs": [
-                        "autism"
+                        "sensory"
                       ],
                       "result": "partly_met",
                       "note": "Calme le matin, bruyant à midi.",
@@ -5402,7 +5402,7 @@
                     {
                       "criterion": "animal_friendly",
                       "needs": [
-                        "autism",
+                        "sensory",
                         "vision"
                       ],
                       "result": "met",
@@ -5448,7 +5448,7 @@
                       ]
                     },
                     {
-                      "area": "autism",
+                      "area": "sensory",
                       "suggested_value": 6.5,
                       "confirmed_value": 6.5,
                       "reason": "Calme le matin, bruyant à midi.",
@@ -7386,7 +7386,7 @@
         "type": "string",
         "enum": [
           "mobility",
-          "autism",
+          "sensory",
           "vision",
           "hearing"
         ],
@@ -8004,10 +8004,10 @@
         "examples": [
           {
             "scores": {
-              "autism": 6.5,
               "hearing": 7.5,
               "mobility": 8,
               "overall": 7,
+              "sensory": 6.5,
               "vision": 5
             }
           }
@@ -8029,11 +8029,11 @@
             "title": "Mobility",
             "description": "Out of 10, higher is better."
           },
-          "autism": {
+          "sensory": {
             "type": "number",
             "maximum": 10.0,
             "minimum": 0.0,
-            "title": "Autism",
+            "title": "Sensory",
             "description": "Out of 10, higher is better."
           },
           "vision": {
@@ -8055,7 +8055,7 @@
         "required": [
           "overall",
           "mobility",
-          "autism",
+          "sensory",
           "vision",
           "hearing"
         ],

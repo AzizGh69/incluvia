@@ -10,7 +10,7 @@ Edit this file, then run `python -m app.ontology.load` again.
 # code: (French, English, Arabic)
 NEEDS = {
     "mobility": ("Mobilité / fauteuil roulant", "Mobility / wheelchair", "الحركة / الكرسي المتحرك"),
-    "autism": ("Autisme / sensoriel", "Autism / sensory", "التوحد / الحساسية الحسية"),
+    "sensory": ("Autisme / sensoriel", "Autism / sensory", "التوحد / الحساسية الحسية"),
     "vision": ("Cécité / malvoyance", "Blind / low vision", "كف البصر / ضعف البصر"),
     "hearing": ("Surdité / malentendance", "Deaf / hard of hearing", "الصمم / ضعف السمع"),
 }
@@ -66,12 +66,12 @@ CRITERIA = {
     },
     "ambiance": {
         "names": ("Ambiance", "Ambiance", "الأجواء"),
-        "needs": {"autism": False},
+        "needs": {"sensory": False},
         "auditor_note": "What the atmosphere is like, such as noise, lighting and crowding.",
     },
     "animal_friendly": {
         "names": ("Animaux acceptés", "Animal friendly", "الترحيب بالحيوانات"),
-        "needs": {"autism": False, "vision": False},
+        "needs": {"sensory": False, "vision": False},
         "auditor_note": "Whether animals are welcome, with service dogs noted separately.",
     },
 }

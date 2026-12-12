@@ -62,7 +62,7 @@ class AuditMessageAuthor(StrEnum):
 
 class NeedCode(StrEnum):
     MOBILITY = "mobility"
-    AUTISM = "autism"
+    SENSORY = "sensory"
     VISION = "vision"
     HEARING = "hearing"
 

@@ -120,7 +120,7 @@ class ScoreConfirmation(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"scores": {"overall": 7, "mobility": 8, "autism": 6.5, "vision": 5, "hearing": 7.5}}
+                {"scores": {"overall": 7, "mobility": 8, "sensory": 6.5, "vision": 5, "hearing": 7.5}}
             ]
         }
     )

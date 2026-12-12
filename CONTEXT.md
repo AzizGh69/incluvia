@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. A first map prototype is in `map/`, and the database and API contract are in `backend/`.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database and the API contract are in `backend/`.
 
 How to read it:
 
@@ -42,7 +42,8 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 ### 4.1 User: mobile app
 
 - **Map:** interactive map showing audited establishments and their score indicators.
-  - *Prototype built:* the base map of Tunisia with its controls (Plan, 3D and Satellite views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only.
+  - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
+  - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
 - **Reviews:** star rating, comment and image.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
@@ -261,7 +262,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 
 #### Hiba: charte graphique and business interface
 
-- **Stack:** Figma, Tailwind theme, Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
+- **Stack:** Figma, Tailwind theme, React Aria Components for accessible behaviour (*Proposed*), a preview page in `packages/ui` instead of Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
 - **Builds first:**
   - Logo, colours, typography, icons and map indicators.
   - Shared components: button, field, card, score badge, stars, chat message, status label.
@@ -295,7 +296,7 @@ A change to a shared item needs a review from at least one person who uses it.
 ### 8.6 Repo organisation (*Proposed*)
 
 ```
-apps/user        User app (the map prototype moves here)
+apps/user        User app, with the map moved from the first prototype
 apps/admin       Admin interface
 apps/business    Business interface
 packages/ui      Shared components and theme
@@ -303,6 +304,8 @@ packages/i18n    Translations
 backend/         FastAPI project, with the AI in its own module
 ```
 
+- The repo root uses npm workspaces for `apps/*` and `packages/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`. An app can import `@dauphine-ey/ui`.
+- `packages/ui` already holds the theme, the first shared components and a preview page (`npm run ui`). How to use them: [packages/ui/README.md](packages/ui/README.md).
 - One branch per task, named `area/short-description`, such as `admin/request-list`.
 - No direct pushes to `main` once the work is split. Each PR is reviewed by one other person.
 - Passwords and API keys stay in a local `.env` file and are never committed.
@@ -346,6 +349,8 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Document chunk | `document_chunks` | Source, text, language, embedding, embedding model | For RAG. The embedding size is free until a model is chosen |
 
 **Results of a criterion** (*Proposed*): `met`, `partly_met`, `not_met` and `not_applicable`, shown as "Suitable", "Partly suitable", "Not suitable" and "Not applicable". The same four apply to every criterion. Service dogs are noted in the details of the animal criterion.
+
+**Need codes:** `mobility`, `sensory` (autism / sensory), `vision` and `hearing`, the same as in `packages/ui`.
 
 **Language codes:** `fr`, `ar`, `en`, and Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script).
 
@@ -523,4 +528,9 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
 | 2026-12-12 | Direct commit | Added the user assistant, map actions and voice (D-25, D-26, section 8.9) |
 | 2026-12-12 | Direct commit | Added the Tunisian language findings and a corpus download script |
+| 2026-12-12 | ui/theme-and-components | Added `packages/ui`: theme, first shared components and a preview page (sections 8.4 and 8.6) |
+| 2026-12-12 | ui/theme-and-components | Added comfort settings in `packages/ui`: calm mode, text size and text spacing, kept on the device only |
+| 2026-12-12 | ui/theme-and-components | Adjusted the score colours after colour-blindness simulations, and added a colour-blindness simulator to the preview page |
+| 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
+| 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-29). Added Q-20 |
