@@ -5,6 +5,7 @@ stay in place until the new ones are confirmed.
 """
 
 from sqlalchemy import case, func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 
 from app.audits.models import Audit, Evidence, Score
 from app.enums import AuditStatus, NeedCode
@@ -16,9 +17,9 @@ AREAS = ("overall", *NeedCode)
 def last_confirmed_audits():
     return (
         select(Request.establishment_id.label("establishment_id"), Audit.id.label("audit_id"))
+        .ext(distinct_on(Request.establishment_id))
         .join(Audit, Audit.request_id == Request.id)
         .where(Audit.status == AuditStatus.CONFIRMED, Audit.confirmed_at.is_not(None))
-        .distinct(Request.establishment_id)
         .order_by(Request.establishment_id, Audit.confirmed_at.desc(), Audit.id)
         .subquery("last_confirmed_audit")
     )
@@ -54,4 +55,4 @@ def has_criterion_met(scores, criterion: str):
 
 
 def score_set(row) -> dict[str, float]:
-    return {area: float(row[area]) for area in AREAS}
+    return {area: float(getattr(row, area)) for area in AREAS}
