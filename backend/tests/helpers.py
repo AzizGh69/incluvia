@@ -1,5 +1,6 @@
 """Helpers shared by the route tests."""
 
+import json
 import uuid
 
 
@@ -39,3 +40,48 @@ OPENING = {
     "message": "Bonjour",
 }
 
+
+
+class FakeAi:
+    """Answers with prepared results, in order. An exception is raised instead of returned. Never calls Gemini."""
+
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.calls = []
+
+    def generate(self, *, instructions, data, output, check=None):
+        self.calls.append({"instructions": instructions, "data": json.loads(data)})
+        answer = self.answers.pop(0)
+        if callable(answer) and not isinstance(answer, dict):
+            answer = answer()
+        if isinstance(answer, Exception):
+            raise answer
+        result = output.model_validate(answer)
+        if check:
+            check(result)
+        return result
+
+
+def chat_turn(*findings, language="fr", reply="C'est noté.", questions=(), unclear=()):
+    """What Gemini would return. A finding is (criterion, quote, result, note[, service dogs accepted])."""
+    return {
+        "language": language,
+        "unclear": list(unclear),
+        "findings": [
+            {
+                "criterion": criterion,
+                "quote": quote,
+                "result": result,
+                "note": note,
+                "service_dogs_accepted": dogs[0] if dogs else None,
+            }
+            for criterion, quote, result, note, *dogs in findings
+        ],
+        "reply": reply,
+        "questions": list(questions),
+    }
+
+
+def score_sheet(mobility=8, sensory=6.5, vision=5, hearing=7.5, overall=7, reason="Rampe large."):
+    values = {"mobility": mobility, "sensory": sensory, "vision": vision, "hearing": hearing, "overall": overall}
+    return {area: None if value is None else {"value": value, "reason": reason} for area, value in values.items()}

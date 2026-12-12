@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app import examples
 from app.accounts.models import Account
 from app.database import get_session
-from app.enums import CriterionCode
 from app.errors import ApiError, documented
 from app.establishments.models import Establishment
 from app.establishments.schemas import (
@@ -21,16 +20,14 @@ from app.establishments.schemas import (
 )
 from app.establishments.scores import (
     confirmed_scores,
+    criterion_findings,
     has_criterion_met,
     last_confirmed_audits,
     score_set,
 )
-from app.audits.models import Evidence
-from app.ontology.models import CriterionNeed
 from app.promo_codes.models import PromoCode
 from app.promo_codes.schemas import PromoCode as PromoCodeOut
 from app.reviews.models import Review
-from app.schemas import CriterionFinding
 from app.security import business_only, current_account
 
 router = APIRouter(prefix="/establishments", tags=["Map"])
@@ -107,21 +104,6 @@ def get_establishment(establishment_id: uuid.UUID, session: Db) -> Establishment
     if row is None:
         raise ApiError(404, "not_found", "No such item.")
     place = row.Establishment
-    needs: dict[str, list[str]] = {}
-    for link in session.scalars(select(CriterionNeed).order_by(CriterionNeed.need_code)):
-        needs.setdefault(link.criterion_code, []).append(link.need_code)
-    evidence = session.scalars(select(Evidence).where(Evidence.audit_id == row.audit_id)).all()
-    order = list(CriterionCode)
-    findings = [
-        CriterionFinding(
-            criterion=item.criterion_code,
-            needs=sorted(needs.get(item.criterion_code, [])),
-            result=item.result_code,
-            note=item.note,
-            details=item.details,
-        )
-        for item in sorted(evidence, key=lambda item: order.index(item.criterion_code))
-    ]
     count, average = session.execute(
         select(func.count(Review.id), func.avg(Review.stars)).where(Review.establishment_id == place.id)
     ).one()
@@ -140,7 +122,7 @@ def get_establishment(establishment_id: uuid.UUID, session: Db) -> Establishment
         description=place.description,
         address=place.address,
         phone=place.phone,
-        criteria=findings,
+        criteria=criterion_findings(session, row.audit_id),
         review_count=count,
         average_stars=round(float(average), 1) if average is not None else None,
         promo_codes=[PromoCodeOut.model_validate(code, from_attributes=True) for code in codes],
