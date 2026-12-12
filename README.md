@@ -2,7 +2,7 @@
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 
-**Status:** project definition. The only code so far is a prototype of the map. The first version will be a demo for a school / EY challenge, covering Tunisia.
+**Status:** project definition. The only code so far is the map in the user app, without establishments yet. The first version will be a demo for a school / EY challenge, covering Tunisia.
 
 ## How it works
 
@@ -52,19 +52,7 @@ npm run dev:user
 
 Then open http://localhost:5181. To check a production build, run `npm run build:user`.
 
-The user app only has a placeholder page for now. The map moves into it in the next step (issue #2).
-
-## Run the map prototype
-
-The prototype stays in `map/`, with its own dependencies, until the map has moved to the user app. Requires Node.js.
-
-```
-cd map
-npm install
-npm run dev
-```
-
-Then open http://localhost:5180.
+The user app shows the map of Tunisia with its controls. It has no establishments yet: they come in the next step (issue #2).
 
 ## Project context
 
