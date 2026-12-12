@@ -99,6 +99,26 @@ export const adminRequestDetailsSchema = adminRequestSchema.extend({
 });
 export type AdminRequestDetails = z.infer<typeof adminRequestDetailsSchema>;
 
+// Reviews
+
+export const REVIEW_STATUSES = ['visible', 'hidden'] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+export const REVIEW_FILTERS = ['reported', 'hidden', 'all'] as const;
+export type ReviewFilter = (typeof REVIEW_FILTERS)[number];
+
+export const adminReviewSchema = z.object({
+  id,
+  establishment: establishmentNameSchema,
+  author_name: z.string(),
+  stars: z.number().int().min(1).max(5),
+  comment: z.string().nullable(),
+  image_url: z.string().nullable(),
+  created_at: date,
+  status: z.enum(REVIEW_STATUSES),
+  reports: z.array(z.object({ reason: z.string(), created_at: date, handled: z.boolean() })),
+});
+export type AdminReview = z.infer<typeof adminReviewSchema>;
+
 // Audit
 
 const findingSchema = z.object({

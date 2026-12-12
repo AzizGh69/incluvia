@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@dauphine-ey/ui';
 import { queries } from '../../api/queries';
-import { Empty, ErrorNotice, formatDateTime, Loading, Notice, PageTitle, textLink } from '../../components/common';
+import { Empty, ErrorNotice, formatDate, formatDateTime, Loading, Notice, PageTitle, textLink } from '../../components/common';
 import { MissionLabel, REQUEST_TYPE_LABELS } from '../../components/labels';
 import { config } from '../../config';
 import { byUrgency, dashboardStats } from '../../domain/dashboard';
@@ -10,15 +10,16 @@ import { byUrgency, dashboardStats } from '../../domain/dashboard';
 export function Dashboard() {
   const accounts = useQuery(queries.accounts());
   const requests = useQuery(queries.requests());
+  const reviews = useQuery(queries.reviews('reported'));
   const associations = useQuery({ ...queries.associations(), enabled: config.associationApi });
   const missions = useQuery({ ...queries.missions('admin'), enabled: config.associationApi });
-  const all = [accounts, requests, associations, missions];
+  const all = [accounts, requests, reviews, associations, missions];
   const error = all.find((query) => query.error)?.error;
   const retry = () => all.forEach((query) => query.error && void query.refetch());
 
-  const title = <PageTitle title="Tableau de bord">Les demandes et les rapports qui attendent une décision.</PageTitle>;
+  const title = <PageTitle title="Tableau de bord">Les demandes, les rapports et les avis qui attendent une décision.</PageTitle>;
   if (error) return <>{title}<ErrorNotice error={error} onRetry={retry} /></>;
-  if (!accounts.data || !requests.data || (config.associationApi && (!associations.data || !missions.data))) {
+  if (!accounts.data || !requests.data || !reviews.data || (config.associationApi && (!associations.data || !missions.data))) {
     return <>{title}<Loading /></>;
   }
 
@@ -31,6 +32,7 @@ export function Dashboard() {
     ['Précisions demandées', stats.returned, '/admin/reports?status=returned'],
     ['Audits en cours', stats.inProgress, '/admin/requests?status=visit_planned'],
     ['Missions confiées, pas commencées', stats.assigned, '/admin/requests?status=visit_planned'],
+    ['Avis signalés', reviews.data.length, '/admin/reviews'],
     ['Lieux publiés', stats.published, '/admin/requests?status=published'],
     ['Entreprises inscrites', stats.businesses, '/admin/businesses'],
     ['Associations approuvées', stats.associations, '/admin/associations'],
@@ -59,12 +61,18 @@ export function Dashboard() {
       </ul>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card as="section" headingLevel={2} title="À traiter">
-          {waitingRequests.length + waitingReports.length === 0 && <Empty>Rien n’attend de décision.</Empty>}
+          {waitingRequests.length + waitingReports.length + reviews.data.length === 0 && <Empty>Rien n’attend de décision.</Empty>}
           <ul className="flex flex-col divide-y divide-line-subtle">
             {waitingReports.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <Link to={`/admin/reports/${item.audit_id}`} className={textLink}>Rapport : {item.establishment.name}</Link>
                 <MissionLabel status={item.status} />
+              </li>
+            ))}
+            {reviews.data.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <Link to="/admin/reviews" className={textLink}>Avis signalé : {item.establishment.name}</Link>
+                <span className="text-ink-muted">{formatDate(item.created_at)}</span>
               </li>
             ))}
             {waitingRequests.map((item) => (

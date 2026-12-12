@@ -27,4 +27,6 @@ Sentence for scene 4:
 - A contradiction: log in as **Association Exemple Signes**, open **Boutique Exemple Centrale**. Both observations stay visible after the clarification.
 - An unknown: open **Salon de thé Exemple Calme** as Association Exemple Accès. The evening was never observed, so the admin asked for details.
 
+- A reported review: log in as **Administration**, open **Avis**. One gives the address of an employee: hide it. The other is only a disagreement: keep it.
+
 **If something goes wrong:** click **Réinitialiser la démo**. If the page stays empty, the service worker is blocked: use a normal window on `localhost`.

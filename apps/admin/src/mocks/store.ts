@@ -1,5 +1,5 @@
 import type {
-  Account, AccountStatus, Association, AuditDetails, AuditMessage, Conflict, Evidence, Finding, Mission, RequestStatus, RequestType, Score, ScoreSet,
+  Account, AccountStatus, AdminReview, Association, AuditDetails, AuditMessage, Conflict, Evidence, Finding, Mission, RequestStatus, RequestType, Score, ScoreSet,
 } from '../api/schemas';
 import { seed } from './seed';
 
@@ -53,6 +53,7 @@ export interface StoredAudit {
   scores: Omit<Score, 'invalid'>[];
   messages: AuditMessage[];
 }
+export type StoredReview = Omit<AdminReview, 'establishment' | 'image_url'> & { establishment_id: string; has_image: boolean };
 export interface State {
   accounts: StoredAccount[];
   establishments: StoredEstablishment[];
@@ -60,9 +61,10 @@ export interface State {
   associations: StoredAssociation[];
   missions: StoredMission[];
   audits: StoredAudit[];
+  reviews: StoredReview[];
 }
 
-const KEY = 'dauphine-admin:demo-v1';
+const KEY = 'dauphine-admin:demo-v2';
 
 export function readState(): State {
   const saved = localStorage.getItem(KEY);

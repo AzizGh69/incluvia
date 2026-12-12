@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import openapi from '../../../../backend/openapi.json';
 import {
-  accountSchema, adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, auditDetailsSchema,
-  auditReplySchema, evidenceSchema, messageSchema, pageOf, publicEstablishmentSchema, REQUEST_STATUSES, scoreSchema, sessionSchema,
+  accountSchema, adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, adminReviewSchema, auditDetailsSchema,
+  auditReplySchema, evidenceSchema, messageSchema, pageOf, publicEstablishmentSchema, REQUEST_STATUSES, REVIEW_FILTERS, REVIEW_STATUSES, scoreSchema, sessionSchema,
 } from '../api/schemas';
 import { CRITERION_CODES, NEED_CODES, RESULT_CODES } from '../domain/ontology';
 import { cardsFor } from '../genui/schema';
@@ -19,6 +19,7 @@ const example = (method: string, path: string) => {
 describe('backend/openapi.json', () => {
   it.each([
     ['CriterionCode', CRITERION_CODES], ['NeedCode', NEED_CODES], ['ResultCode', RESULT_CODES], ['RequestStatus', REQUEST_STATUSES],
+    ['ReviewStatus', REVIEW_STATUSES], ['ReviewFilter', REVIEW_FILTERS],
   ])('has the same %s', (name, codes) => {
     expect((openapi.components.schemas as Record<string, any>)[name].enum).toEqual([...codes]);
   });
@@ -38,6 +39,8 @@ describe('backend/openapi.json', () => {
     ['put', '/api/admin/audits/{audit_id}/evidence/{criterion}', evidenceSchema],
     ['post', '/api/admin/audits/{audit_id}/suggested-scores', z.array(scoreSchema)],
     ['post', '/api/admin/audits/{audit_id}/confirm', auditDetailsSchema],
+    ['get', '/api/admin/reviews', pageOf(adminReviewSchema)],
+    ['post', '/api/admin/reviews/{review_id}/status', adminReviewSchema],
     ['get', '/api/establishments/{establishment_id}', publicEstablishmentSchema],
   ])('%s %s: our schema accepts its example', (method, path, schema) => {
     const value = example(method, path);

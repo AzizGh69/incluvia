@@ -43,7 +43,7 @@ test('an administrator works with the routes that exist today', async ({ page })
   await expect(page.getByText(/ne sont pas encore disponibles sur ce serveur/)).toBeVisible();
 
   const id = '00000000-0000-4000-8000-000000000001';
-  for (const path of ['requests', `requests/${id}`, 'businesses', `businesses/${id}`, 'associations', 'reports', `reports/${id}`, `audits/${id}`]) {
+  for (const path of ['requests', `requests/${id}`, 'businesses', `businesses/${id}`, 'associations', 'reviews', 'reports', `reports/${id}`, `audits/${id}`]) {
     await page.goto(`/admin/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Chargement…')).toHaveCount(0);

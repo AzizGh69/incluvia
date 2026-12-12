@@ -2,7 +2,7 @@
 
 One app with two spaces, chosen by the role of the account:
 
-- **Administration:** requests, businesses, associations, reports, score confirmation and publication.
+- **Administration:** requests, businesses, associations, reports, reported reviews, score confirmation and publication.
 - **Association:** missions, audit on a phone with an assistant, report.
 
 The association space implements D-33, which is still *Proposed*: the project owner must confirm it (see `CONTEXT.md`).

@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import type { Area, CriterionCode } from '../domain/ontology';
 import type { MissionAction } from '../domain/workflow';
-import { request, type RequestOptions } from './client';
+import { request, requestImage, type RequestOptions } from './client';
 import {
-  adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema,
+  adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, adminReviewSchema,
   associationSchema, auditDetailsSchema, auditReplySchema, evidenceSchema, messageSchema, missionSchema, pageOf,
   publicEstablishmentSchema, scoreSchema, sessionSchema,
-  type AccountStatus, type EvidenceChange, type ScoreSet, type SessionRole,
+  type AccountStatus, type EvidenceChange, type ReviewFilter, type ReviewStatus, type ScoreSet, type SessionRole,
 } from './schemas';
 
 const post = (body?: unknown): RequestOptions => ({ method: 'POST', body });
@@ -49,6 +49,9 @@ export const api = {
   startAdminAudit: (requestId: string) => request('/admin/audits', auditDetailsSchema, post({ request_id: requestId })),
   confirmScores: (id: string, body: Confirmation) =>
     request(audit('admin', id, '/confirm'), auditDetailsSchema, post(body)),
+  reviews: (show: ReviewFilter) => all('/admin/reviews', adminReviewSchema, { show }),
+  moderateReview: (id: string, status: ReviewStatus) => request(`/admin/reviews/${id}/status`, adminReviewSchema, post({ status })),
+  reviewImage: (id: string) => requestImage(`/admin/reviews/${id}/image`),
   publicEstablishment: (id: string) => request(`/establishments/${id}`, publicEstablishmentSchema),
 
   // In the contract for admins, proposed for associations

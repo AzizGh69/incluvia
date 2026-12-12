@@ -23,6 +23,8 @@ All start with `/api`.
 | `PUT /admin/audits/{id}/evidence/{criterion}` | Confirm or correct a criterion |
 | `POST /admin/audits/{id}/suggested-scores` | End the visit, get the scores |
 | `POST /admin/audits/{id}/confirm` | Confirm and publish |
+| `GET /admin/reviews`, `POST /admin/reviews/{id}/status` | Reported reviews, hide or keep one |
+| `GET /admin/reviews/{id}/image` | Image of a review, read with the login token |
 | `GET /establishments/{id}` | What the map receives |
 
 ## Proposed additions

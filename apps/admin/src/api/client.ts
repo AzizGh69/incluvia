@@ -39,12 +39,8 @@ export interface RequestOptions {
   proposed?: boolean;
 }
 
-/** Calls the API and checks the answer. Nothing unchecked goes further than this function. */
-export async function request<T extends z.ZodType>(
-  path: string,
-  schema: T,
-  options: RequestOptions = {},
-): Promise<z.output<T>> {
+/** Sends a request. Every refusal of the server becomes an ApiError. */
+async function send(path: string, options: RequestOptions): Promise<Response> {
   if (options.proposed && !config.associationApi) throw new ApiError('not_available');
   if (!isOnline()) throw new ApiError('network');
 
@@ -66,13 +62,23 @@ export async function request<T extends z.ZodType>(
     throw new ApiError('network');
   }
 
-  const body: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
-    const error = errorBody.safeParse(body);
+    const error = errorBody.safeParse(await response.json().catch(() => undefined));
     const code = error.success ? error.data.code : 'http_error';
     if (response.status === 401 && code !== 'invalid_credentials') onUnauthorized();
     throw new ApiError('http', response.status, code, error.success ? error.data.message : response.statusText);
   }
+  return response;
+}
+
+/** Calls the API and checks the answer. Nothing unchecked goes further than this function. */
+export async function request<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  options: RequestOptions = {},
+): Promise<z.output<T>> {
+  const response = await send(path, options);
+  const body: unknown = await response.json().catch(() => undefined);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     // Only where it is wrong: the values may be private.
@@ -81,6 +87,16 @@ export async function request<T extends z.ZodType>(
     throw new ApiError('invalid_response');
   }
   return parsed.data;
+}
+
+/** An image that needs the login token. */
+export async function requestImage(path: string): Promise<Blob> {
+  const response = await send(path, {});
+  const image = await response.blob().catch(() => {
+    throw new ApiError('network');
+  });
+  if (!response.headers.get('Content-Type')?.startsWith('image/jpeg')) throw new ApiError('invalid_response');
+  return image;
 }
 
 const messages: Record<string, string> = {
@@ -95,6 +111,7 @@ const messages: Record<string, string> = {
   conflict: 'L’état actuel ne permet pas cette action. Actualisez la page pour voir les derniers changements.',
   invalid_input: 'Certaines informations ne sont pas valides.',
   too_many_requests: 'Trop de tentatives. Patientez avant de réessayer.',
+  images_unavailable: 'Les images sont indisponibles pour le moment.',
   ai_unavailable: 'L’assistant IA est indisponible. Vous pouvez continuer à la main.',
 };
 
