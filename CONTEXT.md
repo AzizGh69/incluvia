@@ -128,7 +128,7 @@ A request has one of these statuses (D-28):
 
 A request can also be `Rejected`, always with a reason that the business can read.
 
-The business does not see the two visit stages. Both are shown as `In progress`, so it cannot tell when the visit happens.
+The business sees only `Pending`, `Published` or `Rejected` (D-30). A request stays `Pending` while a visit is planned and after it has taken place, so nothing warns the business that an auditor is coming. Admins see every status.
 
 During an update request, the existing score stays visible until the new one is confirmed.
 
@@ -388,6 +388,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 
 **Rules the backend enforces**
 
+- What a business receives about a request is identical before and after a visit is planned or done, until it is published or rejected (D-30). This includes dates, the order of lists and error messages.
 - An establishment appears on the map only after its scores are confirmed.
 - During an update request, the last confirmed scores stay visible until the new ones are confirmed.
 - A business can only read and change its own data.
@@ -477,8 +478,9 @@ The backend checks every action before sending it, for example that the place ex
 | D-25 | The user assistant answers questions about the map, acts on it and recommends places, in French, Arabic, Derja and English (answers Q-01) | 2026-12-12 |
 | D-26 | The project includes speech to text and text to speech | 2026-12-12 |
 | D-27 | All admins have the same permissions. Any admin can carry out a visit, confirm scores and manage accounts (answers Q-03) | 2026-12-12 |
-| D-28 | Request statuses are pending, visit planned, visited and published, plus rejected with a reason the business can read. The business sees both visit stages as "in progress" (answers Q-06) | 2026-12-12 |
+| D-28 | Request statuses are pending, visit planned, visited and published, plus rejected with a reason the business can read. The business sees both visit stages as "in progress" (answers Q-06). **The last sentence is replaced by D-30** | 2026-12-12 |
 | D-29 | One business account can manage several establishments (answers Q-11) | 2026-12-12 |
+| D-30 | A business gets no sign that a visit is coming. It sees its request as pending until it is published or rejected | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -533,4 +535,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | ui/theme-and-components | Adjusted the score colours after colour-blindness simulations, and added a colour-blindness simulator to the preview page |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
-| 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-29). Added Q-20 |
+| 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |

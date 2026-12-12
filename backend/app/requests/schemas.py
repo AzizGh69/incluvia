@@ -5,8 +5,10 @@ from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.audits.schemas import AuditSummary
-from app.enums import BusinessRequestStatus, RequestStatus, RequestType
+from app.enums import BUSINESS_STATUS, BusinessRequestStatus, RequestStatus, RequestType
+from app.establishments.models import Establishment
 from app.establishments.schemas import AdminEstablishment, NewEstablishment
+from app.requests.models import Request
 from app.schemas import EstablishmentName
 
 
@@ -43,7 +45,7 @@ class UpdateRequest(BaseModel):
 
 
 class BusinessRequest(BaseModel):
-    """A request as its business sees it. It never says that a visit is planned or done."""
+    """A request as its business sees it. Nothing changes when a visit is planned or done."""
 
     id: uuid.UUID
     establishment: EstablishmentName
@@ -53,6 +55,20 @@ class BusinessRequest(BaseModel):
     rejection_reason: str | None
     sent_on: date
     published_on: date | None
+
+    @classmethod
+    def build(cls, request: Request, establishment: Establishment) -> "BusinessRequest":
+        """The only way to show a request to its business. Never add a value that changes with a visit."""
+        return cls(
+            id=request.id,
+            establishment=EstablishmentName.model_validate(establishment, from_attributes=True),
+            type=request.type,
+            status=BUSINESS_STATUS[request.status],
+            message=request.message,
+            rejection_reason=request.rejection_reason,
+            sent_on=request.created_at.date(),
+            published_on=request.published_at.date() if request.published_at else None,
+        )
 
 
 class RequestBusiness(BaseModel):

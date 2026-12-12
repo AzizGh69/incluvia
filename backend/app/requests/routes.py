@@ -23,7 +23,7 @@ admin_router = APIRouter(prefix="/admin/requests", tags=["Admin: requests"], dep
 @business_router.post(
     "/opening-requests",
     status_code=201,
-    responses=documented(examples.NEW_BUSINESS_REQUEST, 401, 403, status=201),
+    responses=documented(examples.BUSINESS_REQUEST, 401, 403, status=201),
 )
 def send_opening_request(body: OpeningRequest) -> BusinessRequest:
     """Creates the establishment, hidden from the map, and its opening request."""
@@ -36,7 +36,10 @@ def send_opening_request(body: OpeningRequest) -> BusinessRequest:
     responses=documented(examples.NEW_UPDATE_REQUEST, 401, 403, 404, 409, status=201),
 )
 def send_update_request(establishment_id: uuid.UUID, body: UpdateRequest) -> BusinessRequest:
-    """Asks for a new visit. The current scores stay on the map until new ones are confirmed."""
+    """Asks for a new visit. The current scores stay on the map until new ones are confirmed.
+
+    Answers 409 while another request is `pending`. The answer is the same at every stage.
+    """
     not_built("Update requests")
 
 
@@ -49,7 +52,7 @@ def send_update_request(establishment_id: uuid.UUID, body: UpdateRequest) -> Bus
 def list_own_requests(
     paging: PagingQuery, establishment_id: uuid.UUID | None = None
 ) -> Page[BusinessRequest]:
-    """`in_progress` covers every step between `pending` and `published`, without saying which one."""
+    """Newest first, by sending date. A request stays `pending` until it is published or rejected."""
     not_built("The list of your requests")
 
 

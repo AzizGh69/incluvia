@@ -1,5 +1,7 @@
 import json
 import re
+import uuid
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.routing import iter_route_contexts
@@ -9,10 +11,13 @@ from sqlalchemy import create_engine
 
 from app import examples, health
 from app.ai.schemas import MapAction
-from app.enums import BUSINESS_STATUS, CriterionCode, NeedCode, RequestStatus, ResultCode
+from app.enums import BusinessRequestStatus, CriterionCode, NeedCode, RequestStatus, RequestType, ResultCode
+from app.establishments.models import Establishment
 from app.export_openapi import OPENAPI_FILE
 from app.main import app
 from app.ontology.content import CRITERIA, NEEDS, RESULTS
+from app.requests.models import Request
+from app.requests.schemas import BusinessRequest
 
 CONTRACT = app.openapi()
 OPERATIONS = [
@@ -166,7 +171,7 @@ def test_the_five_map_actions():
 # Auditor anonymity
 
 SECRET_NAME = re.compile(
-    r"audit|visit|chatbot|planned|started|finished|confirmed|source_message|suggested|updated_at"
+    r"audit|visit|chatbot|planned|started|finished|in_progress|confirmed|source_message|suggested|updated_at"
 )
 
 
@@ -201,9 +206,25 @@ def test_business_dates_have_no_time():
         assert '"date-time"' not in json.dumps(CONTRACT["components"]["schemas"][model])
 
 
-def test_both_visit_stages_look_the_same_to_a_business():
-    assert set(BUSINESS_STATUS) == set(RequestStatus)
-    assert BUSINESS_STATUS[RequestStatus.VISIT_PLANNED] == BUSINESS_STATUS[RequestStatus.VISITED]
+def test_a_business_gets_no_sign_of_a_visit():
+    """D-30: the whole answer is identical before, during and after the visit, until publication."""
+    place = Establishment(id=uuid.uuid4(), name="Test", category="cafe", city="Tunis")
+    request = Request(
+        id=uuid.uuid4(), type=RequestType.OPENING, message="Bonjour", created_at=datetime(2026, 12, 1, tzinfo=UTC)
+    )
+    answers = []
+    for day, status in enumerate(
+        (RequestStatus.PENDING, RequestStatus.VISIT_PLANNED, RequestStatus.VISITED), start=1
+    ):
+        request.status = status
+        request.updated_at = datetime(2026, 12, day, tzinfo=UTC)
+        answers.append(BusinessRequest.build(request, place).model_dump_json())
+    assert answers[0] == answers[1] == answers[2]
+    assert json.loads(answers[0])["status"] == "pending"
+
+
+def test_a_business_sees_only_three_statuses():
+    assert set(BusinessRequestStatus) == {"pending", "published", "rejected"}
 
 
 # The AI is optional

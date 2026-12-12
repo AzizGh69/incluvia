@@ -129,14 +129,13 @@ BUSINESS_REQUEST = {
     "id": REQUEST_ID,
     "establishment": CAFE_NAME,
     "type": "opening",
-    "status": "in_progress",
+    "status": "pending",
     "message": "Nous avons installé une rampe cette année.",
     "rejection_reason": None,
     "sent_on": "2026-12-01",
     "published_on": None,
 }
-NEW_BUSINESS_REQUEST = BUSINESS_REQUEST | {"status": "pending"}
-NEW_UPDATE_REQUEST = NEW_BUSINESS_REQUEST | {
+NEW_UPDATE_REQUEST = BUSINESS_REQUEST | {
     "type": "update",
     "message": "Menu en braille disponible depuis cette semaine.",
 }

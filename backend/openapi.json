@@ -2289,7 +2289,7 @@
           "Business: requests"
         ],
         "summary": "Send Update Request",
-        "description": "Asks for a new visit. The current scores stay on the map until new ones are confirmed.",
+        "description": "Asks for a new visit. The current scores stay on the map until new ones are confirmed.\n\nAnswers 409 while another request is `pending`. The answer is the same at every stage.",
         "operationId": "send_update_request",
         "security": [
           {
@@ -2443,7 +2443,7 @@
           "Business: requests"
         ],
         "summary": "List Own Requests",
-        "description": "`in_progress` covers every step between `pending` and `published`, without saying which one.",
+        "description": "Newest first, by sending date. A request stays `pending` until it is published or rejected.",
         "operationId": "list_own_requests",
         "security": [
           {
@@ -2511,7 +2511,7 @@
                         "city": "Tunis"
                       },
                       "type": "opening",
-                      "status": "in_progress",
+                      "status": "pending",
                       "message": "Nous avons installé une rampe cette année.",
                       "rejection_reason": null,
                       "sent_on": "2026-12-01",
@@ -2642,7 +2642,7 @@
                     "city": "Tunis"
                   },
                   "type": "opening",
-                  "status": "in_progress",
+                  "status": "pending",
                   "message": "Nous avons installé une rampe cette année.",
                   "rejection_reason": null,
                   "sent_on": "2026-12-01",
@@ -6616,18 +6616,17 @@
           "published_on"
         ],
         "title": "BusinessRequest",
-        "description": "A request as its business sees it. It never says that a visit is planned or done."
+        "description": "A request as its business sees it. Nothing changes when a visit is planned or done."
       },
       "BusinessRequestStatus": {
         "type": "string",
         "enum": [
           "pending",
-          "in_progress",
           "published",
           "rejected"
         ],
         "title": "BusinessRequestStatus",
-        "description": "What a business sees. Both visit stages become \"in_progress\", so it cannot tell when the visit happens."
+        "description": "What a business sees. A request stays \"pending\" until it is published or rejected (D-30).\n\nAny other change would warn the business that an undercover visit is coming."
       },
       "ChatMessage": {
         "properties": {

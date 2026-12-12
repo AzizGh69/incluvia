@@ -31,18 +31,20 @@ class RequestStatus(StrEnum):
 
 
 class BusinessRequestStatus(StrEnum):
-    """What a business sees. Both visit stages become "in_progress", so it cannot tell when the visit happens."""
+    """What a business sees. A request stays "pending" until it is published or rejected (D-30).
+
+    Any other change would warn the business that an undercover visit is coming.
+    """
 
     PENDING = "pending"
-    IN_PROGRESS = "in_progress"
     PUBLISHED = "published"
     REJECTED = "rejected"
 
 
 BUSINESS_STATUS = {
     RequestStatus.PENDING: BusinessRequestStatus.PENDING,
-    RequestStatus.VISIT_PLANNED: BusinessRequestStatus.IN_PROGRESS,
-    RequestStatus.VISITED: BusinessRequestStatus.IN_PROGRESS,
+    RequestStatus.VISIT_PLANNED: BusinessRequestStatus.PENDING,
+    RequestStatus.VISITED: BusinessRequestStatus.PENDING,
     RequestStatus.PUBLISHED: BusinessRequestStatus.PUBLISHED,
     RequestStatus.REJECTED: BusinessRequestStatus.REJECTED,
 }
