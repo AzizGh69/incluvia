@@ -1,0 +1,92 @@
+# Tunisian language: what we already know
+
+Findings from our earlier hackathon project (Afifa and Afif, repo `wahiidd/hackathon-afi-gca`, `main` at 2026-11-29), and what they mean for Dauphine-Ey. Read on 2026-12-12.
+
+## Main lesson
+
+The local model (Qwen3 14B) **understood Tunisian well**. Alone, it did not write it well. **Guided by Tunisian sentences written by the team, it wrote usable arabizi.**
+
+What was added around the model:
+
+1. Tunisian is detected with a word list, in Arabic letters and in Latin letters (arabizi).
+2. The model understands the request and chooses the tools.
+3. The model writes the reply using the team's Tunisian sentences as a guide, in the visitor's script. Some replies are written directly by code.
+
+| Measure | Model alone | With the word list and sentences |
+| --- | --- | --- |
+| Tunisian questions answered in Tunisian | 2 of 9 | 9 of 9 |
+| Tunisian conversation turns answered in Tunisian | 6 of 20 | 20 of 20 |
+
+In the final 300-turn campaign, all 52 Tunisian turns passed (45 in arabizi). The model wrote 39 of them.
+
+**Limits:** these are the project's own automatic checks, on industrial land questions. Replies close to the prepared sentences read well. When the model had to write freely, some passing replies were still not real Tunisian, for example "El ar9am tajidhom fi tableau 3ala 3la". A native speaker must review the results.
+
+The model was not trained on the corpora below. They were used to check that the words in the list are really used by Tunisians.
+
+## Local models tested
+
+30 questions in several languages, on a Mac M4 Pro with 24 GB.
+
+| Model | Right tool | Full conversation test | Typical time |
+| --- | --- | --- | --- |
+| `qwen3:14b` | 100 % | 97 % | 8.1 s |
+| `qwen3:8b` | 100 % | 87 % | 3.8 s |
+| `qwen3:4b-instruct` | 97 % | 87 % | 2.3 s |
+
+Dauphine-Ey uses Gemini (D-24). Gemini was not tested in that project, so it needs the same test. A local model remains a possible backup.
+
+## Speech
+
+| Item | Status |
+| --- | --- |
+| `faster-whisper-small` | Used for speech to text. Word errors: French 3.8 %, English 2.1 %, standard Arabic 2.4 %. Measured on synthetic voices, so real voices will give more errors |
+| `whisper-tn-ct2` | Chosen for Tunisian, but **never installed or measured**. Its source and licence still need checking |
+| `linto-asr-ar-tn` | Alternative for Tunisian speech to text, not tested |
+| `Whisperv3-tunisian-codeswitch` | Rejected: no declared licence |
+| Piper `ar_JO-kareem` | Arabic voice also used for Tunisian. Its licence does not clearly allow commercial use |
+| `silma-tts-derja` | Possible Tunisian voice, not tested |
+| `tunisian-xtts-v1` | Rejected: licence |
+
+## Datasets and models
+
+Download the texts with `python backend/scripts/fetch_tunisian_corpus.py download`. They stay out of Git because they are real public comments.
+
+| Resource | Content | Licence | Use for us |
+| --- | --- | --- | --- |
+| [TUNIZI](https://github.com/chaymafourati/TUNIZI-Sentiment-Analysis-Tunisian-Arabizi-Dataset) | 3,000 arabizi comments, positive or negative | None declared by the authors. A third-party copy says CC-BY-4.0 | Testing arabizi detection. Local tests only until the licence is clear |
+| [TSAC](https://github.com/fbougares/TSAC) | About 17,000 comments, positive or negative, roughly half in Latin letters | LGPL-3.0 | Arabizi and Arabic script, review tone |
+| [LinTO text](https://huggingface.co/datasets/linagora/linto-dataset-text-ar-tn) | 991,371 lines, nearly all in Arabic letters. We download 9,000 lines plus T-HSAB | Apache-2.0 | Checking vocabulary in Arabic letters |
+| T-HSAB, inside LinTO | 6,024 comments from a hate and abusive speech dataset, without their labels | None declared by the original authors | Finding words for the bad-word filter |
+| [TunBERT](https://github.com/instadeepai/tunbert) | Model that classifies text. It does not write or chat. Trained on Arabic letters, not arabizi | MIT | Optional: positive or negative reviews in Arabic letters. Not needed for the assistant |
+
+The TunBERT project is archived, and the three original download links we tried no longer work. A converted copy exists at `tunis-ai/TunBERT` on Hugging Face (not tested).
+
+**Accessibility vocabulary.** We counted words in the three largest Tunisian text subsets of LinTO (841,892 lines, 9.4 million words):
+
+| Word | Times found |
+| --- | --- |
+| برشا (control word) | 22,070 |
+| قهوة | 3,515 |
+| كرسي | 560 |
+| معاق | 83 |
+| توحد / التوحد | 15 |
+| كفيف | 12 |
+| ascenseur | 8 |
+| كرسي متحرك or plural (lines) | 7 |
+| مصعد, rampe, autisme, handicap | 0 |
+
+There is not enough to learn the subject from. We must write this vocabulary ourselves, in both scripts.
+
+## Plan for Dauphine-Ey (*Proposed*)
+
+We do not plan to train a model. The earlier results came from guiding one, and Gemini can be guided the same way.
+
+1. Write a test of about 30 Tunisian questions on our subject, in both scripts.
+2. Run it on Gemini, and compare with `qwen3:14b` if a suitable machine is available.
+3. Write an accessibility word list in Tunisian, with respectful terms, reviewed by native speakers and people concerned.
+4. Give Gemini reviewed Tunisian example sentences, and measure before and after.
+5. Record real Tunisian speech, with consent, to compare `whisper-tn-ct2`, `linto-asr-ar-tn` and Gemini.
+
+## Reuse
+
+The earlier repo is a team project. Ask the team before copying its code or word lists here. This document contains only findings, and the download script was rewritten for this project.
