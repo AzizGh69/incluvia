@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sample-01",
+    "name": "Café Exemple 1",
+    "category": "café",
+    "address": "1 avenue de l'Exemple, Tunis",
+    "city": "Tunis",
+    "position": { "lng": 10.1797, "lat": 36.7998 },
+    "scores": { "overall": 7, "mobility": 6, "autism": 8, "vision": 6, "hearing": 7 },
+    "sample": true
+  },
+  {
+    "id": "sample-02",
+    "name": "Restaurant Exemple 2",
+    "category": "restaurant",
+    "address": "2 rue de l'Exemple, Tunis",
+    "city": "Tunis",
+    "position": { "lng": 10.1712, "lat": 36.7985 },
+    "scores": { "overall": 8, "mobility": 2, "autism": 9, "vision": 9, "hearing": 8 },
+    "sample": true
+  },
+  {
+    "id": "sample-03",
+    "name": "Pharmacie Exemple 3",
+    "category": "pharmacie",
+    "address": "3 rue de l'Exemple, Tunis",
+    "city": "Tunis",
+    "position": { "lng": 10.1855, "lat": 36.8135 },
+    "scores": { "overall": 9, "mobility": 9, "autism": 8, "vision": 9, "hearing": 9 },
+    "sample": true
+  },
+  {
+    "id": "sample-04",
+    "name": "Musée Exemple 4",
+    "category": "musée",
+    "address": "4 place de l'Exemple, Tunis",
+    "city": "Tunis",
+    "position": { "lng": 10.1340, "lat": 36.8095 },
+    "scores": { "overall": 6, "mobility": 7, "autism": 4, "vision": 5, "hearing": 7 },
+    "sample": true
+  },
+  {
+    "id": "sample-05",
+    "name": "Hôtel Exemple 5",
+    "category": "hôtel",
+    "address": "5 rue de l'Exemple, Tunis",
+    "city": "Tunis",
+    "position": { "lng": 10.2370, "lat": 36.8330 },
+    "scores": { "overall": 8, "mobility": 9, "autism": 7, "vision": 8, "hearing": null },
+    "sample": true
+  },
+  {
+    "id": "sample-06",
+    "name": "Café Exemple 6",
+    "category": "café",
+    "address": "6 avenue de l'Exemple, Sousse",
+    "city": "Sousse",
+    "position": { "lng": 10.6340, "lat": 35.8260 },
+    "scores": { "overall": 4, "mobility": 3, "autism": 5, "vision": 4, "hearing": 5 },
+    "sample": true
+  },
+  {
+    "id": "sample-07",
+    "name": "Restaurant Exemple 7",
+    "category": "restaurant",
+    "address": "7 rue de l'Exemple, Sousse",
+    "city": "Sousse",
+    "position": { "lng": 10.6200, "lat": 35.8350 },
+    "scores": { "overall": 7, "mobility": 8, "autism": 6, "vision": 7, "hearing": 6 },
+    "sample": true
+  },
+  {
+    "id": "sample-08",
+    "name": "Bibliothèque Exemple 8",
+    "category": "bibliothèque",
+    "address": "8 rue de l'Exemple, Sousse",
+    "city": "Sousse",
+    "position": { "lng": 10.6050, "lat": 35.8200 },
+    "scores": { "overall": 9, "mobility": 8, "autism": 10, "vision": 9, "hearing": 9 },
+    "sample": true
+  },
+  {
+    "id": "sample-09",
+    "name": "Supermarché Exemple 9",
+    "category": "supermarché",
+    "address": "9 boulevard de l'Exemple, Sousse",
+    "city": "Sousse",
+    "position": { "lng": 10.6150, "lat": 35.8450 },
+    "scores": { "overall": 5, "mobility": 7, "autism": 2, "vision": 5, "hearing": 6 },
+    "sample": true
+  },
+  {
+    "id": "sample-10",
+    "name": "Café Exemple 10",
+    "category": "café",
+    "address": "10 avenue de l'Exemple, Sfax",
+    "city": "Sfax",
+    "position": { "lng": 10.7550, "lat": 34.7450 },
+    "scores": { "overall": 3, "mobility": 1, "autism": 4, "vision": 3, "hearing": 4 },
+    "sample": true
+  },
+  {
+    "id": "sample-11",
+    "name": "Clinique Exemple 11",
+    "category": "clinique",
+    "address": "11 rue de l'Exemple, Sfax",
+    "city": "Sfax",
+    "position": { "lng": 10.7400, "lat": 34.7550 },
+    "scores": { "overall": 10, "mobility": 10, "autism": 9, "vision": 10, "hearing": 10 },
+    "sample": true
+  },
+  {
+    "id": "sample-12",
+    "name": "Boulangerie Exemple 12",
+    "category": "boulangerie",
+    "address": "12 rue de l'Exemple, Sfax",
+    "city": "Sfax",
+    "position": { "lng": 10.7300, "lat": 34.7400 },
+    "scores": { "overall": 6, "mobility": 5, "autism": 6, "vision": 4, "hearing": 8 },
+    "sample": true
+  }
+]
