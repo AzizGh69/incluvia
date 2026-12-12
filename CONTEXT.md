@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database and the API contract are in `backend/`.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), with sample establishments and their page. The database and the API contract are in `backend/`.
 
 How to read it:
 
@@ -43,11 +43,14 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 
 - **Map:** interactive map showing audited establishments and their score indicators.
   - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
-  - *Prototype built:* 12 sample establishments, clearly marked as fictional, in Tunis, Sousse and Sfax (`apps/user/src/data`). Each one is a marker that the keyboard reaches and that shows its score as a number, using the shared components of `packages/ui`. Opening one shows a short card with the overall score and the four need scores together (5.3). The field names wait for the API contract (8.8). The map actions of the assistant (`show_places`, `focus_place`, `set_filters` for needs, `clear`, section 8.9) are ready as functions in the app, without the assistant.
+  - *Prototype built:* 12 sample establishments, clearly marked as fictional, in Tunis, Sousse and Sfax (`apps/user/src/data`). Each one is a marker that the keyboard reaches and that shows its score as a number, using the shared components of `packages/ui`. Opening one shows a short card with the overall score and the four need scores together (5.3). The data follows the API contract: its TypeScript types are generated from `backend/openapi.json` (`npm run api:types`). The map actions of the assistant (`show_places`, `focus_place`, `set_filters` for needs, `clear`, section 8.9) are ready as functions in the app, without the assistant.
   - *Proposed* (issue #2): a **"Mon besoin"** selector (Global, Mobilité, Autisme / sensoriel, Vision, Audition) chooses which score every marker shows. The choice is kept on the device only, never sent to a server and needs no account, because a person's need is sensitive data (section 8).
   - *Proposed* (issue #2): a **list view** of the places in the area the map shows, with their name, category, city and five scores, for people who cannot use a map, such as screen reader users.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
+  - *Prototype built:* the page at `/place/:id`, opened from a marker, the list view or the card, and from a shared link. In this order: the name, category and city with a visible sample-data badge; the five scores together, with the need chosen in "Mon besoin" first and any low need score spelled out; the recorded criteria grouped by need, with their result and note; the address and phone; the average stars and reviews, kept apart from the scores; the promo codes valid today. Nothing about the auditor or the visit date (D-06). An unknown place shows "Lieu introuvable". The data still comes from sample files, through TanStack Query, in the shape of the API routes.
+  - *Proposed* (issue #2): the map stays loaded under the page, so going back (the page's link or the phone's back button) returns to the same place on the map, with the same zoom, open place and chosen need.
+  - *Proposed* (issue #2): a need score below 5 (the low level of the score colours) is spelled out at the top of the page as a weak point, since the overall score can hide it (5.3).
 - **Reviews:** star rating, comment and image.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
@@ -305,9 +308,11 @@ apps/business    Business interface
 packages/ui      Shared components and theme
 packages/i18n    Translations
 backend/         FastAPI project, with the AI in its own module
+tools/api-types  Generates the API's TypeScript types from backend/openapi.json
 ```
 
-- The repo root uses npm workspaces for `apps/*` and `packages/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`. An app can import `@dauphine-ey/ui`.
+- The repo root uses npm workspaces for `apps/*`, `packages/*` and `tools/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`. An app can import `@dauphine-ey/ui`.
+- `tools/api-types` is a workspace of its own because openapi-typescript still needs TypeScript 5, while the apps use TypeScript 7. The admin and business apps can add their own output to it.
 - `packages/ui` already holds the theme, the first shared components and a preview page (`npm run ui`). How to use them: [packages/ui/README.md](packages/ui/README.md).
 - One branch per task, named `area/short-description`, such as `admin/request-list`.
 - No direct pushes to `main` once the work is split. Each PR is reviewed by one other person.
@@ -540,3 +545,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |
 | 2026-12-12 | Branch `user/sample-places` (issue #2) | Showed 12 sample establishments with their scores on the map, and proposed the "Mon besoin" selector and the list view (section 4.1) |
+| 2026-12-12 | Branch `user/place-page` (issue #2) | Added the establishment page with types generated from the API contract, and `tools/api-types` (sections 4.1 and 8.6) |

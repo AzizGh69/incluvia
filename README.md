@@ -52,7 +52,9 @@ npm run dev:user
 
 Then open http://localhost:5180. To check a production build, run `npm run build:user`.
 
-The user app shows the map of Tunisia with its controls. It has no establishments yet: they come in the next step (issue #2).
+The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). All of it is sample data.
+
+The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
 
 ## Preview the theme and shared components
 
