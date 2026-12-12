@@ -1,5 +1,5 @@
-import { useRef, useState, type RefObject } from 'react';
-import { Navigate, Route, Routes, useMatch } from 'react-router';
+import { useEffect, useRef, type RefObject } from 'react';
+import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { LoginPage } from './auth/LoginPage';
 import { SignUpPage } from './auth/SignUpPage';
@@ -16,9 +16,9 @@ import { PlaceCard } from './places/PlaceCard';
 import { PlaceList } from './places/PlaceList';
 import { PlaceMarkers } from './places/PlaceMarkers';
 import { PlacesProvider } from './places/PlacesContext';
+import { openerFor, placeMarkerButton } from './places/returnTo';
 import { loadMyNeed } from './places/useMyNeed';
-
-type View = 'map' | 'list';
+import { useView } from './places/useView';
 
 /**
  * The map stays mounted on every route: the establishment page (/place/:id) opens over it. So going
@@ -27,7 +27,8 @@ type View = 'map' | 'list';
  */
 export function App() {
   const root = useRef<HTMLElement>(null);
-  const [view, setView] = useState<View>('map');
+  // The view is in the address (`/?view=list`), so going back from a place finds the list again.
+  const [view] = useView();
   // The establishment, login and sign-up pages cover the map, which stays mounted underneath.
   const onPlacePage = useMatch('/place/:id') !== null;
   const onLogin = useMatch('/login') !== null;
@@ -40,7 +41,7 @@ export function App() {
         <PlacesProvider initialNeed={loadMyNeed}>
           <PlaceMarkers />
           <Routes>
-            <Route index element={<MapScreen root={root} view={view} setView={setView} />} />
+            <Route index element={<MapScreen root={root} />} />
             <Route path="place/:id" element={<PlacePage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="signup" element={<SignUpPage />} />
@@ -55,8 +56,18 @@ export function App() {
 }
 
 /** Everything over the map at /: banner, controls and legend, or the list view, and the open place's card. */
-function MapScreen({ root, view, setView }: { root: RefObject<HTMLElement | null>; view: View; setView: (view: View) => void }) {
+function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation();
+  const [view, setView] = useView();
+  const { key } = useLocation();
+
+  // Back from a page opened from a marker: the focus returns to that marker (the list and the card
+  // handle their own links). Runs after the card's own effect, which leaves the focus alone then.
+  useEffect(() => {
+    const opener = openerFor(key);
+    if (opener?.from === 'marker') placeMarkerButton(opener.placeId)?.focus();
+  }, [key]);
+
   return (
     <>
       {/* Clicks pass through the gaps, so the map can still be dragged. */}
@@ -90,7 +101,7 @@ function MapScreen({ root, view, setView }: { root: RefObject<HTMLElement | null
             <Legend />
           </div>
         ) : (
-          <PlaceList onOpen={() => setView('map')} />
+          <PlaceList />
         )}
       </div>
       {view === 'map' && <PlaceCard />}

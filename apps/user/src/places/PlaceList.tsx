@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import type { LngLatBounds } from 'maplibre-gl';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { ScoreBadge, useUi } from '@dauphine-ey/ui';
 import { SCORE_KEYS } from '../data/scores';
 import { useMap } from '../map/MapContext';
 import { usePlaces } from './PlacesContext';
+import { openerFor, rememberOpener } from './returnTo';
 
 /** The area the map shows, kept up to date when the map moves. */
 function useVisibleBounds(): LngLatBounds | null {
@@ -23,19 +24,29 @@ function useVisibleBounds(): LngLatBounds | null {
 
 /**
  * List view (proposed in issue #2): the same places as the map, in the area it shows, for people who
- * cannot use a map, such as screen reader users. Each name links to the establishment page; the map
- * moves to the place behind it, so going back shows the place on the map.
+ * cannot use a map, such as screen reader users. Each name links to the establishment page. The map
+ * does not move behind it, so the list keeps the same places: going back finds the list as it was,
+ * at the same scroll position, with the focus on the place just opened. Places are never grouped here.
  */
-export function PlaceList({ onOpen }: { onOpen: () => void }) {
+export function PlaceList() {
   const { t } = useTranslation();
   const { strings, formatNumber } = useUi();
-  const { places, focusPlace } = usePlaces();
+  const { places } = usePlaces();
   const bounds = useVisibleBounds();
   const visible = bounds ? places.filter((p) => bounds.contains([p.position.longitude, p.position.latitude])) : [];
+  const { key } = useLocation();
+  const scroller = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const opener = openerFor(key);
+    if (opener?.from !== 'list' || !scroller.current) return;
+    scroller.current.scrollTop = opener.scrollTop ?? 0;
+    scroller.current.querySelector<HTMLElement>(`[data-place-link="${opener.placeId}"]`)?.focus({ preventScroll: true });
+  }, [key]);
 
   return (
     <section
-      aria-labelledby="place-list-title"
+      ref={scroller} aria-labelledby="place-list-title"
       className="pointer-events-auto min-h-0 flex-1 overflow-y-auto rounded-2xl bg-surface p-4 text-ink shadow-control"
     >
       <h2 id="place-list-title" className="mb-3 text-lg font-semibold">{t('list.title', { count: visible.length, n: formatNumber(visible.length) })}</h2>
@@ -45,7 +56,8 @@ export function PlaceList({ onOpen }: { onOpen: () => void }) {
           <li key={place.id} className="rounded-xl border border-line-subtle p-3">
             <h3 className="font-semibold">
               <Link
-                to={`/place/${place.id}`} onClick={() => { focusPlace(place.id); onOpen(); }}
+                to={`/place/${place.id}`} data-place-link={place.id} state={{ fromList: true }}
+                onClick={() => rememberOpener(key, { placeId: place.id, from: 'list', scrollTop: scroller.current?.scrollTop ?? 0 })}
                 className="inline-flex min-h-11 items-center text-start text-brand-700 underline underline-offset-4 hover:text-brand-900"
               >
                 {place.name}

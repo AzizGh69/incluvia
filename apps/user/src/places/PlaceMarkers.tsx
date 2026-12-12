@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import * as maplibregl from 'maplibre-gl';
 import { ScoreMarker, cx } from '@dauphine-ey/ui';
 import { useMap } from '../map/MapContext';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { usePlaces } from './PlacesContext';
+import { rememberOpener } from './returnTo';
 
 /**
  * One MapLibre HTML marker per place, each a real button (ScoreMarker from packages/ui) that the
@@ -16,6 +17,7 @@ export function PlaceMarkers() {
   const { map } = useMap();
   const { places, need, highlightedIds, selectedId, selectPlace } = usePlaces();
   const navigate = useNavigate();
+  const { key } = useLocation();
   // Portals keep React context, so the markers still get the UiProvider's language and texts.
   const [holders, setHolders] = useState<Record<string, HTMLElement>>({});
 
@@ -55,7 +57,11 @@ export function PlaceMarkers() {
           score={place.scores[need]} need={need}
           name={t('place.label', { name: place.name, category: place.category })}
           // Opens the establishment page; the place stays selected for when the person comes back.
-          onPress={() => { selectPlace(place.id); void navigate(`/place/${place.id}`); }}
+          onPress={() => {
+            selectPlace(place.id);
+            rememberOpener(key, { placeId: place.id, from: 'marker' });
+            void navigate(`/place/${place.id}`);
+          }}
           // 44 px target, above the shared marker's 36 px height.
           className="min-h-11 min-w-11 justify-center"
         />

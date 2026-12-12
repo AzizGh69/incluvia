@@ -59,19 +59,22 @@ export function PlacePage() {
 function useKeepMapOnPlace(id: string, exists: boolean) {
   const { map } = useMap();
   const { places, selectPlace, focusPlace } = usePlaces();
-  const openedDirectly = useLocation().key === 'default';
+  const location = useLocation();
+  const openedDirectly = location.key === 'default';
+  // From the list, the place is not selected: switching to the map later must not open its card.
+  const fromList = (location.state as { fromList?: boolean } | null)?.fromList === true;
   const moved = useRef(false);
   const known = exists && places.some((p) => p.id === id);
 
   useEffect(() => {
-    if (!known) return;
+    if (!known || fromList) return;
     if (openedDirectly && map && !moved.current) {
       moved.current = true;
       focusPlace(id);
     } else {
       selectPlace(id);
     }
-  }, [known, openedDirectly, map, id, focusPlace, selectPlace]);
+  }, [known, fromList, openedDirectly, map, id, focusPlace, selectPlace]);
 }
 
 /** A real link to the map. After a move inside the app it goes back in the history instead, like the phone's back button, so the map is not stacked twice. */

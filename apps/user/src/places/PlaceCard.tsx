@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { Button, ScoreSummary } from '@dauphine-ey/ui';
 import { NEEDS } from '../data/scores';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { usePlaces } from './PlacesContext';
+import { openerFor, placeMarkerButton, rememberOpener } from './returnTo';
 
 /**
  * Short card for the open place: name, then the overall score always with the four need scores
@@ -14,13 +15,25 @@ export function PlaceCard() {
   const { places, selectedId, selectPlace } = usePlaces();
   const place = places.find((p) => p.id === selectedId);
   const heading = useRef<HTMLHeadingElement>(null);
+  const pageLink = useRef<HTMLAnchorElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  const { key } = useLocation();
+  // Back from the establishment page: the focus goes where it was, not to the card's title.
+  const [arrival] = useState(() => openerFor(key));
+  // The place whose card shows on arrival; cleared as soon as another place, or none, is open.
+  const arrivalPlace = useRef(arrival && arrival.from !== 'list' ? arrival.placeId : null);
 
   // Move focus into the card when a place opens, and remember what opened it.
   useEffect(() => {
+    // Only for the card shown on arrival, never for a place opened later. Safe to run twice (StrictMode).
+    if (place && place.id === arrivalPlace.current) {
+      if (arrival?.from === 'card') pageLink.current?.focus();
+      return; // From a marker, the map screen gives the focus back to it.
+    }
+    arrivalPlace.current = null;
     if (!place) return;
     const active = document.activeElement;
-    // From the list, the button that opened the card is already gone and focus sits on <body>.
+    // When nothing had the focus (the card was opened for the person, by the assistant), it sits on <body>.
     opener.current = active instanceof HTMLElement && active !== document.body && active !== heading.current ? active : null;
     heading.current?.focus();
   }, [place]);
@@ -28,10 +41,10 @@ export function PlaceCard() {
   if (!place) return null;
 
   const close = () => {
-    // Back to what opened the card, or to the place's marker when that is gone (opened from the list).
+    // Back to what opened the card, or to the place's marker (or its group) when that is gone.
     const back = opener.current?.isConnected
       ? opener.current
-      : document.querySelector<HTMLElement>(`[data-place-id="${place.id}"] button`);
+      : placeMarkerButton(place.id);
     selectPlace(null);
     back?.focus();
   };
@@ -56,7 +69,7 @@ export function PlaceCard() {
       />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <Link
-          to={`/place/${place.id}`}
+          ref={pageLink} to={`/place/${place.id}`} onClick={() => rememberOpener(key, { placeId: place.id, from: 'card' })}
           className="inline-flex min-h-11 items-center rounded-xl bg-brand-700 px-4 font-medium text-white hover:bg-brand-800"
         >
           {t('place.openPage')}
