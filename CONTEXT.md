@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Definition, with a first map prototype in `map/`.
+**Stage:** Definition, with a first map prototype in `map/` and the user app project set up in `apps/user`.
 
 How to read it:
 
@@ -43,6 +43,7 @@ An **auditor** is an admin carrying out a visit. Whether auditors need different
 
 - **Map:** interactive map showing audited establishments and their score indicators.
   - *Prototype built:* the base map of Tunisia with its controls (Plan, 3D and Satellite views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only.
+  - *In progress (issue #2):* the user app project is set up in `apps/user` with React, TypeScript, Vite and Tailwind CSS. It has a placeholder home page in French, styled with logical classes so it can mirror for Arabic. The map has not moved yet: the prototype in `map/` is still the working version.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
 - **Reviews:** star rating, comment and image.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
@@ -299,6 +300,7 @@ packages/i18n    Translations
 backend/         FastAPI project, with the AI in its own module
 ```
 
+- The root `package.json` declares npm workspaces for `apps/*` and `packages/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`. `map/` is not a workspace and keeps its own dependencies until the map moves.
 - One branch per task, named `area/short-description`, such as `admin/request-list`.
 - No direct pushes to `main` once the work is split. Each PR is reviewed by one other person.
 - Passwords and API keys stay in a local `.env` file and are never committed.
@@ -488,3 +490,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Split the work between four people and returned the business interface to Hiba (D-23) |
 | 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
 | 2026-12-12 | Direct commit | Added the user assistant, map actions and voice (D-25, D-26, section 8.9) |
+| 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |

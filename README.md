@@ -41,9 +41,22 @@ Planned languages: French, Arabic, Tunisian Derja and English.
 
 The plans are proposals. If something in yours should change, edit it in a PR.
 
+## Run the user app
+
+Requires Node.js. The apps and shared packages are npm workspaces, installed together from the root of the repo:
+
+```
+npm install
+npm run dev:user
+```
+
+Then open http://localhost:5181. To check a production build, run `npm run build:user`.
+
+The user app only has a placeholder page for now. The map moves into it in the next step (issue #2).
+
 ## Run the map prototype
 
-Requires Node.js.
+The prototype stays in `map/`, with its own dependencies, until the map has moved to the user app. Requires Node.js.
 
 ```
 cd map

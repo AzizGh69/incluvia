@@ -1,0 +1,12 @@
+{
+  "name": "dauphine-ey",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:user": "npm run dev --workspace apps/user",
+    "build:user": "npm run build --workspace apps/user"
+  }
+}

@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "map", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "map"], "port": 5180 }
+    { "name": "map", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "map"], "port": 5180 },
+    { "name": "user", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:user"], "port": 5181 }
   ]
 }
