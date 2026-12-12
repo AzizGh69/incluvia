@@ -16,7 +16,7 @@ router = APIRouter(tags=["Health"])
 class Health(BaseModel):
     status: Literal["ok", "error"]
     database: Literal["ok", "unavailable"]
-    ai_configured: bool = Field(description="Whether a Gemini key is set. The status stays ok without it.")
+    ai_configured: bool = Field(description="Whether an AI key is set. The status stays ok without it.")
 
 
 @router.get(

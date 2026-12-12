@@ -17,7 +17,7 @@ from app.config import BACKEND_DIR, settings
 server_url = settings.database_url
 test_name = f"dauphine_ey_test_{uuid.uuid4().hex[:8]}"
 settings.database_url = make_url(server_url).set(database=test_name).render_as_string(hide_password=False)
-settings.gemini_api_key = None
+settings.gemini_api_key = settings.groq_api_key = None
 
 from fastapi.testclient import TestClient  # noqa: E402
 

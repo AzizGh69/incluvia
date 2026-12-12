@@ -6848,7 +6848,7 @@
           "ai_configured": {
             "type": "boolean",
             "title": "Ai Configured",
-            "description": "Whether a Gemini key is set. The status stays ok without it."
+            "description": "Whether an AI key is set. The status stays ok without it."
           }
         },
         "type": "object",
