@@ -139,7 +139,7 @@ A request could also be `Rejected`. During an update request, the existing score
 
 Use these terms consistently in code, interfaces and PRs.
 
-## 8. Cross-cutting requirements
+## 8. Cross-cutting requirements, team and stack
 
 - **Languages:** French, Arabic, Tunisian Derja and English. Arabic requires right-to-left layouts. How Derja applies to the interface is open (Q-07).
 - **Accessibility** (*Proposed*)**:** the app itself must be usable by the people it serves, including with a screen reader. Target: WCAG 2.2 level AA.
@@ -179,6 +179,120 @@ Chatbots read scores from the database with normal queries. RAG is for reports, 
 - [ ] Basic colours and shared components
 
 Once these are agreed, each interface can start with fake data without waiting for the backend.
+
+### 8.4 Work plan per person (*Proposed*)
+
+The areas are decided (D-19). The tools, screens and order below are proposals that each owner can adjust in a PR. Items marked with a `Q-xx` wait for that answer.
+
+**Shared by the three interfaces:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query for API calls, react-i18next for languages.
+
+#### Aziz: AI
+
+- **Stack:** Python, FastAPI, Claude API, pgvector, a multilingual embedding model such as BGE-M3, pytest.
+- **Builds:**
+  - Ontology tables and their content: needs, criteria, evidence, scores.
+  - Audit chatbot: guides the visit, suggests questions for staff, turns messages into recorded criteria, lists what is still missing, then suggests scores with reasons.
+  - User chatbot (Q-01): answers from the database and RAG, and says so when it does not know.
+  - RAG over reports, reviews and accessibility guidance.
+  - Bad-word filter for French, Arabic, Derja (Arabic and Latin script) and English.
+- **Does not build:** chat screens, score publishing.
+- **Needs from others:** the schema (Mariem Zitouna), sample audits (Fatma).
+- **Order:** ontology, audit chatbot, bad-word filter, RAG, user chatbot.
+- **Done when:** a set of test conversations in each language gives correct criteria, and no answer contains a score that is not in the database.
+
+#### Mariem Barhoumi: user app and map
+
+- **Stack:** shared stack, MapLibre, vite-plugin-pwa.
+- **Screens:** map, establishment page, write a review, login and sign-up, chat.
+- **Builds:**
+  - The map, moved from the prototype to React, with establishments and score indicators.
+  - Establishment page with the overall score, the four need scores, reviews and promo codes.
+  - Review form with stars, comment and image, and a clear message when the filter blocks it.
+  - Chat bubble connected to the user chatbot.
+  - Translation setup shared by the three interfaces, and the right-to-left layout.
+- **Does not build:** chatbot answers, the filter itself.
+- **Needs from others:** components (Hiba), establishment and review API (Mariem Zitouna), chat API (Aziz).
+- **Order:** map in React with fake data, establishment page, login and reviews, chat, installable app.
+- **Done when:** a visitor can find a place and read its scores without an account, then log in and post a review, on a phone, in French and in Arabic.
+
+#### Fatma: admin interface
+
+- **Stack:** shared stack, TanStack Table, React Hook Form with Zod.
+- **Screens:** login, dashboard, business details, request details, audit chat, score confirmation.
+- **Builds:**
+  - Lists of business accounts and requests, with filters by status (Q-06).
+  - Audit chat designed for a phone and discreet enough to look like ordinary messaging, because visits are undercover.
+  - Score confirmation: each suggested score with its reasons and recorded details, editable before publishing.
+  - Sample audits for the demo, clearly identifiable as sample data (Q-12).
+- **Does not build:** the audit chatbot's questions and score suggestions.
+- **Needs from others:** components (Hiba), accounts and requests API (Mariem Zitouna), audit chat API (Aziz).
+- **Order:** dashboard with fake data, request details, audit chat, score confirmation.
+- **Done when:** an auditor can open a request, complete a visit on a phone, correct a score and publish it.
+
+#### Mariem Zitouna: backend and database
+
+- **Stack:** FastAPI, SQLAlchemy, Alembic, PostgreSQL with PostGIS and pgvector, JWT login, S3-compatible image storage, Docker Compose, GitHub Actions.
+- **Builds:**
+  - Schema, migrations and a script that loads the sample data.
+  - API with automatic documentation: login, establishments, requests, audits, scores, reports, reviews, promo codes, images.
+  - Permissions for the three roles (Q-03).
+  - Search by position, such as places near the user or inside the visible map.
+  - Hosting and automatic checks on each PR.
+- **Does not build:** AI logic, which lives in its own module of the same FastAPI project.
+- **Needs from others:** ontology (Aziz), the data each screen needs (interface owners).
+- **Order:** schema and API contract, login and roles, establishments and requests, audits and scores, reviews and images, promo codes, hosting.
+- **Done when:** the full core flow (section 3) works through the API, and tests prove that businesses and users never receive an auditor's identity.
+
+#### Hiba: charte graphique and business interface
+
+- **Stack:** Figma, Tailwind theme, Storybook, then the shared stack. axe and a screen reader for accessibility.
+- **Builds first:** logo, colours, typography, icons, map indicators, and shared components (button, field, card, score badge, stars, chat message, status label).
+- **Business screens:** sign-up and login, dashboard, opening request, update request, report, reviews, promo codes (Q-10).
+- **Throughout:** accessibility checks on the three interfaces, the demo scenario and the pitch (Q-15).
+- **Needs from others:** accounts, requests and reports API (Mariem Zitouna).
+- **Order:** colours and typography, shared components, business screens, accessibility review, demo.
+- **Done when:** the three interfaces use the same components, scores are never shown by colour alone, and a business can go from sign-up to reading its report.
+
+### 8.5 Where the work meets (*Proposed*)
+
+| Shared item | Owner | Used by |
+| --- | --- | --- |
+| Database schema | Mariem Zitouna, with Aziz | Everyone |
+| API contract (OpenAPI) | Mariem Zitouna | The three interfaces |
+| Chat message format | Aziz | Mariem Barhoumi, Fatma |
+| Shared components and theme | Hiba | Mariem Barhoumi, Fatma |
+| Translation files | Mariem Barhoumi | The three interfaces |
+| Sample data | Fatma | Everyone |
+
+A change to a shared item needs a review from at least one person who uses it.
+
+### 8.6 Repo organisation (*Proposed*)
+
+```
+apps/user        User app (the map prototype moves here)
+apps/admin       Admin interface
+apps/business    Business interface
+packages/ui      Shared components and theme
+packages/i18n    Translations
+backend/         FastAPI project, with the AI in its own module
+```
+
+- One branch per task, named `area/short-description`, such as `admin/request-list`.
+- No direct pushes to `main` once the work is split. Each PR is reviewed by one other person.
+- Passwords and API keys stay in a local `.env` file and are never committed.
+
+### 8.7 Phases (*Proposed*)
+
+Dates depend on the demo date (Q-15).
+
+| Phase | Goal | Result |
+| --- | --- | --- |
+| 1. Foundations | Schema, API contract, theme, repo set up | Everyone can work on their own |
+| 2. Separate work | Interfaces with fake data, API and audit chatbot | Each part works alone |
+| 3. Connection | Replace fake data with the real API | The core flow works from end to end |
+| 4. Demo | Sample data, accessibility, fixes, rehearsal | Ready for the jury |
+
+If time runs short, keep the core flow first: request, audit, confirmed score, place on the map, report. Promo codes, RAG and update requests can come later.
 
 ## 9. Decisions
 
@@ -247,3 +361,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Changed the score scale to out of 10 (D-17 replaces D-16) |
 | 2026-12-12 | Direct commit | Added the Tunisia map prototype (D-18) |
 | 2026-12-12 | Direct commit | Added the team and the tech stack (D-19, D-20) |
+| 2026-12-12 | Direct commit | Added the proposed work plan per person (sections 8.4 to 8.7) |
