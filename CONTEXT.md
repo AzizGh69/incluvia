@@ -42,7 +42,10 @@ An **auditor** is an admin carrying out a visit. Whether auditors need different
 ### 4.1 User: mobile app
 
 - **Map:** interactive map showing audited establishments and their score indicators.
-  - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
+  - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
+  - *Prototype built:* 12 sample establishments, clearly marked as fictional, in Tunis, Sousse and Sfax (`apps/user/src/data`). Each one is a marker that the keyboard reaches and that shows its score as a number, using the shared components of `packages/ui`. Opening one shows a short card with the overall score and the four need scores together (5.3). The field names wait for the API contract (8.8). The map actions of the assistant (`show_places`, `focus_place`, `set_filters` for needs, `clear`, section 8.9) are ready as functions in the app, without the assistant.
+  - *Proposed* (issue #2): a **"Mon besoin"** selector (Global, Mobilité, Autisme / sensoriel, Vision, Audition) chooses which score every marker shows. The choice is kept on the device only, never sent to a server and needs no account, because a person's need is sensitive data (section 8).
+  - *Proposed* (issue #2): a **list view** of the places in the area the map shows, with their name, category, city and five scores, for people who cannot use a map, such as screen reader users.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
 - **Reviews:** star rating, comment and image.
@@ -498,3 +501,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | ui/theme-and-components | Adjusted the score colours after colour-blindness simulations, and added a colour-blindness simulator to the preview page |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
+| 2026-12-12 | Branch `user/sample-places` (issue #2) | Showed 12 sample establishments with their scores on the map, and proposed the "Mon besoin" selector and the list view (section 4.1) |
