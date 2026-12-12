@@ -132,21 +132,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                }
-              }
-            }
           }
         }
       }
@@ -157,7 +142,7 @@
           "Login"
         ],
         "summary": "Log In",
-        "description": "The same route serves the three interfaces. The role is in the answer.",
+        "description": "The same route serves the three interfaces. The role is in the answer.\n\nAn unknown email and a wrong password get the same answer (401, `invalid_credentials`). After\n5 failed attempts for one email, or 30 from one address, in 15 minutes, it answers 429.",
         "operationId": "log_in",
         "requestBody": {
           "content": {
@@ -235,21 +220,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                }
-              }
-            }
           }
         }
       }
@@ -304,21 +274,6 @@
                 "example": {
                   "code": "not_logged_in",
                   "message": "Log in to use this route.",
-                  "fields": []
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 }
               }
@@ -781,7 +736,7 @@
           "Map"
         ],
         "summary": "Search Establishments",
-        "description": "Published places in the visible area (the four edges), or near a position. Without both: every place.",
+        "description": "Published places in the visible area (the four edges), or near a position. Without both: every place.\n\nOnly places shown on the map, with the scores of their last confirmed audit. With a near position,\nthe nearest come first and `distance_m` is filled. `min_score` applies to each chosen `need`, or to the\noverall score when no need is chosen. A `need` alone does not filter.",
         "operationId": "search_establishments",
         "parameters": [
           {
@@ -1013,7 +968,8 @@
                       "vision": 5,
                       "hearing": 7.5
                     },
-                    "is_sample": true
+                    "is_sample": true,
+                    "distance_m": null
                   },
                   {
                     "id": "20000000-0000-4000-8000-000000000002",
@@ -1031,7 +987,8 @@
                       "vision": 6,
                       "hearing": 6
                     },
-                    "is_sample": true
+                    "is_sample": true,
+                    "distance_m": null
                   }
                 ]
               }
@@ -1044,21 +1001,6 @@
                 "example": {
                   "code": "invalid_input",
                   "message": "Some fields are invalid.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -1115,6 +1057,7 @@
                     "hearing": 7.5
                   },
                   "is_sample": true,
+                  "distance_m": null,
                   "address": "1 rue de l'Exemple",
                   "phone": null,
                   "description": "Café avec terrasse.",
@@ -1251,21 +1194,6 @@
                 "example": {
                   "code": "not_found",
                   "message": "No such item.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -1641,7 +1569,8 @@
                           "vision": 5,
                           "hearing": 7.5
                         },
-                        "is_sample": true
+                        "is_sample": true,
+                        "distance_m": null
                       },
                       "reasons": [
                         "Score autisme / sensoriel : 6,5 sur 10",
@@ -1929,7 +1858,7 @@
           "Business: establishments"
         ],
         "summary": "List Own Establishments",
-        "description": "One business account can own several establishments.",
+        "description": "One business account can own several establishments. Oldest first.",
         "operationId": "list_own_establishments",
         "responses": {
           "200": {
@@ -2009,21 +1938,6 @@
                 "example": {
                   "code": "forbidden",
                   "message": "This account cannot use this route.",
-                  "fields": []
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 }
               }
@@ -2152,21 +2066,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -2255,21 +2154,6 @@
                 "example": {
                   "code": "forbidden",
                   "message": "This account cannot use this route.",
-                  "fields": []
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 }
               }
@@ -2411,21 +2295,6 @@
                 "example": {
                   "code": "conflict",
                   "message": "The current status does not allow this.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -2582,21 +2451,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -2703,21 +2557,6 @@
                 "example": {
                   "code": "not_found",
                   "message": "No such item.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -3404,6 +3243,7 @@
           "Admin: accounts"
         ],
         "summary": "List Accounts",
+        "description": "Newest first. `has_pending_request` keeps the accounts with a request that is not finished.",
         "operationId": "list_accounts",
         "security": [
           {
@@ -3537,21 +3377,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -3670,21 +3495,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -3695,6 +3505,7 @@
           "Admin: requests"
         ],
         "summary": "List Requests",
+        "description": "Newest first.",
         "operationId": "list_requests",
         "security": [
           {
@@ -3829,21 +3640,6 @@
                 "example": {
                   "code": "forbidden",
                   "message": "This account cannot use this route.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -3992,21 +3788,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -4017,7 +3798,7 @@
           "Admin: requests"
         ],
         "summary": "Change Request Status",
-        "description": "Plans the visit, which creates the audit, or rejects the request with a reason.",
+        "description": "Plans the visit, which creates the audit, or rejects the request with a reason.\n\nA visit can be planned only for a `pending` request. A request can be rejected until it is\npublished or rejected. Anything else answers 409.",
         "operationId": "change_request_status",
         "security": [
           {
@@ -4167,21 +3948,6 @@
                 "example": {
                   "code": "conflict",
                   "message": "The current status does not allow this.",
-                  "fields": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not built yet",
-            "content": {
-              "application/json": {
-                "example": {
-                  "code": "not_built",
-                  "message": "This route is not built yet. Use the documented example for now.",
                   "fields": []
                 },
                 "schema": {
@@ -6888,6 +6654,18 @@
             "title": "Is Sample",
             "description": "True for demo data. Must be visible to the user."
           },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M",
+            "description": "Metres from the near position, rounded. Empty when the search has no near position."
+          },
           "description": {
             "anyOf": [
               {
@@ -6955,6 +6733,7 @@
           "position",
           "scores",
           "is_sample",
+          "distance_m",
           "description",
           "address",
           "phone",
@@ -7291,6 +7070,18 @@
             "type": "boolean",
             "title": "Is Sample",
             "description": "True for demo data. Must be visible to the user."
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M",
+            "description": "Metres from the near position, rounded. Empty when the search has no near position."
           }
         },
         "type": "object",
@@ -7301,7 +7092,8 @@
           "city",
           "position",
           "scores",
-          "is_sample"
+          "is_sample",
+          "distance_m"
         ],
         "title": "MapEstablishment",
         "description": "A published place, with what the map needs to draw it."

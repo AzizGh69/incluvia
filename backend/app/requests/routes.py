@@ -2,7 +2,8 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from geoalchemy2 import Geometry
+from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from app import examples
@@ -176,9 +177,9 @@ def _details(session: Session, request: Request, place: Establishment, owner: Ac
         )
     longitude, latitude = session.execute(
         select(
-            func.ST_X(func.ST_GeomFromEWKB(func.ST_AsEWKB(place.position))),
-            func.ST_Y(func.ST_GeomFromEWKB(func.ST_AsEWKB(place.position))),
-        )
+            func.ST_X(cast(Establishment.position, Geometry(srid=4326))),
+            func.ST_Y(cast(Establishment.position, Geometry(srid=4326))),
+        ).where(Establishment.id == place.id)
     ).one()
     return AdminRequestDetails(
         **_admin_request(request, place, owner) | {
