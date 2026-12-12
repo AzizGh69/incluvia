@@ -1,0 +1,195 @@
+import { ApiError, ERROR_CODES, type CurrentAccount, type FieldError, type Review } from './types.ts';
+import {
+  COMMENT_MAX, DISPLAY_NAME_MAX, IMAGE_MAX_BYTES, PASSWORD_MAX, PASSWORD_MIN, isAcceptedImage, type Api,
+} from './contract.ts';
+
+/*
+ * FAKE API, for the demo and the tests, until Aziz's routes stop answering 501 "not_built".
+ * It answers like the contract's examples and errors (backend/app/errors.py), with the same English
+ * messages, which the screens never show. Everything here is made up and lives in this browser tab only.
+ */
+
+/**
+ * FAKE test words, NOT a bad-word filter. Each one is invented, so that a tester can see a review
+ * refused (`bad_words`, D-10). The real filter is Aziz's, in the API: this list must not grow into one.
+ */
+export const FAKE_BAD_WORDS = ['motinterdit', 'badword', 'kelmamamnou3a', 'كلمةممنوعة'] as const;
+
+/** Fake request limits (CONTEXT.md 8.8): logins and sign-ups per tab, reviews per account, each per minute. */
+export const FAKE_LIMITS = { auth: 10, reviews: 5, windowMs: 60_000 } as const;
+
+const MESSAGES = {
+  [ERROR_CODES.notLoggedIn]: 'Log in to use this route.',
+  [ERROR_CODES.conflict]: 'The current status does not allow this.',
+  [ERROR_CODES.fileTooLarge]: 'The file is too large.',
+  [ERROR_CODES.invalidInput]: 'Some fields are invalid.',
+  [ERROR_CODES.badWords]: 'The comment contains words that are not allowed.',
+  [ERROR_CODES.tooManyRequests]: 'Wait before trying again.',
+} as const;
+
+const STATUS = {
+  [ERROR_CODES.notLoggedIn]: 401,
+  [ERROR_CODES.conflict]: 409,
+  [ERROR_CODES.fileTooLarge]: 413,
+  [ERROR_CODES.invalidInput]: 422,
+  [ERROR_CODES.badWords]: 422,
+  [ERROR_CODES.tooManyRequests]: 429,
+} as const;
+
+const fail = (code: keyof typeof MESSAGES, fields: FieldError[] = []) =>
+  new ApiError(STATUS[code], { code, message: MESSAGES[code], fields });
+
+const invalid = (...names: string[]) =>
+  fail(ERROR_CODES.invalidInput, names.map((field) => ({ field, message: 'Invalid value.' })));
+
+interface StoredAccount extends CurrentAccount {
+  /** SHA-256 of the email and password: even a fake account never keeps a password as written. */
+  passwordHash: string;
+}
+
+interface FakeDatabase {
+  accounts: StoredAccount[];
+  /** Token → account id. */
+  sessions: Record<string, string>;
+}
+
+export interface MockOptions {
+  /** Where the fake accounts are kept, so they survive a reload. The app passes sessionStorage. */
+  storage?: Pick<Storage, 'getItem' | 'setItem'>;
+  /** Fake network delay, so the screens show their "sending" state. */
+  delayMs?: number;
+  now?: () => number;
+}
+
+export interface MockApi extends Api {
+  /** Reviews posted in this tab, newest first, for the establishment page's list. */
+  postedReviews(placeId: string): Review[];
+}
+
+const STORAGE_KEY = 'dauphine-ey.fake-api';
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function hash(email: string, password: string) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${email}\n${password}`));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const containsFakeBadWord = (text: string) => {
+  const lower = text.normalize('NFKC').toLowerCase();
+  return FAKE_BAD_WORDS.some((word) => lower.includes(word));
+};
+
+const publicAccount = ({ passwordHash: _, ...account }: StoredAccount): CurrentAccount => account;
+
+export function createMockApi({ storage, delayMs = 0, now = Date.now }: MockOptions = {}): MockApi {
+  const load = (): FakeDatabase => {
+    try {
+      const saved = storage?.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved) as FakeDatabase;
+    } catch {
+      // A damaged copy starts again empty: it only holds fake accounts.
+    }
+    return { accounts: [], sessions: {} };
+  };
+  const db = load();
+  const save = () => {
+    try { storage?.setItem(STORAGE_KEY, JSON.stringify(db)); } catch { /* Storage full or blocked: memory only. */ }
+  };
+
+  const reviews = new Map<string, Review[]>();
+  const calls = new Map<string, number[]>();
+
+  const wait = () => (delayMs > 0 ? new Promise((resolve) => setTimeout(resolve, delayMs)) : Promise.resolve());
+
+  const limit = (key: string, max: number) => {
+    const since = now() - FAKE_LIMITS.windowMs;
+    const recent = (calls.get(key) ?? []).filter((time) => time > since);
+    if (recent.length >= max) throw fail(ERROR_CODES.tooManyRequests);
+    calls.set(key, [...recent, now()]);
+  };
+
+  const openSession = (account: StoredAccount) => {
+    const token = `fake-${crypto.randomUUID()}`;
+    db.sessions[token] = account.id;
+    save();
+    return { access_token: token, token_type: 'bearer' as const, account: publicAccount(account) };
+  };
+
+  const accountOf = (token: string) => {
+    const id = db.sessions[token];
+    const account = id && db.accounts.find((a) => a.id === id);
+    if (!account) throw fail(ERROR_CODES.notLoggedIn);
+    return account;
+  };
+
+  return {
+    async signUp(body) {
+      await wait();
+      limit('auth', FAKE_LIMITS.auth);
+      const email = body.email.trim().toLowerCase();
+      const name = body.display_name.trim();
+      const wrong = [
+        !EMAIL.test(email) && 'email',
+        (body.password.length < PASSWORD_MIN || body.password.length > PASSWORD_MAX) && 'password',
+        (name.length === 0 || name.length > DISPLAY_NAME_MAX) && 'display_name',
+        !['user', 'business'].includes(body.role) && 'role',
+      ].filter((field): field is string => typeof field === 'string');
+      if (wrong.length > 0) throw invalid(...wrong);
+      if (db.accounts.some((a) => a.email === email)) throw fail(ERROR_CODES.conflict);
+
+      const account: StoredAccount = {
+        id: crypto.randomUUID(), email, display_name: name, role: body.role, language: body.language,
+        passwordHash: await hash(email, body.password),
+      };
+      db.accounts.push(account);
+      return openSession(account);
+    },
+
+    async logIn(body) {
+      await wait();
+      limit('auth', FAKE_LIMITS.auth);
+      const email = body.email.trim().toLowerCase();
+      const account = db.accounts.find((a) => a.email === email);
+      // The same answer for an unknown email and a wrong password, so the form does not reveal who has an account.
+      if (!account || account.passwordHash !== (await hash(email, body.password))) throw fail(ERROR_CODES.notLoggedIn);
+      return openSession(account);
+    },
+
+    async getMe(token) {
+      await wait();
+      return publicAccount(accountOf(token));
+    },
+
+    async postReview(token, placeId, { stars, comment, image }) {
+      await wait();
+      const account = accountOf(token);
+      limit(`reviews:${account.id}`, FAKE_LIMITS.reviews);
+      const text = comment?.trim() || null;
+      const wrong = [
+        !(Number.isInteger(stars) && stars >= 1 && stars <= 5) && 'stars',
+        text !== null && text.length > COMMENT_MAX && 'comment',
+        image !== null && !isAcceptedImage(image) && 'image',
+      ].filter((field): field is string => typeof field === 'string');
+      if (wrong.length > 0) throw invalid(...wrong);
+      if (image && image.size > IMAGE_MAX_BYTES) throw fail(ERROR_CODES.fileTooLarge);
+      // A review with bad words is not saved (D-10).
+      if (text && containsFakeBadWord(text)) {
+        throw fail(ERROR_CODES.badWords, [{ field: 'comment', message: 'Contains words that are not allowed.' }]);
+      }
+
+      const review: Review = {
+        id: crypto.randomUUID(),
+        author_name: account.display_name,
+        stars,
+        comment: text,
+        // The real API stores the image without its location and device details; here it stays in the tab.
+        image_url: image && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(image) : null,
+        created_at: new Date(now()).toISOString(),
+      };
+      reviews.set(placeId, [review, ...(reviews.get(placeId) ?? [])]);
+      return review;
+    },
+
+    postedReviews: (placeId) => reviews.get(placeId) ?? [],
+  };
+}

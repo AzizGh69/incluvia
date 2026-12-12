@@ -17,6 +17,12 @@ export type Review = Schemas['Review'];
 export type ReviewPage = Schemas['Page_Review_'];
 export type PromoCode = Schemas['PromoCode'];
 export type ErrorResponse = Schemas['ErrorResponse'];
+export type FieldError = Schemas['FieldError'];
+export type SignUp = Schemas['SignUp'];
+export type LogIn = Schemas['LogIn'];
+export type Session = Schemas['Session'];
+export type CurrentAccount = Schemas['CurrentAccount'];
+export type Language = Schemas['Language'];
 
 /** Paging of the list routes, such as the reviews: `limit` items from `offset`, newest first. */
 export interface Paging {
@@ -28,12 +34,27 @@ export interface Paging {
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  /** The invalid fields, such as `comment` for `bad_words`. Their `message` is for developers, like `message`. */
+  readonly fields: FieldError[];
 
   constructor(status: number, body: ErrorResponse) {
     super(body.message);
     this.status = status;
     this.code = body.code;
+    this.fields = body.fields ?? [];
   }
 }
+
+/** The error codes the user app tests. All but `network_error` come from backend/app/errors.py. */
+export const ERROR_CODES = {
+  notLoggedIn: 'not_logged_in',
+  conflict: 'conflict',
+  fileTooLarge: 'file_too_large',
+  invalidInput: 'invalid_input',
+  badWords: 'bad_words',
+  tooManyRequests: 'too_many_requests',
+  /** Not from the API: the request did not reach it (no connection, server down). */
+  network: 'network_error',
+} as const;
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.code === 'not_found';

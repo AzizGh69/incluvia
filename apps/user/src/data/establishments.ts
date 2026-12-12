@@ -1,3 +1,4 @@
+import { postedReviews } from '../api';
 import { ApiError, type EstablishmentDetails, type MapEstablishment, type Paging, type ReviewPage } from '../api/types';
 import samplePlaces from './sample-establishments.json';
 import sampleReviews from './sample-reviews.json';
@@ -30,12 +31,23 @@ export async function getEstablishment(id: string): Promise<EstablishmentDetails
   const promo_codes = place.promo_codes.filter(
     (c) => (!c.valid_from || c.valid_from <= today) && (!c.valid_until || today <= c.valid_until),
   );
-  return { ...place, promo_codes };
+  return { ...place, promo_codes, ...withPostedReviews(place) };
+}
+
+/** Counts the reviews posted with the fake API in this tab, as the API would after saving them. */
+function withPostedReviews({ id, review_count, average_stars }: EstablishmentDetails) {
+  const posted = postedReviews(id);
+  if (posted.length === 0) return { review_count, average_stars };
+  const total = (average_stars ?? 0) * review_count + posted.reduce((sum, r) => sum + r.stars, 0);
+  const count = review_count + posted.length;
+  return { review_count: count, average_stars: Math.round((total / count) * 10) / 10 };
 }
 
 /** GET /api/establishments/{id}/reviews: one page of reviews, newest first. */
 export async function getReviews(id: string, { limit, offset }: Paging): Promise<ReviewPage> {
-  const all = reviews[id];
-  if (!all) throw notFound();
+  const sample = reviews[id];
+  if (!sample) throw notFound();
+  // Newest first: the reviews posted in this tab come before the sample ones.
+  const all = [...postedReviews(id), ...sample];
   return { items: all.slice(offset, offset + limit), total: all.length };
 }
