@@ -7,6 +7,7 @@ import { categoryLabel } from '../data/category';
 import { useAuth } from '../auth/AuthContext';
 import { opensForm } from '../auth/redirect';
 import { AccountButton } from '../components/AccountButton';
+import { useSlow } from '../components/useSlow';
 import { Button } from '@dauphine-ey/ui';
 import { isNotFound, type EstablishmentDetails } from '../api/types';
 import { establishmentQuery } from '../data/queries';
@@ -26,10 +27,11 @@ export function PlacePage() {
   const { id = '' } = useParams();
   const query = useQuery(establishmentQuery(id));
   useKeepMapOnPlace(id, query.data !== undefined);
+  const slow = useSlow(query.isPending);
 
   let content: ReactNode;
   if (query.data) content = <PlaceContent place={query.data} />;
-  else if (query.isPending) content = <p role="status" className="py-8 text-ink-muted">{t('page.loading')}</p>;
+  else if (query.isPending) content = <p role="status" className="py-8 text-ink-muted">{slow ? t('list.waiting') : t('page.loading')}</p>;
   else if (isNotFound(query.error)) content = <Message title={t('page.notFound.title')} text={t('page.notFound.text')} />;
   else {
     content = (

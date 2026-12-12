@@ -1,10 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LngLatBounds, type PaddingOptions } from 'maplibre-gl';
 import type { MapEstablishment, NeedCode, Position } from '../api/types';
 import { establishmentsQuery } from '../data/queries';
 import type { ScoreKey } from '../data/scores';
 import { useMap } from '../map/MapContext';
+import { useVisibleArea } from '../map/useVisibleArea';
 
 /** The assistant's filters (`set_filters`). Kept in memory only: a need can reveal a disability (CONTEXT.md 8). */
 export interface AssistantFilters {
@@ -18,9 +19,19 @@ export interface AssistantFilters {
  * user assistant (CONTEXT.md 8.9, D-25). The assistant's actions call these functions and nothing else
  * (assistant/runActions.ts), so a person can do by hand all that the assistant does.
  */
+/** Where the search of the visible area stands, for the message over the map (PlacesStatus). */
+export interface PlacesLoad {
+  /** No answer yet for the area shown (the first search, or a server that is waking up). */
+  waiting: boolean;
+  /** The last search failed. The places already shown stay. */
+  failed: boolean;
+  retry: () => void;
+}
+
 export interface PlacesState {
-  /** Every place. */
+  /** The places of the visible area, and those the assistant has just put forward or opened. */
   places: MapEstablishment[];
+  load: PlacesLoad;
   /** The places on the map and in the list: all of them, or those that pass the assistant's filters. */
   shownPlaces: MapEstablishment[];
   /** Places put forward by showPlaces(), or null when none are. The others are dimmed. */
@@ -54,6 +65,11 @@ export interface PlacesActions {
   clear: () => void;
   /** Open a place where it is, without moving the map (a tap on a marker), or close it with null. */
   selectPlace: (id: string | null) => void;
+  /**
+   * The places of an assistant's answer, which may lie outside the visible area: showPlaces() and
+   * focusPlace() can then find them before the map has moved there and searched again.
+   */
+  learnPlaces: (places: MapEstablishment[]) => void;
 }
 
 type Action =
@@ -63,7 +79,7 @@ type Action =
   | { type: 'filters'; filters: AssistantFilters }
   | { type: 'clear' };
 
-type OwnState = Omit<PlacesState, 'places' | 'shownPlaces' | 'shownNeed'>;
+type OwnState = Omit<PlacesState, 'places' | 'load' | 'shownPlaces' | 'shownNeed'>;
 
 function reducer(state: OwnState, action: Action): OwnState {
   switch (action.type) {
@@ -108,15 +124,37 @@ export function PlacesProvider({ initialNeed, children }: { initialNeed: () => S
   const [own, dispatch] = useReducer(reducer, undefined, () => ({
     highlightedIds: null, selectedId: null, need: initialNeed(), filters: null,
   }));
-  const { data: places = NO_PLACES } = useQuery(establishmentsQuery());
+  const area = useVisibleArea(map);
+  const query = useQuery(establishmentsQuery(area));
+  const found = query.data ?? NO_PLACES;
+  // Places named by the assistant, kept for this visit. Only those it shows or opens are added to the map.
+  const learned = useRef(new Map<string, MapEstablishment>());
+  const [learnedCount, setLearnedCount] = useState(0);
+  const places = useMemo(() => {
+    const wanted = new Set([...(own.highlightedIds ?? []), ...(own.selectedId ? [own.selectedId] : [])]);
+    const extra = [...learned.current.values()].filter((p) => wanted.has(p.id) && !found.some((f) => f.id === p.id));
+    return extra.length > 0 ? [...found, ...extra] : found;
+    // learnedCount changes when the assistant names new places.
+  }, [found, own.highlightedIds, own.selectedId, learnedCount]);
+  const { refetch } = query;
+  const load = useMemo<PlacesLoad>(() => ({
+    waiting: query.isPending || (query.isPlaceholderData && query.isFetching),
+    failed: query.isError,
+    retry: () => void refetch(),
+  }), [query.isPending, query.isPlaceholderData, query.isFetching, query.isError, refetch]);
   const state = useMemo(() => ({
     ...own,
     places,
+    load,
     shownPlaces: own.filters ? places.filter((p) => passesFilters(p, own.filters)) : places,
     shownNeed: own.filters?.needs[0] ?? own.need,
-  }), [own, places]);
+  }), [own, places, load]);
 
-  const find = useCallback((id: string) => places.find((p) => p.id === id), [places]);
+  const find = useCallback((id: string) => places.find((p) => p.id === id) ?? learned.current.get(id), [places]);
+  const learnPlaces = useCallback((list: MapEstablishment[]) => {
+    list.forEach((p) => learned.current.set(p.id, p));
+    setLearnedCount(learned.current.size);
+  }, []);
 
   const showPlaces = useCallback((ids: string[]) => {
     const found = ids.map(find).filter((p): p is MapEstablishment => p !== undefined);
@@ -143,8 +181,8 @@ export function PlacesProvider({ initialNeed, children }: { initialNeed: () => S
   const clear = useCallback(() => dispatch({ type: 'clear' }), []);
 
   const value = useMemo(
-    () => ({ ...state, showPlaces, focusPlace, setNeedFilter, setFilters, moveMap, clear, selectPlace }),
-    [state, showPlaces, focusPlace, setNeedFilter, setFilters, moveMap, clear, selectPlace],
+    () => ({ ...state, showPlaces, focusPlace, setNeedFilter, setFilters, moveMap, clear, selectPlace, learnPlaces }),
+    [state, showPlaces, focusPlace, setNeedFilter, setFilters, moveMap, clear, selectPlace, learnPlaces],
   );
   return <PlacesContext value={value}>{children}</PlacesContext>;
 }

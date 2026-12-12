@@ -58,7 +58,8 @@
     "shown_many": "{{n}} lieux montrés par l’assistant",
     "shown_other": "{{n}} lieux montrés par l’assistant",
     "empty": "Déplacez la carte ou dézoomez pour voir d’autres lieux.",
-    "error": "Les lieux n’ont pas pu être chargés."
+    "waiting": "Connexion au serveur… Cela peut prendre jusqu’à une minute.",
+    "error": "Les lieux n’ont pas pu être chargés : le serveur ne répond pas, ou la connexion est coupée."
   },
   "place": {
     "close": "Fermer",

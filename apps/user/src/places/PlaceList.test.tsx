@@ -11,7 +11,7 @@ import { PlacesProvider } from './PlacesContext';
 import { useView } from './useView';
 
 // The list only asks the map which area it shows: here, all of Tunisia.
-const map = { getBounds: () => ({ contains: () => true }), on: () => {}, off: () => {} } as unknown as Map;
+const map = { getBounds: () => ({ contains: () => true, getWest: () => 7, getSouth: () => 30, getEast: () => 12, getNorth: () => 38 }), on: () => {}, off: () => {} } as unknown as Map;
 
 let location = '';
 function Address() {

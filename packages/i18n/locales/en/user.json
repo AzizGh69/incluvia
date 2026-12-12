@@ -54,7 +54,8 @@
     "shown_one": "{{n}} place shown by the assistant",
     "shown_other": "{{n}} places shown by the assistant",
     "empty": "Move the map or zoom out to see other places.",
-    "error": "The places could not be loaded."
+    "waiting": "Connecting to the server… This can take up to a minute.",
+    "error": "The places could not be loaded: the server is not answering, or the connection is down."
   },
   "place": {
     "close": "Close",

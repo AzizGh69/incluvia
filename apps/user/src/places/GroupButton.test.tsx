@@ -10,7 +10,7 @@ import { GroupButton, type Item } from './PlaceMarkers';
 import { PlacesProvider } from './PlacesContext';
 
 const easeTo = vi.fn();
-const map = { getMaxZoom: () => 18, easeTo, getBounds: () => null, on: () => {}, off: () => {} } as unknown as Map;
+const map = { getMaxZoom: () => 18, easeTo, getBounds: () => ({ getWest: () => 7, getSouth: () => 30, getEast: () => 12, getNorth: () => 38 }), on: () => {}, off: () => {} } as unknown as Map;
 const ids = ['20000000-0000-4000-8000-100000000001', '20000000-0000-4000-8000-100000000002', '20000000-0000-4000-8000-100000000003'];
 
 function renderGroup(expansionZoom: number) {

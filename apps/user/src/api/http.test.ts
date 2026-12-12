@@ -54,4 +54,40 @@ describe('real API client', () => {
     const form = await seen!.formData();
     assert.deepEqual([form.get('stars'), form.has('comment')], ['5', false]);
   });
+
+  it('searches the places of the visible area, with its four edges and the contract\'s limit', async () => {
+    const seen: URL[] = [];
+    const api = createHttpApi('http://api.test', async (input) => {
+      seen.push(new URL(String(input)));
+      return new Response('[]');
+    });
+    await api.getEstablishments({ west: 10.1, south: 36.7, east: 10.3, north: 36.9 });
+    await api.getEstablishments(null);
+    assert.equal(seen[0]!.pathname, '/api/establishments');
+    assert.deepEqual(Object.fromEntries(seen[0]!.searchParams), { limit: '500', west: '10.1', south: '36.7', east: '10.3', north: '36.9' });
+    assert.deepEqual(Object.fromEntries(seen[1]!.searchParams), { limit: '500' });
+  });
+
+  it('passes the signal on, and a cancelled search is not reported as a network error', async () => {
+    const controller = new AbortController();
+    let signal: AbortSignal | null | undefined;
+    const api = createHttpApi('http://api.test', (_input, init) => {
+      signal = init?.signal;
+      return new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
+    });
+    const search = api.getEstablishments({ west: 10, south: 36, east: 11, north: 37 }, controller.signal);
+    controller.abort();
+    assert.equal(signal, controller.signal);
+    await assert.rejects(search, (error) => !(error instanceof ApiError) && (error as Error).name === 'AbortError');
+  });
+
+  it('keeps the code of a 501 and of an answer without the contract\'s body (a proxy\'s 502)', async () => {
+    const answers = [
+      new Response(JSON.stringify({ code: 'not_built', message: 'x', fields: [] }), { status: 501 }),
+      new Response('<html>Bad gateway</html>', { status: 502, statusText: 'Bad Gateway' }),
+    ];
+    const api = createHttpApi('http://api.test', async () => answers.shift()!);
+    await assert.rejects(api.askAssistant({ text: 'x', history: [] }), (error) => error instanceof ApiError && error.status === 501 && error.code === 'not_built');
+    await assert.rejects(api.getEstablishment('p'), (error) => error instanceof ApiError && error.status === 502 && error.code === 'http_error');
+  });
 });

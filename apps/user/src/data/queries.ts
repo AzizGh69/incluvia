@@ -1,4 +1,5 @@
-import { infiniteQueryOptions, QueryClient, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, QueryClient, queryOptions } from '@tanstack/react-query';
+import type { Area } from '../api';
 import { isNotFound } from '../api/types';
 import { getEstablishment, getEstablishments, getReviews } from './establishments';
 
@@ -18,8 +19,18 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const establishmentsQuery = () =>
-  queryOptions({ queryKey: ['establishments'], queryFn: getEstablishments });
+/**
+ * The places in the visible area, searched again when the map stops in a new area (map/useVisibleArea.ts).
+ * TanStack Query cancels the search of an area left before its answer, through `signal`, and the places
+ * already shown stay until the new ones arrive.
+ */
+export const establishmentsQuery = (area: Area | null) =>
+  queryOptions({
+    queryKey: ['establishments', 'area', area],
+    queryFn: ({ signal }) => getEstablishments(area, signal),
+    enabled: area !== null,
+    placeholderData: keepPreviousData,
+  });
 
 export const establishmentQuery = (id: string) =>
   queryOptions({ queryKey: ['establishments', id], queryFn: () => getEstablishment(id) });

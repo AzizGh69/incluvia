@@ -1,5 +1,6 @@
-import { placesApi, postedReviews } from '../api';
+import { placesApi, postedReviews, type Area } from '../api';
 import { ApiError, type EstablishmentDetails, type MapEstablishment, type Paging, type ReviewPage } from '../api/types';
+import { inArea } from './area';
 import samplePlaces from './sample-establishments.json';
 import sampleReviews from './sample-reviews.json';
 import { NO_STARS, addStars, averageStars } from './stars';
@@ -16,11 +17,14 @@ const reviews = sampleReviews as Record<string, ReviewPage['items']>;
 
 const notFound = () => new ApiError(404, { code: 'not_found', message: 'No such item.', fields: [] });
 
-/** GET /api/establishments, without the search filters yet: every place, with what the map needs. */
-export async function getEstablishments(): Promise<MapEstablishment[]> {
-  if (placesApi) return placesApi.getEstablishments();
+/**
+ * GET /api/establishments: the places in the visible area (or every place with null), with what the map needs.
+ * `signal` cancels a search that a newer move of the map has replaced.
+ */
+export async function getEstablishments(area: Area | null, signal?: AbortSignal): Promise<MapEstablishment[]> {
+  if (placesApi) return placesApi.getEstablishments(area, signal);
   // `distance_m` is null: the map does not search near a position yet. A distance is shown only once it is not null.
-  return places.map(({ id, name, category, city, position, scores, is_sample, distance_m }) => ({
+  return places.filter((p) => !area || inArea(p.position, area)).map(({ id, name, category, city, position, scores, is_sample, distance_m }) => ({
     id, name, category, city, position, scores, is_sample, distance_m,
   }));
 }

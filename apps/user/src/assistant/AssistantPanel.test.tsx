@@ -12,7 +12,7 @@ import { PlacesProvider } from '../places/PlacesContext';
 // A map that records how the assistant's actions moved it.
 const moves: string[] = [];
 const map = {
-  getBounds: () => ({ contains: () => true }), on: () => {}, off: () => {}, getZoom: () => 6,
+  getBounds: () => ({ contains: () => true, getWest: () => 7, getSouth: () => 30, getEast: () => 12, getNorth: () => 38 }), on: () => {}, off: () => {}, getZoom: () => 6,
   getContainer: () => document.body,
   fitBounds: () => moves.push('fit'), easeTo: () => moves.push('ease'),
 } as unknown as Map;

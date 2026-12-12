@@ -38,9 +38,21 @@ export interface Api {
   speak(text: string, language: Language): Promise<Playback>;
 }
 
+/** The visible part of the map, in degrees (the four edges of GET /api/establishments). */
+export interface Area {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
+/** The contract's most places for one search (MapSearch.limit). */
+export const SEARCH_LIMIT = 500;
+
 /** Reading the places, with the real API. With the fake one, data/establishments.ts reads the sample files. */
 export interface PlacesApi {
-  getEstablishments(): Promise<MapEstablishment[]>;
+  /** GET /api/establishments: the places in `area`, or every place with null. `signal` cancels a search no longer needed. */
+  getEstablishments(area: Area | null, signal?: AbortSignal): Promise<MapEstablishment[]>;
   getEstablishment(id: string): Promise<EstablishmentDetails>;
   getReviews(id: string, paging: Paging): Promise<ReviewPage>;
 }

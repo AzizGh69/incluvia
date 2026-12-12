@@ -2,7 +2,7 @@ import {
   ApiError, ERROR_CODES, type AssistantReply, type CurrentAccount, type ErrorResponse, type EstablishmentDetails,
   type MapEstablishment, type Review, type ReviewPage, type Session, type Transcription,
 } from './types.ts';
-import type { Api, PlacesApi } from './contract.ts';
+import { SEARCH_LIMIT, type Api, type PlacesApi } from './contract.ts';
 
 /** The real API, at `baseUrl` (for example http://localhost:8000). Each error becomes an ApiError with the API's code. */
 export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThis.fetch.bind(globalThis)): Api & PlacesApi {
@@ -13,7 +13,9 @@ export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThi
     let response: Response;
     try {
       response = await fetchFn(`${server}/api${path}`, { ...init, headers });
-    } catch {
+    } catch (error) {
+      // A search cancelled by TanStack Query (the map moved on) is not a network error.
+      if (init.signal?.aborted) throw error;
       throw new ApiError(0, { code: ERROR_CODES.network, message: 'The API could not be reached.', fields: [] });
     }
     if (response.ok) return response;
@@ -39,7 +41,11 @@ export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThi
     ({ ...review, image_url: review.image_url && `${server}${review.image_url}` });
 
   return {
-    getEstablishments: () => request<MapEstablishment[]>('/establishments?limit=500', {}),
+    getEstablishments(area, signal) {
+      const search = new URLSearchParams({ limit: String(SEARCH_LIMIT) });
+      if (area) for (const edge of ['west', 'south', 'east', 'north'] as const) search.set(edge, String(area[edge]));
+      return request<MapEstablishment[]>(`/establishments?${search}`, { signal });
+    },
     getEstablishment: (id) => request<EstablishmentDetails>(placePath(id), {}),
     async getReviews(id, { limit, offset }) {
       const page = await request<ReviewPage>(`${placePath(id)}/reviews?limit=${limit}&offset=${offset}`, {});
