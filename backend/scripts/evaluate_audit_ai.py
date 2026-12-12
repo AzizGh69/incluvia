@@ -5,7 +5,7 @@
     python scripts/evaluate_audit_ai.py --only aeb-Latn aeb-Arab                 some languages (or: scores)
     python scripts/evaluate_audit_ai.py --report                                 the tables only, without any call
 
-The model is measured alone: no failover and one attempt per visit (21 calls for everything). Each answer is saved at
+The model is measured alone: no failover and one attempt per visit (26 calls for everything). Each answer is saved at
 once in evaluations/audit_ai.jsonl, and a visit already measured with the same model and the same instructions is not
 sent again. It stops at once on a quota error or a refused key, and after two failures in a row.
 
@@ -77,6 +77,12 @@ MESSAGES = [
     ("aeb-Latn", "mixed with French",
      "l ambiance rayda, dhaw khfif w ma famma 7ad ta9riban. les tables lkol 3alin, tabourets de bar, ma famma 7atta table basse",
      {"ambiance": "met", "table_height": "not_met"}, None),
+    # Added on 2026-12-13, after these mistakes were seen with real answers.
+    ("fr", "only says that it exists", "i ya un ramp", {}, None),
+    ("en", "only says that it exists", "there is a ramp", {}, None),
+    ("aeb-Latn", "only says that it exists", "fama rampe", {}, None),
+    ("fr", "two words", "toilette petit", {}, None),
+    ("aeb-Latn", "asks what is next", "w mba3d , chnowa nchouf", {}, None),
 ]
 
 
