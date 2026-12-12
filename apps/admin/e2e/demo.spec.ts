@@ -111,7 +111,7 @@ test('every page passes the accessibility checks and fits the screen', async ({ 
   };
   await visit('/login');
   await logIn(page, /^Administration/);
-  for (const path of ['', '/requests', '/requests/30000000-0000-4000-8000-000000000001', '/businesses', '/associations', '/reports', `/reports/${audit(2)}`]) {
+  for (const path of ['', '/requests', '/requests/30000000-0000-4000-8000-000000000001', '/businesses', '/associations', '/reviews', '/reviews?show=all', '/reports', `/reports/${audit(2)}`]) {
     await visit(`/admin${path}`);
   }
   await logOut(page);

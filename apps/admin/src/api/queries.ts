@@ -1,6 +1,6 @@
 import { QueryClient, queryOptions } from '@tanstack/react-query';
 import { api } from './endpoints';
-import type { SessionRole } from './schemas';
+import type { ReviewFilter, SessionRole } from './schemas';
 
 export function createQueryClient() {
   return new QueryClient({
@@ -18,6 +18,10 @@ export const queries = {
   account: (id: string) => queryOptions({ queryKey: ['accounts', id], queryFn: () => api.account(id) }),
   requests: () => queryOptions({ queryKey: ['requests'], queryFn: api.requests }),
   request: (id: string) => queryOptions({ queryKey: ['requests', id], queryFn: () => api.request(id) }),
+  reviews: (show: ReviewFilter) => queryOptions({ queryKey: ['reviews', show], queryFn: () => api.reviews(show) }),
+  // Not under 'reviews': an image never changes, so a decision does not load it again.
+  reviewImage: (id: string) =>
+    queryOptions({ queryKey: ['review-image', id], queryFn: () => api.reviewImage(id), staleTime: Infinity }),
   associations: () => queryOptions({ queryKey: ['associations'], queryFn: api.associations }),
   missions: (scope: SessionRole) => queryOptions({ queryKey: ['missions', scope], queryFn: () => api.missions(scope) }),
   mission: (id: string) => queryOptions({ queryKey: ['missions', 'association', id], queryFn: () => api.mission(id) }),

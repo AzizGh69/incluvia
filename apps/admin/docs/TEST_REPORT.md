@@ -7,7 +7,7 @@ Run on 2026-12-12, on Windows 11 with Node.js 24.22.1 and Chromium from Playwrig
 | Check | Command | Result |
 | --- | --- | --- |
 | Types, all workspaces | `npm run typecheck` (root) | No error |
-| Unit, component, integration | `npm test` | 95 of 95 passed, 6 files |
+| Unit, component, integration | `npm test` | 109 of 109 passed, 7 files |
 | Browser | `npm run test:e2e` | 10 of 10 passed: 5 tests on a desktop size and on a phone size |
 | Normal build | `npm run build` | Succeeds. Warning: the main file is 598 kB (187 kB compressed) |
 | Demo build | `npm run build:demo` | Succeeds |
@@ -28,6 +28,7 @@ Done on 2026-12-12 with the API, PostgreSQL and the sample data, in Chromium. No
 | Request changed by someone else in the meantime (409) | Clear message |
 | AI unavailable (503) | The message is kept after a refresh, and not duplicated |
 | Ten criteria and five scores by hand, then publication | The place is public only after the confirmation |
+| Reported reviews: image, hide, keep, show again | Works. The public list, and the public image when hidden, follow the decision |
 | Expired session | Explained on the login page, then back to the same page |
 
 ## What is tested
@@ -35,12 +36,13 @@ Done on 2026-12-12 with the API, PostgreSQL and the sample data, in Chromium. No
 | File | Subject |
 | --- | --- |
 | `src/test/domain.test.ts` | Coverage, transitions and roles, scores, dashboard numbers |
-| `src/test/contract.test.ts` | Codes and 15 example answers of `backend/openapi.json` against our schemas |
+| `src/test/contract.test.ts` | Codes and 17 example answers of `backend/openapi.json` against our schemas |
 | `src/test/genui.test.tsx` | Accepted and refused AI instructions, HTML shown as text |
 | `src/test/outbox.test.ts` | Order, lost answer, refusal, double sending, separate accounts |
 | `src/test/criteria.test.tsx` | Two criteria saved one after the other |
 | `src/test/journey.test.tsx` | Whole journey, filters, return, refusal, roles, failures, recovery after a refresh |
-| `e2e/demo.spec.ts` | Whole journey with a cut and a refresh, axe and width on 11 pages, keyboard, skip link |
+| `src/test/reviews.test.tsx` | Reported reviews: decisions, refusal, image, text shown as text |
+| `e2e/demo.spec.ts` | Whole journey with a cut and a refresh, axe and width on 13 pages, keyboard, skip link |
 | `e2e/api.spec.ts` | Normal build with the example answers of the contract |
 
 ## Failures that are simulated

@@ -1,4 +1,4 @@
-const make = (kind: number) => (n: number) => `${kind}0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const make = (kind: number | string) => (n: number) => `${kind}0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 export const accountId = make(1);
 export const establishmentId = make(2);
@@ -9,6 +9,7 @@ export const associationId = make(6);
 export const evidenceId = make(7);
 export const messageId = make(8);
 export const conflictId = make(9);
+export const reviewId = make('a');
 
 /** Demo logins. */
 export const DEMO = {

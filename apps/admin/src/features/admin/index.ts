@@ -4,3 +4,4 @@ export { Dashboard } from './Dashboard';
 export { ReportReview } from './ReportReview';
 export { Reports } from './Reports';
 export { RequestDetails, Requests } from './Requests';
+export { Reviews } from './Reviews';

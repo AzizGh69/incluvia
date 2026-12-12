@@ -3,9 +3,10 @@ import type { EvidenceChange, Mission, SessionRole } from '../api/schemas';
 import { AREAS, CRITERIA, CRITERION_CODES, type CriterionCode } from '../domain/ontology';
 import { computeCoverage, publicationBlockers, submissionBlockers } from '../domain/coverage';
 import { MISSION_LABELS, nextStatus, type MissionAction } from '../domain/workflow';
+import { reviewImage } from './reviewImage';
 import { answer } from './scriptedAi';
 import { demoScores } from './scores';
-import { readState, writeState, type State, type StoredAccount, type StoredAudit, type StoredMission, type StoredRequest } from './store';
+import { readState, writeState, type State, type StoredAccount, type StoredAudit, type StoredMission, type StoredRequest, type StoredReview } from './store';
 
 /*
  * The fictional server of the demo and of the tests. Same routes, shapes and refusals as backend/app. The routes
@@ -48,7 +49,7 @@ function route(method: 'get' | 'post' | 'put', path: string, role: SessionRole |
       const query = new URL(request.url).searchParams;
       const result = respond({ state, account: account!, params: params as Record<string, string>, query, body });
       if (method !== 'get') writeState(state);
-      return HttpResponse.json(result as JsonBodyType);
+      return result instanceof Response ? result : HttpResponse.json(result as JsonBodyType);
     } catch (error) {
       if (!(error instanceof Refusal)) throw error;
       return HttpResponse.json({ code: error.code, message: error.message, fields: [] }, { status: error.status });
@@ -71,6 +72,10 @@ function page<T>(items: T[], query: URLSearchParams) {
 
 const newest = <T extends { created_at: string }>(items: T[]) =>
   [...items].sort((a, b) => b.created_at.localeCompare(a.created_at));
+const reviewOut = (state: State, { establishment_id, has_image, ...review }: StoredReview) => ({
+  ...review, establishment: nameOf(find(state.establishments, establishment_id)),
+  image_url: has_image ? `/api/admin/reviews/${review.id}/image` : null,
+});
 const nameOf = ({ id, name, category, city }: State['establishments'][number]) => ({ id, name, category, city });
 
 function accountOut(state: State, account: StoredAccount) {
@@ -380,9 +385,30 @@ export const handlers = [
   route('get', '/establishments/:id', 'anyone', ({ state, params }) => {
     const { owner_id: _, published, visible_on_map, ...place } = find(state.establishments, params.id);
     if (!visible_on_map || !published) throw notFound();
+    const stars = state.reviews.filter((item) => item.establishment_id === place.id && item.status === 'visible').map((item) => item.stars);
+    const average = stars.length ? Math.round((stars.reduce((sum, value) => sum + value, 0) / stars.length) * 10) / 10 : null;
     return {
-      ...place, ...published, is_sample: true, distance_m: null, review_count: 0, average_stars: null, promo_codes: [],
+      ...place, ...published, is_sample: true, distance_m: null, review_count: stars.length, average_stars: average, promo_codes: [],
     };
+  }),
+  route('get', '/admin/reviews', 'admin', ({ state, query }) => {
+    const show = query.get('show') ?? 'reported';
+    const wanted = newest(state.reviews).filter((item) => {
+      if (show === 'hidden') return item.status === 'hidden';
+      return show === 'all' || (item.status === 'visible' && item.reports.some((report) => !report.handled));
+    });
+    return page(wanted.map((item) => reviewOut(state, item)), query);
+  }),
+  route('post', '/admin/reviews/:id/status', 'admin', ({ state, params, body }) => {
+    const review = find(state.reviews, params.id);
+    if (!['visible', 'hidden'].includes(body.status)) throw new Refusal(422, 'invalid_input');
+    review.status = body.status;
+    for (const report of review.reports) report.handled = true;
+    return reviewOut(state, review);
+  }),
+  route('get', '/admin/reviews/:id/image', 'admin', ({ state, params }) => {
+    if (!find(state.reviews, params.id).has_image) throw notFound();
+    return new HttpResponse(reviewImage(), { headers: { 'Content-Type': 'image/jpeg' } });
   }),
 
   // PROPOSED

@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, the business report, and reviews with images are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers. It has no screen for reported reviews yet.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, the business report, and reviews with images are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
 
 How to read it:
 
@@ -46,7 +46,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
-- **Reviews:** star rating, comment and image. A review appears at once, and users can report it (D-34). *API built, no screen yet.*
+- **Reviews:** star rating, comment and image. A review appears at once, and users can report it (D-34). *API built, no screen in the user app yet.*
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit. Connected to the review route (section 8.8).
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
   - answers questions about the map and its establishments;
@@ -68,7 +68,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 
 - Lists business accounts with their details and status, including those pending.
 - Shows opening requests and update requests.
-- Lists reported reviews, which an admin hides or keeps (D-34). *API built, no screen yet.*
+- Lists reported reviews, which an admin hides or keeps (D-34).
 
 ### 4.3 Business
 
@@ -637,3 +637,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `admin/association-audits` | Built the admin app and the association audit workspace in `apps/admin`, with a fictional server for the demo and the tests. Proposed D-33 (associations instead of undercover visits), section 4.4, and Q-21 and Q-22. D-06 stays decided until the owner confirms. The proposed TanStack Table is not used: the lists are short, and a plain table does the job |
 | 2026-12-12 | Branch `admin/association-audits` | Admin app run against the real backend. Planning a visit is now separate from opening it, the refusal form warns never to mention a visit (D-30), an expired session is explained, and categories are shown in French. No decision changed |
 | 2026-12-12 | Reviews and images (#18) | Built reviews, images, reports and hiding in `backend/` (section 8.8). D-34 answers Q-08. No interface uses them yet |
+| 2026-12-12 | Branch `admin/reported-reviews` | Added the reported reviews to the admin app: list, hide, keep, show again, and a count on the dashboard (D-34). No decision changed |

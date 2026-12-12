@@ -19,6 +19,7 @@ const RequestDetails = lazy(() => admin().then((m) => ({ default: m.RequestDetai
 const Associations = lazy(() => admin().then((m) => ({ default: m.Associations })));
 const Reports = lazy(() => admin().then((m) => ({ default: m.Reports })));
 const ReportReview = lazy(() => admin().then((m) => ({ default: m.ReportReview })));
+const Reviews = lazy(() => admin().then((m) => ({ default: m.Reviews })));
 const AssociationDashboard = lazy(() => association().then((m) => ({ default: m.AssociationDashboard })));
 const MissionDetails = lazy(() => association().then((m) => ({ default: m.MissionDetails })));
 const AuditWorkspace = lazy(() => audit().then((m) => ({ default: m.AuditWorkspace })));
@@ -73,6 +74,7 @@ export const routes: RouteObject[] = [
         { path: 'associations', element: <Associations /> },
         { path: 'reports', element: <Reports /> },
         { path: 'reports/:id', element: <ReportReview /> },
+        { path: 'reviews', element: <Reviews /> },
         { path: 'audits/:id', element: <AuditWorkspace scope="admin" /> },
         { path: 'audits/:id/resume', element: <AuditSummary scope="admin" /> },
       ],

@@ -1,9 +1,9 @@
 import type { AuditMessage, Evidence } from '../api/schemas';
 import { CRITERIA, CRITERION_CODES, type Area, type CriterionCode, type ResultCode, type Source } from '../domain/ontology';
-import { accountId, associationId, auditId, conflictId, DEMO, establishmentId, evidenceId, messageId, missionId, requestId } from './ids';
+import { accountId, associationId, auditId, conflictId, DEMO, establishmentId, evidenceId, messageId, missionId, requestId, reviewId } from './ids';
 import { demoScores } from './scores';
 import { makeConflict } from './scriptedAi';
-import type { State, StoredAudit, StoredMission, StoredRequest } from './store';
+import type { State, StoredAudit, StoredMission, StoredRequest, StoredReview } from './store';
 
 /*
  * FICTIONAL sample data. Every name contains "Exemple", like backend/app/sample, and no real place or
@@ -172,6 +172,13 @@ export function seed(): State {
     created_at: at, updated_at: at, published_at: null, ...rest,
   });
 
+  const review = (
+    n: number, where: number, author: string, stars: number, at: string, comment: string, rest: Partial<StoredReview> = {},
+  ): StoredReview => ({
+    id: reviewId(n), establishment_id: establishmentId(where), author_name: author, stars, comment, created_at: at,
+    has_image: false, status: 'visible', reports: [], ...rest,
+  });
+
   const step = (at: string, by: string, action: string, reason: string | null = null) => ({ at, by, action, reason });
   const admin = 'Exemple administration';
   const finished = (given: string, sent: string, confirmed: string) => [
@@ -241,5 +248,20 @@ export function seed(): State {
       mission(6, 9, 1, null, 'assigned', day(11)),
     ],
     audits: [jasmin, verger, calme, oliviers, boutique],
+    reviews: [
+      review(1, 6, 'Exemple Visiteur A', 5, day(5), 'Entrée de plain-pied et personnel patient.'),
+      review(2, 6, 'Exemple Visiteur B', 1, day(9), 'Le serveur, Monsieur Exemple, habite au 3 rue Exemple.', {
+        reports: [
+          { reason: 'Ce commentaire donne l’adresse d’un employé.', created_at: day(10), handled: false },
+          { reason: 'Informations personnelles.', created_at: day(11), handled: false },
+        ],
+      }),
+      review(3, 4, 'Exemple Visiteur C', 2, day(8), 'Rampe trop raide, j’ai eu besoin d’aide.', {
+        has_image: true, reports: [{ reason: 'Je ne suis pas d’accord avec cet avis.', created_at: day(9), handled: false }],
+      }),
+      review(4, 4, 'Exemple Visiteur D', 1, day(6), 'Publicité : achetez sur le site Exemple.', {
+        status: 'hidden', reports: [{ reason: 'Publicité.', created_at: day(7), handled: true }],
+      }),
+    ],
   };
 }

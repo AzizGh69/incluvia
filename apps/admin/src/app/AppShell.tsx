@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { Building2, ClipboardCheck, ClipboardList, Handshake, LayoutDashboard, LogOut, Menu, type LucideIcon } from 'lucide-react';
+import { Building2, ClipboardCheck, ClipboardList, Handshake, LayoutDashboard, LogOut, Menu, MessageSquareWarning, type LucideIcon } from 'lucide-react';
 import { Button, ComfortPanel, cx, useComfortSettings } from '@dauphine-ey/ui';
 import type { SessionRole } from '../api/schemas';
 import { config } from '../config';
@@ -12,6 +12,7 @@ const menus: Record<SessionRole, { to: string; label: string; Icon: LucideIcon }
     { to: '/admin', label: 'Tableau de bord', Icon: LayoutDashboard },
     { to: '/admin/requests', label: 'Demandes', Icon: ClipboardList },
     { to: '/admin/reports', label: 'Rapports', Icon: ClipboardCheck },
+    { to: '/admin/reviews', label: 'Avis', Icon: MessageSquareWarning },
     { to: '/admin/businesses', label: 'Entreprises', Icon: Building2 },
     { to: '/admin/associations', label: 'Associations', Icon: Handshake },
   ],
