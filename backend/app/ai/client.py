@@ -10,7 +10,7 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel
 
 from app.config import settings
 from app.errors import ApiError
@@ -164,6 +164,7 @@ class GeminiClient(ProviderClient):
             self._sdk = genai.Client(
                 api_key=self.api_key,
                 http_options=types.HttpOptions(
+                    base_url=settings.ai_address("gemini"),
                     api_version=self.api_version,
                     timeout=int(self.timeout_seconds * 1000),
                     # Attempts are counted in ProviderClient, in one place.
@@ -238,7 +239,9 @@ class GroqClient(ProviderClient):
             # At debug level the library writes whole requests, so conversations, in the log.
             logging.getLogger("groq").setLevel(logging.WARNING)
             # Attempts are counted in ProviderClient, in one place.
-            self._sdk = groq.Groq(api_key=self.api_key, timeout=self.timeout_seconds, max_retries=0)
+            self._sdk = groq.Groq(
+                api_key=self.api_key, base_url=settings.ai_address("groq"), timeout=self.timeout_seconds, max_retries=0
+            )
         return self._sdk
 
     def _ask(self, instructions: str, data: str, output: type[BaseModel], seconds: float) -> str:
@@ -303,10 +306,6 @@ class FailoverClient:
         raise AiUnavailable(reason)
 
 
-def _key(secret: SecretStr | None) -> str | None:
-    return secret.get_secret_value().strip() if secret else None
-
-
 @lru_cache(maxsize=1)
 def _speech_client(key: str) -> GeminiClient:
     client = GeminiClient(key, settings.gemini_listening_model, settings.gemini_timeout_seconds, 1)
@@ -316,7 +315,7 @@ def _speech_client(key: str) -> GeminiClient:
 
 def gemini_sdk() -> Any:
     """For speech, which does not go through `generate`. The client is kept: the library closes one nobody holds."""
-    key = _key(settings.gemini_api_key)
+    key = settings.ai_key("gemini")
     if not key:
         log.warning("Speech is not configured: GeminiApiKEy is empty")
         raise AiUnavailable("not_configured")
@@ -327,7 +326,7 @@ def provider_client(name: str, model: str | None = None, attempts: int | None = 
     """One provider alone, without failover. The evaluation script uses it to measure a chosen model."""
     if name in ("gemini", "gemini-lite"):
         client = GeminiClient(
-            _key(settings.gemini_api_key),
+            settings.ai_key("gemini"),
             model or (settings.gemini_lite_model if name == "gemini-lite" else settings.gemini_model),
             settings.gemini_timeout_seconds,
             attempts or settings.gemini_attempts,
@@ -336,7 +335,7 @@ def provider_client(name: str, model: str | None = None, attempts: int | None = 
         client.name = name  # Google also counts its limits per model.
         return client
     client = GroqClient(
-        _key(settings.groq_api_key),
+        settings.ai_key("groq"),
         model or (settings.groq_second_model if name == "groq-second" else settings.groq_model),
         settings.groq_timeout_seconds,
         attempts or settings.groq_attempts,

@@ -2,6 +2,8 @@
 
     python -m app.sample.load                    add or update the sample places
     python -m app.sample.load --set-password     same, and asks for a password for the sample accounts
+    python -m app.sample.load --easy-logins      same, with the accounts user, business, association and admin
+    python -m app.sample.load --if-missing       does nothing when the sample places are already there
     python -m app.sample.load --remove           removes the sample places only
     python -m app.sample.load --allow-non-local  needed when ENVIRONMENT is not "local"
 
@@ -43,6 +45,8 @@ DATA_FILE = Path(__file__).with_name("places.json")
 
 # Sample accounts are the ones with this email domain. Nothing else is ever changed or removed.
 SAMPLE_DOMAIN = "@sample.example"
+# Easy login, for a demo: the sample account that gets it. Its password is the same word.
+EASY_LOGINS = {"user": "yasmine", "business": "owner-cafe-jasmin", "association": "association", "admin": "admin"}
 CATEGORIES = (
     "cafe", "restaurant", "hotel", "shop", "museum", "pharmacy", "health", "culture", "administration", "other",
 )
@@ -541,6 +545,18 @@ def remove_sample(session: Session, *, allow_non_local: bool = False) -> dict[st
     return {"places": places or 0, "accounts": accounts}
 
 
+def set_easy_logins(session: Session, *, allow_non_local: bool = False) -> None:
+    """Anyone can guess these: only for sample data, on your computer or for the time of a demo."""
+    check_environment(allow_non_local)
+    for word, name in EASY_LOGINS.items():
+        # The identifier comes from the first address, so it still finds an account already renamed.
+        account = session.get(Account, _id("account", f"{name}{SAMPLE_DOMAIN}"))
+        if account is None:
+            raise SampleDataError("Load the sample places first.")
+        account.email, account.password_hash = f"{word}{SAMPLE_DOMAIN}", hash_password(word)
+    session.commit()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Load or remove the fictional sample places.")
     parser.add_argument("--remove", action="store_true", help="Remove the sample places only.")
@@ -548,6 +564,8 @@ def main(argv: list[str] | None = None) -> int:
         "--set-password", action="store_true",
         help="Ask for a password (not displayed) and set it for all the sample accounts.",
     )
+    parser.add_argument("--easy-logins", action="store_true", help="Accounts user, business, association and admin.")
+    parser.add_argument("--if-missing", action="store_true", help="Do nothing when the sample places are there.")
     parser.add_argument(
         "--allow-non-local", action="store_true", help='Allow when ENVIRONMENT is not "local".'
     )
@@ -564,6 +582,8 @@ def main(argv: list[str] | None = None) -> int:
             if arguments.remove:
                 counts = remove_sample(session, allow_non_local=arguments.allow_non_local)
                 print(f"Sample data removed: {counts['places']} places, {counts['accounts']} accounts.")
+            elif arguments.if_missing and session.scalar(select(exists().where(Establishment.is_sample))):
+                print("Sample data already there: nothing changed.")
             else:
                 counts = load_sample(
                     session,
@@ -574,6 +594,8 @@ def main(argv: list[str] | None = None) -> int:
                     f"Sample data loaded: {counts['places']} places ({counts['published']} published), "
                     f"{counts['accounts']} accounts."
                 )
+                if arguments.easy_logins:
+                    set_easy_logins(session, allow_non_local=arguments.allow_non_local)
     except SampleDataError as error:
         sys.exit(str(error))
     return 0

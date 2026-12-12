@@ -419,3 +419,11 @@ def test_a_visit_continues_with_groq_when_gemini_has_no_quota_left(client, peopl
         assert [e["criterion"] for e in answer.json()["recorded_evidence"]] == ["wheelchair_ramps"]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_the_relay_replaces_the_keys():
+    own = from_settings(GeminiApiKEy="own-gemini", Groq="own-groq")
+    assert own.ai_key("groq") == "own-groq" and own.ai_address("groq") is None
+    relay = from_settings(Groq="own-groq", ai_relay_url="https://relay.example/", ai_relay_key="access")
+    assert relay.ai_key("gemini") == relay.ai_key("groq") == "access" and relay.ai_configured
+    assert relay.ai_address("gemini") == "https://relay.example/ai/gemini"

@@ -2,12 +2,13 @@
 
     python scripts/online.py setup      once: a separate database with the sample data, and random passwords
     python scripts/online.py logins     easy logins for a demo: user, business, association and admin
+    python scripts/online.py keys       sends the AI keys of .env to Cloudflare, and uses them from there
     python scripts/online.py publish    builds the three apps and sends them to Cloudflare Pages
     python scripts/online.py start      starts the API and its tunnel, checks them, and restarts what stops
     python scripts/online.py health     says whether each part works, from this computer and from the internet
 
 Everything secret goes to backend/.env.online, which Git ignores. It is never displayed: open the file to read the
-password of the sample accounts. The AI keys still come from .env (or ENV_FILE).
+password of the sample accounts. The AI keys come from Cloudflare after `keys`, and before that from .env (or ENV_FILE).
 """
 
 import json
@@ -37,8 +38,9 @@ SITES = {"user": "incluvia", "admin": "incluvia-admin", "business": "incluvia-bu
 SAMPLE_DOMAIN = "sample.example"
 STORE = "incluvia-link"
 WRANGLER = "wrangler@4.173.1"
-# Easy login: the sample account it replaces.
-EASY_LOGINS = {"user": "yasmine", "business": "owner-cafe-jasmin", "association": "association", "admin": "admin"}
+# Holds the keys of the AI providers (online_ai.js). The names are those of .env.
+RELAY = "incluvia-ai"
+AI_KEYS = ("GeminiApiKEy", "Groq")
 CHECK_EVERY = 10  # Seconds.
 SITES_LEARN = 150  # Seconds before the sites surely use a new address: they keep the old one for a while.
 
@@ -112,30 +114,19 @@ def setup() -> None:
 
 def logins() -> None:
     """The password of each account is its name. Anyone can guess it: only for sample data, and for a short time."""
-    python("-c", f"""
-import os
-from sqlalchemy import select
-from app.accounts.models import Account
-from app.database import SessionLocal
-from app.security import hash_password
-with SessionLocal() as session:
-    for name, before in {EASY_LOGINS!r}.items():
-        emails = [f"{{word}}@{SAMPLE_DOMAIN}" for word in (name, before)]
-        account = session.scalars(select(Account).where(Account.email.in_(emails))).one()
-        account.email, account.password_hash = emails[0], hash_password(name)
-        print(name, account.role)
-    session.commit()
-""")
+    python("-c", "from app.database import SessionLocal; from app.sample.load import set_easy_logins\n"
+                 "with SessionLocal() as s: set_easy_logins(s, allow_non_local=True)")
+    say("Accounts user, business, association and admin: ready")
 
 
 # Cloudflare
 
 
-def wrangler(*arguments: str, folder: Path = DATA, quiet: bool = True) -> str:
+def wrangler(*arguments: str, folder: Path = DATA, typed: str | None = None) -> str:
     """The tool of Cloudflare, with the account this computer is signed in to (`npx wrangler login`)."""
     npx = shutil.which("npx") or sys.exit("Node.js is needed.")
     done = subprocess.run(
-        [npx, "--yes", WRANGLER, *arguments], cwd=folder, capture_output=quiet, text=True, encoding="utf-8",
+        [npx, "--yes", WRANGLER, *arguments], cwd=folder, capture_output=True, input=typed, text=True, encoding="utf-8",
         env=os.environ | {"WRANGLER_HIDE_BANNER": "true", "CI": "1"},
     )
     if done.returncode:
@@ -165,10 +156,67 @@ def publish_address(url: str) -> None:
         path.unlink()
 
 
+def deploy(site: str, folder: Path, toml: str = "") -> None:
+    (folder / "wrangler.toml").write_text(
+        f'name = "{site}"\npages_build_output_dir = "dist"\ncompatibility_date = "2026-12-01"\n{toml}', encoding="utf-8"
+    )
+    if not re.search(rf"\b{site}\b(?!-)", wrangler("pages", "project", "list")):
+        wrangler("pages", "project", "create", site, "--production-branch", "main", folder=folder)
+    wrangler("pages", "deploy", "--branch", "main", "--commit-dirty=true", folder=folder)
+
+
+def relay_folder() -> Path:
+    folder = DATA / "pages" / RELAY
+    (folder / "dist").mkdir(parents=True, exist_ok=True)
+    (folder / "dist" / "index.html").write_text("<!doctype html><title>Incluvia</title>", encoding="utf-8")
+    (folder / "functions" / "ai").mkdir(parents=True, exist_ok=True)
+    shutil.copy(Path(__file__).with_name("online_ai.js"), folder / "functions" / "ai" / "[[path]].js")
+    return folder
+
+
+def keys() -> None:
+    """Run by the owner of the keys. They go from .env to Cloudflare without being displayed or written elsewhere."""
+    from dotenv import dotenv_values
+
+    ready_file()
+    DATA.mkdir(exist_ok=True)
+    source = Path(os.environ.get("ENV_FILE") or BACKEND / ".env")
+    found = {name: (dotenv_values(source).get(name) or "").strip() for name in AI_KEYS}
+    values = saved()
+    values.setdefault("AI_RELAY_KEY", secrets.token_urlsafe(48))
+    save(values)
+    folder = relay_folder()
+    deploy(RELAY, folder)
+    for name, key in {"ACCESS_KEY": values["AI_RELAY_KEY"], **found}.items():
+        if key:
+            wrangler("pages", "secret", "put", name, "--project-name", RELAY, folder=folder, typed=key)
+            say(f"{name}: sent")
+        else:
+            say(f"{name}: not in {source}, so not sent")
+    deploy(RELAY, folder)  # A site reads its secrets when it is deployed.
+    address = f"https://{RELAY}.pages.dev"
+    for _ in range(12):
+        time.sleep(5)
+        try:
+            answer = httpx.get(f"{address}/ai/keys", headers={"Authorization": f"Bearer {values['AI_RELAY_KEY']}"}, timeout=10)
+        except httpx.HTTPError:
+            continue
+        if answer.status_code == 200:
+            break
+    else:
+        sys.exit("The relay does not answer yet. Nothing changed for the API: run this again in a minute.")
+    say(f"On Cloudflare: {', '.join(name for name, there in answer.json().items() if there) or 'no key'}")
+    if not any(answer.json().values()):
+        sys.exit("No key was sent, so the API keeps its own settings.")
+    values["AI_RELAY_URL"] = address
+    save(values)
+    say("Done. Stop the API and start it again: it then uses the keys of Cloudflare.")
+
+
 def publish() -> None:
     ready_file()
     DATA.mkdir(exist_ok=True)
-    store, projects = store_id(), wrangler("pages", "project", "list")
+    store = store_id()
     npm = shutil.which("npm") or sys.exit("Node.js is needed.")
     for app, site in SITES.items():
         say(f"{site}: build")
@@ -182,14 +230,7 @@ def publish() -> None:
         shutil.copytree(REPO / "apps" / app / "dist", folder / "dist")
         (folder / "functions" / "api").mkdir(parents=True)
         shutil.copy(Path(__file__).with_name("online_api.js"), folder / "functions" / "api" / "[[path]].js")
-        (folder / "wrangler.toml").write_text(
-            f'name = "{site}"\npages_build_output_dir = "dist"\ncompatibility_date = "2026-12-01"\n'
-            f'[[kv_namespaces]]\nbinding = "LINK"\nid = "{store}"\n',
-            encoding="utf-8",
-        )
-        if not re.search(rf"\b{site}\b(?!-)", projects):
-            wrangler("pages", "project", "create", site, "--production-branch", "main", folder=folder)
-        wrangler("pages", "deploy", "--branch", "main", "--commit-dirty=true", folder=folder)
+        deploy(site, folder, f'[[kv_namespaces]]\nbinding = "LINK"\nid = "{store}"\n')
         say(f"{site}: online at https://{site}.pages.dev")
 
 
@@ -308,7 +349,7 @@ def health() -> None:
 
 
 if __name__ == "__main__":
-    commands = {"setup": setup, "logins": logins, "publish": publish, "start": start, "health": health}
+    commands = {"setup": setup, "logins": logins, "keys": keys, "publish": publish, "start": start, "health": health}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]]()

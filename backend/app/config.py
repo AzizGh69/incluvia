@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     # Optional: everything except the AI routes works without a key.
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")
+    # Optional, instead of the two keys above: our relay on Cloudflare, which holds them (scripts/online_ai.js).
+    ai_relay_url: str = ""
+    ai_relay_key: SecretStr | None = None
     # The order in which providers are asked, separated by commas (D-36). One without a key is skipped.
     ai_providers: str = "groq,gemini-lite,groq-second,gemini"
     # For all attempts at one provider. The longest wait for an answer is this, once per provider.
@@ -94,8 +97,18 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        keys = [self.gemini_api_key if name.startswith("gemini") else self.groq_api_key for name in self.provider_order]
-        return any(key and key.get_secret_value().strip() for key in keys)
+        return any(self.ai_key("gemini" if name.startswith("gemini") else "groq") for name in self.provider_order)
+
+    def ai_key(self, provider: str) -> str | None:
+        if self.ai_relay_url:
+            secret = self.ai_relay_key
+        else:
+            secret = self.gemini_api_key if provider == "gemini" else self.groq_api_key
+        return secret.get_secret_value().strip() if secret else None
+
+    def ai_address(self, provider: str) -> str | None:
+        """None: the address of the provider itself."""
+        return f"{self.ai_relay_url.rstrip('/')}/ai/{provider}" if self.ai_relay_url else None
 
     @property
     def signing_secret(self) -> str:

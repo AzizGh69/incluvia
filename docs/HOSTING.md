@@ -102,9 +102,12 @@ It uses its own database and random passwords, kept in `backend/.env.online` (ne
 | --- | --- |
 | `.\.venv\Scripts\python scripts/online.py setup` | Once: the database, the sample data and the passwords |
 | `.\.venv\Scripts\python scripts/online.py logins` | For the demo: the accounts `user`, `business`, `association` and `admin`, whose password is their name. Anyone can guess them: only with sample data, and to be changed after the demo |
+| `.\.venv\Scripts\python scripts/online.py keys` | Sends the AI keys of `.env` to Cloudflare. Only the owner of the keys runs it, then starts the API again |
 | `.\.venv\Scripts\python scripts/online.py publish` | After each change of an app: builds and sends the three sites |
 | `.\.venv\Scripts\python scripts/online.py start` | Starts the API and its tunnel, checks them every 10 seconds and restarts what stops. Leave it open |
 | `.\.venv\Scripts\python scripts/online.py health` | Says whether each part works, also seen from the internet |
+
+**AI keys.** `incluvia-ai.pages.dev` holds them as encrypted secrets, which nobody can read back, and passes the calls on to Groq and Gemini (`backend/scripts/online_ai.js`). The computers only have an access key, `AI_RELAY_KEY` in `.env.online`. To let a teammate use the AI, send them `AI_RELAY_URL` and `AI_RELAY_KEY` in private, and nothing else from that file. Everyone then shares the same free limits. To stop someone, delete the `AI_RELAY_KEY` line, run `keys` again, and send the new one to the others.
 
 Limits on logins count each visitor alone: the sites give the address of the visitor with a secret key (`PROXY_KEY`), and an invented address is ignored (checked online).
 
