@@ -11,6 +11,7 @@ import hashlib
 import logging
 import re
 import tempfile
+import time
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -31,8 +32,11 @@ TYPES = {
     "audio/x-m4a": "audio/m4a", "audio/mpeg": "audio/mp3", "audio/wav": "audio/wav", "audio/x-wav": "audio/wav",
     "audio/wave": "audio/wav",
 }
-# Google sometimes answers with an error once, then works.
-LISTENING_ATTEMPTS = 2
+# Google often answers with an error within a second, then works: one request in three on 2026-12-12.
+LISTENING_ATTEMPTS = 4
+# An answer takes about 1 second. The person is waiting, so a stuck attempt is given up early.
+LISTENING_TIMEOUT_SECONDS = 10
+LISTENING_SECONDS = 20  # No new attempt after this.
 # Gemini accepts 1,000 words.
 MAX_WORDS = 1000
 # Letters of Persian and Urdu that look the same as the Arabic ones, and that Gemini sometimes writes.
@@ -69,6 +73,7 @@ def transcribe(
     words = list(dict.fromkeys([*SPOKEN_TUNISIAN, *cities, *names]))[:MAX_WORDS]
     model = settings.gemini_listening_model
     client = sdk or gemini_sdk()
+    started = time.monotonic()
     for attempt in range(1, LISTENING_ATTEMPTS + 1):
         try:
             answer = client.interactions.create(
@@ -76,13 +81,14 @@ def transcribe(
                 input=[{"type": "audio", "data": base64.b64encode(audio).decode(), "mime_type": TYPES[content_type]}],
                 generation_config={"transcription_config": {"custom_vocabulary": words}},
                 store=False,
-                timeout=settings.gemini_timeout_seconds,
+                timeout=LISTENING_TIMEOUT_SECONDS,
             )
             break
         except Exception as error:
             reason = _fail(model, error)
-            # A quota, a refusal or a long wait would only happen again.
-            if reason != "outage" or attempt == LISTENING_ATTEMPTS:
+            # A quota or a refusal would only happen again.
+            late = time.monotonic() - started >= LISTENING_SECONDS
+            if reason not in ("outage", "timeout") or late or attempt == LISTENING_ATTEMPTS:
                 raise AiUnavailable(reason) from None
     text = (answer.output_text or "").translate(_SAME_LETTERS).strip()
     if not text:

@@ -28,9 +28,10 @@ Ai = Annotated[AiClient, Depends(get_ai)]
 Address = Annotated[str, Depends(client_address)]
 
 # Open to everyone, so one address must not use up the AI for the others.
-assistant_messages = AttemptLimiter(max_attempts=20, window_seconds=60)
-transcriptions = AttemptLimiter(max_attempts=10, window_seconds=60)
-readings = AttemptLimiter(max_attempts=20, window_seconds=60)
+assistant_messages = AttemptLimiter(max_attempts=40, window_seconds=60)
+# People on the same Wi-Fi share one address.
+transcriptions = AttemptLimiter(max_attempts=30, window_seconds=60)
+readings = AttemptLimiter(max_attempts=40, window_seconds=60)
 
 
 def _check_limit(limiter: AttemptLimiter, address: str) -> None:

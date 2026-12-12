@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     # How many proxies in front of the API add the caller's address to X-Forwarded-For.
     # 0 ignores the header. See app/client_address.py.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+    # Shared with the sites on Cloudflare Pages (scripts/online_api.js), which give the address of the visitor.
+    proxy_key: SecretStr | None = None
 
     # Review images. Without a bucket they go to a folder, in local development only (app/images/storage.py).
     image_folder: Path = BACKEND_DIR / "data" / "images"

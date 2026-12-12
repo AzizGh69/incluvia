@@ -241,7 +241,7 @@ def test_tunisian_in_latin_letters_is_recognised(text, expected):
 
 def test_the_ai_is_unavailable_and_the_limit(sample):
     assert sample.post("/api/assistant/messages", json={"text": "bonjour"}).json()["code"] == "ai_unavailable"
-    for _ in range(19):
+    for _ in range(39):
         sample.post("/api/assistant/messages", json={"text": "bonjour"})
     assert sample.post("/api/assistant/messages", json={"text": "bonjour"}).status_code == 429
 
@@ -422,3 +422,30 @@ def test_the_script_is_read_from_the_text():
     assert settle("aeb-Arab", "n7eb 9ahwa rayedha") == "aeb-Latn"
     assert settle("ar", "warrini soussa") == "aeb-Latn"
     assert settle("fr", "Café Exemple") == "fr" and settle("en", "?") == "en"
+
+
+@pytest.mark.parametrize(("failures", "heard"), [(3, True), (4, False)])
+def test_listening_survives_three_failures_in_a_row(failures, heard):
+    from types import SimpleNamespace
+
+    from app.ai import speech
+    from app.ai.client import AiUnavailable
+
+    class Outage(Exception):
+        status_code = 500
+
+    waits = []
+
+    def create(**options):
+        waits.append(options["timeout"])
+        if len(waits) <= failures:
+            raise Outage
+        return SimpleNamespace(output_text="un café calme", steps=[])
+
+    sdk = SimpleNamespace(interactions=SimpleNamespace(create=create))
+    if heard:
+        assert speech.transcribe(b"x", "audio/webm", None, sdk=sdk) == ("un café calme", "fr")
+    else:
+        with pytest.raises(AiUnavailable):
+            speech.transcribe(b"x", "audio/webm", None, sdk=sdk)
+    assert len(waits) == 4 and max(waits) <= 10

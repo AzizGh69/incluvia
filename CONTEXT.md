@@ -619,6 +619,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-45 | The assistant can search by meaning in the published texts: reports, visible reviews, and how the map works. It shows its sources. Private texts are never indexed, and the scores always decide which places are recommended | 2026-12-12 |
 | D-46 | The sample data covers every app: 14 published places and 4 others, reviews, promo codes, an update request, a visit waiting for the admin, and accounts for each role (`backend/README.md`) | 2026-12-12 |
 | D-47 | The three apps can be installed and open without a network. Only their own files are kept on the device, never an answer of the server. The icon is temporary (Q-16) | 2026-12-12 |
+| D-48 | The demo is online under the temporary name "Incluvia": three sites on Cloudflare Pages, and the API on a computer of the team behind a tunnel ([docs/HOSTING.md](docs/HOSTING.md), option D). The hosting of a real launch stays open (Q-02), and so does the name (Q-16). | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -700,3 +701,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `claude/gemini-voice` | Gemini replaces Whisper for speech to text, and reads the answers aloud in the four languages, with saved audio (D-40, answers Q-18). Corrected the privacy text of the chat, which now says that the voice goes to Google ([docs/TUNISIAN.md](docs/TUNISIAN.md)). After a test by Aziz: the microphone stops by itself, the position stays shared (D-41), and the assistant remembers the need, the city and the Tunisian of the conversation |
 | 2026-12-12 | Branch `claude/voice-replies` | A spoken question gets a spoken answer (D-42) |
 | 2026-12-12 | Branch `claude/finish-plan` (issues #28, #29, #31, #33, #34, #37) | Association accounts (D-43), picture check (D-44), search in published texts (D-45), sample data for every app (D-46), installable apps (D-47). Accessibility review: an automatic check of every page in French and Arabic, keyboard, and 320-pixel screens. Fixed the places hidden behind the banner on phones, the header on small screens, the focus on the business map, and scrolling in the chat. No screen reader and no person concerned has tested yet. Whole flow run with the real AI: a null character in an answer stopped a visit, now asked again. Added `gemini-lite` to the order of the AIs |
+| 2026-12-12 | Branch `claude/finish-plan` | The demo is online on `incluvia.pages.dev`, with a health check and automatic restart (D-48) |

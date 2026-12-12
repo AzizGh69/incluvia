@@ -123,7 +123,7 @@ The tests use a fake AI and never call a provider.
 
 ## Hosting
 
-`Dockerfile` builds the API alone, without tests or development tools, and runs it as a user without rights. Migrations are a separate step. The comparison of hosting options and the steps to deploy are in [docs/HOSTING.md](../docs/HOSTING.md). Nothing is hosted yet.
+`Dockerfile` builds the API alone, without tests or development tools, and runs it as a user without rights. Migrations are a separate step. The comparison of hosting options and the steps to deploy are in [docs/HOSTING.md](../docs/HOSTING.md). The demo is online with option D of that document.
 
 ## Checks on each pull request
 
