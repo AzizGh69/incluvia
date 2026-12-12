@@ -2,18 +2,21 @@
  * An establishment as the user app reads it, following the data outline in CONTEXT.md 8.8.
  *
  * The field names are a proposal: they wait for Aziz to confirm them in the API contract (OpenAPI).
+ * The need keys and the score scale already follow his draft (PR #7) and packages/ui.
  * Only getEstablishments() in establishments.ts should need to change when the real API arrives.
  */
+import type { NeedKey } from '@dauphine-ey/ui';
 
-/** The four needs scored on every audit (D-05). `autism` is the autism / sensory need. */
-export type NeedKey = 'mobility' | 'autism' | 'vision' | 'hearing';
+export type { NeedKey };
+
 /** What a score is about: one need, or the overall score. */
 export type ScoreKey = 'overall' | NeedKey;
 
-export const NEEDS: readonly NeedKey[] = ['mobility', 'autism', 'vision', 'hearing'];
+/** The four needs scored on every audit (D-05). `sensory` is the autism / sensory need. */
+export const NEEDS: readonly NeedKey[] = ['mobility', 'sensory', 'vision', 'hearing'];
 export const SCORE_KEYS: readonly ScoreKey[] = ['overall', ...NEEDS];
 
-/** A whole number from 0 to 10, higher is better (D-17), or null when it was not rated. */
+/** Out of 10 with at most one decimal, higher is better (D-17), or null when it was not rated. */
 export type Score = number | null;
 
 export interface Establishment {
@@ -22,10 +25,7 @@ export interface Establishment {
   /** Free text for now: the list of categories is still open (Q-12). */
   category: string;
   address: string;
-  /**
-   * Added for the list view, which shows the city. Not in section 8.8 yet: to confirm with Aziz,
-   * or to derive from the address.
-   */
+  /** Shown in the list view. Also in Aziz's draft contract. */
   city: string;
   position: { lng: number; lat: number };
   /** Confirmed scores only: the overall score is always shown with the four need scores (5.3). */
