@@ -44,4 +44,4 @@ The names of the needs, the score levels and "من 10" come from Hiba's componen
 
 - Data from the API: place names, categories, cities, descriptions, criterion notes, reviews, promo descriptions. They show as written, each in its own direction (`dir="auto"`).
 - The name Dauphine-Ey (Q-16).
-- Tunisian Derja: it is not an interface language. The chatbots use it, in Arabic letters or in Arabizi (D-32).
+- Tunisian Derja: it is not an interface language. The chatbots use it, in Arabic letters or in Arabizi (D-33).

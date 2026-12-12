@@ -17,7 +17,7 @@ import { authPath, nextFrom } from './redirect';
 const FIELD_IDS = { email: 'signup-email', password: 'signup-password', display_name: 'signup-name' } as const;
 
 /**
- * /signup: always a "user" account, in the interface language (D-32). It asks nothing about a disability:
+ * /signup: always a "user" account, in the interface language (D-33). It asks nothing about a disability:
  * that is sensitive data, and posting a review does not need it (CONTEXT.md 8).
  */
 export function SignUpPage() {

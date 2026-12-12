@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     token,
     checking,
     logIn: async (email, password) => open(await apiLogIn({ email: email.trim(), password })),
-    // The user app always creates a "user" account, in the language of the interface (D-32).
+    // The user app always creates a "user" account, in the language of the interface (D-33).
     signUp: async ({ email, password, displayName }) =>
       open(await apiSignUp({ email: email.trim(), password, display_name: displayName.trim(), role: 'user', language })),
     logOut,

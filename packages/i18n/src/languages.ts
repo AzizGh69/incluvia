@@ -2,7 +2,7 @@ import { LOCALE_TAGS, type UiLocale } from '@dauphine-ey/ui';
 
 /**
  * The interface languages are exactly the UiLocale of packages/ui: French, Arabic and English.
- * Tunisian Derja is not one of them: it is used by the chatbots only (D-32).
+ * Tunisian Derja is not one of them: it is used by the chatbots only (D-33).
  */
 export const LANGUAGES = Object.keys(LOCALE_TAGS) as UiLocale[];
 

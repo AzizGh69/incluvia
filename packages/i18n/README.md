@@ -1,6 +1,6 @@
 # @dauphine-ey/i18n
 
-Interface languages of the three apps: French (the source), Arabic (right to left) and English. Built on react-i18next. Tunisian Derja is not an interface language: only the chatbots use it (D-32).
+Interface languages of the three apps: French (the source), Arabic (right to left) and English. Built on react-i18next. Tunisian Derja is not an interface language: only the chatbots use it (D-33).
 
 It reuses the languages of `packages/ui` (`UiLocale`, `LOCALE_TAGS`, `directionOf`), and gives Hiba's components the same language as the app.
 
