@@ -23,7 +23,7 @@ Invoke-RestMethod http://localhost:4010/api/establishments
 - TypeScript types can be generated: `npx -y openapi-typescript backend/openapi.json -o api.d.ts`.
 - Chat messages and the five map actions are under `POST /api/assistant/messages`. The audit chat is under `POST /api/admin/audits/{audit_id}/messages`.
 
-Built: login and roles, business establishments and requests, the admin request routes, the map search and place details. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process.
+Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) and the business report. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process.
 
 On the real API, a route that is not built yet answers **501** with the code `not_built`.
 
@@ -84,6 +84,33 @@ The database must be running. The tests use their own temporary database, so you
 .\.venv\Scripts\python -m pytest
 ```
 
+The tests use a fake AI and never call Gemini.
+
+## The audit and the AI
+
+Put the Gemini key in `.env` under `GeminiApiKEy`. Without it, the two AI routes answer 503 and a visit can be finished by hand.
+
+Steps of a visit, for an admin:
+
+1. `POST /api/admin/requests/{id}/status` plans it, then `POST /api/admin/audits` starts it.
+2. `POST /api/admin/audits/{id}/messages` for the conversation, or `PUT .../evidence/{criterion}` by hand.
+3. `POST .../suggested-scores` ends the visit, even when the AI is unavailable.
+4. `POST .../confirm` publishes. It needs the ten criteria and the five scores. `reasons` is optional and replaces texts of the AI.
+
+| Setting | Use |
+| --- | --- |
+| `GEMINI_MODEL` | Model name. Default: `gemini-3.8-flash` (proposed, Q-02) |
+| `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
+| `ENV_FILE` | Path of another settings file. Useful in a git worktree, to use the `.env` of the main folder. Set it in the terminal, not in `.env` |
+
+**Evaluate the AI** with invented visits in the five languages. This makes 21 real calls:
+
+```powershell
+.\.venv\Scripts\python scripts\evaluate_audit_ai.py
+```
+
+Add `--only aeb-Latn` (or `fr`, `en`, `ar`, `aeb-Arab`, `scores`) to run one part. The script stops after two failures in a row.
+
 ## Change the API or the database
 
 After changing a route or a model of the API, regenerate the contract and commit it. A test fails if you forget:
@@ -108,10 +135,11 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | --- | --- |
 | `app/accounts`, `establishments`, `requests`, `audits`, `reviews`, `promo_codes` | One module per area: `models.py` (tables), `schemas.py` (API), `routes.py` |
 | `app/ontology` | Needs, criteria and allowed results, with their content |
-| `app/ai` | User assistant, voice and the table for AI search. No other module imports it, except `main.py` and `models.py` |
+| `app/ai` | `client.py` (the only file that calls Gemini), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
+| `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
 | `app/examples.py` | The example responses |
 | `migrations` | Database versions |
 
 **To build a route that answers 501:** replace `not_built(...)` with the logic, pass `built=True` to `documented(...)`, then export the contract.
 
-**Privacy rule:** answers outside `/api/admin` must never contain the auditor, the audit messages or the visit time. Tests check the models. They cannot check text typed by an auditor, so notes and reasons must not mention them either.
+**Privacy rule:** answers outside `/api/admin` must never contain the auditor, the audit messages or the visit time. Tests check the models. They cannot check text typed by an auditor, so notes and reasons must not mention them either. Text written by the AI is filtered.

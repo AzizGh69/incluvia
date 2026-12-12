@@ -4551,7 +4551,7 @@
           "Admin: audit"
         ],
         "summary": "Save Evidence",
-        "description": "Records or corrects a criterion by hand, without the AI.\n\nPossible from the start of the visit until the scores are confirmed. Changing a criterion removes the scores\nalready suggested: ask for them again.",
+        "description": "Records or corrects a criterion by hand, without the AI.\n\nPossible from the start of the visit until the scores are confirmed. Changing a criterion after\nscores were suggested removes the reasons it makes wrong: ask for suggestions again, or write the reasons\nwhen confirming.",
         "operationId": "save_evidence",
         "security": [
           {

@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     # Proposed, the choice of model is open (Q-02).
     gemini_model: str = "gemini-3.8-flash"
     # For one attempt. A temporary failure or an invalid answer is tried again, up to gemini_attempts in total.
-    gemini_timeout_seconds: float = Field(default=20, gt=0, le=120)
+    gemini_timeout_seconds: float = Field(default=30, gt=0, le=120)
     gemini_attempts: int = Field(default=2, ge=1, le=5)
     # "local" on a developer's computer. Any other value makes JWT_SECRET compulsory.
     environment: str = "local"

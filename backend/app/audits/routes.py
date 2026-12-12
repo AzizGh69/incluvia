@@ -168,8 +168,9 @@ def send_audit_message(audit_id: uuid.UUID, body: NewAuditMessage, session: Db, 
 def save_evidence(audit_id: uuid.UUID, criterion: CriterionCode, body: EvidenceChange, session: Db) -> Evidence:
     """Records or corrects a criterion by hand, without the AI.
 
-    Possible from the start of the visit until the scores are confirmed. Changing a criterion removes the scores
-    already suggested: ask for them again.
+    Possible from the start of the visit until the scores are confirmed. Changing a criterion after
+    scores were suggested removes the reasons it makes wrong: ask for suggestions again, or write the reasons
+    when confirming.
     """
     audit, _ = service.lock_audit(
         session, audit_id, AuditStatus.IN_PROGRESS, AuditStatus.AWAITING_CONFIRMATION

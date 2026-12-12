@@ -16,7 +16,8 @@ from app.errors import ApiError
 
 log = logging.getLogger(__name__)
 
-RETRY_STATUSES = {408, 429, 500, 502, 503, 504, 529}
+# Not 429: a quota is not free again after a second, and a new attempt would use it up further.
+RETRY_STATUSES = {408, 500, 502, 503, 504, 529}
 
 
 class AiUnavailable(ApiError):

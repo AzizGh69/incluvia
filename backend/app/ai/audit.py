@@ -122,7 +122,8 @@ Recording:
 - If the message corrects something in recorded, return that criterion again with its new result.
 - not_applicable only when the auditor says that the thing does not exist in this place.
 - animal_friendly: pets and service dogs are separate facts. If only one is known, record it and ask about the other.
-- note: only what was said, without exaggerating. {REPORT_RULE}
+- note: only what was said, without exaggerating. Do not add what it means for a wheelchair or a person, unless the
+  auditor said it. {REPORT_RULE}
 
 Reply:
 - In the language and the script of auditor_message. Simple, warm and short. Say what you recorded, then ask about one

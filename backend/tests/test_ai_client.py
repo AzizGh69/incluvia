@@ -56,8 +56,8 @@ def test_returns_a_checked_model_and_stores_nothing_at_google():
 
 @pytest.mark.parametrize(
     "first",
-    ["not json", '{"value": "x"}', "", None, ('{"value": 1', "incomplete"), StatusError(503), StatusError(429), TimeoutError()],
-    ids=["not json", "wrong type", "empty", "nothing", "cut", "503", "429", "timeout"],
+    ["not json", '{"value": "x"}', "", None, ('{"value": 1', "incomplete"), StatusError(503), TimeoutError()],
+    ids=["not json", "wrong type", "empty", "nothing", "cut", "503", "timeout"],
 )
 def test_tries_again_once_then_gives_up(first):
     ai, calls = gemini(first, '{"value": 3}')
@@ -68,12 +68,13 @@ def test_tries_again_once_then_gives_up(first):
     assert len(calls) == 2 and (error.value.status, error.value.code) == (503, "ai_unavailable")
 
 
-def test_a_refused_key_is_not_tried_again_and_never_logged(caplog):
-    ai, calls = gemini(StatusError(401), '{"value": 3}')
+@pytest.mark.parametrize("status", [400, 401, 403, 429])
+def test_a_refused_key_or_a_used_up_quota_is_not_tried_again_and_the_key_never_logged(caplog, status):
+    ai, calls = gemini(StatusError(status), '{"value": 3}')
     with caplog.at_level(logging.DEBUG), pytest.raises(AiUnavailable) as error:
         ask(ai)
     assert len(calls) == 1
-    assert "401" in caplog.text and KEY not in caplog.text and KEY not in str(error.value)
+    assert str(status) in caplog.text and KEY not in caplog.text and KEY not in str(error.value)
 
 
 @pytest.mark.parametrize("key", [None, ""])

@@ -323,15 +323,18 @@ def test_the_ai_gets_no_personal_data(client, people, visit, use_ai):
         assert secret not in sent
 
 
-def test_correcting_evidence_removes_the_old_suggestions(visit, use_ai):
+def test_correcting_evidence_removes_only_the_reasons_it_makes_wrong(visit, use_ai):
     visit.started().record_all()
     use_ai(score_sheet(), score_sheet(mobility=3))
     visit.suggest()
     visit.record("ambiance", note="Note ambiance")  # unchanged
-    assert len(visit.details()["scores"]) == 5
+    assert None not in [s["reason"] for s in visit.details()["scores"]]
     visit.record("wheelchair_ramps", "not_met", "Trois marches.")
-    assert visit.details()["scores"] == []
-    assert visit.suggest().json()[1]["suggested_value"] == 3
+    scores = {s["area"]: (s["suggested_value"], s["reason"]) for s in visit.details()["scores"]}
+    assert scores["mobility"] == (8, None) and scores["overall"] == (7, None)
+    assert scores["sensory"] == (6.5, "Rampe large.")
+    again = visit.suggest().json()[1]
+    assert again["suggested_value"] == 3 and again["reason"] == "Rampe large."
 
 
 def test_service_dog_answer_by_hand(visit):

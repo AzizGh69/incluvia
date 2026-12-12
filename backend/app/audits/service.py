@@ -4,7 +4,7 @@ except `publish` (D-30)."""
 import uuid
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.accounts.models import Account
@@ -75,7 +75,8 @@ def save_finding(
 ) -> Evidence | None:
     """Adds or changes one criterion. Returns nothing when the same thing was already recorded.
 
-    Scores already suggested are removed: their reasons, shown in the report, would describe the old evidence.
+    When scores were already suggested, their values stay, but the reasons of the areas this criterion counts
+    towards are removed: shown in the report, they would describe the old evidence.
     """
     row = session.scalar(
         select(Evidence).where(Evidence.audit_id == audit.id, Evidence.criterion_code == finding.criterion)
@@ -89,7 +90,12 @@ def save_finding(
     row.note = finding.note
     row.details = finding.details
     row.source_message_id = source_message_id
-    session.execute(delete(Score).where(Score.audit_id == audit.id))
+    areas = criterion_needs(session).get(finding.criterion, [])
+    session.execute(
+        update(Score)
+        .where(Score.audit_id == audit.id, Score.need_code.is_(None) | Score.need_code.in_(areas))
+        .values(reason=None)
+    )
     session.flush()
     return row
 
