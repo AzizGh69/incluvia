@@ -154,10 +154,7 @@ Use these terms consistently in code, interfaces and PRs.
 | Aziz | Backend and database, and AI: RAG, ontology and both chatbots | Bad-word filter, hosting |
 | Mariem Barhoumi | User app and map | Translations and right-to-left Arabic layout |
 | Fatma | Admin interface, including the audit screens | Sample audits |
-| Mariem Zitouna | Business interface | |
-| Hiba | Charte graphique and shared components | Accessibility, demo and pitch |
-
-Two people are called Mariem, so use the full name in tasks and PRs.
+| Hiba | Charte graphique and shared components first, then the business interface | Accessibility, demo and pitch |
 
 ### 8.2 Tech stack
 
@@ -182,7 +179,7 @@ Once these are agreed, each interface can start with fake data without waiting f
 
 ### 8.4 Work plan per person (*Proposed*)
 
-The areas are decided (D-21, D-22). The tools, screens and order below are proposals that each owner can adjust in a PR. Items marked with a `Q-xx` wait for that answer.
+The areas are decided (D-21, D-23). The tools, screens and order below are proposals that each owner can adjust in a PR. Items marked with a `Q-xx` wait for that answer.
 
 **Shared by the three interfaces:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query for API calls, react-i18next for languages.
 
@@ -250,33 +247,25 @@ The areas are decided (D-21, D-22). The tools, screens and order below are propo
 - **Order:** dashboard with fake data, request details, audit chat, score confirmation.
 - **Done when:** an auditor can open a request, complete a visit on a phone, correct a score and publish it.
 
-#### Mariem Zitouna: business interface
+#### Hiba: charte graphique and business interface
 
-- **Stack:** shared stack, React Hook Form with Zod.
-- **Screens:** sign-up and login, dashboard, opening request, update request, report, reviews, promo codes.
-- **Builds:**
-  - Sign-up and the opening request, with the establishment's details and its position on a map.
-  - Dashboard showing the status of each request (Q-06).
-  - Update request, describing the services added since the last visit.
-  - Report with the overall score, the four need scores and the recorded details behind them.
-  - List of the establishment's reviews (Q-09).
-  - Creation and list of promo codes (Q-10).
-- **Does not build:** score calculation, the content of the report.
-- **Needs from others:** components (Hiba), accounts, requests, reports, reviews and promo code APIs (Aziz).
-- **Order:** sign-up and opening request with fake data, dashboard, report, reviews, update request, promo codes.
-- **Done when:** a business can go from sign-up to reading its report, and nothing on screen reveals the auditor or the exact visit time.
-
-#### Hiba: charte graphique and shared components
-
-- **Stack:** Figma, Tailwind theme, Storybook, React and TypeScript for the components. axe and a screen reader for accessibility.
-- **Builds:**
+- **Stack:** Figma, Tailwind theme, Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
+- **Builds first:**
   - Logo, colours, typography, icons and map indicators.
   - Shared components: button, field, card, score badge, stars, chat message, status label.
   - Mock-ups of the main screens for the three interfaces.
+- **Builds next, the business interface:**
+  - Sign-up, login and the opening request, with the establishment's details and its position on a map.
+  - Dashboard showing the status of each request (Q-06).
+  - Report with the overall score, the four need scores and the recorded details behind them.
+  - List of the establishment's reviews (Q-09).
+  - Update request, describing the services added since the last visit.
+  - Creation and list of promo codes (Q-10).
 - **Throughout:** accessibility checks on the three interfaces, the demo scenario and the pitch (Q-15).
-- **Needs from others:** the list of screens and components each interface requires.
-- **Order:** colours and typography, shared components, mock-ups, accessibility review, demo.
-- **Done when:** the three interfaces use the same components, pass the accessibility checks, and never show a score by colour alone.
+- **Does not build:** score calculation, the content of the report.
+- **Needs from others:** the list of components each interface requires (Mariem Barhoumi, Fatma), accounts, requests, reports, reviews and promo code APIs (Aziz).
+- **Order:** colours and typography, shared components, mock-ups, business screens with fake data, accessibility review, demo.
+- **Done when:** the three interfaces use the same components, scores are never shown by colour alone, and a business can go from sign-up to reading its report without seeing anything that reveals the auditor or the exact visit time.
 
 ### 8.5 Where the work meets (*Proposed*)
 
@@ -285,7 +274,7 @@ The areas are decided (D-21, D-22). The tools, screens and order below are propo
 | Database schema | Aziz | Everyone |
 | API contract (OpenAPI) | Aziz | The three interfaces |
 | Chat message format | Aziz | Mariem Barhoumi, Fatma |
-| Shared components and theme | Hiba | Mariem Barhoumi, Fatma, Mariem Zitouna |
+| Shared components and theme | Hiba | Mariem Barhoumi, Fatma |
 | Translation files | Mariem Barhoumi | The three interfaces |
 | Sample data | Fatma | Everyone |
 
@@ -385,7 +374,8 @@ A starting point for the schema and the API contract, not the final version.
 | D-19 | The team of five and their areas are set (section 8.1). **Replaced by D-21** | 2026-12-12 |
 | D-20 | Stack: React, Tailwind CSS, a PWA for users, MapLibre, FastAPI, and PostgreSQL with PostGIS and pgvector (section 8.2) | 2026-12-12 |
 | D-21 | Aziz builds the backend and database as well as the AI. Mariem Zitouna does not work on the backend. Other areas are unchanged | 2026-12-12 |
-| D-22 | Mariem Zitouna builds the business interface. Hiba focuses on the charte graphique, shared components, accessibility and the demo (answers Q-17) | 2026-12-12 |
+| D-22 | Mariem Zitouna builds the business interface. Hiba focuses on the charte graphique, shared components, accessibility and the demo (answers Q-17). **Replaced by D-23** | 2026-12-12 |
+| D-23 | The work is split between four people: Aziz, Mariem Barhoumi, Fatma and Hiba. Mariem Zitouna is not part of the split, and Hiba builds the business interface | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -432,3 +422,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Added the proposed work plan per person (sections 8.4 to 8.7) |
 | 2026-12-12 | Direct commit | Moved the backend to Aziz (D-21) and added the backend outline (section 8.8) |
 | 2026-12-12 | Direct commit | Assigned the business interface to Mariem Zitouna (D-22) |
+| 2026-12-12 | Direct commit | Split the work between four people and returned the business interface to Hiba (D-23) |
