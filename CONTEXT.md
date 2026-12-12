@@ -408,6 +408,7 @@ The backend checks every action before sending it, for example that the place ex
 
 - Voice is optional: everything works by text, for people who cannot hear or speak.
 - Our earlier project has a local voice service (FastAPI, faster-whisper, Piper) for French, English and Arabic that can serve as a starting point. It has no Tunisian voice.
+- What we learned about Tunisian in the earlier project is in [docs/TUNISIAN.md](docs/TUNISIAN.md).
 - Derja is the main risk, for both recognition and speech. Test it with real recordings before choosing a tool (Q-18).
 
 ## 9. Decisions
@@ -490,5 +491,6 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Split the work between four people and returned the business interface to Hiba (D-23) |
 | 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
 | 2026-12-12 | Direct commit | Added the user assistant, map actions and voice (D-25, D-26, section 8.9) |
+| 2026-12-12 | Direct commit | Added the Tunisian language findings and a corpus download script |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
