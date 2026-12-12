@@ -166,7 +166,8 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
         </div>
       </header>
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+      {/* Takes the focus, so that the arrow keys can scroll it. */}
+      <div ref={scroller} role="group" aria-label={t('assistant.title')} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-3 py-3 focus-visible:-outline-offset-3">
         <p className="mb-2 text-sm">{t('assistant.intro')}</p>
         {usingFakeApi && (
           <p className="mb-2 flex items-start gap-1.5 rounded-lg bg-canvas p-2 text-xs text-ink-muted">
