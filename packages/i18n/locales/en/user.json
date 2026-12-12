@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "Dauphine-Ey",
+    "subtitle": "Interactive map of Tunisia",
+    "loading": "Loading the map of Tunisia…"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "map": {
+    "label": "Interactive map of Tunisia",
+    "modes": {
+      "group": "Map view",
+      "plan": "Map",
+      "3d": "3D"
+    },
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "labels": "Place names",
+    "reset": "Show all of Tunisia",
+    "attribution": "Map credits"
+  },
+  "legend": {
+    "button": "Key",
+    "border": "Border of Tunisia",
+    "outside": "Outside Tunisia",
+    "marker": "Audited place, with the score chosen in “My need”"
+  },
+  "chat": {
+    "title": "Assistant",
+    "notConnected": "The chat is not connected yet."
+  },
+  "myNeed": {
+    "label": "My need",
+    "help": "The score shown on the map. This choice stays on this device."
+  },
+  "view": {
+    "list": "List"
+  },
+  "list": {
+    "title_zero": "No places in the area shown",
+    "title_one": "{{n}} place in the area shown",
+    "title_other": "{{n}} places in the area shown",
+    "empty": "Move the map or zoom out to see other places."
+  },
+  "place": {
+    "close": "Close",
+    "sample": "Fictional place: sample data",
+    "openPage": "Open the place’s page",
+    "label": "{{name}}, {{category}}"
+  },
+  "page": {
+    "back": "Back to the map",
+    "documentTitle": "{{name}} · Dauphine-Ey",
+    "loading": "Loading the place…",
+    "notFound": {
+      "title": "Place not found",
+      "text": "This place does not exist or is no longer on the map. The link may be incomplete."
+    },
+    "error": {
+      "title": "This place cannot be shown",
+      "text": "The connection may have dropped.",
+      "retry": "Try again"
+    },
+    "sampleBadge": "Sample data",
+    "sampleNote": "This place is fictional: it is for the demo."
+  },
+  "scoresSection": {
+    "title": "Accessibility scores",
+    "intro": "Out of 10, after an audit visit. The overall score is always shown with the four needs.",
+    "myNeed": "Your need: {{need}}",
+    "myNeedHelp": "The need chosen in “My need” on the map.",
+    "weakPoints_one": "Weak point: {{list}}.",
+    "weakPoints_other": "Weak points: {{list}}.",
+    "weakPoint": "{{need}} ({{score}} {{outOf10}})",
+    "hiddenByOverall": "The overall score does not show it."
+  },
+  "criteriaSection": {
+    "title": "What explains these scores",
+    "intro": "The points checked during the audit, for each need.",
+    "note": "Note:",
+    "empty": "No points checked for this need.",
+    "criteria": {
+      "wheelchair_ramps": "Wheelchair ramps",
+      "table_height": "Table height",
+      "spacing": "Spacing",
+      "toilet_passage": "Toilet passage",
+      "sign_language": "Sign language",
+      "written_communication": "Written communication",
+      "visual_alerts": "Visual alerts",
+      "braille_menu": "Braille menu",
+      "ambiance": "Ambiance",
+      "animal_friendly": "Animal friendly"
+    },
+    "results": {
+      "met": "Suitable",
+      "partly_met": "Partly suitable",
+      "not_met": "Not suitable",
+      "not_applicable": "Not applicable"
+    },
+    "serviceDogsAccepted": "Assistance dogs welcome.",
+    "serviceDogsRefused": "Assistance dogs not allowed."
+  },
+  "infoSection": {
+    "title": "Practical information",
+    "address": "Address",
+    "phone": "Phone",
+    "noPhone": "No phone number given."
+  },
+  "reviewsSection": {
+    "title": "Visitors’ reviews",
+    "starsNote": "The stars come from visitors’ reviews. They are not part of the accessibility scores.",
+    "count_zero": "No reviews yet.",
+    "count_one": "{{n}} review",
+    "count_other": "{{n}} reviews",
+    "average": "Average of the reviews",
+    "posted": "Posted on {{date}}",
+    "more": "See more reviews",
+    "loadingMore": "Loading reviews…",
+    "error": "The reviews could not be loaded."
+  },
+  "promoSection": {
+    "title": "Promo codes",
+    "until": "Valid until {{date}}",
+    "noEnd": "No end date"
+  }
+}

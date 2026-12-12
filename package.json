@@ -10,6 +10,7 @@
     "dev:user": "npm run dev -w @dauphine-ey/user",
     "build:user": "npm run build -w @dauphine-ey/user",
     "ui": "npm run dev -w @dauphine-ey/ui",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   }
 }

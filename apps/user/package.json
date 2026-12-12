@@ -11,6 +11,7 @@
     "api:types": "npm run user -w @dauphine-ey/api-types"
   },
   "dependencies": {
+    "@dauphine-ey/i18n": "*",
     "@dauphine-ey/ui": "*",
     "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.90.0",
