@@ -287,6 +287,9 @@ def test_without_storage_only_images_stop_working(client, people, cafe, store):
 def test_a_hosted_api_never_uses_its_own_folder(monkeypatch):
     monkeypatch.setattr(settings, "environment", "production")
     assert get_image_store() is None
+    # Only when someone says that this computer keeps its files.
+    monkeypatch.setattr(settings, "image_folder_is_kept", True)
+    assert get_image_store() is not None
 
 
 def test_s3_errors():

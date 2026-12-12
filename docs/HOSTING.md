@@ -84,6 +84,31 @@ You create the accounts and type the secrets yourself.
 
 **For each later change of the database:** run step 2's migration before merging the code that needs it, because the free plan has no step before a deployment.
 
+## Option D: the API on your own computer
+
+For a demo. The three apps are on Cloudflare Pages, and the API and the database stay on your computer, behind a Cloudflare tunnel. It is free and never sleeps, but it stops when the computer sleeps, restarts or loses its network.
+
+It uses its own database and random passwords, kept in `backend/.env.online` (never in Git). Development data cannot be reached. In `backend`, with Docker running:
+
+```powershell
+.\.venv\Scripts\python scripts/online.py setup
+```
+
+```powershell
+.\.venv\Scripts\python scripts/online.py serve
+```
+
+In a second terminal:
+
+```powershell
+.\.venv\Scripts\python scripts/online.py tunnel
+```
+
+- The address of the tunnel is **temporary**: it changes at each start, and the apps must then be built again. A fixed address needs a domain on Cloudflare and a named tunnel.
+- Build each app with the address: `$env:VITE_API_URL = "https://…"`, then `npm run build:user`, `build:admin` and `build:business`. Publish each `dist` folder as its own Pages project. Pages sends every unknown path to the app, so nothing else is needed.
+- Put the three Pages addresses in `CORS_ORIGINS` in `.env.online`, then start the API again.
+- `TRUSTED_PROXY_HOPS=1` was checked: an invented address does not avoid the limit on logins.
+
 ## Check the proxy setting
 
 Behind a proxy, `TRUSTED_PROXY_HOPS` must equal the number of proxies that add an address to `X-Forwarded-For`. Render does not document it, so test it once deployed. Azure Container Apps documents that only the rightmost address is its own: use `1`.

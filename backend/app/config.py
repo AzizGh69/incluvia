@@ -71,6 +71,8 @@ class Settings(BaseSettings):
 
     # Review images. Without a bucket they go to a folder, in local development only (app/images/storage.py).
     image_folder: Path = BACKEND_DIR / "data" / "images"
+    # True when the API is online from a computer that keeps its files (scripts/online.py). Most hosts lose them.
+    image_folder_is_kept: bool = False
     s3_bucket: str = ""
     s3_endpoint: str = ""  # Empty for Amazon itself.
     s3_region: str = "auto"

@@ -109,4 +109,5 @@ def get_image_store() -> ImageStore | None:
     """None when no storage is set online: a hosted server can lose its own files at each restart."""
     if settings.s3_bucket:
         return _s3_store()
-    return FolderStore(settings.image_folder) if settings.environment.lower() == "local" else None
+    kept = settings.environment.lower() == "local" or settings.image_folder_is_kept
+    return FolderStore(settings.image_folder) if kept else None
