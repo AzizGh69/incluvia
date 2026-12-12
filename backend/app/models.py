@@ -17,7 +17,7 @@ from app.ontology.models import (
 )
 from app.promo_codes.models import PromoCode
 from app.requests.models import Request
-from app.reviews.models import Review
+from app.reviews.models import Review, ReviewReport
 
 __all__ = [
     "Account",
@@ -38,5 +38,6 @@ __all__ = [
     "Result",
     "ResultName",
     "Review",
+    "ReviewReport",
     "Score",
 ]

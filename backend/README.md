@@ -23,7 +23,7 @@ Invoke-RestMethod http://localhost:4010/api/establishments
 - TypeScript types can be generated: `npx -y openapi-typescript backend/openapi.json -o api.d.ts`.
 - Chat messages and the five map actions are under `POST /api/assistant/messages`. The audit chat is under `POST /api/admin/audits/{audit_id}/messages`.
 
-Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) and the business report. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process: with several processes each counts alone. The address is the one of the connection. Behind a hosting proxy, set `TRUSTED_PROXY_HOPS`.
+Built: login and roles, business establishments and requests, the admin request routes, the map search and place details, the audit (conversation, evidence, scores, confirmation) the business report, and reviews with their images. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process: with several processes each counts alone. The address is the one of the connection. Behind a hosting proxy, set `TRUSTED_PROXY_HOPS`.
 
 On the real API, a route that is not built yet answers **501** with the code `not_built`.
 
@@ -156,6 +156,15 @@ Steps of a visit, for an admin:
 
 Add `--only aeb-Latn` (or `fr`, `en`, `ar`, `aeb-Arab`, `scores`) to run one part. The script stops after two failures in a row.
 
+## Reviews and images
+
+- `POST /api/establishments/{id}/reviews` is a form: `stars`, optional `comment` and `image`. The review is visible at once if the filter accepts it.
+- A logged-in user can report a review (`.../reviews/{review_id}/reports`). An admin reads the reports at `GET /api/admin/reviews` and hides or keeps the review with `POST /api/admin/reviews/{id}/status`. A hidden review disappears everywhere except for admins, with its image and its stars.
+- **Images:** JPEG, PNG or WebP, 10 MB at most. The picture is drawn again as a new JPEG of 1600 pixels at most, so the position, the device and everything else in the file are gone. Its name is random.
+- `image_url` is a path: add the address of the API in front of it. For admins, the image needs the login token.
+- Limits: 10 reviews in 24 hours for an account, 30 attempts and 20 reports an hour.
+- **Storage:** `data/images` locally (not in Git), an S3-compatible bucket online with the `S3_*` settings.
+
 ## The bad-word filter
 
 `app/moderation` decides if a review comment is accepted (D-10). It uses rules and word lists only: no AI, no key, no network, so it is fast, free, private and works when the AI is down.
@@ -169,7 +178,7 @@ verdict.refusals  # parts to show the user: start, end (in the original text), t
 ensure_comment_allowed(comment)  # raises the 422 `bad_words` error of the contract
 ```
 
-The review route (A8) calls `ensure_comment_allowed` before saving. Positions count Python characters; a browser counts UTF-16 units, so convert before highlighting.
+The review route calls `ensure_comment_allowed` before saving. Positions count Python characters; a browser counts UTF-16 units, so convert before highlighting.
 
 **Change the word lists.** They are in `app/moderation/words/`, one file per language: `fr.txt`, `en.txt`, `ar.txt`, `aeb-arab.txt` (Tunisian, Arabic letters) and `aeb-latn.txt` (Tunisian, Latin letters). The Arabic and Tunisian files are *Proposed*: no native speaker has read them. What they must check is in `words/REVIEW.md`.
 
@@ -213,7 +222,9 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | `app/ontology` | Needs, criteria and allowed results, with their content |
 | `app/ai` | `client.py` (the only file that calls Gemini), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
 | `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
-| `app/moderation` | The bad-word filter and its word lists (`words/`). Not connected to the review route yet |
+| `app/moderation` | The bad-word filter and its word lists (`words/`). Used by the review route |
+| `app/images` | `clean.py` (makes an image safe), `storage.py` (local folder or S3) |
+| `app/body_limit.py` | Refuses a request larger than 11 MB before it is read |
 | `app/examples.py` | The example responses |
 | `migrations` | Database versions |
 

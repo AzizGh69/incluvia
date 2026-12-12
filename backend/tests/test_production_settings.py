@@ -37,6 +37,12 @@ def test_production_refuses_weak_settings(changes):
         production(**changes)
 
 
+def test_the_image_storage_needs_its_keys():
+    with pytest.raises(ValidationError, match="S3_ACCESS_KEY"):
+        production(s3_bucket="images", s3_access_key="key")
+    assert production(s3_bucket="images", s3_access_key="key", s3_secret_key="secret").s3_bucket == "images"
+
+
 def test_production_needs_web_origins_set_explicitly(monkeypatch):
     monkeypatch.delenv("CORS_ORIGINS", raising=False)
     values = {name: value for name, value in PRODUCTION.items() if name != "cors_origins"}
