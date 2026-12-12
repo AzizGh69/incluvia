@@ -72,6 +72,29 @@ Create an admin account (no route does it). The password is typed twice and not 
 .\.venv\Scripts\python -m app.create_admin --email you@example.com --name "Your name"
 ```
 
+Load the **sample places** so the map and the interfaces have something to show. They are fictional (every name contains "Exemple") and can be run again safely:
+
+```powershell
+.\.venv\Scripts\python -m app.sample.load
+```
+
+- Nine places are published and appear on the map. One visit is planned, one request is pending and one is rejected: they do not appear on the map.
+- Sample accounts end with `@sample.example`. Their password is random and nobody knows it. To log in to the sample business and admin accounts locally, add `--set-password` and type a password (it is not displayed):
+
+```powershell
+.\.venv\Scripts\python -m app.sample.load --set-password
+```
+
+- Remove only the sample data (anything else is left alone):
+
+```powershell
+.\.venv\Scripts\python -m app.sample.load --remove
+```
+
+- The command refuses to run when `ENVIRONMENT` is not `local`, unless you add `--allow-non-local`. It refuses to remove sample places that have a real review or promo code.
+- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category` (`cafe`, `restaurant`, `shop` or `museum`), `city` (`Tunis`, `Ariana` or `Ben Arous`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only.
+- Phone numbers are not allowed. The command checks the file before it writes anything.
+
 **Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), set `JWT_SECRET` to a random value of 32 characters or more, or the API refuses to start.
 
 **Stop the database** with `docker compose down`. Adding `-v` also deletes its data.
