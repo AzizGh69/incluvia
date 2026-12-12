@@ -2,6 +2,7 @@ import { postedReviews } from '../api';
 import { ApiError, type EstablishmentDetails, type MapEstablishment, type Paging, type ReviewPage } from '../api/types';
 import samplePlaces from './sample-establishments.json';
 import sampleReviews from './sample-reviews.json';
+import { NO_STARS, addStars, averageStars } from './stars';
 
 /*
  * The user app's access to establishments. Each function has the shape of an API route in Aziz's
@@ -34,13 +35,17 @@ export async function getEstablishment(id: string): Promise<EstablishmentDetails
   return { ...place, promo_codes, ...withPostedReviews(place) };
 }
 
-/** Counts the reviews posted with the fake API in this tab, as the API would after saving them. */
+/**
+ * Counts the reviews posted with the fake API in this tab, as the API would after saving them: from the
+ * sum and the number of stars, since the sample file's average is already rounded (3.7 for 3.67).
+ * The page rounds the average when it shows it.
+ */
 function withPostedReviews({ id, review_count, average_stars }: EstablishmentDetails) {
   const posted = postedReviews(id);
   if (posted.length === 0) return { review_count, average_stars };
-  const total = (average_stars ?? 0) * review_count + posted.reduce((sum, r) => sum + r.stars, 0);
-  const count = review_count + posted.length;
-  return { review_count: count, average_stars: Math.round((total / count) * 10) / 10 };
+  const sample = addStars(NO_STARS, (reviews[id] ?? []).map((r) => r.stars));
+  const totals = addStars(sample, posted.map((r) => r.stars));
+  return { review_count: totals.count, average_stars: averageStars(totals) };
 }
 
 /** GET /api/establishments/{id}/reviews: one page of reviews, newest first. */
