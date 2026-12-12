@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, the business report, and reviews with images are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments on it yet: a simple list leads to each place, its scores and its reviews. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, the business report, and reviews with images are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
 
 How to read it:
 
@@ -45,8 +45,8 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 - **Map:** interactive map showing audited establishments and their score indicators.
   - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and a chat bubble that is not connected yet. It shows no establishments. The interface is in French only, with layouts that can already mirror for Arabic. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
-- **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
-- **Reviews:** star rating, comment and image. A review appears at once, and users can report it (D-34). *API built, no screen in the user app yet.*
+- **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes. *First version:* scores and reviews at `/place/:id`, without the ten criteria and the promo codes (issue #19).
+- **Reviews:** star rating, comment and image. A review appears at once, and users can report it (D-34). *Built in French:* reading, posting and reporting. The account is asked in place, and nothing typed is lost after a refusal or an expired session.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit. Connected to the review route (section 8.8).
 - **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
   - answers questions about the map and its establishments;
@@ -466,6 +466,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 - An admin hides a review or keeps it. Both close its reports. A hidden review can be shown again.
 - Limits: 10 reviews in 24 hours per account, 30 attempts and 20 reports an hour. An account can post several reviews on the same place.
 - A user cannot edit or delete a review yet. *To decide:* they should be able to remove their own text and image.
+- The API has no field for a description of the image, so a screen reader only hears that there is a photo, without its content. *To decide:* ask the author for a short description (issue #26).
 - Images: JPEG, PNG or WebP, 10 MB at most, saved as a JPEG of 1600 pixels at most. They are given by the API, not by the storage, so that hiding a review also hides its image.
 - Online without image storage, posting an image answers 503 `images_unavailable` and reviews without an image still work. The storage service is not chosen (Q-02).
 - The bad-word filter reads the comment only. The name shown beside a review is not filtered, and nothing looks at the content of an image: both rely on reports.
@@ -638,3 +639,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `admin/association-audits` | Admin app run against the real backend. Planning a visit is now separate from opening it, the refusal form warns never to mention a visit (D-30), an expired session is explained, and categories are shown in French. No decision changed |
 | 2026-12-12 | Reviews and images (#18) | Built reviews, images, reports and hiding in `backend/` (section 8.8). D-34 answers Q-08. No interface uses them yet |
 | 2026-12-12 | Branch `admin/reported-reviews` | Added the reported reviews to the admin app: list, hide, keep, show again, and a count on the dashboard (D-34). No decision changed |
+| 2026-12-12 | Branch `user/reviews` (issue #26) | Added login, sign-up and reviews to the user app: read, post with a photo, report. They needed a simple list of places and a first place page, to be completed in #19. French only until #20. No decision changed |
