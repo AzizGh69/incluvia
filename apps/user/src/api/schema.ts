@@ -1,0 +1,6832 @@
+// Generated from backend/openapi.json by tools/api-types. Do not edit: run `npm run api:types`.
+
+export interface paths {
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Health
+         * @description Checks that the API runs and reaches its database.
+         */
+        get: operations["get_health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign Up
+         * @description Creates a user or business account and logs in. Answers 409 if the email is already used.
+         */
+        post: operations["sign_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log In
+         * @description The same route serves the three interfaces. The role is in the answer.
+         */
+        post: operations["log_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Current Account */
+        get: operations["get_current_account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ontology": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ontology
+         * @description Needs, criteria and possible results, with their names. Use it for labels and filters.
+         */
+        get: operations["get_ontology"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/establishments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Establishments
+         * @description Published places in the visible area (the four edges), or near a position. Without both: every place.
+         */
+        get: operations["search_establishments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/establishments/{establishment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Establishment
+         * @description Everything on the establishment page, except the list of reviews.
+         */
+        get: operations["get_establishment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/establishments/{establishment_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reviews
+         * @description Newest first.
+         */
+        get: operations["list_reviews"];
+        put?: never;
+        /**
+         * Post Review
+         * @description Sent as a form, because of the image. A review with bad words is not saved.
+         */
+        post: operations["post_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Assistant
+         * @description Answers with text and, when useful, actions for the map. Open to everyone.
+         */
+        post: operations["ask_assistant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/transcriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transcribe
+         * @description Speech to text.
+         */
+        post: operations["transcribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Speak
+         * @description Text to speech.
+         */
+        post: operations["speak"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/establishments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Own Establishments
+         * @description One business account can own several establishments.
+         */
+        get: operations["list_own_establishments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/establishments/{establishment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Establishment */
+        get: operations["get_own_establishment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/opening-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Opening Request
+         * @description Creates the establishment, hidden from the map, and its opening request.
+         */
+        post: operations["send_opening_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/establishments/{establishment_id}/update-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Update Request
+         * @description Asks for a new visit. The current scores stay on the map until new ones are confirmed.
+         *
+         *     Answers 409 while another request is `pending`. The answer is the same at every stage.
+         */
+        post: operations["send_update_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Own Requests
+         * @description Newest first, by sending date. A request stays `pending` until it is published or rejected.
+         */
+        get: operations["list_own_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Request */
+        get: operations["get_own_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/establishments/{establishment_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Report
+         * @description The latest published report. Answers 404 before the first publication.
+         */
+        get: operations["get_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/establishments/{establishment_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Own Reviews
+         * @description Newest first. Replying and reporting are not decided (Q-08, Q-09).
+         */
+        get: operations["list_own_reviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/business/establishments/{establishment_id}/promo-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Promo Codes
+         * @description All the codes of the establishment, expired ones included.
+         */
+        get: operations["list_promo_codes"];
+        put?: never;
+        /**
+         * Create Promo Code
+         * @description Usage limits and admin approval are not decided (Q-10).
+         */
+        post: operations["create_promo_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["list_accounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account */
+        get: operations["get_account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Requests */
+        get: operations["list_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Request */
+        get: operations["get_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/requests/{request_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Request Status
+         * @description Plans the visit, which creates the audit, or rejects the request with a reason.
+         */
+        post: operations["change_request_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Audit
+         * @description Starts the visit planned for a request. Calling it again returns the same audit.
+         */
+        post: operations["start_audit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audits/{audit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Audit
+         * @description The audit with its recorded evidence, what is missing, and its scores.
+         */
+        get: operations["get_audit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audits/{audit_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Messages
+         * @description The whole conversation, oldest first.
+         */
+        get: operations["list_audit_messages"];
+        put?: never;
+        /**
+         * Send Audit Message
+         * @description Sends a message to the audit chatbot, and returns its answer with what it recorded.
+         */
+        post: operations["send_audit_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audits/{audit_id}/evidence/{criterion}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Evidence
+         * @description Records or corrects a criterion by hand, without the AI.
+         */
+        put: operations["save_evidence"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audits/{audit_id}/suggested-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Scores
+         * @description Ends the visit and asks the AI for scores with reasons.
+         *
+         *     How the scores are calculated is not decided (Q-05). If the AI is unavailable (503), the visit
+         *     still ends and the auditor can confirm scores chosen by hand.
+         */
+        post: operations["suggest_scores"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audits/{audit_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Scores
+         * @description Publishes the confirmed scores: the place appears on the map and the business gets its report.
+         */
+        post: operations["confirm_scores"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /** AdminAccount */
+        AdminAccount: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            role: components["schemas"]["Role"];
+            language: components["schemas"]["Language"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Establishment Count */
+            establishment_count: number;
+            /** Pending Request Count */
+            pending_request_count: number;
+        };
+        /** AdminAccountDetails */
+        AdminAccountDetails: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            role: components["schemas"]["Role"];
+            language: components["schemas"]["Language"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Establishment Count */
+            establishment_count: number;
+            /** Pending Request Count */
+            pending_request_count: number;
+            /** Establishments */
+            establishments: components["schemas"]["AdminAccountEstablishment"][];
+        };
+        /** AdminAccountEstablishment */
+        AdminAccountEstablishment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @description Free text for now: the list of categories is open (Q-12).
+             */
+            category: string;
+            /** City */
+            city: string;
+            /** Visible On Map */
+            visible_on_map: boolean;
+            latest_request_status: components["schemas"]["RequestStatus"];
+        };
+        /** AdminEstablishment */
+        AdminEstablishment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @description Free text for now: the list of categories is open (Q-12).
+             */
+            category: string;
+            /** City */
+            city: string;
+            position: components["schemas"]["Position"];
+            /** Address */
+            address: string;
+            /** Phone */
+            phone: string | null;
+            /** Description */
+            description: string | null;
+            /** Visible On Map */
+            visible_on_map: boolean;
+            /**
+             * Owner Id
+             * Format: uuid
+             */
+            owner_id: string;
+        };
+        /** AdminRequest */
+        AdminRequest: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            establishment: components["schemas"]["EstablishmentName"];
+            business: components["schemas"]["RequestBusiness"];
+            type: components["schemas"]["RequestType"];
+            status: components["schemas"]["RequestStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AdminRequestDetails */
+        AdminRequestDetails: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            establishment: components["schemas"]["AdminEstablishment"];
+            business: components["schemas"]["RequestBusiness"];
+            type: components["schemas"]["RequestType"];
+            status: components["schemas"]["RequestStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Message */
+            message: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** @description Empty until a visit is planned. */
+            audit: components["schemas"]["AuditSummary"] | null;
+        };
+        /**
+         * AssistantQuestion
+         * @example {
+         *       "history": [],
+         *       "language": "fr",
+         *       "position": {
+         *         "latitude": 36.8,
+         *         "longitude": 10.18
+         *       },
+         *       "text": "Je cherche un café calme à Tunis"
+         *     }
+         */
+        AssistantQuestion: {
+            /** Text */
+            text: string;
+            /** @description Leave empty to let the assistant detect it. */
+            language?: components["schemas"]["Language"] | null;
+            /**
+             * History
+             * @description The last messages. The server does not save the conversation.
+             * @default []
+             */
+            history: components["schemas"]["HistoryMessage"][];
+            /** @description Only if the user allowed it. Not saved. */
+            position?: components["schemas"]["Position"] | null;
+        };
+        /** AssistantReply */
+        AssistantReply: {
+            message: components["schemas"]["ChatMessage"];
+            /**
+             * Actions
+             * @description Run in order. Empty when the map does not change.
+             */
+            actions: (components["schemas"]["ShowPlaces"] | components["schemas"]["FocusPlace"] | components["schemas"]["MoveMap"] | components["schemas"]["SetFilters"] | components["schemas"]["Clear"])[];
+            /** Places */
+            places: components["schemas"]["RecommendedPlace"][];
+        };
+        /** AuditDetails */
+        AuditDetails: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            status: components["schemas"]["AuditStatus"];
+            auditor: components["schemas"]["Auditor"];
+            /** Planned For */
+            planned_for: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            establishment: components["schemas"]["EstablishmentName"];
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
+            /**
+             * Missing Criteria
+             * @description Not recorded yet.
+             */
+            missing_criteria: components["schemas"]["CriterionCode"][];
+            /** Scores */
+            scores: components["schemas"]["SuggestedScore"][];
+        };
+        /**
+         * AuditMessage
+         * @description Same shape as the assistant's ChatMessage, with the auditor and the audit chatbot as authors.
+         */
+        AuditMessage: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            author: components["schemas"]["AuditMessageAuthor"];
+            /** Text */
+            text: string;
+            language: components["schemas"]["Language"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AuditMessageAuthor
+         * @enum {string}
+         */
+        AuditMessageAuthor: "auditor" | "chatbot";
+        /** AuditReply */
+        AuditReply: {
+            auditor_message: components["schemas"]["AuditMessage"];
+            chatbot_message: components["schemas"]["AuditMessage"];
+            /**
+             * Recorded Evidence
+             * @description Added or changed by this message.
+             */
+            recorded_evidence: components["schemas"]["Evidence"][];
+            /** Missing Criteria */
+            missing_criteria: components["schemas"]["CriterionCode"][];
+            /**
+             * Suggested Questions
+             * @description To ask staff as an ordinary customer would.
+             */
+            suggested_questions: string[];
+        };
+        /**
+         * AuditStatus
+         * @enum {string}
+         */
+        AuditStatus: "planned" | "in_progress" | "awaiting_confirmation" | "confirmed";
+        /** AuditSummary */
+        AuditSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            status: components["schemas"]["AuditStatus"];
+            auditor: components["schemas"]["Auditor"];
+            /** Planned For */
+            planned_for: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Confirmed At */
+            confirmed_at: string | null;
+        };
+        /** Auditor */
+        Auditor: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Display Name */
+            display_name: string;
+        };
+        /** Body_post_review */
+        Body_post_review: {
+            /** Stars */
+            stars: number;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Image
+             * @description Location and device details are removed.
+             */
+            image?: string | null;
+        };
+        /** Body_transcribe */
+        Body_transcribe: {
+            /**
+             * Audio
+             * Format: binary
+             * @description A short recording. It is not kept.
+             */
+            audio: string;
+            /** @description Leave empty to detect it. */
+            language?: components["schemas"]["Language"] | null;
+        };
+        /** BusinessEstablishment */
+        BusinessEstablishment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @description Free text for now: the list of categories is open (Q-12).
+             */
+            category: string;
+            /** City */
+            city: string;
+            position: components["schemas"]["Position"];
+            /** Address */
+            address: string;
+            /** Phone */
+            phone: string | null;
+            /** Description */
+            description: string | null;
+            /** Visible On Map */
+            visible_on_map: boolean;
+            /** @description Empty until the first scores are published. */
+            scores: components["schemas"]["ScoreSet"] | null;
+        };
+        /**
+         * BusinessReport
+         * @description The published result of a request. It never says who visited, what was written, or when.
+         */
+        BusinessReport: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            request_type: components["schemas"]["RequestType"];
+            establishment: components["schemas"]["EstablishmentName"];
+            /**
+             * Published On
+             * Format: date
+             * @description Publication date, not the visit date.
+             */
+            published_on: string;
+            /** Scores */
+            scores: components["schemas"]["ReportScore"][];
+            /** Criteria */
+            criteria: components["schemas"]["CriterionFinding"][];
+        };
+        /**
+         * BusinessRequest
+         * @description A request as its business sees it. Nothing changes when a visit is planned or done.
+         */
+        BusinessRequest: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            establishment: components["schemas"]["EstablishmentName"];
+            type: components["schemas"]["RequestType"];
+            status: components["schemas"]["BusinessRequestStatus"];
+            /** Message */
+            message: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /**
+             * Sent On
+             * Format: date
+             */
+            sent_on: string;
+            /** Published On */
+            published_on: string | null;
+        };
+        /**
+         * BusinessRequestStatus
+         * @description What a business sees. A request stays "pending" until it is published or rejected (D-30).
+         *
+         *     Any other change would warn the business that an undercover visit is coming.
+         * @enum {string}
+         */
+        BusinessRequestStatus: "pending" | "published" | "rejected";
+        /**
+         * ChatMessage
+         * @description The message format of the user assistant. The audit chatbot uses the same shape (AuditMessage).
+         */
+        ChatMessage: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Author
+             * @enum {string}
+             */
+            author: "user" | "assistant";
+            /** Text */
+            text: string;
+            language: components["schemas"]["Language"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * Clear
+         * @description Return to the normal map.
+         */
+        Clear: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "clear";
+        };
+        /** Criterion */
+        Criterion: {
+            /**
+             * Names
+             * @description By language. A language can be missing: fall back to French.
+             */
+            names: {
+                [key: string]: components["schemas"]["Name"];
+            };
+            code: components["schemas"]["CriterionCode"];
+            /** Needs */
+            needs: components["schemas"]["NeedCode"][];
+            /**
+             * Results
+             * @description The results that can be recorded for this criterion.
+             */
+            results: components["schemas"]["ResultCode"][];
+        };
+        /**
+         * CriterionCode
+         * @enum {string}
+         */
+        CriterionCode: "wheelchair_ramps" | "table_height" | "spacing" | "toilet_passage" | "sign_language" | "written_communication" | "visual_alerts" | "braille_menu" | "ambiance" | "animal_friendly";
+        /**
+         * CriterionFinding
+         * @description What was found for one criterion, as shown to users and businesses.
+         */
+        CriterionFinding: {
+            criterion: components["schemas"]["CriterionCode"];
+            /** Needs */
+            needs: components["schemas"]["NeedCode"][];
+            result: components["schemas"]["ResultCode"];
+            /** Note */
+            note: string | null;
+            /**
+             * Details
+             * @description Extra facts, such as {"service_dogs_accepted": true}.
+             */
+            details: {
+                [key: string]: boolean | number | string;
+            };
+        };
+        /** CurrentAccount */
+        CurrentAccount: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            role: components["schemas"]["Role"];
+            language: components["schemas"]["Language"];
+        };
+        /** ErrorResponse */
+        ErrorResponse: {
+            /**
+             * Code
+             * @description Stable code the interface can test. Do not test the message.
+             */
+            code: string;
+            /**
+             * Message
+             * @description Explanation in English, for developers. Interfaces show their own text.
+             */
+            message: string;
+            /**
+             * Fields
+             * @description The invalid fields, when there are any.
+             * @default []
+             */
+            fields: components["schemas"]["FieldError"][];
+        };
+        /** EstablishmentDetails */
+        EstablishmentDetails: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @description Free text for now: the list of categories is open (Q-12).
+             */
+            category: string;
+            /** City */
+            city: string;
+            position: components["schemas"]["Position"];
+            scores: components["schemas"]["ScoreSet"];
+            /**
+             * Is Sample
+             * @description True for demo data. Must be visible to the user.
+             */
+            is_sample: boolean;
+            /** Description */
+            description: string | null;
+            /** Address */
+            address: string;
+            /** Phone */
+            phone: string | null;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionFinding"][];
+            /** Review Count */
+            review_count: number;
+            /**
+             * Average Stars
+             * @description Empty when there is no review. Separate from the scores.
+             */
+            average_stars: number | null;
+            /**
+             * Promo Codes
+             * @description Codes valid today.
+             */
+            promo_codes: components["schemas"]["PromoCode"][];
+        };
+        /** EstablishmentName */
+        EstablishmentName: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @description Free text for now: the list of categories is open (Q-12).
+             */
+            category: string;
+            /** City */
+            city: string;
+        };
+        /** Evidence */
+        Evidence: {
+            criterion: components["schemas"]["CriterionCode"];
+            /** Needs */
+            needs: components["schemas"]["NeedCode"][];
+            result: components["schemas"]["ResultCode"];
+            /** Note */
+            note: string | null;
+            /**
+             * Details
+             * @description Extra facts, such as {"service_dogs_accepted": true}.
+             */
+            details: {
+                [key: string]: boolean | number | string;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Source Message Id
+             * @description The message it was taken from, if any.
+             */
+            source_message_id: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * EvidenceChange
+         * @description Records or corrects one criterion by hand. Also works when the AI is unavailable.
+         * @example {
+         *       "details": {
+         *         "service_dogs_accepted": true
+         *       },
+         *       "note": "Les animaux et les chiens d'assistance sont acceptés.",
+         *       "result": "met"
+         *     }
+         */
+        EvidenceChange: {
+            result: components["schemas"]["ResultCode"];
+            /**
+             * Note
+             * @description Shown in the report: do not say who visited or when.
+             */
+            note?: string | null;
+            /**
+             * Details
+             * @default {}
+             */
+            details: {
+                [key: string]: boolean | number | string;
+            };
+        };
+        /** FieldError */
+        FieldError: {
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+        };
+        /**
+         * FocusPlace
+         * @description Move to a place and open its page.
+         */
+        FocusPlace: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "focus_place";
+            /**
+             * Establishment Id
+             * Format: uuid
+             */
+            establishment_id: string;
+        };
+        /** Health */
+        Health: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "error";
+            /**
+             * Database
+             * @enum {string}
+             */
+            database: "ok" | "unavailable";
+            /**
+             * Ai Configured
+             * @description Whether a Gemini key is set. The status stays ok without it.
+             */
+            ai_configured: boolean;
+        };
+        /** HistoryMessage */
+        HistoryMessage: {
+            /**
+             * Author
+             * @enum {string}
+             */
+            author: "user" | "assistant";
+            /** Text */
+            text: string;
+        };
+        /**
+         * Language
+         * @enum {string}
+         */
+        Language: "fr" | "ar" | "en" | "aeb-Arab" | "aeb-Latn";
+        /**
+         * LogIn
+         * @example {
+         *       "email": "cafe@example.com",
+         *       "password": "a-long-password"
+         *     }
+         */
+        LogIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+        };
+        /**
+         * MapEstablishment
+         * @description A published place, with what the map needs to draw it.
+         */
+        MapEstablishment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @description Free text for now: the list of categories is open (Q-12).
+             */
+            category: string;
+            /** City */
+            city: string;
+            position: components["schemas"]["Position"];
+            scores: components["schemas"]["ScoreSet"];
+            /**
+             * Is Sample
+             * @description True for demo data. Must be visible to the user.
+             */
+            is_sample: boolean;
+        };
+        /**
+         * MoveMap
+         * @description Go to a city or area.
+         */
+        MoveMap: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "move_map";
+            /**
+             * Label
+             * @description Name of the city or area, to tell the user where the map went.
+             */
+            label: string;
+            center: components["schemas"]["Position"];
+            /** Zoom */
+            zoom: number;
+        };
+        /** Name */
+        Name: {
+            /** Text */
+            text: string;
+            /**
+             * Needs Review
+             * @description True until a person has checked the translation.
+             */
+            needs_review: boolean;
+        };
+        /** Need */
+        Need: {
+            /**
+             * Names
+             * @description By language. A language can be missing: fall back to French.
+             */
+            names: {
+                [key: string]: components["schemas"]["Name"];
+            };
+            code: components["schemas"]["NeedCode"];
+        };
+        /**
+         * NeedCode
+         * @enum {string}
+         */
+        NeedCode: "mobility" | "sensory" | "vision" | "hearing";
+        /**
+         * NewAuditMessage
+         * @example {
+         *       "language": "fr",
+         *       "text": "Il y a une rampe à l'entrée, elle est large."
+         *     }
+         */
+        NewAuditMessage: {
+            /** Text */
+            text: string;
+            /** @description Leave empty to let the AI detect it. */
+            language?: components["schemas"]["Language"] | null;
+        };
+        /** NewEstablishment */
+        NewEstablishment: {
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Description */
+            description?: string | null;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Phone */
+            phone?: string | null;
+            position: components["schemas"]["Position"];
+        };
+        /**
+         * NewPromoCode
+         * @example {
+         *       "code": "BIENVENUE10",
+         *       "description": "10 % sur les boissons chaudes.",
+         *       "valid_from": "2026-12-15",
+         *       "valid_until": "2027-01-31"
+         *     }
+         */
+        NewPromoCode: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Valid From */
+            valid_from?: string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+        };
+        /** Ontology */
+        Ontology: {
+            /** Needs */
+            needs: components["schemas"]["Need"][];
+            /** Criteria */
+            criteria: components["schemas"]["Criterion"][];
+            /** Results */
+            results: components["schemas"]["Result"][];
+        };
+        /**
+         * OpeningRequest
+         * @example {
+         *       "establishment": {
+         *         "address": "1 rue de l'Exemple",
+         *         "category": "cafe",
+         *         "city": "Tunis",
+         *         "description": "Café avec terrasse.",
+         *         "name": "Café Exemple",
+         *         "position": {
+         *           "latitude": 36.8065,
+         *           "longitude": 10.1815
+         *         }
+         *       },
+         *       "message": "Nous avons installé une rampe cette année."
+         *     }
+         */
+        OpeningRequest: {
+            establishment: components["schemas"]["NewEstablishment"];
+            /** Message */
+            message?: string | null;
+        };
+        /** Page[AdminAccount] */
+        Page_AdminAccount_: {
+            /** Items */
+            items: components["schemas"]["AdminAccount"][];
+            /**
+             * Total
+             * @description Number of items on all pages.
+             */
+            total: number;
+        };
+        /** Page[AdminRequest] */
+        Page_AdminRequest_: {
+            /** Items */
+            items: components["schemas"]["AdminRequest"][];
+            /**
+             * Total
+             * @description Number of items on all pages.
+             */
+            total: number;
+        };
+        /** Page[BusinessRequest] */
+        Page_BusinessRequest_: {
+            /** Items */
+            items: components["schemas"]["BusinessRequest"][];
+            /**
+             * Total
+             * @description Number of items on all pages.
+             */
+            total: number;
+        };
+        /** Page[Review] */
+        Page_Review_: {
+            /** Items */
+            items: components["schemas"]["Review"][];
+            /**
+             * Total
+             * @description Number of items on all pages.
+             */
+            total: number;
+        };
+        /** Position */
+        Position: {
+            /** Longitude */
+            longitude: number;
+            /** Latitude */
+            latitude: number;
+        };
+        /** PromoCode */
+        PromoCode: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Valid From */
+            valid_from?: string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /**
+         * RecommendedPlace
+         * @description A place behind the answer, so that the same information is available without the map.
+         */
+        RecommendedPlace: {
+            establishment: components["schemas"]["MapEstablishment"];
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Barriers
+             * @description Serious barriers for the stated need. Always show them.
+             */
+            barriers: string[];
+        };
+        /** ReportScore */
+        ReportScore: {
+            /** Area */
+            area: "overall" | components["schemas"]["NeedCode"];
+            /**
+             * Value
+             * @description Out of 10, higher is better.
+             */
+            value: number;
+            /** Reason */
+            reason: string | null;
+        };
+        /** RequestBusiness */
+        RequestBusiness: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /**
+         * RequestStatus
+         * @enum {string}
+         */
+        RequestStatus: "pending" | "visit_planned" | "visited" | "published" | "rejected";
+        /**
+         * RequestType
+         * @enum {string}
+         */
+        RequestType: "opening" | "update";
+        /** Result */
+        Result: {
+            /**
+             * Names
+             * @description By language. A language can be missing: fall back to French.
+             */
+            names: {
+                [key: string]: components["schemas"]["Name"];
+            };
+            code: components["schemas"]["ResultCode"];
+        };
+        /**
+         * ResultCode
+         * @enum {string}
+         */
+        ResultCode: "met" | "partly_met" | "not_met" | "not_applicable";
+        /** Review */
+        Review: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Author Name */
+            author_name: string;
+            /** Stars */
+            stars: number;
+            /** Comment */
+            comment: string | null;
+            /** Image Url */
+            image_url: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "user" | "business" | "admin";
+        /**
+         * ScoreConfirmation
+         * @description The five scores chosen by the auditor, changed or not. Confirming publishes the place.
+         * @example {
+         *       "scores": {
+         *         "hearing": 7.5,
+         *         "mobility": 8,
+         *         "overall": 7,
+         *         "sensory": 6.5,
+         *         "vision": 5
+         *       }
+         *     }
+         */
+        ScoreConfirmation: {
+            scores: components["schemas"]["ScoreSet"];
+        };
+        /**
+         * ScoreSet
+         * @description The five confirmed scores. Always show the overall score together with the four others.
+         */
+        ScoreSet: {
+            /**
+             * Overall
+             * @description Out of 10, higher is better.
+             */
+            overall: number;
+            /**
+             * Mobility
+             * @description Out of 10, higher is better.
+             */
+            mobility: number;
+            /**
+             * Sensory
+             * @description Out of 10, higher is better.
+             */
+            sensory: number;
+            /**
+             * Vision
+             * @description Out of 10, higher is better.
+             */
+            vision: number;
+            /**
+             * Hearing
+             * @description Out of 10, higher is better.
+             */
+            hearing: number;
+        };
+        /** Session */
+        Session: {
+            /**
+             * Access Token
+             * @description Send it as `Authorization: Bearer <token>`.
+             */
+            access_token: string;
+            /**
+             * Token Type
+             * @constant
+             */
+            token_type: "bearer";
+            account: components["schemas"]["CurrentAccount"];
+        };
+        /**
+         * SetFilters
+         * @description Show only places matching these needs or criteria. Replaces the filters already set.
+         */
+        SetFilters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_filters";
+            /** Needs */
+            needs: components["schemas"]["NeedCode"][];
+            /** Criteria */
+            criteria: components["schemas"]["CriterionCode"][];
+            /** Min Score */
+            min_score: number | null;
+        };
+        /**
+         * ShowPlaces
+         * @description Highlight a list of places.
+         */
+        ShowPlaces: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "show_places";
+            /** Establishment Ids */
+            establishment_ids: string[];
+        };
+        /**
+         * SignUp
+         * @example {
+         *       "display_name": "Café Exemple",
+         *       "email": "cafe@example.com",
+         *       "language": "fr",
+         *       "password": "a-long-password",
+         *       "role": "business"
+         *     }
+         */
+        SignUp: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+            /**
+             * Display Name
+             * @description Shown next to the person's reviews.
+             */
+            display_name: string;
+            /**
+             * Role
+             * @description Admin accounts cannot be created here.
+             * @enum {string}
+             */
+            role: "user" | "business";
+            /** @default fr */
+            language: components["schemas"]["Language"];
+        };
+        /**
+         * SpeechRequest
+         * @example {
+         *       "language": "fr",
+         *       "text": "Voici un café calme à Tunis."
+         *     }
+         */
+        SpeechRequest: {
+            /** Text */
+            text: string;
+            language: components["schemas"]["Language"];
+        };
+        /**
+         * StartAudit
+         * @example {
+         *       "request_id": "30000000-0000-4000-8000-000000000001"
+         *     }
+         */
+        StartAudit: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /**
+         * StatusChange
+         * @description Plan a visit, or reject the request. `visited` and `published` are set by the audit routes.
+         * @example {
+         *       "planned_for": "2026-12-20T10:00:00Z",
+         *       "status": "visit_planned"
+         *     }
+         * @example {
+         *       "rejection_reason": "L'adresse indiquée n'existe pas.",
+         *       "status": "rejected"
+         *     }
+         */
+        StatusChange: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "visit_planned" | "rejected";
+            /**
+             * Auditor Id
+             * @description The admin who visits. Default: yourself.
+             */
+            auditor_id?: string | null;
+            /** Planned For */
+            planned_for?: string | null;
+            /**
+             * Rejection Reason
+             * @description Required to reject. The business can read it.
+             */
+            rejection_reason?: string | null;
+        };
+        /** SuggestedScore */
+        SuggestedScore: {
+            /** Area */
+            area: "overall" | components["schemas"]["NeedCode"];
+            /**
+             * Suggested Value
+             * @description Empty when the AI has made no suggestion.
+             */
+            suggested_value: number | null;
+            /**
+             * Confirmed Value
+             * @description Empty until the auditor confirms.
+             */
+            confirmed_value: number | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Criteria
+             * @description The recorded criteria behind the score.
+             */
+            criteria: components["schemas"]["CriterionCode"][];
+        };
+        /** Transcription */
+        Transcription: {
+            /**
+             * Text
+             * @description Show it to the user, who can correct it before sending.
+             */
+            text: string;
+            language: components["schemas"]["Language"];
+        };
+        /**
+         * UpdateRequest
+         * @example {
+         *       "services_added": "Menu en braille disponible depuis cette semaine."
+         *     }
+         */
+        UpdateRequest: {
+            /** Services Added */
+            services_added: string;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    get_health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": "ok",
+                     *       "database": "ok",
+                     *       "ai_configured": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
+            /** @description Database unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": "error",
+                     *       "database": "unavailable",
+                     *       "ai_configured": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    sign_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUp"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "access_token": "example-token",
+                     *       "token_type": "bearer",
+                     *       "account": {
+                     *         "id": "10000000-0000-4000-8000-000000000001",
+                     *         "email": "cafe@example.com",
+                     *         "display_name": "Café Exemple",
+                     *         "role": "business",
+                     *         "language": "fr"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    log_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "access_token": "example-token",
+                     *       "token_type": "bearer",
+                     *       "account": {
+                     *         "id": "10000000-0000-4000-8000-000000000001",
+                     *         "email": "cafe@example.com",
+                     *         "display_name": "Café Exemple",
+                     *         "role": "business",
+                     *         "language": "fr"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_current_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "10000000-0000-4000-8000-000000000001",
+                     *       "email": "cafe@example.com",
+                     *       "display_name": "Café Exemple",
+                     *       "role": "business",
+                     *       "language": "fr"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CurrentAccount"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ontology: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "needs": [
+                     *         {
+                     *           "code": "mobility",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Mobilité / fauteuil roulant",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Mobility / wheelchair",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "الحركة / الكرسي المتحرك",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         },
+                     *         {
+                     *           "code": "sensory",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Autisme / sensoriel",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Autism / sensory",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "التوحد / الحساسية الحسية",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         },
+                     *         {
+                     *           "code": "vision",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Cécité / malvoyance",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Blind / low vision",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "كف البصر / ضعف البصر",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         },
+                     *         {
+                     *           "code": "hearing",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Surdité / malentendance",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Deaf / hard of hearing",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "الصمم / ضعف السمع",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         }
+                     *       ],
+                     *       "criteria": [
+                     *         {
+                     *           "code": "wheelchair_ramps",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Rampes pour fauteuil roulant",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Wheelchair ramps",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "منحدرات للكراسي المتحركة",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "table_height",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Hauteur des tables",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Table height",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "ارتفاع الطاولات",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "spacing",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Espace de circulation",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Spacing",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "المساحة المتاحة للتنقل",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "mobility",
+                     *             "vision"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "toilet_passage",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Accès aux toilettes",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Toilet passage",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "الممر إلى المراحيض",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "sign_language",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Langue des signes",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Sign language",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "لغة الإشارة",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "written_communication",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Communication écrite",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Written communication",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "التواصل الكتابي",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "visual_alerts",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Alertes visuelles",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Visual alerts",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "التنبيهات المرئية",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "braille_menu",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Menu en braille",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Braille menu",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "قائمة طعام بطريقة برايل",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "vision"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "ambiance",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Ambiance",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Ambiance",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "الأجواء",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "sensory"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "code": "animal_friendly",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Animaux acceptés",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Animal friendly",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "الترحيب بالحيوانات",
+                     *               "needs_review": true
+                     *             }
+                     *           },
+                     *           "needs": [
+                     *             "sensory",
+                     *             "vision"
+                     *           ],
+                     *           "results": [
+                     *             "met",
+                     *             "partly_met",
+                     *             "not_met",
+                     *             "not_applicable"
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "results": [
+                     *         {
+                     *           "code": "met",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Adapté",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Suitable",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "ملائم",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         },
+                     *         {
+                     *           "code": "partly_met",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Partiellement adapté",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Partly suitable",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "ملائم جزئيا",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         },
+                     *         {
+                     *           "code": "not_met",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Non adapté",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Not suitable",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "غير ملائم",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         },
+                     *         {
+                     *           "code": "not_applicable",
+                     *           "names": {
+                     *             "fr": {
+                     *               "text": "Non applicable",
+                     *               "needs_review": false
+                     *             },
+                     *             "en": {
+                     *               "text": "Not applicable",
+                     *               "needs_review": false
+                     *             },
+                     *             "ar": {
+                     *               "text": "لا ينطبق",
+                     *               "needs_review": true
+                     *             }
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Ontology"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_establishments: {
+        parameters: {
+            query?: {
+                west?: number | null;
+                south?: number | null;
+                east?: number | null;
+                north?: number | null;
+                near_longitude?: number | null;
+                near_latitude?: number | null;
+                /** @description Used only with a near position. */
+                radius_m?: number;
+                need?: components["schemas"]["NeedCode"][];
+                /** @description Minimum score for each chosen need, or overall if no need is chosen. */
+                min_score?: number | null;
+                /** @description Keep places where these are `met`. */
+                criterion?: components["schemas"]["CriterionCode"][];
+                category?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis",
+                     *         "position": {
+                     *           "longitude": 10.1815,
+                     *           "latitude": 36.8065
+                     *         },
+                     *         "scores": {
+                     *           "overall": 7,
+                     *           "mobility": 8,
+                     *           "sensory": 6.5,
+                     *           "vision": 5,
+                     *           "hearing": 7.5
+                     *         },
+                     *         "is_sample": true
+                     *       },
+                     *       {
+                     *         "id": "20000000-0000-4000-8000-000000000002",
+                     *         "name": "Restaurant Modèle",
+                     *         "category": "restaurant",
+                     *         "city": "Sousse",
+                     *         "position": {
+                     *           "longitude": 10.6411,
+                     *           "latitude": 35.8256
+                     *         },
+                     *         "scores": {
+                     *           "overall": 5.5,
+                     *           "mobility": 3,
+                     *           "sensory": 7,
+                     *           "vision": 6,
+                     *           "hearing": 6
+                     *         },
+                     *         "is_sample": true
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["MapEstablishment"][];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_establishment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "20000000-0000-4000-8000-000000000001",
+                     *       "name": "Café Exemple",
+                     *       "category": "cafe",
+                     *       "city": "Tunis",
+                     *       "position": {
+                     *         "longitude": 10.1815,
+                     *         "latitude": 36.8065
+                     *       },
+                     *       "scores": {
+                     *         "overall": 7,
+                     *         "mobility": 8,
+                     *         "sensory": 6.5,
+                     *         "vision": 5,
+                     *         "hearing": 7.5
+                     *       },
+                     *       "is_sample": true,
+                     *       "address": "1 rue de l'Exemple",
+                     *       "phone": null,
+                     *       "description": "Café avec terrasse.",
+                     *       "criteria": [
+                     *         {
+                     *           "criterion": "wheelchair_ramps",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Rampe large à l'entrée principale.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "table_height",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Plusieurs tables basses en salle.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "spacing",
+                     *           "needs": [
+                     *             "mobility",
+                     *             "vision"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Passage étroit près du comptoir.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "toilet_passage",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": null,
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "sign_language",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "not_met",
+                     *           "note": null,
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "written_communication",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Le personnel répond par écrit sur demande.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "visual_alerts",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Les commandes s'affichent sur un écran.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "braille_menu",
+                     *           "needs": [
+                     *             "vision"
+                     *           ],
+                     *           "result": "not_met",
+                     *           "note": "Pas de menu en braille.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "ambiance",
+                     *           "needs": [
+                     *             "sensory"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Calme le matin, bruyant à midi.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "animal_friendly",
+                     *           "needs": [
+                     *             "sensory",
+                     *             "vision"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Chiens d'assistance acceptés.",
+                     *           "details": {
+                     *             "service_dogs_accepted": true
+                     *           }
+                     *         }
+                     *       ],
+                     *       "review_count": 1,
+                     *       "average_stars": 4,
+                     *       "promo_codes": [
+                     *         {
+                     *           "id": "60000000-0000-4000-8000-000000000001",
+                     *           "code": "BIENVENUE10",
+                     *           "description": "10 % sur les boissons chaudes.",
+                     *           "valid_from": "2026-12-01",
+                     *           "valid_until": "2027-01-31"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EstablishmentDetails"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_reviews: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "70000000-0000-4000-8000-000000000001",
+                     *           "author_name": "Amal",
+                     *           "stars": 4,
+                     *           "comment": "Accueil patient et entrée facile en fauteuil.",
+                     *           "image_url": null,
+                     *           "created_at": "2026-12-11T14:30:00Z"
+                     *         }
+                     *       ],
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_Review_"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    post_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_post_review"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "70000000-0000-4000-8000-000000000001",
+                     *       "author_name": "Amal",
+                     *       "stars": 4,
+                     *       "comment": "Accueil patient et entrée facile en fauteuil.",
+                     *       "image_url": null,
+                     *       "created_at": "2026-12-11T14:30:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description File too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "file_too_large",
+                     *       "message": "The file is too large.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input, or code `bad_words`: ask the user to edit the comment */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "bad_words",
+                     *       "message": "The comment contains words that are not allowed.",
+                     *       "fields": [
+                     *         {
+                     *           "field": "comment",
+                     *           "message": "Contains words that are not allowed."
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ask_assistant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": {
+                     *         "id": "90000000-0000-4000-8000-000000000001",
+                     *         "author": "assistant",
+                     *         "text": "Café Exemple est calme le matin, mais bruyant à midi. Je vous le montre sur la carte.",
+                     *         "language": "fr",
+                     *         "created_at": "2026-12-12T10:00:00Z"
+                     *       },
+                     *       "actions": [
+                     *         {
+                     *           "type": "clear"
+                     *         },
+                     *         {
+                     *           "type": "set_filters",
+                     *           "needs": [
+                     *             "sensory"
+                     *           ],
+                     *           "criteria": [],
+                     *           "min_score": 6
+                     *         },
+                     *         {
+                     *           "type": "move_map",
+                     *           "label": "Tunis",
+                     *           "center": {
+                     *             "longitude": 10.1815,
+                     *             "latitude": 36.8065
+                     *           },
+                     *           "zoom": 12
+                     *         },
+                     *         {
+                     *           "type": "show_places",
+                     *           "establishment_ids": [
+                     *             "20000000-0000-4000-8000-000000000001"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "type": "focus_place",
+                     *           "establishment_id": "20000000-0000-4000-8000-000000000001"
+                     *         }
+                     *       ],
+                     *       "places": [
+                     *         {
+                     *           "establishment": {
+                     *             "id": "20000000-0000-4000-8000-000000000001",
+                     *             "name": "Café Exemple",
+                     *             "category": "cafe",
+                     *             "city": "Tunis",
+                     *             "position": {
+                     *               "longitude": 10.1815,
+                     *               "latitude": 36.8065
+                     *             },
+                     *             "scores": {
+                     *               "overall": 7,
+                     *               "mobility": 8,
+                     *               "sensory": 6.5,
+                     *               "vision": 5,
+                     *               "hearing": 7.5
+                     *             },
+                     *             "is_sample": true
+                     *           },
+                     *           "reasons": [
+                     *             "Score autisme / sensoriel : 6,5 sur 10",
+                     *             "Calme le matin"
+                     *           ],
+                     *           "barriers": [
+                     *             "Bruyant à midi"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AssistantReply"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ai_unavailable",
+                     *       "message": "The AI is not available. The rest of the app still works.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transcribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_transcribe"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "text": "Je cherche un café calme à Tunis",
+                     *       "language": "fr"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Transcription"];
+                };
+            };
+            /** @description File too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "file_too_large",
+                     *       "message": "The file is too large.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ai_unavailable",
+                     *       "message": "The AI is not available. The rest of the app still works.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    speak: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeechRequest"];
+            };
+        };
+        responses: {
+            /** @description The audio. The final format depends on the chosen tool (Q-18). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "too_many_requests",
+                     *       "message": "Wait before trying again.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ai_unavailable",
+                     *       "message": "The AI is not available. The rest of the app still works.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_own_establishments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis",
+                     *         "address": "1 rue de l'Exemple",
+                     *         "phone": null,
+                     *         "description": "Café avec terrasse.",
+                     *         "position": {
+                     *           "longitude": 10.1815,
+                     *           "latitude": 36.8065
+                     *         },
+                     *         "visible_on_map": true,
+                     *         "scores": {
+                     *           "overall": 7,
+                     *           "mobility": 8,
+                     *           "sensory": 6.5,
+                     *           "vision": 5,
+                     *           "hearing": 7.5
+                     *         }
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["BusinessEstablishment"][];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_own_establishment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "20000000-0000-4000-8000-000000000001",
+                     *       "name": "Café Exemple",
+                     *       "category": "cafe",
+                     *       "city": "Tunis",
+                     *       "address": "1 rue de l'Exemple",
+                     *       "phone": null,
+                     *       "description": "Café avec terrasse.",
+                     *       "position": {
+                     *         "longitude": 10.1815,
+                     *         "latitude": 36.8065
+                     *       },
+                     *       "visible_on_map": true,
+                     *       "scores": {
+                     *         "overall": 7,
+                     *         "mobility": 8,
+                     *         "sensory": 6.5,
+                     *         "vision": 5,
+                     *         "hearing": 7.5
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BusinessEstablishment"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_opening_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpeningRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "30000000-0000-4000-8000-000000000001",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "type": "opening",
+                     *       "status": "pending",
+                     *       "message": "Nous avons installé une rampe cette année.",
+                     *       "rejection_reason": null,
+                     *       "sent_on": "2026-12-01",
+                     *       "published_on": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BusinessRequest"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_update_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "30000000-0000-4000-8000-000000000001",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "type": "update",
+                     *       "status": "pending",
+                     *       "message": "Menu en braille disponible depuis cette semaine.",
+                     *       "rejection_reason": null,
+                     *       "sent_on": "2026-12-01",
+                     *       "published_on": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BusinessRequest"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_own_requests: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                establishment_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "30000000-0000-4000-8000-000000000001",
+                     *           "establishment": {
+                     *             "id": "20000000-0000-4000-8000-000000000001",
+                     *             "name": "Café Exemple",
+                     *             "category": "cafe",
+                     *             "city": "Tunis"
+                     *           },
+                     *           "type": "opening",
+                     *           "status": "pending",
+                     *           "message": "Nous avons installé une rampe cette année.",
+                     *           "rejection_reason": null,
+                     *           "sent_on": "2026-12-01",
+                     *           "published_on": null
+                     *         },
+                     *         {
+                     *           "id": "30000000-0000-4000-8000-000000000002",
+                     *           "establishment": {
+                     *             "id": "20000000-0000-4000-8000-000000000001",
+                     *             "name": "Café Exemple",
+                     *             "category": "cafe",
+                     *             "city": "Tunis"
+                     *           },
+                     *           "type": "opening",
+                     *           "status": "rejected",
+                     *           "message": "Nous avons installé une rampe cette année.",
+                     *           "rejection_reason": "L'adresse indiquée n'existe pas.",
+                     *           "sent_on": "2026-12-01",
+                     *           "published_on": null
+                     *         }
+                     *       ],
+                     *       "total": 2
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_BusinessRequest_"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_own_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "30000000-0000-4000-8000-000000000001",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "type": "opening",
+                     *       "status": "pending",
+                     *       "message": "Nous avons installé une rampe cette année.",
+                     *       "rejection_reason": null,
+                     *       "sent_on": "2026-12-01",
+                     *       "published_on": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BusinessRequest"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "request_id": "30000000-0000-4000-8000-000000000001",
+                     *       "request_type": "opening",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "published_on": "2026-12-12",
+                     *       "scores": [
+                     *         {
+                     *           "area": "overall",
+                     *           "value": 7,
+                     *           "reason": "Entrée facile, mais peu d'aide pour les personnes aveugles."
+                     *         },
+                     *         {
+                     *           "area": "mobility",
+                     *           "value": 8,
+                     *           "reason": "Rampe et tables adaptées. Passage étroit au comptoir."
+                     *         },
+                     *         {
+                     *           "area": "sensory",
+                     *           "value": 6.5,
+                     *           "reason": "Calme le matin, bruyant à midi."
+                     *         },
+                     *         {
+                     *           "area": "vision",
+                     *           "value": 5,
+                     *           "reason": "Pas de menu en braille."
+                     *         },
+                     *         {
+                     *           "area": "hearing",
+                     *           "value": 7.5,
+                     *           "reason": "Communication écrite possible."
+                     *         }
+                     *       ],
+                     *       "criteria": [
+                     *         {
+                     *           "criterion": "wheelchair_ramps",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Rampe large à l'entrée principale.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "table_height",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Plusieurs tables basses en salle.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "spacing",
+                     *           "needs": [
+                     *             "mobility",
+                     *             "vision"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Passage étroit près du comptoir.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "toilet_passage",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": null,
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "sign_language",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "not_met",
+                     *           "note": null,
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "written_communication",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Le personnel répond par écrit sur demande.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "visual_alerts",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Les commandes s'affichent sur un écran.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "braille_menu",
+                     *           "needs": [
+                     *             "vision"
+                     *           ],
+                     *           "result": "not_met",
+                     *           "note": "Pas de menu en braille.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "ambiance",
+                     *           "needs": [
+                     *             "sensory"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Calme le matin, bruyant à midi.",
+                     *           "details": {}
+                     *         },
+                     *         {
+                     *           "criterion": "animal_friendly",
+                     *           "needs": [
+                     *             "sensory",
+                     *             "vision"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Chiens d'assistance acceptés.",
+                     *           "details": {
+                     *             "service_dogs_accepted": true
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BusinessReport"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_own_reviews: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "70000000-0000-4000-8000-000000000001",
+                     *           "author_name": "Amal",
+                     *           "stars": 4,
+                     *           "comment": "Accueil patient et entrée facile en fauteuil.",
+                     *           "image_url": null,
+                     *           "created_at": "2026-12-11T14:30:00Z"
+                     *         }
+                     *       ],
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_Review_"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_promo_codes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "id": "60000000-0000-4000-8000-000000000001",
+                     *         "code": "BIENVENUE10",
+                     *         "description": "10 % sur les boissons chaudes.",
+                     *         "valid_from": "2026-12-01",
+                     *         "valid_until": "2027-01-31"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["PromoCode"][];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_promo_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                establishment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPromoCode"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "60000000-0000-4000-8000-000000000001",
+                     *       "code": "BIENVENUE10",
+                     *       "description": "10 % sur les boissons chaudes.",
+                     *       "valid_from": "2026-12-01",
+                     *       "valid_until": "2027-01-31"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["PromoCode"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_accounts: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                role?: components["schemas"]["Role"] | null;
+                has_pending_request?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "10000000-0000-4000-8000-000000000001",
+                     *           "email": "cafe@example.com",
+                     *           "display_name": "Café Exemple",
+                     *           "role": "business",
+                     *           "language": "fr",
+                     *           "created_at": "2026-12-01T09:00:00Z",
+                     *           "establishment_count": 1,
+                     *           "pending_request_count": 1
+                     *         }
+                     *       ],
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_AdminAccount_"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "10000000-0000-4000-8000-000000000001",
+                     *       "email": "cafe@example.com",
+                     *       "display_name": "Café Exemple",
+                     *       "role": "business",
+                     *       "language": "fr",
+                     *       "created_at": "2026-12-01T09:00:00Z",
+                     *       "establishment_count": 1,
+                     *       "pending_request_count": 1,
+                     *       "establishments": [
+                     *         {
+                     *           "id": "20000000-0000-4000-8000-000000000001",
+                     *           "name": "Café Exemple",
+                     *           "category": "cafe",
+                     *           "city": "Tunis",
+                     *           "visible_on_map": false,
+                     *           "latest_request_status": "pending"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminAccountDetails"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_requests: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: components["schemas"]["RequestStatus"] | null;
+                type?: components["schemas"]["RequestType"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "30000000-0000-4000-8000-000000000001",
+                     *           "establishment": {
+                     *             "id": "20000000-0000-4000-8000-000000000001",
+                     *             "name": "Café Exemple",
+                     *             "category": "cafe",
+                     *             "city": "Tunis"
+                     *           },
+                     *           "business": {
+                     *             "id": "10000000-0000-4000-8000-000000000001",
+                     *             "display_name": "Café Exemple",
+                     *             "email": "cafe@example.com"
+                     *           },
+                     *           "type": "opening",
+                     *           "status": "visit_planned",
+                     *           "created_at": "2026-12-01T09:10:00Z",
+                     *           "updated_at": "2026-12-02T08:00:00Z"
+                     *         }
+                     *       ],
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_AdminRequest_"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "30000000-0000-4000-8000-000000000001",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis",
+                     *         "address": "1 rue de l'Exemple",
+                     *         "phone": null,
+                     *         "description": "Café avec terrasse.",
+                     *         "position": {
+                     *           "longitude": 10.1815,
+                     *           "latitude": 36.8065
+                     *         },
+                     *         "visible_on_map": false,
+                     *         "owner_id": "10000000-0000-4000-8000-000000000001"
+                     *       },
+                     *       "business": {
+                     *         "id": "10000000-0000-4000-8000-000000000001",
+                     *         "display_name": "Café Exemple",
+                     *         "email": "cafe@example.com"
+                     *       },
+                     *       "type": "opening",
+                     *       "status": "visit_planned",
+                     *       "created_at": "2026-12-01T09:10:00Z",
+                     *       "updated_at": "2026-12-02T08:00:00Z",
+                     *       "message": "Nous avons installé une rampe cette année.",
+                     *       "rejection_reason": null,
+                     *       "published_at": null,
+                     *       "audit": {
+                     *         "id": "40000000-0000-4000-8000-000000000001",
+                     *         "request_id": "30000000-0000-4000-8000-000000000001",
+                     *         "status": "planned",
+                     *         "auditor": {
+                     *           "id": "10000000-0000-4000-8000-000000000002",
+                     *           "display_name": "Auditeur Exemple"
+                     *         },
+                     *         "planned_for": "2026-12-10T10:00:00Z",
+                     *         "started_at": null,
+                     *         "finished_at": null,
+                     *         "confirmed_at": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminRequestDetails"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_request_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "30000000-0000-4000-8000-000000000001",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis",
+                     *         "address": "1 rue de l'Exemple",
+                     *         "phone": null,
+                     *         "description": "Café avec terrasse.",
+                     *         "position": {
+                     *           "longitude": 10.1815,
+                     *           "latitude": 36.8065
+                     *         },
+                     *         "visible_on_map": false,
+                     *         "owner_id": "10000000-0000-4000-8000-000000000001"
+                     *       },
+                     *       "business": {
+                     *         "id": "10000000-0000-4000-8000-000000000001",
+                     *         "display_name": "Café Exemple",
+                     *         "email": "cafe@example.com"
+                     *       },
+                     *       "type": "opening",
+                     *       "status": "visit_planned",
+                     *       "created_at": "2026-12-01T09:10:00Z",
+                     *       "updated_at": "2026-12-02T08:00:00Z",
+                     *       "message": "Nous avons installé une rampe cette année.",
+                     *       "rejection_reason": null,
+                     *       "published_at": null,
+                     *       "audit": {
+                     *         "id": "40000000-0000-4000-8000-000000000001",
+                     *         "request_id": "30000000-0000-4000-8000-000000000001",
+                     *         "status": "planned",
+                     *         "auditor": {
+                     *           "id": "10000000-0000-4000-8000-000000000002",
+                     *           "display_name": "Auditeur Exemple"
+                     *         },
+                     *         "planned_for": "2026-12-10T10:00:00Z",
+                     *         "started_at": null,
+                     *         "finished_at": null,
+                     *         "confirmed_at": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminRequestDetails"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_audit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartAudit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "40000000-0000-4000-8000-000000000001",
+                     *       "request_id": "30000000-0000-4000-8000-000000000001",
+                     *       "status": "in_progress",
+                     *       "auditor": {
+                     *         "id": "10000000-0000-4000-8000-000000000002",
+                     *         "display_name": "Auditeur Exemple"
+                     *       },
+                     *       "planned_for": "2026-12-10T10:00:00Z",
+                     *       "started_at": "2026-12-10T10:05:00Z",
+                     *       "finished_at": null,
+                     *       "confirmed_at": null,
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "evidence": [
+                     *         {
+                     *           "criterion": "wheelchair_ramps",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Rampe large à l'entrée principale.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000001",
+                     *           "source_message_id": "50000000-0000-4000-8000-000000000001",
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         }
+                     *       ],
+                     *       "missing_criteria": [
+                     *         "table_height",
+                     *         "spacing",
+                     *         "toilet_passage",
+                     *         "sign_language",
+                     *         "written_communication",
+                     *         "visual_alerts",
+                     *         "braille_menu",
+                     *         "ambiance",
+                     *         "animal_friendly"
+                     *       ],
+                     *       "scores": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuditDetails"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_audit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "40000000-0000-4000-8000-000000000001",
+                     *       "request_id": "30000000-0000-4000-8000-000000000001",
+                     *       "status": "in_progress",
+                     *       "auditor": {
+                     *         "id": "10000000-0000-4000-8000-000000000002",
+                     *         "display_name": "Auditeur Exemple"
+                     *       },
+                     *       "planned_for": "2026-12-10T10:00:00Z",
+                     *       "started_at": "2026-12-10T10:05:00Z",
+                     *       "finished_at": null,
+                     *       "confirmed_at": null,
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "evidence": [
+                     *         {
+                     *           "criterion": "wheelchair_ramps",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Rampe large à l'entrée principale.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000001",
+                     *           "source_message_id": "50000000-0000-4000-8000-000000000001",
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         }
+                     *       ],
+                     *       "missing_criteria": [
+                     *         "table_height",
+                     *         "spacing",
+                     *         "toilet_passage",
+                     *         "sign_language",
+                     *         "written_communication",
+                     *         "visual_alerts",
+                     *         "braille_menu",
+                     *         "ambiance",
+                     *         "animal_friendly"
+                     *       ],
+                     *       "scores": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuditDetails"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_audit_messages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "id": "50000000-0000-4000-8000-000000000001",
+                     *         "author": "auditor",
+                     *         "text": "Il y a une rampe à l'entrée, elle est large.",
+                     *         "language": "fr",
+                     *         "created_at": "2026-12-10T10:07:00Z"
+                     *       },
+                     *       {
+                     *         "id": "50000000-0000-4000-8000-000000000002",
+                     *         "author": "chatbot",
+                     *         "text": "C'est noté pour la rampe. Les tables sont-elles accessibles en fauteuil ?",
+                     *         "language": "fr",
+                     *         "created_at": "2026-12-10T10:07:03Z"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["AuditMessage"][];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_audit_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAuditMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "auditor_message": {
+                     *         "id": "50000000-0000-4000-8000-000000000001",
+                     *         "author": "auditor",
+                     *         "text": "Il y a une rampe à l'entrée, elle est large.",
+                     *         "language": "fr",
+                     *         "created_at": "2026-12-10T10:07:00Z"
+                     *       },
+                     *       "chatbot_message": {
+                     *         "id": "50000000-0000-4000-8000-000000000002",
+                     *         "author": "chatbot",
+                     *         "text": "C'est noté pour la rampe. Les tables sont-elles accessibles en fauteuil ?",
+                     *         "language": "fr",
+                     *         "created_at": "2026-12-10T10:07:03Z"
+                     *       },
+                     *       "recorded_evidence": [
+                     *         {
+                     *           "criterion": "wheelchair_ramps",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Rampe large à l'entrée principale.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000001",
+                     *           "source_message_id": "50000000-0000-4000-8000-000000000001",
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         }
+                     *       ],
+                     *       "missing_criteria": [
+                     *         "table_height",
+                     *         "spacing",
+                     *         "toilet_passage",
+                     *         "sign_language",
+                     *         "written_communication",
+                     *         "visual_alerts",
+                     *         "braille_menu",
+                     *         "ambiance",
+                     *         "animal_friendly"
+                     *       ],
+                     *       "suggested_questions": [
+                     *         "Est-ce que je peux venir avec mon chien d'assistance ?"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuditReply"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ai_unavailable",
+                     *       "message": "The AI is not available. The rest of the app still works.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                criterion: components["schemas"]["CriterionCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "criterion": "animal_friendly",
+                     *       "needs": [
+                     *         "sensory",
+                     *         "vision"
+                     *       ],
+                     *       "result": "met",
+                     *       "note": "Chiens d'assistance acceptés.",
+                     *       "details": {
+                     *         "service_dogs_accepted": true
+                     *       },
+                     *       "id": "80000000-0000-4000-8000-000000000010",
+                     *       "source_message_id": null,
+                     *       "updated_at": "2026-12-10T10:30:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Evidence"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suggest_scores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "area": "overall",
+                     *         "suggested_value": 7,
+                     *         "confirmed_value": null,
+                     *         "reason": "Entrée facile, mais peu d'aide pour les personnes aveugles.",
+                     *         "criteria": [
+                     *           "wheelchair_ramps",
+                     *           "table_height",
+                     *           "spacing",
+                     *           "toilet_passage",
+                     *           "sign_language",
+                     *           "written_communication",
+                     *           "visual_alerts",
+                     *           "braille_menu",
+                     *           "ambiance",
+                     *           "animal_friendly"
+                     *         ]
+                     *       },
+                     *       {
+                     *         "area": "mobility",
+                     *         "suggested_value": 8,
+                     *         "confirmed_value": null,
+                     *         "reason": "Rampe et tables adaptées. Passage étroit au comptoir.",
+                     *         "criteria": [
+                     *           "wheelchair_ramps",
+                     *           "table_height",
+                     *           "spacing",
+                     *           "toilet_passage"
+                     *         ]
+                     *       },
+                     *       {
+                     *         "area": "sensory",
+                     *         "suggested_value": 6.5,
+                     *         "confirmed_value": null,
+                     *         "reason": "Calme le matin, bruyant à midi.",
+                     *         "criteria": [
+                     *           "ambiance",
+                     *           "animal_friendly"
+                     *         ]
+                     *       },
+                     *       {
+                     *         "area": "vision",
+                     *         "suggested_value": 5,
+                     *         "confirmed_value": null,
+                     *         "reason": "Pas de menu en braille.",
+                     *         "criteria": [
+                     *           "spacing",
+                     *           "braille_menu",
+                     *           "animal_friendly"
+                     *         ]
+                     *       },
+                     *       {
+                     *         "area": "hearing",
+                     *         "suggested_value": 7.5,
+                     *         "confirmed_value": null,
+                     *         "reason": "Communication écrite possible.",
+                     *         "criteria": [
+                     *           "sign_language",
+                     *           "written_communication",
+                     *           "visual_alerts"
+                     *         ]
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["SuggestedScore"][];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ai_unavailable",
+                     *       "message": "The AI is not available. The rest of the app still works.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirm_scores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoreConfirmation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "40000000-0000-4000-8000-000000000001",
+                     *       "request_id": "30000000-0000-4000-8000-000000000001",
+                     *       "status": "confirmed",
+                     *       "auditor": {
+                     *         "id": "10000000-0000-4000-8000-000000000002",
+                     *         "display_name": "Auditeur Exemple"
+                     *       },
+                     *       "planned_for": "2026-12-10T10:00:00Z",
+                     *       "started_at": "2026-12-10T10:05:00Z",
+                     *       "finished_at": "2026-12-10T11:00:00Z",
+                     *       "confirmed_at": "2026-12-12T09:00:00Z",
+                     *       "establishment": {
+                     *         "id": "20000000-0000-4000-8000-000000000001",
+                     *         "name": "Café Exemple",
+                     *         "category": "cafe",
+                     *         "city": "Tunis"
+                     *       },
+                     *       "evidence": [
+                     *         {
+                     *           "criterion": "wheelchair_ramps",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Rampe large à l'entrée principale.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000001",
+                     *           "source_message_id": "50000000-0000-4000-8000-000000000001",
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "table_height",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Plusieurs tables basses en salle.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000002",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "spacing",
+                     *           "needs": [
+                     *             "mobility",
+                     *             "vision"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Passage étroit près du comptoir.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000003",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "toilet_passage",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": null,
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000004",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "sign_language",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "not_met",
+                     *           "note": null,
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000005",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "written_communication",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Le personnel répond par écrit sur demande.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000006",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "visual_alerts",
+                     *           "needs": [
+                     *             "hearing"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Les commandes s'affichent sur un écran.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000007",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "braille_menu",
+                     *           "needs": [
+                     *             "vision"
+                     *           ],
+                     *           "result": "not_met",
+                     *           "note": "Pas de menu en braille.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000008",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "ambiance",
+                     *           "needs": [
+                     *             "sensory"
+                     *           ],
+                     *           "result": "partly_met",
+                     *           "note": "Calme le matin, bruyant à midi.",
+                     *           "details": {},
+                     *           "id": "80000000-0000-4000-8000-000000000009",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         },
+                     *         {
+                     *           "criterion": "animal_friendly",
+                     *           "needs": [
+                     *             "sensory",
+                     *             "vision"
+                     *           ],
+                     *           "result": "met",
+                     *           "note": "Chiens d'assistance acceptés.",
+                     *           "details": {
+                     *             "service_dogs_accepted": true
+                     *           },
+                     *           "id": "80000000-0000-4000-8000-000000000010",
+                     *           "source_message_id": null,
+                     *           "updated_at": "2026-12-10T10:30:00Z"
+                     *         }
+                     *       ],
+                     *       "missing_criteria": [],
+                     *       "scores": [
+                     *         {
+                     *           "area": "overall",
+                     *           "suggested_value": 7,
+                     *           "confirmed_value": 7,
+                     *           "reason": "Entrée facile, mais peu d'aide pour les personnes aveugles.",
+                     *           "criteria": [
+                     *             "wheelchair_ramps",
+                     *             "table_height",
+                     *             "spacing",
+                     *             "toilet_passage",
+                     *             "sign_language",
+                     *             "written_communication",
+                     *             "visual_alerts",
+                     *             "braille_menu",
+                     *             "ambiance",
+                     *             "animal_friendly"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "area": "mobility",
+                     *           "suggested_value": 8,
+                     *           "confirmed_value": 8,
+                     *           "reason": "Rampe et tables adaptées. Passage étroit au comptoir.",
+                     *           "criteria": [
+                     *             "wheelchair_ramps",
+                     *             "table_height",
+                     *             "spacing",
+                     *             "toilet_passage"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "area": "sensory",
+                     *           "suggested_value": 6.5,
+                     *           "confirmed_value": 6.5,
+                     *           "reason": "Calme le matin, bruyant à midi.",
+                     *           "criteria": [
+                     *             "ambiance",
+                     *             "animal_friendly"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "area": "vision",
+                     *           "suggested_value": 5,
+                     *           "confirmed_value": 5,
+                     *           "reason": "Pas de menu en braille.",
+                     *           "criteria": [
+                     *             "spacing",
+                     *             "braille_menu",
+                     *             "animal_friendly"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "area": "hearing",
+                     *           "suggested_value": 7.5,
+                     *           "confirmed_value": 7.5,
+                     *           "reason": "Communication écrite possible.",
+                     *           "criteria": [
+                     *             "sign_language",
+                     *             "written_communication",
+                     *             "visual_alerts"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuditDetails"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_found",
+                     *       "message": "No such item.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not possible in the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "conflict",
+                     *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not built yet */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_built",
+                     *       "message": "This route is not built yet. Use the documented example for now.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+}
