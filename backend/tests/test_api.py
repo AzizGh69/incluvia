@@ -120,16 +120,57 @@ def sample_input(operation: dict) -> dict:
     return {}
 
 
+BUILT = {
+    "get_health", "get_ontology", "sign_up", "log_in", "get_current_account", "list_accounts", "get_account",
+    "send_opening_request", "send_update_request", "list_own_requests", "get_own_request", "list_requests",
+    "get_request", "change_request_status", "search_establishments", "get_establishment",
+    "list_own_establishments", "get_own_establishment",
+}
+
+
+def required_role(path: str, method: str) -> str | None:
+    if path.startswith("/api/admin"):
+        return "admin"
+    if path.startswith("/api/business"):
+        return "business"
+    if path.endswith("/reviews") and method == "post":
+        return "user"
+    return "any" if path == "/api/auth/me" else None
+
+
+def request_to(client, path, method, operation, headers=None):
+    url = re.sub(r"\{.*?\}", ANY_ID, path.replace("{criterion}", "ambiance"))
+    return client.request(method, url, headers=headers, **sample_input(operation))
+
+
 @pytest.mark.parametrize("path, method, operation", OPERATIONS)
-def test_unfinished_routes_answer_501(client, path, method, operation):
-    if operation["operationId"] in ("get_health", "get_ontology"):
+def test_unfinished_routes_answer_501(client, people, path, method, operation):
+    if operation["operationId"] in BUILT:
         assert "501" not in operation["responses"]
         return
-    url = re.sub(r"\{.*?\}", ANY_ID, path.replace("{criterion}", "ambiance"))
-    answer = client.request(method, url, **sample_input(operation))
+    role = required_role(path, method)
+    answer = request_to(client, path, method, operation, people[role][0] if role else None)
     assert answer.status_code == 501, answer.text
     assert answer.json()["code"] == "not_built"
     assert "501" in operation["responses"]
+
+
+@pytest.mark.parametrize("path, method, operation", OPERATIONS)
+def test_every_protected_route_checks_the_role(client, people, path, method, operation):
+    """Also the routes that still answer 501: nobody reaches them with the wrong role."""
+    role = required_role(path, method)
+    if role is None:
+        return
+    assert request_to(client, path, method, operation).status_code == 401
+    forged = {"Authorization": "Bearer not-a-token"}
+    assert request_to(client, path, method, operation, forged).status_code == 401
+    if role == "any":
+        return
+    for other in ("user", "business", "admin"):
+        if other != role:
+            answer = request_to(client, path, method, operation, people[other][0])
+            assert answer.status_code == 403, (other, answer.text)
+            assert answer.json()["code"] == "forbidden"
 
 
 def test_invalid_input_uses_the_common_error_format(client):
@@ -150,8 +191,8 @@ def test_invalid_input_uses_the_common_error_format(client):
     ],
     ids=["admin sign-up", "rejection without reason", "publishing without audit", "incomplete area"],
 )
-def test_refused_input(client, method, url, data):
-    assert client.request(method, url, json=data).status_code == 422
+def test_refused_input(client, people, method, url, data):
+    assert client.request(method, url, json=data, headers=people["admin"][0]).status_code == 422
 
 
 def test_examples_keep_empty_fields():

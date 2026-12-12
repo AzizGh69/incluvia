@@ -23,6 +23,8 @@ Invoke-RestMethod http://localhost:4010/api/establishments
 - TypeScript types can be generated: `npx -y openapi-typescript backend/openapi.json -o api.d.ts`.
 - Chat messages and the five map actions are under `POST /api/assistant/messages`. The audit chat is under `POST /api/admin/audits/{audit_id}/messages`.
 
+Built: login and roles, business establishments and requests, the admin request routes, the map search and place details. Roles are checked on every protected route, built or not: 401 without a valid token, 403 for another role. Failed logins are limited (5 per email and address, 30 per address, in 15 minutes), counted in memory by one process.
+
 On the real API, a route that is not built yet answers **501** with the code `not_built`.
 
 ## Run the backend
@@ -64,7 +66,13 @@ Start the API:
 - Documentation: http://localhost:8000/api/docs
 - Health check: http://localhost:8000/api/health
 
-**Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`.
+Create an admin account (no route does it). The password is typed twice and not displayed:
+
+```powershell
+.\.venv\Scripts\python -m app.create_admin --email you@example.com --name "Your name"
+```
+
+**Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), set `JWT_SECRET` to a random value of 32 characters or more, or the API refuses to start.
 
 **Stop the database** with `docker compose down`. Adding `-v` also deletes its data.
 

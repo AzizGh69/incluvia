@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database and the API contract are in `backend/`.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests and the map search are in `backend/`.
 
 How to read it:
 
@@ -327,7 +327,9 @@ If time runs short, keep the core flow first: request, audit, confirmed score, p
 
 **Built:** the database schema, the ontology content, the API contract with example responses, and the health and ontology routes. Run instructions are in [backend/README.md](backend/README.md).
 
-**Not built yet:** every other route. They answer 501, and their examples serve as fake data. Login, AI, voice, image storage and the bad-word filter come in later tasks.
+**Built since:** login (Argon2 passwords, expiring JWTs), the three roles on every protected route, business establishments and requests, the admin request and account routes, the map search and place details. A place appears on the map only with a confirmed audit, and a place with several confirmed audits shows the last one.
+
+**Not built yet:** every other route (audit, report, reviews, promo codes, assistant, voice). They answer 501, and their examples serve as fake data. Their role checks already work.
 
 The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
 
@@ -385,6 +387,14 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 | Audit photos | Q-13 | Nothing stored |
 | Audio format | Q-18 | MP3 in the contract, can change |
 | Sending a rejected request again | Q-20 | Each request is separate, so either answer is possible |
+
+**Choices made while building (*Proposed*)**
+
+- An update request is refused with 409 while another request of the establishment is open (`pending`, visit planned or visited), with the same words at every stage. It is also refused for an establishment that was never published, so Q-20 stays open.
+- An admin can reject a request that is pending, visit planned or visited. The business sees only the rejection and its reason.
+- A visit can be planned only for a `pending` request. Any other status change answers 409.
+- `distance_m` was added to the map places (empty without a near position). `min_score` applies to each chosen need, or to the overall score without a need.
+- Login: an unknown email and a wrong password both answer 401 `invalid_credentials`. 5 failed attempts per email and address, or 30 per address, in 15 minutes give 429. Counts are kept in memory. Admins are created with `python -m app.create_admin`.
 
 **Rules the backend enforces**
 
@@ -536,3 +546,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |
+| 2026-12-12 | Backend accounts and requests | Built login, roles, business and admin requests and the map search. Added the proposed choices in section 8.8. No decision changed |

@@ -21,9 +21,18 @@ settings.gemini_api_key = None
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from tests.helpers import make_admin, sign_up  # noqa: E402
+
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.accounts.routes import failed_logins_per_address, failed_logins_per_email, sign_ups_per_address  # noqa: E402
 from app.ontology.load import load_ontology  # noqa: E402
+
+
+def reset_limits():
+    for limiter in (failed_logins_per_email, failed_logins_per_address, sign_ups_per_address):
+        limiter.reset()
+
 
 
 @pytest.fixture(scope="session")
@@ -60,5 +69,25 @@ def session(database):
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(database):
+    """Routes commit their changes, so the tables are emptied after each test (the ontology stays)."""
+    reset_limits()
+    yield TestClient(app)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "TRUNCATE accounts, establishments, requests, audits, audit_messages, evidence, scores,"
+                " reviews, promo_codes CASCADE"
+            )
+        )
+
+
+@pytest.fixture
+def people(client):
+    """A token and an account for each role, plus a second business."""
+    return {
+        "user": sign_up(client, "user"),
+        "business": sign_up(client, "business"),
+        "other": sign_up(client, "business"),
+        "admin": make_admin(client),
+    }

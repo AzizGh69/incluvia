@@ -33,6 +33,8 @@ class MapSearch(BaseModel):
         ):
             if any(value is None for value in group) and any(value is not None for value in group):
                 raise ValueError("Give the four edges of the area together, and both near coordinates together.")
+        if self.west is not None and (self.west > self.east or self.south > self.north):
+            raise ValueError("West must not be after east, and south must not be after north.")
         return self
 
 
@@ -42,6 +44,9 @@ class MapEstablishment(EstablishmentName):
     position: Position
     scores: ScoreSet
     is_sample: bool = Field(description="True for demo data. Must be visible to the user.")
+    distance_m: float | None = Field(
+        description="Metres from the near position, rounded. Empty when the search has no near position."
+    )
 
 
 class EstablishmentDetails(MapEstablishment):

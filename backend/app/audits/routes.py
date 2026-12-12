@@ -17,10 +17,10 @@ from app.audits.schemas import (
 )
 from app.enums import CriterionCode
 from app.errors import documented, not_built
-from app.security import login_required
+from app.security import admin_only, business_only
 
-admin_router = APIRouter(prefix="/admin/audits", tags=["Admin: audit"], dependencies=[login_required])
-business_router = APIRouter(prefix="/business", tags=["Business: report"], dependencies=[login_required])
+admin_router = APIRouter(prefix="/admin/audits", tags=["Admin: audit"], dependencies=[admin_only])
+business_router = APIRouter(prefix="/business", tags=["Business: report"], dependencies=[business_only])
 
 
 @admin_router.post("", responses=documented(examples.AUDIT_DETAILS, 401, 403, 404, 409))
