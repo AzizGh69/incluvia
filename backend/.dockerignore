@@ -1,0 +1,10 @@
+# Only what the Dockerfile copies is sent to the build. Everything else stays out, above all .env files.
+*
+!requirements.txt
+!alembic.ini
+!app
+!migrations
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*

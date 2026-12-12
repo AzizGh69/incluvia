@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session as DatabaseSession
 from app import examples
 from app.accounts.models import Account
 from app.accounts.schemas import AdminAccount, AdminAccountDetails, AdminAccountEstablishment, CurrentAccount, LogIn, Session, SignUp
+from app.client_address import client_address
 from app.database import get_session
 from app.enums import OPEN_STATUSES, Role
 from app.errors import ApiError, documented
@@ -29,10 +30,6 @@ sign_ups_per_address = AttemptLimiter(max_attempts=10, window_seconds=60 * 60)
 Db = Annotated[DatabaseSession, Depends(get_session)]
 
 
-def _address(request: HttpRequest) -> str:
-    return request.client.host if request.client else "unknown"
-
-
 def _session_for(account: Account) -> Session:
     return Session(
         access_token=create_token(account),
@@ -48,7 +45,7 @@ def find_by_email(session: DatabaseSession, email: str) -> Account | None:
 @router.post("/signup", status_code=201, responses=documented(examples.SESSION, 409, 429, status=201, built=True))
 def sign_up(body: SignUp, request: HttpRequest, session: Db) -> Session:
     """Creates a user or business account and logs in. Answers 409 if the email is already used."""
-    address = _address(request)
+    address = client_address(request)
     if sign_ups_per_address.is_blocked(address):
         raise ApiError(429, "too_many_requests", "Too many sign-ups from this address. Wait before trying again.")
     sign_ups_per_address.add(address)
@@ -78,7 +75,7 @@ def log_in(body: LogIn, request: HttpRequest, session: Db) -> Session:
     An unknown email and a wrong password get the same answer (401, `invalid_credentials`). After
     5 failed attempts for one email, or 30 from one address, in 15 minutes, it answers 429.
     """
-    address = _address(request)
+    address = client_address(request)
     email = body.email.lower()
     by_email = f"{address}|{email}"
     if failed_logins_per_email.is_blocked(by_email) or failed_logins_per_address.is_blocked(address):
