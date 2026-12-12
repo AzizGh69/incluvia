@@ -46,7 +46,11 @@ An **auditor** is an admin carrying out a visit. Whether auditors need different
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
 - **Reviews:** star rating, comment and image.
 - **Bad-word filter:** a review containing bad words is not posted. The user is asked to edit it and can then resubmit.
-- **Chat bubble:** an assistant available in the app. Its exact scope is open (Q-01).
+- **Assistant (chat bubble):** a main feature of the app, not a help window. Users can write or speak to it in French, Arabic, Tunisian Derja or English. It:
+  - answers questions about the map and its establishments;
+  - acts on the map, for example by showing matching places or opening one;
+  - recommends places that suit the person's needs, and says why;
+  - can read its answers aloud.
 - **Access:** the map and chat are open to everyone. An account is needed only to post a review.
 
 ### 4.2 Admin
@@ -164,6 +168,7 @@ Use these terms consistently in code, interfaces and PRs.
 | User mobile app | Installable web app (PWA), reusing the map prototype |
 | Map | MapLibre |
 | Backend | FastAPI (Python) |
+| AI provider | Gemini API. The key is `GeminiApiKEy` in `backend/.env`, which is never committed |
 | Database | PostgreSQL, with PostGIS for positions and pgvector for AI search |
 | Ontology | PostgreSQL tables: need → criterion → evidence → score |
 
@@ -185,16 +190,17 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 
 #### Aziz: AI (with the backend below)
 
-- **Stack:** Python, FastAPI, Claude API, pgvector, a multilingual embedding model such as BGE-M3, pytest.
+- **Stack:** Python, FastAPI, Gemini API, pgvector, a multilingual embedding model such as BGE-M3, pytest.
 - **Builds:**
   - Ontology tables and their content: needs, criteria, evidence, scores.
   - Audit chatbot: guides the visit, suggests questions for staff, turns messages into recorded criteria, lists what is still missing, then suggests scores with reasons.
-  - User chatbot (Q-01): answers from the database and RAG, and says so when it does not know.
+  - User assistant (section 8.9): answers questions, recommends places, acts on the map, and says so when it does not know.
+  - Voice: speech to text and text to speech.
   - RAG over reports, reviews and accessibility guidance.
   - Bad-word filter for French, Arabic, Derja (Arabic and Latin script) and English.
 - **Does not build:** chat screens, score publishing.
 - **Needs from others:** sample audits (Fatma).
-- **Order:** ontology, audit chatbot, bad-word filter, RAG, user chatbot.
+- **Order:** ontology, audit chatbot, user assistant with map actions, voice, bad-word filter, RAG.
 - **Done when:** a set of test conversations in each language gives correct criteria, and no answer contains a score that is not in the database.
 
 #### Aziz: backend and database
@@ -212,8 +218,10 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
   1. Schema, ontology tables and API contract, with example responses so the interfaces can start.
   2. Login and roles, establishments and requests.
   3. Audits and the audit chatbot, then score confirmation and reports.
-  4. Reviews, images and the bad-word filter.
-  5. RAG and the user chatbot, promo codes, hosting.
+  4. User assistant: questions, map actions and recommendations from the database.
+  5. Voice, starting with French, and Derja tests.
+  6. Reviews, images and the bad-word filter.
+  7. RAG, promo codes, hosting.
 - **Done when:** the full core flow (section 3) works through the API, and tests prove that businesses and users never receive an auditor's identity.
 
 **Risk:** the backend and the AI now depend on one person, and the three interfaces wait for both. To reduce it: publish the API contract first, keep the core flow ahead of everything else, and host a first version early instead of at the end.
@@ -226,7 +234,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
   - The map, moved from the prototype to React, with establishments and score indicators.
   - Establishment page with the overall score, the four need scores, reviews and promo codes.
   - Review form with stars, comment and image, and a clear message when the filter blocks it.
-  - Chat bubble connected to the user chatbot.
+  - Assistant panel: chat, microphone button, read-aloud controls, and running the map actions it receives (section 8.9).
   - Translation setup shared by the three interfaces, and the right-to-left layout.
 - **Does not build:** chatbot answers, the filter itself.
 - **Needs from others:** components (Hiba), establishment, review and chat APIs (Aziz).
@@ -273,7 +281,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 | --- | --- | --- |
 | Database schema | Aziz | Everyone |
 | API contract (OpenAPI) | Aziz | The three interfaces |
-| Chat message format | Aziz | Mariem Barhoumi, Fatma |
+| Chat message format, including map actions | Aziz | Mariem Barhoumi, Fatma |
 | Shared components and theme | Hiba | Mariem Barhoumi, Fatma |
 | Translation files | Mariem Barhoumi | The three interfaces |
 | Sample data | Fatma | Everyone |
@@ -338,7 +346,8 @@ A starting point for the schema and the API contract, not the final version.
 | Login | Sign up, log in, current account | Everyone |
 | Map | Establishments in the visible area, establishment details | Public |
 | Reviews | List; create | Public; logged-in users |
-| User chat | Send a message | Public |
+| User assistant | Send a message, get text and map actions | Public |
+| Voice | Speech to text, text to speech | Public, with a request limit |
 | Business | Own establishments, requests, reports, reviews, promo codes | Business, own data only |
 | Admin | Accounts, requests, change a status | Admin |
 | Audit | Start, send a message, recorded evidence, suggested scores, confirm | Admin |
@@ -351,6 +360,57 @@ A starting point for the schema and the API contract, not the final version.
 - Responses to businesses and users never include the auditor, the audit messages or the exact visit time.
 - Image location and device details are removed on upload.
 - Reviews and the public chat have a request limit, to prevent abuse and AI costs getting out of control.
+
+### 8.9 User assistant and voice
+
+Decided: what the assistant does, its four languages, and voice in both directions (D-25, D-26). The design below is *Proposed*.
+
+**One request, step by step**
+
+1. The user speaks or writes. Speech is turned into text, which the user can see and correct.
+2. The assistant works out the need, the place type and the area. If something important is missing, it asks one short question.
+3. It calls tools to get facts. It never answers about a place from memory.
+4. It returns a short text and, when useful, actions for the map.
+5. The app shows the text, moves the map, and reads the answer aloud if voice is on.
+
+**Tools the assistant can call** (read-only, public data)
+
+| Tool | Use |
+| --- | --- |
+| Search places | By need, minimum score, criterion, category and position |
+| Place details | Scores, recorded criteria, reviews, active promo codes |
+| Recommend | Ranked places with the facts behind each one |
+| Search texts | RAG over published reports, reviews and guidance |
+
+**Map actions it can return**
+
+| Action | Effect |
+| --- | --- |
+| `show_places` | Highlight a list of places |
+| `focus_place` | Move to a place and open its page |
+| `move_map` | Go to a city or area |
+| `set_filters` | Show only places matching a need or criterion |
+| `clear` | Return to the normal map |
+
+The backend checks every action before sending it, for example that the place exists and is published. The app only runs actions from this list. Every action can be undone, and the same information is available without the map.
+
+**Recommendations:** the code filters and ranks places by the person's needs, their scores, the confirmed criteria and distance. The AI explains the result but does not invent the ranking. A serious barrier for the stated need is always mentioned.
+
+**Needs and privacy:** the needs a person mentions are used for the conversation and are not saved. Position is used only with permission.
+
+**Languages:** the assistant answers in the user's language. For Derja, it follows the user's script, Arabic or Latin.
+
+**Voice**
+
+| Layer | Role | Notes |
+| --- | --- | --- |
+| Speech to text | Turns a recording into text | The user presses a button to talk. Recordings are not kept |
+| Text to speech | Reads answers aloud | Can be stopped, replayed and switched off. Text is always shown |
+
+- Voice is optional: everything works by text, for people who cannot hear or speak.
+- Our earlier project has a local voice service (FastAPI, faster-whisper, Piper) for French, English and Arabic that can serve as a starting point. It has no Tunisian voice.
+- What we learned about Tunisian in the earlier project is in [docs/TUNISIAN.md](docs/TUNISIAN.md).
+- Derja is the main risk, for both recognition and speech. Test it with real recordings before choosing a tool (Q-18).
 
 ## 9. Decisions
 
@@ -379,17 +439,19 @@ A starting point for the schema and the API contract, not the final version.
 | D-21 | Aziz builds the backend and database as well as the AI. Mariem Zitouna does not work on the backend. Other areas are unchanged | 2026-12-12 |
 | D-22 | Mariem Zitouna builds the business interface. Hiba focuses on the charte graphique, shared components, accessibility and the demo (answers Q-17). **Replaced by D-23** | 2026-12-12 |
 | D-23 | The work is split between four people: Aziz, Mariem Barhoumi, Fatma and Hiba. Mariem Zitouna is not part of the split, and Hiba builds the business interface | 2026-12-12 |
+| D-24 | The AI uses the Gemini API | 2026-12-12 |
+| D-25 | The user assistant answers questions about the map, acts on it and recommends places, in French, Arabic, Derja and English (answers Q-01) | 2026-12-12 |
+| D-26 | The project includes speech to text and text to speech | 2026-12-12 |
 
 ## 10. Open questions
 
 | ID | Question | Needed before |
 | --- | --- | --- |
-| Q-01 | What should the user chat bubble do: find places, answer questions about a place, help with the app, or all of these? | Building the user chat |
-| Q-02 | Which AI model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
+| Q-02 | Which Gemini model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
 | Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
-| Q-07 | Is Derja for the chatbots only or also for the interface, and in Arabic or Latin script? | Translations and chat |
+| Q-07 | The assistant speaks Derja. Is the interface itself also translated into Derja, and in which script? | Translations and chat |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
@@ -399,6 +461,8 @@ A starting point for the schema and the API contract, not the final version.
 | Q-14 | Is the service free for businesses? | Business space |
 | Q-15 | What is the demo date, and which flows must be shown? | Planning |
 | Q-16 | Is "Dauphine-Ey" the product name or only the repo name? | Branding |
+| Q-18 | Which tools do we use for speech, especially for Derja? If no good Derja voice exists, is a standard Arabic voice acceptable? | Voice |
+| Q-19 | Do auditors also need voice during a visit? | Audit chat |
 
 ## 11. Keeping this file current
 
@@ -426,6 +490,9 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Moved the backend to Aziz (D-21) and added the backend outline (section 8.8) |
 | 2026-12-12 | Direct commit | Assigned the business interface to Mariem Zitouna (D-22) |
 | 2026-12-12 | Direct commit | Split the work between four people and returned the business interface to Hiba (D-23) |
+| 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
+| 2026-12-12 | Direct commit | Added the user assistant, map actions and voice (D-25, D-26, section 8.9) |
+| 2026-12-12 | Direct commit | Added the Tunisian language findings and a corpus download script |
 | 2026-12-12 | ui/theme-and-components | Added `packages/ui`: theme, first shared components and a preview page (sections 8.4 and 8.6) |
 | 2026-12-12 | ui/theme-and-components | Added comfort settings in `packages/ui`: calm mode, text size and text spacing, kept on the device only |
 | 2026-12-12 | ui/theme-and-components | Adjusted the score colours after colour-blindness simulations, and added a colour-blindness simulator to the preview page |
