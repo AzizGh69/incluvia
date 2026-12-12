@@ -1,0 +1,248 @@
+import { z } from 'zod';
+import { AREAS, CRITERION_CODES, NEED_CODES, RESULT_CODES, SOURCES } from '../domain/ontology';
+import { MISSION_STATUSES } from '../domain/workflow';
+
+/*
+ * Everything received from the API is checked here. Fields marked PROPOSED do not exist in backend/openapi.json:
+ * they are optional or have a default, so the real answers pass too.
+ */
+
+const id = z.uuid();
+const date = z.iso.datetime({ offset: true });
+const criterion = z.enum(CRITERION_CODES);
+const need = z.enum(NEED_CODES);
+const result = z.enum(RESULT_CODES);
+const scoreValue = z.number().min(0).max(10);
+
+/** "association" is PROPOSED. */
+export const accountSchema = z.object({
+  id,
+  email: z.string(),
+  display_name: z.string(),
+  role: z.enum(['user', 'business', 'admin', 'association']),
+  language: z.string(),
+});
+export type Account = z.infer<typeof accountSchema>;
+/** The two roles that can use this app. */
+export type SessionRole = 'admin' | 'association';
+
+export const sessionSchema = z.object({
+  access_token: z.string().min(1),
+  token_type: z.literal('bearer'),
+  account: accountSchema,
+});
+export type Session = z.infer<typeof sessionSchema>;
+
+export const pageOf = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item), total: z.number().int() });
+
+const establishmentNameSchema = z.object({ id, name: z.string(), category: z.string(), city: z.string() });
+
+export const REQUEST_STATUSES = ['pending', 'visit_planned', 'visited', 'published', 'rejected'] as const;
+const requestStatus = z.enum(REQUEST_STATUSES);
+export type RequestStatus = z.infer<typeof requestStatus>;
+const requestType = z.enum(['opening', 'update']);
+export type RequestType = z.infer<typeof requestType>;
+
+/** PROPOSED: the backend has no account status. */
+const accountStatus = z.enum(['pending', 'active', 'suspended']);
+export type AccountStatus = z.infer<typeof accountStatus>;
+
+const accountEstablishmentSchema = establishmentNameSchema.extend({
+  visible_on_map: z.boolean(),
+  latest_request_status: requestStatus,
+});
+
+export const adminAccountSchema = accountSchema.extend({
+  created_at: date,
+  establishment_count: z.number().int(),
+  pending_request_count: z.number().int(),
+  status: accountStatus.optional(), // PROPOSED
+});
+export type AdminAccount = z.infer<typeof adminAccountSchema>;
+export const adminAccountDetailsSchema = adminAccountSchema.extend({ establishments: z.array(accountEstablishmentSchema) });
+
+const auditSummarySchema = z.object({
+  id,
+  request_id: id,
+  status: z.enum(['planned', 'in_progress', 'awaiting_confirmation', 'confirmed']),
+  auditor: z.object({ id, display_name: z.string() }),
+  planned_for: date.nullable(),
+  started_at: date.nullable(),
+  finished_at: date.nullable(),
+  confirmed_at: date.nullable(),
+});
+
+export const adminRequestSchema = z.object({
+  id,
+  establishment: establishmentNameSchema,
+  business: z.object({ id, display_name: z.string(), email: z.string() }),
+  type: requestType,
+  status: requestStatus,
+  created_at: date,
+  updated_at: date,
+});
+export type AdminRequest = z.infer<typeof adminRequestSchema>;
+
+export const adminRequestDetailsSchema = adminRequestSchema.extend({
+  establishment: establishmentNameSchema.extend({
+    position: z.object({ longitude: z.number(), latitude: z.number() }),
+    address: z.string(),
+    phone: z.string().nullable(),
+    description: z.string().nullable(),
+    visible_on_map: z.boolean(),
+    owner_id: id,
+  }),
+  message: z.string().nullable(),
+  rejection_reason: z.string().nullable(),
+  published_at: date.nullable(),
+  audit: auditSummarySchema.nullable(),
+});
+export type AdminRequestDetails = z.infer<typeof adminRequestDetailsSchema>;
+
+// Audit
+
+const findingSchema = z.object({
+  criterion,
+  needs: z.array(need),
+  result,
+  note: z.string().nullable(),
+  details: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])),
+});
+export type Finding = z.infer<typeof findingSchema>;
+
+export const evidenceSchema = findingSchema.extend({
+  id,
+  source_message_id: id.nullable(),
+  updated_at: date,
+  // PROPOSED
+  source: z.enum(SOURCES).optional(),
+  confirmation: z.enum(['pending', 'confirmed', 'corrected']).optional(),
+  ai_original: z.object({ result, note: z.string().nullable() }).nullable().optional(),
+});
+export type Evidence = z.infer<typeof evidenceSchema>;
+
+/** PROPOSED */
+const conflictSchema = z.object({
+  id,
+  criterion,
+  question: z.string(),
+  observations: z.array(z.object({ text: z.string() })).min(2),
+  /** A null result means "not enough information": the criterion becomes unknown. */
+  options: z.array(z.object({ label: z.string(), result: result.nullable() })).min(1),
+  status: z.enum(['open', 'resolved']),
+  resolution: z.string().nullable(),
+});
+export type Conflict = z.infer<typeof conflictSchema>;
+
+const validScore = z.object({
+  area: z.enum(AREAS),
+  suggested_value: scoreValue.nullable(),
+  confirmed_value: scoreValue.nullable(),
+  reason: z.string().nullable(),
+  criteria: z.array(criterion),
+  correction_reason: z.string().nullable().optional(), // PROPOSED
+});
+export type Score = z.infer<typeof validScore> & { invalid: boolean };
+
+/**
+ * One wrong score must not hide the whole audit, and must not be corrected in silence: it is kept as
+ * `invalid`, without any value, and the interface says so.
+ */
+export const scoreSchema = z.unknown().transform((raw, context): Score => {
+  const score = validScore.safeParse(raw);
+  if (score.success) return { ...score.data, invalid: false };
+  const area = z.object({ area: z.enum(AREAS) }).safeParse(raw);
+  if (!area.success) {
+    context.addIssue({ code: 'custom', message: 'Score without a known area' });
+    return z.NEVER;
+  }
+  return { area: area.data.area, suggested_value: null, confirmed_value: null, reason: null, criteria: [], invalid: true };
+});
+
+/** PROPOSED: one evaluation given to one association. */
+export const missionSchema = z.object({
+  id,
+  request_id: id,
+  audit_id: id.nullable(),
+  request_type: requestType,
+  establishment: establishmentNameSchema.extend({ address: z.string(), phone: z.string().nullable() }),
+  association: z.object({ id, name: z.string() }),
+  status: z.enum(MISSION_STATUSES),
+  /** Written by the business: a declaration, not evidence. */
+  business_message: z.string().nullable(),
+  assigned_at: date,
+  updated_at: date,
+  submitted_at: date.nullable(),
+  /** Why it was declined, returned or rejected. */
+  reason: z.string().nullable(),
+  summary: z.object({ barriers: z.number(), conflicts: z.number(), unknown: z.number(), missing: z.number() }),
+  history: z.array(z.object({ at: date, by: z.string(), action: z.string(), reason: z.string().nullable() })),
+});
+export type Mission = z.infer<typeof missionSchema>;
+
+export const auditDetailsSchema = auditSummarySchema.extend({
+  establishment: establishmentNameSchema,
+  evidence: z.array(evidenceSchema),
+  missing_criteria: z.array(criterion),
+  scores: z.array(scoreSchema),
+  // PROPOSED
+  mission: missionSchema.nullable().default(null),
+  unverified: z.array(z.object({ criterion, reason: z.string() })).default([]),
+  conflicts: z.array(conflictSchema).default([]),
+});
+export type AuditDetails = z.infer<typeof auditDetailsSchema>;
+
+export const messageSchema = z.object({
+  id,
+  author: z.enum(['auditor', 'chatbot']),
+  text: z.string(),
+  language: z.string().nullable(),
+  created_at: date,
+  // PROPOSED. `ui` is checked one instruction at a time in src/genui/schema.ts.
+  client_id: z.string().nullable().optional(),
+  ui: z.array(z.unknown()).optional(),
+});
+export type AuditMessage = z.infer<typeof messageSchema>;
+
+export const auditReplySchema = z.object({
+  auditor_message: messageSchema,
+  chatbot_message: messageSchema,
+  recorded_evidence: z.array(evidenceSchema),
+  missing_criteria: z.array(criterion),
+  suggested_questions: z.array(z.string()),
+});
+export type AuditReply = z.infer<typeof auditReplySchema>;
+
+export interface EvidenceChange {
+  result: Finding['result'];
+  note: string | null;
+  details: Finding['details'];
+  source?: (typeof SOURCES)[number]; // PROPOSED
+}
+
+/** PROPOSED */
+export const associationSchema = z.object({
+  id,
+  name: z.string(),
+  email: z.string(),
+  region: z.string(),
+  expertise: z.array(need),
+  status: accountStatus,
+  is_sample: z.boolean(),
+  active_missions: z.number().int(),
+  submitted_reports: z.number().int(),
+});
+export type Association = z.infer<typeof associationSchema>;
+
+const scoreSetSchema = z.object({
+  overall: scoreValue, mobility: scoreValue, sensory: scoreValue, vision: scoreValue, hearing: scoreValue,
+});
+export type ScoreSet = z.infer<typeof scoreSetSchema>;
+
+/** What the public map receives. */
+export const publicEstablishmentSchema = establishmentNameSchema.extend({
+  scores: scoreSetSchema,
+  is_sample: z.boolean(),
+  criteria: z.array(findingSchema),
+});
+export type PublicEstablishment = z.infer<typeof publicEstablishmentSchema>;
