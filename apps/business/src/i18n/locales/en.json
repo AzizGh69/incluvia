@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Business space",
+    "sampleData": "Sample data"
+  },
+  "common": {
+    "loading": "Loading…",
+    "loadError": "The data could not be loaded. Try again later.",
+    "comingSoon": "This page is coming soon."
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "mainMenu": "Main menu",
+    "language": "Language",
+    "establishment": "Establishment",
+    "display": "Display",
+    "logOut": "Log out"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "report": "Report",
+    "reviews": "Reviews",
+    "promoCodes": "Promo codes"
+  },
+  "login": {
+    "title": "Log in",
+    "intro": "Open your establishment’s space.",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "noAccount": "No account yet?",
+    "signUp": "Create an account",
+    "demoTitle": "Demo mode",
+    "demoHint": "Sample account: {{email}}, with any password of at least 8 characters."
+  },
+  "errors": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address, for example name@example.com.",
+    "wrongLogin": "Wrong email address or password.",
+    "generic": "Something went wrong. Try again."
+  },
+  "signUp": {
+    "title": "Create an account",
+    "backToLogin": "Back to log in"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello, {{name}}"
+  },
+  "requests": {
+    "title": "Requests",
+    "new": "New opening request"
+  },
+  "newOpening": {
+    "title": "Opening request"
+  },
+  "report": {
+    "title": "Visit report"
+  },
+  "reviews": {
+    "title": "Customer reviews"
+  },
+  "promoCodes": {
+    "title": "Promo codes"
+  },
+  "noEstablishment": {
+    "title": "No establishment yet",
+    "text": "To appear on the map, start with an opening request.",
+    "action": "Send an opening request"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address matches no page of the business space.",
+    "back": "Back to the dashboard"
+  }
+}

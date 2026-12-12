@@ -9,6 +9,7 @@
     "strict": true,
     "noUnusedLocals": true,
     "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true
   },

@@ -3,9 +3,20 @@
   remembers the answers, and gives each page its state: loading, error or data.
   Example in a page:  const report = useReport(establishmentId);  then report.isPending, report.error, report.data.
 */
-import { QueryClient, useQuery } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, useQuery } from '@tanstack/react-query';
 import * as api from './client';
 import { ApiError } from './client';
+
+let onSessionExpired: (() => void) | null = null;
+
+/** The session code registers here, to log out when the API answers "not logged in". */
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  onSessionExpired = handler;
+}
+
+function handleError(error: Error) {
+  if (error instanceof ApiError && error.code === 'not_logged_in') onSessionExpired?.();
+}
 
 /** Names under which answers are remembered. Changing data later clears the matching names. */
 export const queryKeys = {
@@ -18,6 +29,8 @@ export const queryKeys = {
 };
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: handleError }),
+  mutationCache: new MutationCache({ onError: handleError }),
   defaultOptions: {
     queries: {
       // Retry network and server failures twice, but not answers such as 404 "no report yet".

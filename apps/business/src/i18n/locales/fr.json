@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Espace établissement",
+    "sampleData": "Données d’exemple"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "loadError": "Impossible de charger les données. Réessayez plus tard.",
+    "comingSoon": "Cette page sera bientôt disponible."
+  },
+  "layout": {
+    "skipToContent": "Aller au contenu",
+    "mainMenu": "Menu principal",
+    "language": "Langue",
+    "establishment": "Établissement",
+    "display": "Affichage",
+    "logOut": "Se déconnecter"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "requests": "Demandes",
+    "report": "Rapport",
+    "reviews": "Avis",
+    "promoCodes": "Codes promo"
+  },
+  "login": {
+    "title": "Connexion",
+    "intro": "Accédez à l’espace de votre établissement.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "noAccount": "Pas encore de compte ?",
+    "signUp": "Créer un compte",
+    "demoTitle": "Mode démo",
+    "demoHint": "Compte exemple : {{email}}, avec n’importe quel mot de passe d’au moins 8 caractères."
+  },
+  "errors": {
+    "required": "Ce champ est obligatoire.",
+    "email": "Saisissez une adresse e-mail valide, par exemple nom@exemple.com.",
+    "wrongLogin": "Adresse e-mail ou mot de passe incorrect.",
+    "generic": "Une erreur est survenue. Réessayez."
+  },
+  "signUp": {
+    "title": "Créer un compte",
+    "backToLogin": "Retour à la connexion"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bonjour, {{name}}"
+  },
+  "requests": {
+    "title": "Demandes",
+    "new": "Nouvelle demande d’ouverture"
+  },
+  "newOpening": {
+    "title": "Demande d’ouverture"
+  },
+  "report": {
+    "title": "Rapport de visite"
+  },
+  "reviews": {
+    "title": "Avis des clients"
+  },
+  "promoCodes": {
+    "title": "Codes promo"
+  },
+  "noEstablishment": {
+    "title": "Pas encore d’établissement",
+    "text": "Pour apparaître sur la carte, commencez par une demande d’ouverture.",
+    "action": "Faire une demande d’ouverture"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Cette adresse ne correspond à aucune page de l’espace établissement.",
+    "back": "Retour au tableau de bord"
+  }
+}

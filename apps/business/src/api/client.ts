@@ -24,6 +24,9 @@ import type {
   UpdateRequest,
 } from './types';
 
+/** True while the functions below answer from the fake data. Pages use it to show "Sample data". */
+export const IS_FAKE_API = true;
+
 /** An error answered by the API. Test `code`, never `message` (which is in English, for developers). */
 export class ApiError extends Error {
   constructor(
