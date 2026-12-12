@@ -50,11 +50,13 @@ npm install
 npm run dev:user
 ```
 
-Then open http://localhost:5180. To check a production build, run `npm run build:user`.
+Then open http://localhost:5180. To check a production build, run `npm run build:user`. `npm test` runs the tests of the shared packages and of the user app (node tests, and Vitest with jsdom for the components).
 
-The user app shows the map of Tunisia with its controls, a list of the places, and a page for each place with its scores and reviews. The places are not on the map yet (issue #19). The interface is in French only.
+The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). By default, all of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
 
-The places, login and reviews need the backend on http://localhost:8000 with its sample data (see below). Set `VITE_API_URL` to use another address. Run the tests with `npm run test -w @dauphine-ey/user`.
+By default, login, sign-up, reviews, reports and the assistant use a fake API (`apps/user/src/api/mock.ts`). In the fake API, accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, start the backend ([backend/README.md](backend/README.md)), copy `apps/user/.env.example` to `apps/user/.env.local`, set `VITE_API_URL=http://localhost:8000`, then restart `npm run dev:user`. Places, accounts, reviews and reports then come from the database. The assistant is not built in the backend yet, so it says that it is not available.
+
+The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
 
 ## Run the admin app
 

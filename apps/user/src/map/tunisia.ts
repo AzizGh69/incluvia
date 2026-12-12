@@ -14,7 +14,8 @@ export function createTunisiaMap(container: HTMLElement): maplibregl.Map {
       sources: {
         satellite: {
           type: 'raster', tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`], tileSize: 256, maxzoom: 18,
-          attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics',
+          // Credits without a word to translate, since the map is created once whatever the language.
+          attribution: '© Esri, Maxar, Earthstar Geographics',
         },
         labels: {
           type: 'raster', tiles: [`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`],
@@ -22,7 +23,7 @@ export function createTunisiaMap(container: HTMLElement): maplibregl.Map {
         },
         relief: {
           type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-          encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'Relief © Mapzen, AWS Terrain Tiles',
+          encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: '© Mapzen, AWS Terrain Tiles',
         },
         tunisia: { type: 'geojson', data: `${import.meta.env.BASE_URL}tunisia-mask.geojson` },
       },
@@ -49,7 +50,9 @@ export function createTunisiaMap(container: HTMLElement): maplibregl.Map {
     attributionControl: false,
   });
 
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+  // Never folded into an "i" button (compact mode folds it as soon as the map is dragged): Esri's
+  // terms ask for its credits to stay visible (Q-02). Nothing over the map may cover them (index.css).
+  map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-left');
   map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
 
   map.on('move', () => {
@@ -65,8 +68,8 @@ export function showAllTunisia(map: maplibregl.Map): void {
   map.fitBounds(OVERVIEW, { padding: overviewPadding(map.getContainer()), duration: 700, pitch: 0, bearing: 0 });
 }
 
-/** Leaves room for the banner at the top. */
+/** Leaves room for the banner and its "Mon besoin" row at the top, and the chat bubble at the bottom. */
 function overviewPadding(el: HTMLElement): maplibregl.PaddingOptions {
   const side = el.clientWidth < 600 ? 16 : 48;
-  return { top: 90, bottom: 40, left: side, right: side };
+  return { top: 150, bottom: 60, left: side, right: side };
 }

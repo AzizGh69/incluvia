@@ -1,12 +1,26 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter } from 'react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter } from 'react-router';
+import { LanguageProvider } from '@dauphine-ey/i18n';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import './index.css';
-import { App } from './app/App';
-import { routes } from './app/routes';
+import { App } from './App';
+import { AuthProvider } from './auth/AuthContext';
+import { queryClient } from './data/queries';
+import { i18n } from './i18n';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App router={createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })} />
+    <QueryClientProvider client={queryClient}>
+      {/* Also gives its language to the shared components of packages/ui. */}
+      <LanguageProvider i18n={i18n}>
+        <AuthProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
+    </QueryClientProvider>
   </StrictMode>,
 );

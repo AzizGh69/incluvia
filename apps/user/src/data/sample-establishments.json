@@ -1,0 +1,1485 @@
+[
+  {
+    "id": "20000000-0000-4000-8000-100000000001",
+    "name": "Café Exemple 1",
+    "category": "café",
+    "city": "Tunis",
+    "position": {
+      "longitude": 10.1797,
+      "latitude": 36.7998
+    },
+    "scores": {
+      "overall": 7,
+      "mobility": 6,
+      "sensory": 8,
+      "vision": 6,
+      "hearing": 7
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Café de quartier avec une terrasse.",
+    "address": "1 avenue de l'Exemple, Tunis",
+    "phone": "+216 00 000 001",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Rampe à l'entrée, mais raide et sans main courante.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Une seule table basse, souvent occupée.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Passage étroit près du comptoir.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Toilettes accessibles, mais couloir encombré.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Quelques signes de base connus par l'équipe.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Réponse par écrit possible, mais pas proposée d'office.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Les commandes s'affichent sur un écran, pas l'alarme.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Menu en gros caractères, pas en braille.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "met",
+        "note": "Calme, lumière douce, peu de monde.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Chiens d'assistance acceptés sur demande.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 7,
+    "average_stars": 4.0,
+    "promo_codes": [
+      {
+        "id": "60000000-0000-4000-8000-100000000001",
+        "code": "BIENVENUE10",
+        "description": "10 % sur les boissons chaudes.",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-01-31"
+      }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000002",
+    "name": "Restaurant Exemple 2",
+    "category": "restaurant",
+    "city": "Tunis",
+    "position": {
+      "longitude": 10.1712,
+      "latitude": 36.7985
+    },
+    "scores": {
+      "overall": 8,
+      "mobility": 2,
+      "sensory": 9,
+      "vision": 9,
+      "hearing": 8
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Restaurant de cuisine tunisienne, salle à l'étage.",
+    "address": "2 rue de l'Exemple, Tunis",
+    "phone": "+216 00 000 002",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Marches à l'entrée, sans rampe.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Une seule table basse, souvent occupée.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Passage étroit près du comptoir.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Toilettes à l'étage, par un escalier étroit.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Une personne de l'équipe communique en langue des signes.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "L'équipe répond par écrit sur demande, carnet à disposition.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Les appels et l'alarme ont aussi un signal lumineux.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "met",
+        "note": "Menu en braille disponible.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "met",
+        "note": "Calme, lumière douce, peu de monde.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Chiens d'assistance acceptés.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 3,
+    "average_stars": 3.7,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000003",
+    "name": "Pharmacie Exemple 3",
+    "category": "pharmacie",
+    "city": "Tunis",
+    "position": {
+      "longitude": 10.1855,
+      "latitude": 36.8135
+    },
+    "scores": {
+      "overall": 9,
+      "mobility": 9,
+      "sensory": 8,
+      "vision": 9,
+      "hearing": 9
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Pharmacie de garde le week-end.",
+    "address": "3 rue de l'Exemple, Tunis",
+    "phone": "+216 00 000 003",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Rampe large et peu inclinée à l'entrée principale.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de tables dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Allées larges et dégagées.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de toilettes ouvertes au public.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Une personne de l'équipe communique en langue des signes.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "L'équipe répond par écrit sur demande, carnet à disposition.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Les appels et l'alarme ont aussi un signal lumineux.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de menu dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "met",
+        "note": "Calme, lumière douce, peu de monde.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Chiens d'assistance acceptés.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 5.0,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000004",
+    "name": "Musée Exemple 4",
+    "category": "musée",
+    "city": "Tunis",
+    "position": {
+      "longitude": 10.134,
+      "latitude": 36.8095
+    },
+    "scores": {
+      "overall": 6,
+      "mobility": 7,
+      "sensory": 4,
+      "vision": 5.5,
+      "hearing": 7
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Petit musée d'histoire locale.",
+    "address": "4 place de l'Exemple, Tunis",
+    "phone": null,
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Rampe à l'entrée, mais raide et sans main courante.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de tables dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Passage étroit près du comptoir.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Toilettes accessibles, mais couloir encombré.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Quelques signes de base connus par l'équipe.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Réponse par écrit possible, mais pas proposée d'office.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Les commandes s'affichent sur un écran, pas l'alarme.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de menu dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "not_met",
+        "note": "Musique forte et lumière vive en permanence.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Animaux refusés, chiens d'assistance compris.",
+        "details": {
+          "service_dogs_accepted": false
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 3.5,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000005",
+    "name": "Hôtel Exemple 5",
+    "category": "hôtel",
+    "city": "Tunis",
+    "position": {
+      "longitude": 10.237,
+      "latitude": 36.833
+    },
+    "scores": {
+      "overall": 8,
+      "mobility": 9,
+      "sensory": 7,
+      "vision": 8,
+      "hearing": 7
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Hôtel au bord de la mer, avec un restaurant.",
+    "address": "5 rue de l'Exemple, Tunis",
+    "phone": "+216 00 000 005",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Rampe large et peu inclinée à l'entrée principale.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Plusieurs tables à bonne hauteur pour un fauteuil roulant.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Allées larges et dégagées.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Toilettes de plain-pied, porte large.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Quelques signes de base connus par l'équipe.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Réponse par écrit possible, mais pas proposée d'office.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Les commandes s'affichent sur un écran, pas l'alarme.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "met",
+        "note": "Menu en braille disponible.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "partly_met",
+        "note": "Calme le matin, bruyant aux heures de pointe.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Chiens d'assistance acceptés sur demande.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 4.5,
+    "promo_codes": [
+      {
+        "id": "60000000-0000-4000-8000-100000000002",
+        "code": "HIVER15",
+        "description": "15 % sur les nuits du dimanche au jeudi.",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-02-28"
+      },
+      {
+        "id": "60000000-0000-4000-8000-100000000003",
+        "code": "ETE2026",
+        "description": "Offre d'été terminée : ne doit pas s'afficher.",
+        "valid_from": "2026-06-01",
+        "valid_until": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000006",
+    "name": "Café Exemple 6",
+    "category": "café",
+    "city": "Sousse",
+    "position": {
+      "longitude": 10.634,
+      "latitude": 35.826
+    },
+    "scores": {
+      "overall": 4,
+      "mobility": 3,
+      "sensory": 5,
+      "vision": 4,
+      "hearing": 5
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Café animé près du port.",
+    "address": "6 avenue de l'Exemple, Sousse",
+    "phone": "+216 00 000 006",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Marches à l'entrée, sans rampe.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Uniquement des tables hautes et des tabourets.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Mobilier serré, passage impossible en fauteuil.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Toilettes à l'étage, par un escalier étroit.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Quelques signes de base connus par l'équipe.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Réponse par écrit possible, mais pas proposée d'office.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Les commandes s'affichent sur un écran, pas l'alarme.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Pas de menu en braille.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "partly_met",
+        "note": "Calme le matin, bruyant aux heures de pointe.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Animaux refusés, chiens d'assistance compris.",
+        "details": {
+          "service_dogs_accepted": false
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 2.5,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000007",
+    "name": "Restaurant Exemple 7",
+    "category": "restaurant",
+    "city": "Sousse",
+    "position": {
+      "longitude": 10.62,
+      "latitude": 35.835
+    },
+    "scores": {
+      "overall": 7,
+      "mobility": 8,
+      "sensory": 6,
+      "vision": 7,
+      "hearing": 6
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Restaurant de poisson avec une grande salle.",
+    "address": "7 rue de l'Exemple, Sousse",
+    "phone": "+216 00 000 007",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Rampe large et peu inclinée à l'entrée principale.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Plusieurs tables à bonne hauteur pour un fauteuil roulant.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Passage étroit près du comptoir.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Toilettes de plain-pied, porte large.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Quelques signes de base connus par l'équipe.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Réponse par écrit possible, mais pas proposée d'office.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Les commandes s'affichent sur un écran, pas l'alarme.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Menu en gros caractères, pas en braille.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "partly_met",
+        "note": "Calme le matin, bruyant aux heures de pointe.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Chiens d'assistance acceptés sur demande.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 4.0,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000008",
+    "name": "Bibliothèque Exemple 8",
+    "category": "bibliothèque",
+    "city": "Sousse",
+    "position": {
+      "longitude": 10.605,
+      "latitude": 35.82
+    },
+    "scores": {
+      "overall": 9,
+      "mobility": 8,
+      "sensory": 10,
+      "vision": 9,
+      "hearing": 9
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Bibliothèque municipale avec une salle de lecture.",
+    "address": "8 rue de l'Exemple, Sousse",
+    "phone": "+216 00 000 008",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Rampe large et peu inclinée à l'entrée principale.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Plusieurs tables à bonne hauteur pour un fauteuil roulant.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Allées larges et dégagées.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Toilettes de plain-pied, porte large.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Une personne de l'équipe communique en langue des signes.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "L'équipe répond par écrit sur demande, carnet à disposition.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Les appels et l'alarme ont aussi un signal lumineux.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de menu dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "met",
+        "note": "Calme, lumière douce, peu de monde.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Chiens d'assistance acceptés.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 1,
+    "average_stars": 5.0,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000009",
+    "name": "Supermarché Exemple 9",
+    "category": "supermarché",
+    "city": "Sousse",
+    "position": {
+      "longitude": 10.615,
+      "latitude": 35.845
+    },
+    "scores": {
+      "overall": 5,
+      "mobility": 7,
+      "sensory": 2,
+      "vision": 5,
+      "hearing": 6
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Grand supermarché sur deux niveaux.",
+    "address": "9 boulevard de l'Exemple, Sousse",
+    "phone": "+216 00 000 009",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Rampe à l'entrée, mais raide et sans main courante.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de tables dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "partly_met",
+        "note": "Passage étroit près du comptoir.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Toilettes accessibles, mais couloir encombré.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Quelques signes de base connus par l'équipe.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Réponse par écrit possible, mais pas proposée d'office.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "partly_met",
+        "note": "Les commandes s'affichent sur un écran, pas l'alarme.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de menu dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "not_met",
+        "note": "Musique forte et lumière vive en permanence.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Animaux refusés, chiens d'assistance compris.",
+        "details": {
+          "service_dogs_accepted": false
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 2.5,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000010",
+    "name": "Café Exemple 10",
+    "category": "café",
+    "city": "Sfax",
+    "position": {
+      "longitude": 10.755,
+      "latitude": 34.745
+    },
+    "scores": {
+      "overall": 3,
+      "mobility": 1,
+      "sensory": 4,
+      "vision": 3,
+      "hearing": 4
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Petit café en sous-sol.",
+    "address": "10 avenue de l'Exemple, Sfax",
+    "phone": "+216 00 000 010",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Marches à l'entrée, sans rampe.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Uniquement des tables hautes et des tabourets.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Mobilier serré, passage impossible en fauteuil.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_met",
+        "note": "Toilettes à l'étage, par un escalier étroit.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "not_met",
+        "note": "Personne dans l'équipe ne connaît la langue des signes.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "not_met",
+        "note": "Pas de communication écrite proposée.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "not_met",
+        "note": "Appels uniquement à la voix.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Pas de menu en braille.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "not_met",
+        "note": "Musique forte et lumière vive en permanence.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Animaux refusés, chiens d'assistance compris.",
+        "details": {
+          "service_dogs_accepted": false
+        }
+      }
+    ],
+    "review_count": 1,
+    "average_stars": 1.0,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000011",
+    "name": "Clinique Exemple 11",
+    "category": "clinique",
+    "city": "Sfax",
+    "position": {
+      "longitude": 10.74,
+      "latitude": 34.755
+    },
+    "scores": {
+      "overall": 10,
+      "mobility": 10,
+      "sensory": 9,
+      "vision": 10,
+      "hearing": 10
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Clinique avec un accueil adapté.",
+    "address": "11 rue de l'Exemple, Sfax",
+    "phone": "+216 00 000 011",
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Rampe large et peu inclinée à l'entrée principale.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Plusieurs tables à bonne hauteur pour un fauteuil roulant.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Allées larges et dégagées.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "met",
+        "note": "Toilettes de plain-pied, porte large.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Une personne de l'équipe communique en langue des signes.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "L'équipe répond par écrit sur demande, carnet à disposition.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Les appels et l'alarme ont aussi un signal lumineux.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de menu dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "met",
+        "note": "Calme, lumière douce, peu de monde.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "met",
+        "note": "Chiens d'assistance acceptés.",
+        "details": {
+          "service_dogs_accepted": true
+        }
+      }
+    ],
+    "review_count": 0,
+    "average_stars": null,
+    "promo_codes": []
+  },
+  {
+    "id": "20000000-0000-4000-8000-100000000012",
+    "name": "Boulangerie Exemple 12",
+    "category": "boulangerie",
+    "city": "Sfax",
+    "position": {
+      "longitude": 10.73,
+      "latitude": 34.74
+    },
+    "scores": {
+      "overall": 6,
+      "mobility": 5,
+      "sensory": 6,
+      "vision": 4,
+      "hearing": 8
+    },
+    "is_sample": true,
+    "distance_m": null,
+    "description": "Lieu fictif pour la démonstration. Boulangerie à emporter.",
+    "address": "12 rue de l'Exemple, Sfax",
+    "phone": null,
+    "criteria": [
+      {
+        "criterion": "wheelchair_ramps",
+        "needs": [
+          "mobility"
+        ],
+        "result": "partly_met",
+        "note": "Rampe à l'entrée, mais raide et sans main courante.",
+        "details": {}
+      },
+      {
+        "criterion": "table_height",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de tables dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "spacing",
+        "needs": [
+          "mobility",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Mobilier serré, passage impossible en fauteuil.",
+        "details": {}
+      },
+      {
+        "criterion": "toilet_passage",
+        "needs": [
+          "mobility"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de toilettes ouvertes au public.",
+        "details": {}
+      },
+      {
+        "criterion": "sign_language",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Une personne de l'équipe communique en langue des signes.",
+        "details": {}
+      },
+      {
+        "criterion": "written_communication",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "L'équipe répond par écrit sur demande, carnet à disposition.",
+        "details": {}
+      },
+      {
+        "criterion": "visual_alerts",
+        "needs": [
+          "hearing"
+        ],
+        "result": "met",
+        "note": "Les appels et l'alarme ont aussi un signal lumineux.",
+        "details": {}
+      },
+      {
+        "criterion": "braille_menu",
+        "needs": [
+          "vision"
+        ],
+        "result": "not_applicable",
+        "note": "Pas de menu dans ce lieu.",
+        "details": {}
+      },
+      {
+        "criterion": "ambiance",
+        "needs": [
+          "sensory"
+        ],
+        "result": "partly_met",
+        "note": "Calme le matin, bruyant aux heures de pointe.",
+        "details": {}
+      },
+      {
+        "criterion": "animal_friendly",
+        "needs": [
+          "sensory",
+          "vision"
+        ],
+        "result": "not_met",
+        "note": "Animaux refusés, chiens d'assistance compris.",
+        "details": {
+          "service_dogs_accepted": false
+        }
+      }
+    ],
+    "review_count": 2,
+    "average_stars": 3.5,
+    "promo_codes": [
+      {
+        "id": "60000000-0000-4000-8000-100000000004",
+        "code": "CROISSANT",
+        "description": "Un croissant offert pour deux achetés.",
+        "valid_from": null,
+        "valid_until": null
+      }
+    ]
+  }
+]
