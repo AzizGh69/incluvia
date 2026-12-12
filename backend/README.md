@@ -111,6 +111,37 @@ Steps of a visit, for an admin:
 
 Add `--only aeb-Latn` (or `fr`, `en`, `ar`, `aeb-Arab`, `scores`) to run one part. The script stops after two failures in a row.
 
+## The bad-word filter
+
+`app/moderation` decides if a review comment is accepted (D-10). It uses rules and word lists only: no AI, no key, no network, so it is fast, free, private and works when the AI is down.
+
+```python
+from app.moderation import check_comment, ensure_comment_allowed
+
+verdict = check_comment("some comment")
+verdict.accepted  # True or False
+verdict.refusals  # parts to show the user: start, end (in the original text), text, category, language
+ensure_comment_allowed(comment)  # raises the 422 `bad_words` error of the contract
+```
+
+The review route (A8) calls `ensure_comment_allowed` before saving. Positions count Python characters; a browser counts UTF-16 units, so convert before highlighting.
+
+**Change the word lists.** They are in `app/moderation/words/`, one file per language: `fr.txt`, `en.txt`, `ar.txt`, `aeb-arab.txt` (Tunisian, Arabic letters) and `aeb-latn.txt` (Tunisian, Latin letters). The Arabic and Tunisian files are *Proposed*: no native speaker has read them. What they must check is in `words/REVIEW.md`.
+
+- One word or phrase per line, under a category: `[insult]`, `[sexual]`, `[hate]`, `[threat]`. Text after `#` is a comment. Write a word once, in any usual spelling: capitals, accents, Arabic diacritics and letter variants, repeated letters, separators between letters and digits used as letters (`3 7 9 5 8 2` in arabizi, `0 1 3 4 @ $ !` as leetspeak) are handled by the code, and so are the usual endings and prefixes.
+- A line starting with `=` matches only that exact spelling. Words of one or two letters always do.
+- **Never put an ordinary word alone in a category.** A word that is also needed in reviews (dog, blind, deaf, autistic, wheelchair, disabled) goes under `[context:GROUP]` and is refused only after an insulting frame listed under `[frames]` or `[frames:GROUP]` ("espèce de", "يا", "you stupid"). Groups: `insult`, `animal`, `hate`, `disability`, `plain`. Frames apply to the context words of their own language only (the Latin-letter Tunisian list also accepts French and English frames).
+- `[allow]` lists words that must never be refused although they look like a listed word.
+- After a change, run the tests. They check every word of the lists and two test sets: `tests/moderation_heldout.py` (written before the lists; do not tune the lists on it) and `tests/moderation_tuning.py` (add new cases here).
+
+To see how the filter does on the downloaded public comments (`python backend/scripts/fetch_tunisian_corpus.py download`), without copying any of them:
+
+```powershell
+.\.venv\Scripts\python scripts\measure_moderation.py --top 40
+```
+
+Add `--show 30` to read a sample of refused and accepted lines on your screen. These are an estimate only: no native speaker has read them. Never commit corpus texts.
+
 ## Change the API or the database
 
 After changing a route or a model of the API, regenerate the contract and commit it. A test fails if you forget:
@@ -137,6 +168,7 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | `app/ontology` | Needs, criteria and allowed results, with their content |
 | `app/ai` | `client.py` (the only file that calls Gemini), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
 | `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
+| `app/moderation` | The bad-word filter and its word lists (`words/`). Not connected to the review route yet |
 | `app/examples.py` | The example responses |
 | `migrations` | Database versions |
 

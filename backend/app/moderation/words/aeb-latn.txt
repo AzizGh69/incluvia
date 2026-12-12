@@ -11,6 +11,8 @@
 # "kelb" (dog), a guide dog and the words for disabled people are never refused alone: see [context:...].
 
 [insult]
+9a7ab
+ka7ab
 zebi
 zbi
 zobi
@@ -67,6 +69,9 @@ ben el kelb
 
 [sexual]
 zeb
+tnik
+ynik
+nnik
 nayek
 tnayek
 nnayek
@@ -76,6 +81,10 @@ nikni
 kosi
 
 [hate]
+miboun
+mibouna
+miboune
+mibown
 zamel
 zaml
 zenji
