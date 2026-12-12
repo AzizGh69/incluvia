@@ -16,6 +16,8 @@ export interface ChatEntry {
   places: RecommendedPlace[];
   /** The map actions that ran, for the text that says how the map changed. */
   done: DoneAction[];
+  /** The fake assistant answered (api/demoFallback.ts): the chat says it is a demo reply. */
+  demo: boolean;
 }
 
 /**
@@ -37,7 +39,7 @@ export function useAssistantChat() {
   const send = useCallback(async (text: string, position: Position | null) => {
     const question = text.trim();
     if (!question) return false;
-    const mine: ChatEntry = { id: crypto.randomUUID(), author: 'user', text: question, language: null, places: [], done: [] };
+    const mine: ChatEntry = { id: crypto.randomUUID(), author: 'user', text: question, language: null, places: [], done: [], demo: false };
     const history = historyToSend(latest.current.entries);
     setEntries((all) => [...all, mine]);
     setPending(true);
@@ -55,12 +57,16 @@ export function useAssistantChat() {
         setFilters: state.setFilters,
         clear: state.clear,
       };
-      const done = runActions(reply.actions, target, new Set(state.places.map((p) => p.id)));
+      const recommended = Array.isArray(reply.places) ? reply.places : [];
+      // The map has loaded only the visible area: the places of the answer may lie outside it.
+      const named = recommended.map((r) => r.establishment).filter((p) => p && typeof p.id === 'string');
+      state.learnPlaces(named);
+      const done = runActions(reply.actions, target, new Set([...state.places, ...named].map((p) => p.id)));
       // A page covers the map: go back to it, so the change the answer describes can be seen.
       if (done.length > 0 && !done.some((d) => d.type === 'focus_place') && latest.current.pathname !== '/') void go('/');
       setEntries((all) => [...all, {
         id: reply.message.id, author: 'assistant', text: reply.message.text, language: reply.message.language,
-        places: Array.isArray(reply.places) ? reply.places : [], done,
+        places: recommended, done, demo: reply.demo === true,
       }]);
       return true;
     } catch (failure) {

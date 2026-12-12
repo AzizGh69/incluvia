@@ -244,7 +244,7 @@
     "close": "Fermer l’assistant",
     "conversation": "Conversation avec l’assistant",
     "intro": "Posez une question sur les lieux audités, par exemple : « Je cherche un café calme à Tunis ». Vous pouvez écrire en français, en arabe, en anglais ou en tunisien.",
-    "demo": "Démo : les réponses viennent d’une fausse API, à partir des lieux d’exemple. Elles ne sont pas celles du vrai assistant.",
+    "demo": "Réponse de démo : elle vient d’une fausse API, pas du vrai assistant, qui n’est pas encore prêt.",
     "privacy": "La conversation n’est enregistrée nulle part : elle disparaît quand vous fermez la page.",
     "input": "Votre message",
     "send": "Envoyer",

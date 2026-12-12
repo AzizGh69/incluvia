@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type K
 import { Info, LocateFixed, Mic, Send, Square, Volume2, X } from 'lucide-react';
 import { textDirection, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread } from '@dauphine-ey/ui';
-import { QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from '../api';
+import { QUESTION_MAX, RECORDING_MAX_SECONDS } from '../api';
 import { FormAlert } from '../components/form/FormAlert';
 import { mapFrameBox } from '../map/mapFrame';
 import { assistantErrorKey } from './errorKey';
@@ -155,12 +155,6 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         <p className="mb-2 text-sm">{t('assistant.intro')}</p>
-        {usingFakeApi && (
-          <p className="mb-2 flex items-start gap-1.5 rounded-lg bg-canvas p-2 text-xs text-ink-muted">
-            <Info aria-hidden className="size-4 shrink-0" />
-            <span>{t('assistant.demo')}</span>
-          </p>
-        )}
         <p className="mb-3 text-xs text-ink-muted">{t('assistant.privacy')}</p>
         {!voice.supported && <p id={`${id}-voice-help`} className="mb-3 text-xs text-ink-muted">{t('assistant.voice.unsupported')}</p>}
 
@@ -173,6 +167,11 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
               <ChatMessage key={entry.id} from="assistant">
                 {/* Each answer in its own language and direction: Tunisian in Arabic letters right to left, Arabizi left to right (D-35). */}
                 <span lang={entry.language ?? undefined} dir={textDirection(entry.text)} className="block">{entry.text}</span>
+                {entry.demo && (
+                  <span className="mt-1 flex items-start gap-1.5 whitespace-normal text-xs text-ink-muted">
+                    <Info aria-hidden className="size-4 shrink-0" />{t('assistant.demo')}
+                  </span>
+                )}
                 <MapChanges done={entry.done} />
                 {entry.places.length > 0 && <RecommendedPlaces places={entry.places} headingId={`${entry.id}-places`} />}
                 {voice.supported && (

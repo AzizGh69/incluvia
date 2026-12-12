@@ -1,5 +1,5 @@
 import type {
-  AssistantQuestion, AssistantReply, CurrentAccount, EstablishmentDetails, Language, LogIn, MapEstablishment, Paging, Review,
+  AssistantAnswer, AssistantQuestion, CurrentAccount, EstablishmentDetails, Language, LogIn, MapEstablishment, Paging, Review,
   ReviewPage, Session, SignUp, Transcription,
 } from './types.ts';
 
@@ -31,7 +31,7 @@ export interface Api {
    * POST /api/assistant/messages: the answer, the map actions to run in order, and the places behind it.
    * Open to everyone. 429 `too_many_requests`, 503 `ai_unavailable`. The server keeps no conversation.
    */
-  askAssistant(question: AssistantQuestion): Promise<AssistantReply>;
+  askAssistant(question: AssistantQuestion): Promise<AssistantAnswer>;
   /** POST /api/assistant/transcriptions: a short recording to text, which the person can correct. 413, 429, 503. */
   transcribe(audio: Blob, language?: Language | null): Promise<Transcription>;
   /** POST /api/assistant/speech: reads a text aloud. 429, 503. */

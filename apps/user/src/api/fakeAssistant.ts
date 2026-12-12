@@ -105,7 +105,13 @@ const CATEGORIES: Record<string, string[]> = {
   supermarché: ['supermarche', 'supermarket', 'مغازة', 'magaza', 'grande surface'],
   clinique: ['clinique', 'clinic', 'مصحة', 'klinik'],
   boulangerie: ['boulangerie', 'bakery', 'مخبزة', 'koucha', 'كوشة'],
+  boutique: ['boutique', 'magasin', 'shop', 'store', 'حانوت', '7anout'],
 };
+
+/** The codes the API uses for these categories (D-32), so the demo answers from the backend's places too. */
+const CATEGORY_CODES: Record<string, string> = { café: 'cafe', musée: 'museum', boutique: 'shop' };
+const sameCategory = (place: string, category: string) =>
+  fold(place) === fold(category) || place === CATEGORY_CODES[category];
 
 const NEED_WORDS: Record<NeedCode, string[]> = {
   sensory: ['calme', 'calm', 'quiet', 'autis', 'sensori', 'bruit', 'noise', 'هادئ', 'هادي', 'هادية', 'توحد', 'التوحد', 'hedya', 'hedia', 'hadya', 'hedi'],
@@ -328,7 +334,7 @@ export function createFakeAssistant({ places, labels, fallbackLanguage = () => '
     const cityLabel = city ? (say.cities[city.name] ?? city.name) : null;
     const where = cityLabel ? (near ? say.near(cityLabel) : say.in(cityLabel)) : '';
     const found = places
-      .filter((p) => (!city || p.city === city.name) && (!category || p.category === category))
+      .filter((p) => (!city || p.city === city.name) && (!category || sameCategory(p.category, category)))
       // Sorted by the score of the need, as audited: no other ranking (D-31).
       .sort((a, b) => (need ? b.scores[need] - a.scores[need] : b.scores.overall - a.scores.overall))
       .slice(0, 3);

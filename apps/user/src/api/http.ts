@@ -1,5 +1,5 @@
 import {
-  ApiError, ERROR_CODES, type AssistantReply, type CurrentAccount, type ErrorResponse, type EstablishmentDetails,
+  ApiError, ERROR_CODES, type AssistantAnswer, type CurrentAccount, type ErrorResponse, type EstablishmentDetails,
   type MapEstablishment, type Review, type ReviewPage, type Session, type Transcription,
 } from './types.ts';
 import { SEARCH_LIMIT, type Api, type PlacesApi } from './contract.ts';
@@ -65,7 +65,7 @@ export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThi
     async reportReview(token, placeId, reviewId, reason) {
       await send(`${placePath(placeId)}/reviews/${encodeURIComponent(reviewId)}/reports`, { ...json({ reason }), token });
     },
-    askAssistant: (question) => request<AssistantReply>('/assistant/messages', json(question)),
+    askAssistant: (question) => request<AssistantAnswer>('/assistant/messages', json(question)),
     transcribe(audio, language) {
       const form = new FormData();
       form.set('audio', audio, 'recording');

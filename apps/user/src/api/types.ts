@@ -32,6 +32,8 @@ export type ChatMessage = Schemas['ChatMessage'];
 export type HistoryMessage = Schemas['HistoryMessage'];
 export type RecommendedPlace = Schemas['RecommendedPlace'];
 export type MapAction = AssistantReply['actions'][number];
+/** A reply as the screens get it. `demo` is not from the API: the fake assistant gave it (api/demoFallback.ts). */
+export type AssistantAnswer = AssistantReply & { demo?: boolean };
 export type Transcription = Schemas['Transcription'];
 
 /** Paging of the list routes, such as the reviews: `limit` items from `offset`, newest first. */

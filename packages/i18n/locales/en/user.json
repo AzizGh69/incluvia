@@ -237,7 +237,7 @@
     "close": "Close the assistant",
     "conversation": "Conversation with the assistant",
     "intro": "Ask about the audited places, for example: \"I'm looking for a quiet café in Tunis\". You can write in English, French, Arabic or Tunisian.",
-    "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
+    "demo": "Demo reply: it comes from a fake API, not from the real assistant, which is not ready yet.",
     "privacy": "The conversation is not saved anywhere: it is gone when you close the page.",
     "input": "Your message",
     "send": "Send",
