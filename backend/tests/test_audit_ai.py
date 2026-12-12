@@ -83,6 +83,8 @@ def test_questions_never_reveal_the_visit():
     )
     assert outcome.questions[0] == "Vous avez un menu en braille ?" and len(outcome.questions) == 2
     assert not sounds_like_a_customer("Quel est votre score d'accessibilité ?")
+    assert not sounds_like_a_customer("Are you ready for the audit?")
+    assert sounds_like_a_customer("Avez-vous une boucle auditive ?")
     assert all(sounds_like_a_customer(q) and not is_revealing(q.replace("je peux", "")) for q in [guidance.SERVICE_DOG_QUESTION["fr"]])
 
 
@@ -91,12 +93,15 @@ REVEALING = [
     "L'auditeur a vu une rampe.", "Pendant la visite, la rampe était fermée.", "Le serveur accepte les chiens.",
     "Le personnel a dit que les chiens sont acceptés.", "J'ai vu une rampe.", "The waiter said dogs are fine.",
     "I saw a ramp.", "Quiet in the morning.", "Crowded on 12 March.", "Busy at 5 pm.", "The manager signs.",
+    "Audit terminé.", "Place audited.", "The auditors saw a ramp.", "Lieu audité.", "L'auditrice a vu une rampe.",
     "قال النادل إن الكلاب مقبولة.", "المكان هادئ اليوم.", "هادئ في الصباح.", "لاحظ المدقق وجود منحدر.", "مزدحم يوم الجمعة.",
 ]
 HARMLESS = [
     "Rampe large à l'entrée.", "Passage de 1.20 m, porte de 80-90 cm.", "Deux marches sans rampe.", "2/3 des tables sont basses.",
     "Le personnel répond par écrit.", "Aucun employeur.", "Staff may write on paper.", "Visitors can sit at low tables.",
     "Service dogs are accepted.", "Le menu est affiché, mais pas en braille.", "منحدر واسع عند المدخل.",
+    "Bonne accessibilité pour l'audition.", "Le handicap auditif est pris en compte.", "Une boucle auditive est installée.",
+    "Good support for auditory needs.", "Clear hearing support in the auditorium.",
     "لا توجد قائمة بطريقة برايل.", "يقبل المكان كلاب المساعدة.", "Musique forte et lumière vive.", "ممر ضيق بين الطاولات.",
 ]
 

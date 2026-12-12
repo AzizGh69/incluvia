@@ -162,6 +162,9 @@
 معاق
 معاقة
 معاقين
+معوق
+معوقة
+معوقين
 اعمى
 عمياء
 اصم
@@ -215,6 +218,14 @@
 يا
 غبي
 قذر
+
+[helpers]
+المساعدة
+مساعدة
+الارشاد
+ارشاد
+دليل
+مرشد
 
 [allow]
 # Places and names that contain a word of the lists (the Tunisian town of Ben Guerdane).
