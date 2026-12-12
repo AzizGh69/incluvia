@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Info } from 'lucide-react';
-import { Button, Card, TextField } from '@dauphine-ey/ui';
+import { Button, Card, TextField, completeLogin } from '@dauphine-ey/ui';
 import { ApiError, IS_FAKE_API } from '../api/client';
 import { SAMPLE_ACCOUNT } from '../api/fakeData';
 import { safeReturnPath, useAuth } from '../auth/AuthContext';
@@ -29,9 +29,10 @@ export function LoginPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
 
+    const login = completeLogin(email, import.meta.env.VITE_SHORT_LOGINS);
     const found: LoginErrors = {};
-    if (!email.trim()) found.email = t('errors.required');
-    else if (!EMAIL_PATTERN.test(email.trim())) found.email = t('errors.email');
+    if (!login) found.email = t('errors.required');
+    else if (!EMAIL_PATTERN.test(login)) found.email = t('errors.email');
     if (!password) found.password = t('errors.required');
     setErrors(found);
     if (found.email || found.password) {
@@ -43,7 +44,7 @@ export function LoginPage() {
     setIsSubmitting(true);
     try {
       // Once saved, the page moves on by itself (see above).
-      await logIn({ email: email.trim(), password });
+      await logIn({ email: login, password });
     } catch (error) {
       const code = error instanceof ApiError ? error.code : null;
       setErrors({

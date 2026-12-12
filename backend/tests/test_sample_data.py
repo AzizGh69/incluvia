@@ -340,3 +340,14 @@ def test_a_review_that_the_app_would_refuse_is_refused(tmp_path):
     for change in (insult, unknown_author):
         with pytest.raises(SampleDataError):
             read_sample_data(write_data(tmp_path, change))
+
+
+def test_easy_logins_can_be_set_again_after_the_data_is_loaded_again(client, session):
+    from app.sample.load import set_easy_logins
+
+    for _ in range(2):
+        load_sample(session)
+        set_easy_logins(session)
+        for word, role in (("user", "user"), ("business", "business"), ("association", "association"), ("admin", "admin")):
+            answer = client.post("/api/auth/login", json={"email": f"{word}@sample.example", "password": word})
+            assert answer.status_code == 200 and answer.json()["account"]["role"] == role

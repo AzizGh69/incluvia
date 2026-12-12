@@ -2,7 +2,27 @@
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 
-**Status:** foundations. The repo contains the map in the user app, without establishments yet, the shared components, the database and the API contract. The first version will be a demo for a school / EY challenge, covering Tunisia.
+**Status:** demo version, for a school / EY challenge, covering Tunisia. The three apps, the API, the AI and the sample data work together. Online for now: [users](https://incluvia.pages.dev), [admins and associations](https://incluvia-admin.pages.dev), [businesses](https://incluvia-business.pages.dev) ([how](docs/HOSTING.md)).
+
+## Run the same version on your computer
+
+You need [Python](https://www.python.org/downloads/) 3.12 or newer, [Node.js](https://nodejs.org) 22 or newer, and [Docker Desktop](https://www.docker.com/products/docker-desktop), started. From the root of the repo:
+
+```powershell
+python run.py
+```
+
+The first time takes a few minutes. It installs the packages, starts the database, loads the data and starts everything:
+
+| App | Address | Login and password |
+| --- | --- | --- |
+| User | http://localhost:5180 | `user` |
+| Admin | http://localhost:5174 | `admin`, or `association` |
+| Business | http://localhost:5182 | `business` |
+
+- **The data is in the repo:** 18 fictional places with their visits, scores, reviews and requests, and 23 accounts ([places.json](backend/app/sample/places.json)). What people add online is not in it.
+- `python run.py --reset` puts the sample places back as at the start.
+- **The AI** (assistant, voice, visit chat, picture check) needs an access key. Ask Aziz for the two lines `AI_RELAY_URL` and `AI_RELAY_KEY`, and put them in `backend/.env`. Or use your own free keys there. Everything else works without. Never send a key in a PR, an issue or a group chat.
 
 ## How it works
 
@@ -41,7 +61,9 @@ Planned languages: French, Arabic, Tunisian Derja and English.
 
 The plans are proposals. If something in yours should change, edit it in a PR.
 
-## Run the user app
+## Run one app alone
+
+### User app
 
 Requires Node.js. The apps and shared packages are npm workspaces, installed together from the root of the repo:
 
@@ -52,13 +74,13 @@ npm run dev:user
 
 Then open http://localhost:5180. To check a production build, run `npm run build:user`. `npm test` runs the tests of the shared packages and of the user app (node tests, and Vitest with jsdom for the components).
 
-The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). By default, all of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
+Alone, the user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). By default, all of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
 
 By default, login, sign-up, reviews, reports and the assistant use a fake API (`apps/user/src/api/mock.ts`). In the fake API, accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, start the backend ([backend/README.md](backend/README.md)), copy `apps/user/.env.example` to `apps/user/.env.local`, set `VITE_API_URL=http://localhost:8000`, then restart `npm run dev:user`. Places, accounts, reviews and reports then come from the database.
 
 The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
 
-## Run the admin app
+### Admin app
 
 ```
 npm install

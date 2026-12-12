@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useTranslation } from '@dauphine-ey/i18n';
-import { Button, TextField } from '@dauphine-ey/ui';
+import { Button, TextField, completeLogin } from '@dauphine-ey/ui';
 import { ApiError, ERROR_CODES } from '../api/types';
 import { ErrorSummary, type FieldProblem } from '../components/form/ErrorSummary';
 import { FormAlert } from '../components/form/FormAlert';
@@ -33,9 +33,10 @@ export function LoginPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setAlert(null);
+    const login = completeLogin(email, import.meta.env.VITE_SHORT_LOGINS);
     const found: FieldProblem[] = [];
-    if (!email.trim()) found.push({ id: 'login-email', message: t('auth.errors.emailMissing') });
-    else if (!looksLikeEmail(email)) found.push({ id: 'login-email', message: t('auth.errors.emailInvalid') });
+    if (!login) found.push({ id: 'login-email', message: t('auth.errors.emailMissing') });
+    else if (!looksLikeEmail(login)) found.push({ id: 'login-email', message: t('auth.errors.emailInvalid') });
     if (!password) found.push({ id: 'login-password', message: t('auth.errors.passwordMissing') });
     setProblems(found);
     if (found.length > 1) return requestAnimationFrame(() => summary.current?.focus());
@@ -43,7 +44,7 @@ export function LoginPage() {
 
     setPending(true);
     try {
-      await logIn(email, password);
+      await logIn(login, password);
     } catch (error) {
       setPending(false);
       setAlert(

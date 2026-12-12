@@ -145,6 +145,12 @@ function Composer({ state }: { state: AuditState }) {
           setText(value);
           void state.saveText(value);
         }}
+        onKeyDown={(event) => {
+          // Enter sends, Shift+Enter starts a new line. Not while an input method is composing a word.
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          void send();
+        }}
       />
       <Button type="submit" isDisabled={empty || state.sending}>
         <Send aria-hidden /> {state.online ? 'Envoyer' : 'Garder'}

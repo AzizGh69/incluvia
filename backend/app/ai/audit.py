@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.ai import guidance
 from app.ai.client import AiClient
-from app.ai.languages import settle
+from app.ai.languages import clear_language, settle
 from app.ai.privacy import sounds_like_a_customer, without_revealing_sentences
 from app.enums import CriterionCode, Language, NeedCode, ResultCode
 from app.ontology.content import CRITERIA
@@ -209,6 +209,7 @@ def read_message(
         "conversation": conversation,
         "auditor_message": message,
     }
+    language = language or clear_language(message)
     if language:
         data["language_of_auditor_message"] = language
     turn = ai.generate(

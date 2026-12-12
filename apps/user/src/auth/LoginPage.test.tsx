@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { LanguageProvider } from '@dauphine-ey/i18n';
@@ -51,5 +51,27 @@ describe('login page: wrong email or password (401 invalid_credentials)', () => 
     await i18n.changeLanguage('fr');
     renderLogin();
     expect(await logInWith('personne@example.tn', 'un-long-mot-de-passe')).toBe(WRONG.fr);
+  });
+});
+
+describe('login page: short logins of the online demo', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllEnvs();
+  });
+
+  it('completes a name without @ only when the demo asks for it', async () => {
+    await i18n.changeLanguage('fr');
+    renderLogin();
+    fireEvent.change(document.getElementById('login-email')!, { target: { value: 'user' } });
+    fireEvent.change(document.getElementById('login-password')!, { target: { value: 'x' } });
+    fireEvent.submit(document.querySelector('form')!);
+    await waitFor(() => expect(document.getElementById('login-email')!.getAttribute('aria-invalid')).toBe('true'));
+    cleanup();
+
+    vi.stubEnv('VITE_SHORT_LOGINS', 'sample.example');
+    renderLogin();
+    // Sent to the server, which does not know this account here.
+    expect(await logInWith('user', 'x')).toBe(WRONG.fr);
   });
 });

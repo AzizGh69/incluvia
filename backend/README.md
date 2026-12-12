@@ -29,6 +29,8 @@ On the real API, a route that is not built yet answers **501** with the code `no
 
 ## Run the backend
 
+`python run.py`, from the root of the repo, does all of this and starts the apps too. Step by step:
+
 Needs Python 3.12 or newer and Docker Desktop, started. Run these in PowerShell, from the `backend` folder.
 
 First time only:
@@ -85,6 +87,7 @@ Load the **sample places** so the map and the interfaces have something to show.
 .\.venv\Scripts\python -m app.sample.load --set-password
 ```
 
+- Or, for a demo, add `--easy-logins`: the accounts `user` (it replaces `yasmine`), `business` (it replaces `owner-cafe-jasmin`), `association` and `admin`, whose password is the same word. Anyone can guess them.
 - Remove only the sample data (anything else is left alone):
 
 ```powershell
@@ -160,7 +163,10 @@ Steps of a visit, for an admin:
 
 | Setting | Use |
 | --- | --- |
-| `AI_PROVIDERS` | Order of the providers. Default: `groq,groq-second,gemini-lite,gemini` |
+| `AI_RELAY_URL`, `AI_RELAY_KEY` | Use the AI keys kept on Cloudflare instead of keys in `.env` (`scripts/online_ai.js`) |
+| `GEMINI_LITE_MODEL` | The backup asked second, with its own free limit. Default: `gemini-3.5-flash-lite` |
+| `IMAGE_SCAN` | Looks at each review picture before it is published. Cannot be turned off online |
+| `AI_PROVIDERS` | Order of the providers. Default: `groq,gemini-lite,groq-second,gemini` |
 | `AI_SECONDS_PER_PROVIDER` | 30 seconds for all attempts at one provider |
 | `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |

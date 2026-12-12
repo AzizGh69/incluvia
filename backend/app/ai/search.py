@@ -184,4 +184,7 @@ if __name__ == "__main__":
     from app.database import SessionLocal
 
     with SessionLocal() as opened:
-        print(f"{update_index(opened, most=10_000)} text(s) added to the search.")
+        try:
+            print(f"{update_index(opened, most=10_000)} text(s) added to the search.")
+        except AiUnavailable as error:
+            raise SystemExit(f"The search was not filled: the AI is unavailable ({error.reason}).") from None
