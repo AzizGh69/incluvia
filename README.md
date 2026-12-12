@@ -2,7 +2,7 @@
 
 An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
 
-**Status:** project definition. The tech stack has not been chosen. The only code so far is a prototype of the map. The first version will be a demo for a school / EY challenge, covering Tunisia.
+**Status:** project definition. The only code so far is a prototype of the map. The first version will be a demo for a school / EY challenge, covering Tunisia.
 
 ## How it works
 

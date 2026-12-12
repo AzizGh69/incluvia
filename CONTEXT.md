@@ -147,6 +147,39 @@ Use these terms consistently in code, interfaces and PRs.
 - **Sensitive data** (*Proposed*)**:** a person's disability is sensitive information. Collect it only if a feature needs it.
 - **Honest information** (*Proposed*)**:** chatbots must not present a guess about accessibility as a fact.
 
+### 8.1 Team
+
+| Person | Main area | Also responsible for |
+| --- | --- | --- |
+| Aziz | AI: RAG, ontology and both chatbots | Bad-word filter |
+| Mariem Barhoumi | User app and map | Translations and right-to-left Arabic layout |
+| Fatma | Admin interface, including the audit screens | Sample audits |
+| Mariem Zitouna | Backend and database: API, login and roles, image storage, request and audit flow | Hosting |
+| Hiba | Charte graphique first, then the business interface | Accessibility, demo and pitch |
+
+Two people are called Mariem, so use the full name in tasks and PRs.
+
+### 8.2 Tech stack
+
+| Part | Choice |
+| --- | --- |
+| Interfaces | React and Tailwind CSS |
+| User mobile app | Installable web app (PWA), reusing the map prototype |
+| Map | MapLibre |
+| Backend | FastAPI (Python) |
+| Database | PostgreSQL, with PostGIS for positions and pgvector for AI search |
+| Ontology | PostgreSQL tables: need → criterion → evidence → score |
+
+Chatbots read scores from the database with normal queries. RAG is for reports, reviews and accessibility guidance, so that a score is never invented.
+
+### 8.3 Agree before splitting up
+
+- [ ] Database schema
+- [ ] API contract between the backend, the interfaces and the AI
+- [ ] Basic colours and shared components
+
+Once these are agreed, each interface can start with fake data without waiting for the backend.
+
 ## 9. Decisions
 
 | ID | Decision | Date |
@@ -163,19 +196,21 @@ Use these terms consistently in code, interfaces and PRs.
 | D-10 | Reviews containing bad words are blocked until edited | 2026-12-12 |
 | D-11 | Users need an account only to post a review | 2026-12-12 |
 | D-12 | Questions such as the service dog one are asked by the auditor to staff during the visit | 2026-12-12 |
-| D-13 | The choice of tech stack is postponed | 2026-12-12 |
+| D-13 | The choice of tech stack is postponed. **Replaced by D-20** | 2026-12-12 |
 | D-14 | Every audit records wheelchair ramps, table height, spacing, toilet passage, staff sign language, braille menu, ambiance and animal friendliness | 2026-12-12 |
 | D-15 | Every audit also records written communication and visual alerts, both counting towards the hearing score | 2026-12-12 |
 | D-16 | All scores use a scale of 0 to 100 (answers Q-04). **Replaced by D-17** | 2026-12-12 |
 | D-17 | All scores are out of 10 | 2026-12-12 |
 | D-18 | The map is based on the one from our earlier project, without its data or filters | 2026-12-12 |
+| D-19 | The team of five and their areas are set (section 8.1) | 2026-12-12 |
+| D-20 | Stack: React, Tailwind CSS, a PWA for users, MapLibre, FastAPI, and PostgreSQL with PostGIS and pgvector (section 8.2) | 2026-12-12 |
 
 ## 10. Open questions
 
 | ID | Question | Needed before |
 | --- | --- | --- |
 | Q-01 | What should the user chat bubble do: find places, answer questions about a place, help with the app, or all of these? | Building the user chat |
-| Q-02 | Which tech stack, map provider and AI model do we use? The map prototype uses MapLibre, TypeScript and Esri imagery. This does not settle the stack, and the imagery terms must be checked before a public launch. | Any application code |
+| Q-02 | Which AI model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
 | Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
 | Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
@@ -211,3 +246,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Set the score scale to 0 to 100 (D-16) |
 | 2026-12-12 | Direct commit | Changed the score scale to out of 10 (D-17 replaces D-16) |
 | 2026-12-12 | Direct commit | Added the Tunisia map prototype (D-18) |
+| 2026-12-12 | Direct commit | Added the team and the tech stack (D-19, D-20) |
