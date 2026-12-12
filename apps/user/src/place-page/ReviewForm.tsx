@@ -31,7 +31,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   const { t } = useTranslation();
   const { formatNumber } = useUi();
   const { tag } = useLanguage();
-  const { account, token, logOut } = useAuth();
+  const { account, token, expireSession } = useAuth();
   const queryClient = useQueryClient();
 
   // What was typed before an expired session, back from the login page.
@@ -87,6 +87,8 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
         setAlert({ text: t('reviewForm.notSent') });
         show(Object.fromEntries(fields.map((f) => [f, t(`reviewForm.invalid.${f}`)])));
       } else if (code === ERROR_CODES.notLoggedIn) {
+        // The token was refused: the session ends now, and the form stays open with everything typed.
+        expireSession();
         setAlert({ text: t('errors.sessionExpired'), logIn: true });
       } else if (code === ERROR_CODES.forbidden) {
         // A business or admin account: logging in again would not help. Everything typed stays in the form.
@@ -156,7 +158,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
             {alert.logIn && (
               <Link
                 to={authPath('login', `/place/${placeId}${WRITE_REVIEW_HASH}`)}
-                onClick={() => { logOut(); keepDraft(draftKey, { stars, comment, image }); }}
+                onClick={() => keepDraft(draftKey, { stars, comment, image })}
                 className="underline underline-offset-4"
               >
                 {t('account.logIn')}

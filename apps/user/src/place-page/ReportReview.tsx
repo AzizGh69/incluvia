@@ -24,7 +24,7 @@ interface Props {
  */
 export function ReportReview({ placeId, review }: Props) {
   const { t } = useTranslation();
-  const { account } = useAuth();
+  const { account, expired } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -52,7 +52,8 @@ export function ReportReview({ placeId, review }: Props) {
   }
   // Its name starts with the text shown, then says which review.
   const name = t('report.openFor', { name: review.author_name });
-  if (!account) {
+  // After an expired session, the open form stays, with what was typed and a link to log in again.
+  if (!account && !(open && expired)) {
     return (
       <Link
         to={authPath('login', `/place/${placeId}${reportHash(review.id)}`)} aria-label={name}
@@ -84,7 +85,7 @@ export function ReportReview({ placeId, review }: Props) {
 
 function ReportForm({ placeId, reviewId, onSent, onCancel }: { placeId: string; reviewId: string; onSent: () => void; onCancel: () => void }) {
   const { t } = useTranslation();
-  const { token, logOut } = useAuth();
+  const { token, expireSession } = useAuth();
   const draftKey = `report:${reviewId}`;
   const [reason, setReason] = useState(() => readDraft<string>(draftKey) ?? '');
   const [error, setError] = useState<string>();
@@ -98,6 +99,8 @@ function ReportForm({ placeId, reviewId, onSent, onCancel }: { placeId: string; 
   const mutation = useMutation({
     mutationFn: () => reportReview(token ?? '', placeId, reviewId, reason.trim()),
     onSuccess: onSent,
+    // The token was refused: the session ends now, and the form stays open with the reason typed.
+    onError: (error) => { if (error instanceof ApiError && error.code === ERROR_CODES.notLoggedIn) expireSession(); },
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -130,7 +133,7 @@ function ReportForm({ placeId, reviewId, onSent, onCancel }: { placeId: string; 
             {expired && (
               <Link
                 to={authPath('login', `/place/${placeId}${reportHash(reviewId)}`)} className="underline underline-offset-4"
-                onClick={() => { logOut(); keepDraft(draftKey, reason); }}
+                onClick={() => keepDraft(draftKey, reason)}
               >
                 {t('account.logIn')}
               </Link>

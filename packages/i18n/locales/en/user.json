@@ -192,6 +192,9 @@
     "network": "Cannot connect. Check your internet connection, then try again.",
     "tooMany": "Too many tries in a short time. Wait one minute, then try again.",
     "sessionExpired": "Your session has expired. Your review is kept: log in, then post it.",
+    "notFound": "This place or this review no longer exists. Go back to the map.",
+    "notBuilt": "This is not ready on the server yet. What you wrote stays here: try again later.",
+    "server": "The server has a problem right now. What you wrote stays here: try again in a moment.",
     "unknown": "Something went wrong. Try again in a moment."
   },
   "reviewForm": {

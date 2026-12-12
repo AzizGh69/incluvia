@@ -20,6 +20,13 @@ interface AuthValue {
   logIn(email: string, password: string): Promise<void>;
   signUp(input: SignUpInput): Promise<void>;
   logOut(): void;
+  /**
+   * The API refused the token (401 `not_logged_in`): the session ends at once, but the forms keep what was
+   * typed, and offer to log in again (drafts.ts). Unlike logOut(), nothing is forgotten.
+   */
+  expireSession(): void;
+  /** True once the session has expired, until the next login or logout. */
+  expired: boolean;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -30,32 +37,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState(loadToken);
   const [account, setAccount] = useState<CurrentAccount | null>(null);
   const [checking, setChecking] = useState(token !== null);
+  const [expired, setExpired] = useState(false);
 
   const open = useCallback((session: Session) => {
     saveToken(session.access_token);
     setToken(session.access_token);
     setAccount(session.account);
+    setExpired(false);
   }, []);
 
-  const logOut = useCallback(() => {
+  const end = useCallback(() => {
     saveToken(null);
-    forgetDrafts();
     setToken(null);
     setAccount(null);
   }, []);
 
-  // After a reload, the saved token is checked once. A token the API refuses is forgotten.
+  const logOut = useCallback(() => {
+    end();
+    forgetDrafts();
+    setExpired(false);
+  }, [end]);
+
+  const expireSession = useCallback(() => {
+    end();
+    setExpired(true);
+  }, [end]);
+
+  // After a reload, the saved token is checked. A token the API refuses (401) is forgotten. When the server
+  // cannot be reached (asleep, down, offline), the token is kept and checked again later, with growing waits.
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!token || account) return;
     let current = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     getMe(token)
       .then((me) => { if (current) setAccount(me); })
       .catch((error: unknown) => {
-        if (current && error instanceof ApiError && error.code === ERROR_CODES.notLoggedIn) logOut();
+        if (!current) return;
+        if (error instanceof ApiError && error.code === ERROR_CODES.notLoggedIn) logOut();
+        else retry = setTimeout(() => setAttempt((n) => n + 1), Math.min(30_000, 2_000 * 2 ** attempt));
       })
       .finally(() => { if (current) setChecking(false); });
-    return () => { current = false; };
-  }, [token, account, logOut]);
+    return () => { current = false; clearTimeout(retry); };
+  }, [token, account, logOut, attempt]);
 
   const value = useMemo<AuthValue>(() => ({
     account,
@@ -66,7 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signUp: async ({ email, password, displayName }) =>
       open(await apiSignUp({ email: email.trim(), password, display_name: displayName.trim(), role: 'user', language })),
     logOut,
-  }), [account, token, checking, open, logOut, language]);
+    expireSession,
+    expired,
+  }), [account, token, checking, open, logOut, expireSession, expired, language]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

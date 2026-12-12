@@ -198,6 +198,9 @@
     "network": "Connexion impossible. Vérifiez votre connexion internet, puis réessayez.",
     "tooMany": "Trop d’essais en peu de temps. Attendez une minute, puis réessayez.",
     "sessionExpired": "Votre session a expiré. Votre avis est gardé : connectez-vous, puis publiez-le.",
+    "notFound": "Ce lieu ou cet avis n’existe plus. Revenez à la carte.",
+    "notBuilt": "Cette fonction n’est pas encore prête sur le serveur. Ce que vous avez écrit reste ici : réessayez plus tard.",
+    "server": "Le serveur a un problème en ce moment. Ce que vous avez écrit reste ici : réessayez dans un instant.",
     "unknown": "Une erreur est survenue. Réessayez dans un instant."
   },
   "reviewForm": {

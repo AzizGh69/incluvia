@@ -102,7 +102,7 @@ export function ReviewsSection({ placeId, reviewCount, averageStars }: Props) {
  */
 function WriteReview({ placeId }: { placeId: string }) {
   const { t } = useTranslation();
-  const { account } = useAuth();
+  const { account, expired } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -120,7 +120,8 @@ function WriteReview({ placeId }: { placeId: string }) {
 
   useEffect(() => { if (posted) thanks.current?.focus(); }, [posted]);
 
-  if (!account) {
+  // After an expired session, the open form stays, with what was typed and a link to log in again.
+  if (!account && !(open && expired)) {
     return (
       <div className="mb-4 grid justify-items-start gap-2">
         <Link
