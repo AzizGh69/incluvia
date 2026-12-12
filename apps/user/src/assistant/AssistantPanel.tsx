@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type K
 import { Info, LocateFixed, Mic, Send, Square, Volume2, X } from 'lucide-react';
 import { textDirection, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread } from '@dauphine-ey/ui';
-import { QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from '../api';
+import { prepareVoice, QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from '../api';
 import { FormAlert } from '../components/form/FormAlert';
 import { assistantErrorKey, microphoneErrorKey, voiceErrorKey } from './errorKey';
 import { MapChanges, ResetMapButton } from './MapChanges';
@@ -63,6 +63,10 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
   const [status, setStatus] = useState('');
   const [voiceNotice, setVoiceNotice] = useState<{ id: string; key: string } | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
+  /** The text in the field was spoken, at least in part: its answer is then read aloud (D-42). */
+  const spoken = useRef(false);
+  /** The question being answered was spoken. */
+  const answerAloud = useRef(false);
   const chat = useAssistantChat();
   const position = usePosition();
   const voice = useReadAloud(useCallback((messageId: string, error: unknown) => {
@@ -72,6 +76,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     ({ text: heard }) => {
       // The person checks and corrects the text: nothing is sent by itself.
       setText((current) => (current.trim() ? `${current.trim()} ${heard}` : heard));
+      spoken.current = true;
       setStatus(t('assistant.mic.heard'));
       field.current?.focus();
     },
@@ -97,7 +102,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     const message = box?.querySelector<HTMLElement>('ol > li:last-child');
     if (!last || !box || !message) return;
     box.scrollTop = message.offsetTop - box.offsetTop - 8;
-    if (last.author === 'assistant' && voice.enabled && last.language) void voice.play(last.id, last.text, last.language);
+    if (last.author === 'assistant' && (voice.enabled || answerAloud.current) && voice.supported && last.language) void voice.play(last.id, last.text, last.language);
   }, [last?.id]);
 
   useEffect(() => {
@@ -110,10 +115,17 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     event?.preventDefault();
     if (chat.pending || !text.trim()) return;
     const sent = text;
+    const wasSpoken = spoken.current;
+    answerAloud.current = wasSpoken;
+    spoken.current = false;
+    if (wasSpoken) prepareVoice(); // While the press still counts: phones refuse a sound that starts later.
     setText('');
     setStatus('');
     setMicError(null);
-    if (!(await chat.send(sent, position.current))) setText(sent);
+    if (!(await chat.send(sent, position.current))) {
+      setText(sent);
+      spoken.current = wasSpoken;
+    }
     field.current?.focus();
   };
 
@@ -217,7 +229,10 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
             <textarea
               ref={field} id={`${id}-field`} value={text} rows={2} maxLength={QUESTION_MAX} dir="auto"
               placeholder={t('assistant.input')} aria-describedby={`${id}-mic-help`}
-              onChange={(event) => setText(event.target.value)} onKeyDown={onFieldKey}
+              onChange={(event) => {
+                setText(event.target.value);
+                if (!event.target.value.trim()) spoken.current = false; // A new message, written this time.
+              }} onKeyDown={onFieldKey}
               className="block min-w-0 flex-1 resize-none rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted"
             />
             <button type="submit" disabled={chat.pending || !text.trim()} className={`${button} bg-brand-700 px-4 text-white hover:bg-brand-800`}>
@@ -228,7 +243,10 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
             <button
               type="button"
               disabled={!recorder.supported || recorder.denied || recorder.state === 'asking' || recorder.state === 'transcribing'}
-              onClick={recording ? recorder.stop : () => void recorder.start()}
+              onClick={recording ? recorder.stop : () => {
+                voice.stop(); // The microphone must not hear the answer.
+                void recorder.start();
+              }}
               aria-label={t(recording ? 'assistant.mic.stop' : 'assistant.mic.start')}
               className={`${button} border px-3 ${recording ? 'border-danger bg-danger text-white' : 'border-line bg-surface text-ink hover:bg-canvas'}`}
             >

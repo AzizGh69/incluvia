@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
@@ -95,6 +95,45 @@ describe('the assistant panel', () => {
     expect(saved).not.toContain('Café Exemple 1');
     expect(saved).not.toContain('sensory');
   });
+
+  it('reads the answer aloud after a spoken question only', async () => {
+    const speak = vi.fn();
+    vi.stubGlobal('speechSynthesis', { speak, cancel: () => {}, getVoices: () => [] });
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    vi.stubGlobal('MediaRecorder', class {
+      state = 'inactive';
+      mimeType = 'audio/webm';
+      ondataavailable: ((event: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      start() { this.state = 'recording'; }
+      stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob(['x']) }); this.onstop?.(); }
+    });
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => ({ getTracks: () => [] }) } });
+    try {
+      renderChat();
+      const field = screen.getByRole('textbox', { name: 'Votre message' }) as HTMLTextAreaElement;
+      const say = async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Parler' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Arrêter l’enregistrement' }));
+        await waitFor(() => expect(field.value).not.toBe(''), { timeout: 3000 });
+      };
+      await ask('Bonjour');
+      expect(speak).not.toHaveBeenCalled();
+
+      await say();
+      const spoken = await ask(`${field.value} !`); // Corrected, and still a spoken question.
+      await waitFor(() => expect(speak).toHaveBeenCalledTimes(1));
+      expect(spoken.textContent).toContain(speak.mock.calls[0]![0].text);
+
+      await say();
+      fireEvent.change(field, { target: { value: '' } }); // Given up, then written.
+      await ask('Bonjour');
+      expect(speak).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(navigator, 'mediaDevices');
+    }
+  }, 15_000);
 
   it('says why the voice buttons are missing when the browser cannot read aloud or record', () => {
     renderChat(); // jsdom has neither speechSynthesis nor MediaRecorder.
