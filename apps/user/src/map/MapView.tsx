@@ -7,7 +7,7 @@ import { createTunisiaMap } from './tunisia';
 import { useMapMode } from './useMapMode';
 
 /** Creates the map once and shares it, with its view mode, with the controls passed as children. */
-export function MapView({ inert = false, children }: { inert?: boolean; children: ReactNode }) {
+export function MapView({ inert = false, hideLoading = false, children }: { inert?: boolean; hideLoading?: boolean; children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -40,7 +40,8 @@ export function MapView({ inert = false, children }: { inert?: boolean; children
       <div className="absolute inset-0 isolate" inert={inert}>
         <div ref={container} className="h-full" role="application" aria-label={TEXTS.map.label} />
       </div>
-      {!ready && <LoadingScreen />}
+      {/* Not over a page that does not need the map, such as an establishment page opened from a link. */}
+      {!ready && !hideLoading && <LoadingScreen />}
     </MapContext.Provider>
   );
 }
