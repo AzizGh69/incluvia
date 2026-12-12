@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     gemini_speaking_model: str = "gemini-3.8-flash-tts"
     gemini_second_speaking_model: str = "gemini-3.8-flash-lite-tts"
     gemini_voice: str = "Kore"
+    # Pictures of reviews (D-44). The second model is asked when the first one cannot answer.
+    gemini_scanning_model: str = "gemini-3.5-flash-lite"
+    gemini_second_scanning_model: str = "gemini-3.1-flash-lite"
+    # False only to work without a key on a developer's computer: pictures are then published unchecked.
+    image_scan: bool = True
     # The audio of the answers, without their text. The oldest are deleted above this number.
     speech_folder: Path = BACKEND_DIR / "data" / "speech"
     speech_files_kept: int = Field(default=500, ge=1)
@@ -119,6 +124,8 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Set CORS_ORIGINS to the addresses of the interfaces, without * (ENVIRONMENT is not local)."
             )
+        if not self.image_scan:
+            raise ValueError("IMAGE_SCAN cannot be turned off (ENVIRONMENT is not local).")
         if make_url(self.database_url).password in (None, "", LOCAL_DATABASE_PASSWORD):
             raise ValueError(
                 "Set DATABASE_URL with a password other than the development one (ENVIRONMENT is not local)."

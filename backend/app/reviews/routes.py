@@ -15,6 +15,8 @@ from app.enums import ReviewFilter, ReviewStatus
 from app.errors import ApiError, documented, error_doc
 from app.establishments.models import Establishment
 from app.images.clean import MAX_BYTES, InvalidImage, clean_image
+from app.ai.client import AiUnavailable
+from app.images.scan import ImageScanner, get_image_scanner
 from app.images.storage import ImageStore, StorageError, get_image_store, images_unavailable
 from app.moderation import ensure_comment_allowed
 from app.rate_limit import AttemptLimiter
@@ -38,6 +40,8 @@ Db = Annotated[Session, Depends(get_session)]
 Current = Annotated[Account, Depends(current_account)]
 Images = Annotated[ImageStore | None, Depends(get_image_store)]
 
+Scanner = Annotated[ImageScanner, Depends(get_image_scanner)]
+
 # Saved reviews are counted in the database, so a restart does not reset the limit.
 REVIEWS_PER_DAY = 10
 # Refused attempts count too: reading an image costs time.
@@ -45,7 +49,7 @@ review_attempts = AttemptLimiter(max_attempts=30, window_seconds=60 * 60)
 report_attempts = AttemptLimiter(max_attempts=20, window_seconds=60 * 60)
 
 INVALID_REVIEW = error_doc(422) | {
-    "description": "Invalid input, or code `bad_words`: ask the user to edit the comment",
+    "description": "Invalid input, or code `bad_words` (ask the user to edit the comment) or `image_refused` (to choose another image)",
     "content": {
         "application/json": {
             "example": {
@@ -130,6 +134,17 @@ def _read_image(image: UploadFile) -> bytes:
         ) from None
 
 
+def _check_picture(scan: ImageScanner, picture: bytes) -> None:
+    try:
+        verdict = scan(picture)
+    except AiUnavailable:
+        raise images_unavailable() from None
+    if verdict != "accepted":
+        logger.info("A picture was refused: %s", verdict)
+        message = "This picture cannot be published."
+        raise ApiError(422, "image_refused", message, [{"field": "image", "message": message}])
+
+
 @router.post(
     "",
     status_code=201,
@@ -142,13 +157,16 @@ def post_review(
     account: Current,
     session: Db,
     images: Images,
+    scan: Scanner,
     stars: Annotated[int, Form(ge=1, le=5)],
     comment: Annotated[str | None, Form(max_length=2000)] = None,
     image: Annotated[
         UploadFile | None, File(description="JPEG, PNG or WebP, 10 MB at most. Location and device details are removed.")
     ] = None,
 ) -> schemas.Review:
-    """Sent as a form, because of the image. A review with bad words is not saved. Otherwise it is visible at once.
+    """Sent as a form, because of the image. A review with bad words (`bad_words`) or a picture that does not belong
+    in a public review (`image_refused`) is not saved. Otherwise it is visible at once. Every picture is looked at by
+    an AI first: when it cannot answer, an image gets 503 `images_unavailable`, and a review without one still works.
 
     An account can post 10 reviews in 24 hours. More answer 429.
     """
@@ -159,6 +177,9 @@ def post_review(
     if image is not None and images is None:
         raise images_unavailable()
     picture = _read_image(image) if image is not None else None
+
+    if picture:
+        _check_picture(scan, picture)
 
     # The lock makes two reviews sent at the same moment count one after the other.
     session.execute(select(Account.id).where(Account.id == account.id).with_for_update())

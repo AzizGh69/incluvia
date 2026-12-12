@@ -68,6 +68,7 @@ export const ERROR_CODES = {
   fileTooLarge: 'file_too_large',
   invalidInput: 'invalid_input',
   badWords: 'bad_words',
+  imageRefused: 'image_refused',
   /** The server cannot store or read images now. A review without an image still works. */
   imagesUnavailable: 'images_unavailable',
   tooManyRequests: 'too_many_requests',

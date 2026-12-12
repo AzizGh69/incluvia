@@ -1319,7 +1319,7 @@
           "Reviews"
         ],
         "summary": "Post Review",
-        "description": "Sent as a form, because of the image. A review with bad words is not saved. Otherwise it is visible at once.\n\nAn account can post 10 reviews in 24 hours. More answer 429.",
+        "description": "Sent as a form, because of the image. A review with bad words (`bad_words`) or a picture that does not belong\nin a public review (`image_refused`) is not saved. Otherwise it is visible at once. Every picture is looked at by\nan AI first: when it cannot answer, an image gets 503 `images_unavailable`, and a review without one still works.\n\nAn account can post 10 reviews in 24 hours. More answer 429.",
         "operationId": "post_review",
         "security": [
           {
@@ -1368,7 +1368,7 @@
             }
           },
           "422": {
-            "description": "Invalid input, or code `bad_words`: ask the user to edit the comment",
+            "description": "Invalid input, or code `bad_words` (ask the user to edit the comment) or `image_refused` (to choose another image)",
             "content": {
               "application/json": {
                 "example": {

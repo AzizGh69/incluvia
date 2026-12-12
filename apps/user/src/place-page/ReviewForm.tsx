@@ -79,6 +79,8 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
       } else if (code === ERROR_CODES.fileTooLarge) {
         // Like an image refused when chosen: the image is taken out, and the field says why, once.
         refuseImage(t('reviewForm.imageTooLargeServer', { max: maxSize }), errors);
+      } else if (code === ERROR_CODES.imageRefused) {
+        refuseImage(t('reviewForm.imageRefused'), errors);
       } else if (code === ERROR_CODES.invalidInput) {
         const fields = invalidFields(error).filter((f): f is Field => f in IDS);
         setAlert({ text: t('reviewForm.notSent') });
