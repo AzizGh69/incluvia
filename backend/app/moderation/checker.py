@@ -56,6 +56,14 @@ def _phrase(lexicon: Lexicon, tokens: list[Token], i: int) -> tuple[int, Entry] 
     return None
 
 
+def _is_working_dog(lexicon: Lexicon, tokens: list[Token], i: int) -> bool:
+    """Is the animal at `i` followed by a word such as "assistance", maybe after an article?"""
+    j = i + 1
+    if j < len(tokens) and _adjacent(tokens[j]) and any(k in lexicon.fillers for k in tokens[j].keys):
+        j += 1
+    return j < len(tokens) and _adjacent(tokens[j]) and any(k in lexicon.helpers for k in tokens[j].keys)
+
+
 def _insulting_frame(lexicon: Lexicon, tokens: list[Token], i: int) -> tuple[int, Entry] | None:
     """A frame such as "espèce de", maybe an article, then a context word. Returns the end and the word's entry."""
     for key in tokens[i].keys:
@@ -71,6 +79,8 @@ def _insulting_frame(lexicon: Lexicon, tokens: list[Token], i: int) -> tuple[int
                 continue
             for k in tokens[j].keys:
                 for entry in lexicon.context.get(k, ()):
+                    if entry.group == "animal" and _is_working_dog(lexicon, tokens, j):
+                        continue
                     if frame.scope in ("all", entry.group) and frame.language in FRAME_LANGUAGES[entry.language]:
                         return j + 1, entry
     return None

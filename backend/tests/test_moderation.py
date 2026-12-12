@@ -52,6 +52,22 @@ def test_ordinary_text_is_accepted(item):
     assert verdict.accepted, (item, verdict.refusals)
 
 
+@pytest.mark.parametrize("text", ["يا معوق", "يا معوّقين", "ya m3awe9", "ya mongol", "يا منغولي", "ya kelb", "يا كلب", "ya kelb, l mousa3da"])
+def test_insults_found_in_review_are_refused(text):
+    assert not check_comment(text).accepted
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Ya kelb l mousa3da mamnou3?", "ya kelb assistance yod5ol?", "يا كلب المساعدة ممنوع؟",
+        "ولدي معوق وما لقاش مكان", "weldi m3awe9 w l blasa behia", "المكان مناسب للمعوقين",
+    ],
+)
+def test_working_dogs_and_disability_words_are_accepted(text):
+    assert check_comment(text).accepted
+
+
 def test_refusals_point_into_the_original_text():
     text = "  Quel   CONNARD,\n et ce p.u.t.e à l'accueil ! Ça ne fait rien: ya  zebi "
     verdict = check_comment(text)

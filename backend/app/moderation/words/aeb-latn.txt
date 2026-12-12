@@ -131,6 +131,11 @@ hayawen
 [context:plain]
 mo3a9
 m3a9
+m3awe9
+m3awa9
+mou3awe9
+mongol
+mongoli
 mou3a9
 a3ma
 3ma
@@ -171,6 +176,14 @@ wled
 ould
 ben
 ibn
+
+[helpers]
+mousa3da
+mosa3da
+msa3da
+assistance
+guide
+dalil
 
 [allow]
 kont

@@ -9,6 +9,7 @@ File format (one file per language, see the header of each file):
                           disability (slurs that are also words), plain (blind, deaf, handicapped...)
     [frames]              what makes a context word an insult: "espèce de", "يا"... for every group.
     [frames:GROUP]        the same, but only for the words of that group.
+    [helpers]             words that follow "dog" to name a working dog ("ya kelb l mousa3da"): no insult then.
     [allow]               words that are never refused, when a spelling variant makes them look like a bad word.
 
 Text after "#" is a comment. A line with several words is a phrase: its words must follow each other.
@@ -75,6 +76,7 @@ class Lexicon:
         self.words: dict[str, Entry] = {}  # key of a word form -> entry
         self.exact: dict[str, Entry] = {}  # folded spelling -> entry
         self.allow: set[str] = set()
+        self.helpers: set[str] = set()  # keys of the words that make "dog" a working dog
         self.phrases: dict[str, list[Phrase]] = {}  # key of a form of the first word -> phrases
         self.context: dict[str, list[Entry]] = {}  # the same word can be in several languages
         self.frames: dict[str, list[Frame]] = {}  # key of the first word -> frames
@@ -103,6 +105,8 @@ class Lexicon:
         name, _, kind = section.partition(":")
         if name == "allow":
             self.allow.update(token.raw for token in tokens)
+        elif name == "helpers":
+            self.helpers.update(token.keys[0] for token in tokens if token.keys)
         elif name == "frames":
             frame = Frame(tuple(token.keys[0] for token in tokens if token.keys), kind or "all", language)
             if frame.parts:
