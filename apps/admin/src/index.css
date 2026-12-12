@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "@dauphine-ey/ui/theme.css";
+
+@layer base {
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+}
+
+/* Fields that packages/ui does not have yet (select, checkbox, radio). Same look as its TextField. */
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-line);
+  background-color: var(--color-surface);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-ink);
+}

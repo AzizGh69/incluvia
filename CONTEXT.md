@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, and the business report are in `backend/`.
+**Stage:** Foundations. The map of Tunisia is in the user app (`apps/user`), without establishments yet. The database, the API contract, login, roles, requests, the map search, the audit with its chatbot, and the business report are in `backend/`. The admin app (`apps/admin`) is built, with a demo mode on fictional data. It was run against the real backend without an AI key, not yet with real AI answers.
 
 How to read it:
 
@@ -32,6 +32,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 1. A business creates an account and submits an **opening request**.
 2. The request appears as pending in the admin dashboard.
 3. An auditor visits **undercover**. The business knows a visit will follow its request, but is not told when it is happening or who the auditor is.
+   - *Proposed change (D-33):* an admin gives the request to an independent association, which accepts it, carries out the audit openly and sends a report. Section 4.4 describes it. Until the owner confirms D-33, the undercover visit stays the decided flow.
 4. During the tour, the audit chatbot guides the auditor through the criteria and records every detail.
 5. The chatbot **suggests** scores with its reasons. The auditor adjusts them if needed and **confirms**.
 6. The establishment appears on the map, and the business can read its report.
@@ -77,6 +78,18 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 - Create promo codes, which customers see when they tap the establishment on the map.
 
 *Proposed:* the report must not reveal who the auditor was.
+
+### 4.4 Association (*Proposed*, D-33)
+
+An independent association evaluates a place, and the admin team decides. Built in `apps/admin` with a fictional server. The backend does not have these routes yet.
+
+1. An admin approves associations, and gives a pending request to one of them, according to its region and expertise.
+2. The association accepts or declines (with a reason), then carries out the audit on a phone. The assistant turns its words into cards, and the association confirms or corrects each one.
+3. Two contradictory observations are both kept until the association says which is right. What could not be checked is recorded as unknown.
+4. The association sends its report. This publishes nothing.
+5. An admin confirms and publishes, asks for details, or refuses the report. A changed score needs a reason. A refused report makes the request available again.
+
+An association can never publish, and an admin can never change the observations of an association.
 
 ## 5. Scoring
 
@@ -142,6 +155,12 @@ A request can also be `Rejected`, always with a reason that the business can rea
 The business sees only `Pending`, `Published` or `Rejected` (D-30). A request stays `Pending` while a visit is planned and after it has taken place, so nothing warns the business that an auditor is coming. Admins see every status.
 
 During an update request, the existing score stays visible until the new one is confirmed.
+
+*Proposed (D-33):* three statuses stay separate: the account (`pending`, `active`, `suspended`), the request (above, unchanged) and the mission of an association:
+
+`assigned` → `accepted` → `in_progress` → `submitted` → `under_review` → `confirmed`
+
+A mission can also be `declined`, `returned` for details (then sent again) or `rejected`.
 
 ## 7. Main concepts
 
@@ -511,7 +530,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-03 | Three roles: user (mobile app), admin, business | 2026-12-12 |
 | D-04 | Scores are shown as one overall score plus one per need | 2026-12-12 |
 | D-05 | Four needs are scored: mobility, autism / sensory, vision, hearing | 2026-12-12 |
-| D-06 | Auditors visit undercover | 2026-12-12 |
+| D-06 | Auditors visit undercover. ***Proposed:* replaced by D-33** | 2026-12-12 |
 | D-07 | The AI suggests a score and the auditor confirms it | 2026-12-12 |
 | D-08 | Only audited places appear on the map | 2026-12-12 |
 | D-09 | Languages are French, Arabic, Tunisian Derja and English | 2026-12-12 |
@@ -538,6 +557,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-30 | A business gets no sign that a visit is coming. It sees its request as pending until it is published or rejected | 2026-12-12 |
 | D-31 | Scores have no formula and no weights. The AI suggests each need score and the overall score from the recorded evidence, with reasons, and the auditor confirms all five (section 5.4, answers part of Q-05) | 2026-12-12 |
 | D-32 | The demo sample covers Tunis, Ariana and Ben Arous, with cafés, restaurants, shops and museums (answers Q-12 for the sample only). The cities and categories for the real launch are not decided yet | 2026-12-12 |
+| D-33 | ***Proposed, waiting for the project owner.*** Independent associations carry out the audits, openly, and an admin reviews and publishes (section 4.4). It would replace D-06, and D-27 for visits only. D-30 hides visits from businesses because they are undercover, so it must be confirmed again or changed (Q-21) | 2026-12-12 |
 
 ## 10. Open questions
 
@@ -556,6 +576,8 @@ The backend checks every action before sending it, for example that the place ex
 | Q-18 | Which tools do we use for speech, especially for Derja? If no good Derja voice exists, is a standard Arabic voice acceptable? | Voice |
 | Q-19 | Do auditors also need voice during a visit? | Audit chat |
 | Q-20 | After a rejection, can a business correct and resend its request, or must it create a new one? | Request logic |
+| Q-21 | If associations audit openly (D-33), does the business see that a visit is planned, and by which association? Today D-30 hides it. Who writes the association's agreement, and which associations can be approved? | Association routes in the backend |
+| Q-22 | For D-33, the backend needs: an `association` role, missions, contradictions, unknown criteria, the source of each observation, internal correction reasons, and a second audit for one request after a refused report (`audits.request_id` is unique today). Details: `apps/admin/docs/API_INTEGRATION.md`. Are they built before the demo, or is the demo run with the fictional server? | Connection of the admin app |
 
 ## 11. Keeping this file current
 
@@ -599,3 +621,5 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Fixes after review | Report sentences about hearing ("audition", "auditif") are no longer removed as if they named the auditor. The bad-word filter refuses more insults aimed at disabled people and accepts "ya kelb l mousa3da" (guide dog). No decision changed |
 | 2026-12-12 | Automatic checks (A2) | Added checks on each pull request and on `main`: backend, frontend and committed secrets (section 8.8). No decision changed |
 | 2026-12-12 | Hosting preparation (A2) | Added the API image, production settings, the trusted proxy setting and a comparison of hosting options. Hosting stays open (Q-02). No decision changed |
+| 2026-12-12 | Branch `admin/association-audits` | Built the admin app and the association audit workspace in `apps/admin`, with a fictional server for the demo and the tests. Proposed D-33 (associations instead of undercover visits), section 4.4, and Q-21 and Q-22. D-06 stays decided until the owner confirms. The proposed TanStack Table is not used: the lists are short, and a plain table does the job |
+| 2026-12-12 | Branch `admin/association-audits` | Admin app run against the real backend. Planning a visit is now separate from opening it, the refusal form warns never to mention a visit (D-30), an expired session is explained, and categories are shown in French. No decision changed |
