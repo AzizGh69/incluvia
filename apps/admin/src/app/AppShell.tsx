@@ -22,7 +22,7 @@ export function AppShell({ role }: { role: SessionRole }) {
   const { account, logOut } = useSession();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
-  const first = useRef(true);
+  const shown = useRef(pathname);
   const [comfort, setComfort] = useComfortSettings();
   // Only on a small screen: the menu is always open on a wide one.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -30,8 +30,9 @@ export function AppShell({ role }: { role: SessionRole }) {
   // A new page starts at its content for keyboards and screen readers, like a normal page load.
   useEffect(() => {
     setMenuOpen(false);
-    if (first.current) first.current = false;
-    else main.current?.focus();
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    main.current?.focus();
   }, [pathname]);
 
   return (
