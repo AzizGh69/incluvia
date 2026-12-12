@@ -160,7 +160,7 @@ Steps of a visit, for an admin:
 
 | Setting | Use |
 | --- | --- |
-| `AI_PROVIDERS` | Order of the providers. Default: `groq,groq-second,gemini-lite,gemini` |
+| `AI_PROVIDERS` | Order of the providers. Default: `groq,gemini-lite,groq-second,gemini` |
 | `AI_SECONDS_PER_PROVIDER` | 30 seconds for all attempts at one provider |
 | `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |

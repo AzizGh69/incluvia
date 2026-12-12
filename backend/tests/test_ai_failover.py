@@ -317,7 +317,7 @@ def from_settings(**values):
 def test_settings(monkeypatch):
     for name in ("Groq", "GeminiApiKEy", "AI_PROVIDERS"):
         monkeypatch.delenv(name, raising=False)
-    assert from_settings().provider_order == ["groq", "groq-second", "gemini-lite", "gemini"] and not from_settings().ai_configured
+    assert from_settings().provider_order == ["groq", "gemini-lite", "groq-second", "gemini"] and not from_settings().ai_configured
     assert from_settings(ai_providers=" Groq, gemini,groq ").provider_order == ["groq", "gemini"]
     monkeypatch.setenv("Groq", GROQ_KEY)
     only_groq = from_settings()

@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")
     # The order in which providers are asked, separated by commas (D-36). One without a key is skipped.
-    ai_providers: str = "groq,groq-second,gemini-lite,gemini"
+    ai_providers: str = "groq,gemini-lite,groq-second,gemini"
     # For all attempts at one provider. The longest wait for an answer is this, once per provider.
     ai_seconds_per_provider: float = Field(default=30, gt=0, le=120)
     # How long a provider is skipped after a quota error, when it does not say it itself.

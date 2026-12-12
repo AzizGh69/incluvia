@@ -59,7 +59,8 @@ def test_an_unclear_criterion_is_asked_about_not_recorded():
 @pytest.mark.parametrize("language", list(Language))
 def test_the_service_dog_question_is_proposed_until_it_is_answered(language):
     question = guidance.SERVICE_DOG_QUESTION[language]
-    message = {"ar": "يوجد منحدر عند المدخل", "aeb-Arab": "فمة منحدر في الباب", "aeb-Latn": "famma rampe fel beb"}.get(
+    message = {"ar": "يوجد منحدر عند المدخل", "aeb-Arab": "فمة منحدر في الباب", "aeb-Latn": "famma rampe fel beb",
+               "en": "There is a wide ramp at the entrance."}.get(
         language, "Il y a une rampe large à l'entrée."
     )
     outcome, _ = read(chat_turn(language=language), message)

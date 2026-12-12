@@ -30,6 +30,15 @@ function startedAudit() {
 }
 
 describe('whole journey', () => {
+  it('sends the observation with Enter, and starts a new line with Shift+Enter', async () => {
+    const app = open(startedAudit(), 'associationTunis');
+    await app.user.type(await observation(), 'Le café est calme.{Shift>}{Enter}{/Shift}Très calme.');
+    expect(await observation()).toHaveValue('Le café est calme.\nTrès calme.');
+    await app.user.keyboard('{Enter}');
+    await waitFor(async () => expect(await observation()).toHaveValue(''));
+    expect(await screen.findByText(/Très calme/)).toBeInTheDocument();
+  });
+
   it('goes from the request to the publication', { timeout: 60_000 }, async () => {
     // 1-2. The administrator receives the request and assigns it.
     let app = open('/admin', 'admin');

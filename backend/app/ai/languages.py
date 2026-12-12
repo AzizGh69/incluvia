@@ -28,11 +28,35 @@ def is_arabizi(text: str) -> bool:
     return found >= 2 or (found == 1 and len(text.split()) <= 3)
 
 
+# Small words that Tunisian in Latin letters does not use. "i ya un ramp" is French, with mistakes.
+_FRENCH = re.compile(
+    r"\b(?:une?|le|la|les|des|du|de|il|elle|ya|est|sont|et|avec|sans|pas|pour|dans|sur|oui|non|je|on|trop|très|tres|c'est)\b", re.I
+)
+_ENGLISH = re.compile(r"\b(?:the|there|is|are|an|and|with|without|not|no|yes|it|has|have|very|to)\b", re.I)
+_TUNISIAN_NEGATION = re.compile(r"\bma[a-z0-9]+(?:ch|sh)\b|\b(?:mouch|mch|mech|moch|mush)\b", re.I)
+
+
+def clear_language(text: str) -> str | None:
+    """The language of a text in Latin letters, when its words leave no doubt. Otherwise the AI decides."""
+    if len(re.findall(r"[\u0600-\u06ff]", text)) or not re.search(r"[a-zA-Z]", text):
+        return None
+    if is_arabizi(text):
+        return "aeb-Latn"
+    if _ARABIZI.search(text) or _TUNISIAN_NEGATION.search(text):
+        return None
+    words, french, english = len(text.split()), len(_FRENCH.findall(text)), len(_ENGLISH.findall(text))
+    if max(french, english) * 4 < words or french == english:
+        return None
+    return "fr" if french > english else "en"
+
+
 def settle(language: str, text: str, earlier: list[str] | None = None) -> str:
     """The language named by the AI, corrected: the script is read from the text, not believed.
 
     `earlier` are the last messages of the person. "café" alone does not mean that they changed to French.
     """
+    if language == "aeb-Latn" and clear_language(text) in ("fr", "en"):
+        return clear_language(text)
     if language in ("fr", "en"):
         if is_arabizi(text):
             return "aeb-Latn"
