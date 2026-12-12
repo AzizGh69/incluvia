@@ -8,7 +8,7 @@ import { ButtonLink } from '../components/ButtonLink';
 import { Page } from '../components/Page';
 import { LoadError, Loading } from '../components/QueryState';
 import { RequireEstablishment } from '../components/RequireEstablishment';
-import { useFormat } from '../format';
+import { averageStars, useFormat } from '../format';
 import { newestFirst } from './RequestsPage';
 
 /** What the business needs at a glance: where its establishment stands, its scores, its latest request and reviews. */
@@ -133,7 +133,7 @@ function ReviewsSummary({ establishmentId }: { establishmentId: string }) {
       ) : (
         <div className="flex flex-col items-start gap-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <StarRating value={average(data.items.map((review) => review.stars))} />
+            <StarRating value={averageStars(data.items.map((review) => review.stars))} />
             <span className="text-ink-muted">{t('dashboard.reviewsCount', { count: data.total })}</span>
           </div>
           <ButtonLink to="/avis" variant="secondary">
@@ -144,9 +144,4 @@ function ReviewsSummary({ establishmentId }: { establishmentId: string }) {
       )}
     </Card>
   );
-}
-
-/** Average of the stars, to one decimal. */
-function average(values: number[]) {
-  return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
 }

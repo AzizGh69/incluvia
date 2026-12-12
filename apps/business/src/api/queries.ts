@@ -72,3 +72,21 @@ export function useSendOpeningRequest() {
       ]),
   });
 }
+
+/** Asks for a new visit after improvements. Refused (409) while another request is pending. */
+export function useSendUpdateRequest(establishmentId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Parameters<typeof api.sendUpdateRequest>[1]) => api.sendUpdateRequest(establishmentId, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['requests'] }),
+  });
+}
+
+/** Creates a promo code. Refused (409) when the code already exists, whatever its case. */
+export function useCreatePromoCode(establishmentId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Parameters<typeof api.createPromoCode>[1]) => api.createPromoCode(establishmentId, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.promoCodes(establishmentId) }),
+  });
+}

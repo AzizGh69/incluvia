@@ -20,7 +20,7 @@ export function ScoreSummary({ overall, needs, className }: ScoreSummaryProps) {
       <ScoreBadge score={overall} need="overall" size="lg" className="self-start" />
       <ul className="grid gap-2 sm:grid-cols-2">
         {NEEDS.map((need) => (
-          <li key={need} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
+          <li key={need} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-canvas px-3 py-2">
             {/* The badge already reads the need's name to screen readers. */}
             <span aria-hidden className="flex items-center gap-2 font-medium text-ink">
               <NeedIcon need={need} className="size-5 shrink-0 text-brand-700" />

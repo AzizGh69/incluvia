@@ -4,7 +4,7 @@
 */
 import { z } from 'zod';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Digits, spaces, dots, dashes and brackets, with an optional "+" at the start. */
 const PHONE_PATTERN = /^\+?[\d\s().-]{6,25}$/;
 
@@ -90,3 +90,30 @@ export const openingSchema = z.object({
 
 export type OpeningInput = z.input<typeof openingSchema>;
 export type OpeningOutput = z.output<typeof openingSchema>;
+
+export const updateSchema = z.object({
+  services_added: requiredText(2000),
+});
+
+export type UpdateInput = z.input<typeof updateSchema>;
+
+/** An optional date from a date field ("2026-12-31", or "" when nothing is chosen, which becomes null). */
+const optionalDate = z.string().transform((value) => value || null);
+
+export const promoCodeSchema = z
+  .object({
+    // Letters of any alphabet, digits, "-" and "_": easy to type and to read aloud at the counter.
+    code: requiredText(40)
+      .regex(/^[\p{L}\p{N}_-]+$/u, { error: 'errors.codeFormat' })
+      .transform((value) => value.toUpperCase()),
+    description: requiredText(500),
+    valid_from: optionalDate,
+    valid_until: optionalDate,
+  })
+  .refine(({ valid_from, valid_until }) => !valid_from || !valid_until || valid_from <= valid_until, {
+    error: 'errors.dateOrder',
+    path: ['valid_until'],
+  });
+
+export type PromoCodeInput = z.input<typeof promoCodeSchema>;
+export type PromoCodeOutput = z.output<typeof promoCodeSchema>;

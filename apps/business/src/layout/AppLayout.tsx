@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, Inbox, LayoutDashboard, LogOut, MessageSquareText, Ticket, type LucideIcon } from 'lucide-react';
 import { Button, cx } from '@dauphine-ey/ui';
@@ -24,7 +24,8 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { logOut } = useAuth();
   const mainRef = useRef<HTMLElement>(null);
-  const { pathname, state } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
+  const navigate = useNavigate();
   const previousPath = useRef(pathname);
 
   // After moving to another page (or logging in), put the focus on the content,
@@ -34,7 +35,9 @@ export function AppLayout() {
     if (previousPath.current === pathname && !askedByLogin) return;
     previousPath.current = pathname;
     mainRef.current?.focus();
-  }, [pathname, state]);
+    // The browser keeps this request in its history: forget it, or a reload would skip the "skip to content" link.
+    if (askedByLogin) navigate({ pathname, search, hash }, { replace: true, state: null });
+  }, [pathname, search, hash, state, navigate]);
 
   return (
     <div className="min-h-screen">

@@ -6,7 +6,6 @@
   "common": {
     "loading": "Loading…",
     "loadError": "The data could not be loaded. Try again later.",
-    "comingSoon": "This page is coming soon.",
     "establishmentLine": "{{category}} · {{city}}"
   },
   "layout": {
@@ -46,11 +45,13 @@
     "phone": "Enter a valid number, for example +216 71 000 000.",
     "emailTaken": "An account already uses this email address. Log in instead.",
     "positionRequired": "Place your establishment on the map.",
-    "positionOutside": "The marker must be in Tunisia."
+    "positionOutside": "The marker must be in Tunisia.",
+    "codeFormat": "Use only letters, numbers, - or _, without spaces.",
+    "codeTaken": "This code already exists. Choose another one.",
+    "dateOrder": "The end date must be after the start date."
   },
   "signUp": {
     "title": "Create an account",
-    "backToLogin": "Back to log in",
     "intro": "Create your establishment’s account, then ask for your first visit.",
     "displayName": "Display name",
     "displayNameHelp": "For example the name of your establishment.",
@@ -95,7 +96,19 @@
     "publishedOn": "Published on {{date}}",
     "yourMessage": "Your message",
     "rejectionReason": "Reason for the refusal",
-    "seeReport": "See the report"
+    "seeReport": "See the report",
+    "listTitle": "Request history",
+    "update": {
+      "title": "Ask for a new visit",
+      "intro": "Have you improved accessibility? Tell us what changed: an auditor will come back, without telling you the date, then your scores will be updated.",
+      "field": "What have you added or improved?",
+      "help": "For example: a braille menu, a ramp, accessible toilets.",
+      "submit": "Send the update request",
+      "submitting": "Sending…",
+      "pending": "A request is already pending for this establishment. You can send a new one once it is published.",
+      "sent": "Update request sent. It will stay “Pending” until your new scores are published.",
+      "notYet": "You can ask for a new visit once your first scores are published."
+    }
   },
   "newOpening": {
     "title": "Opening request",
@@ -159,10 +172,41 @@
     }
   },
   "reviews": {
-    "title": "Customer reviews"
+    "title": "Customer reviews",
+    "intro": "Reviews are written by the app’s customers. You can read them, but not change or delete them.",
+    "empty": "No reviews yet.",
+    "average": "Average rating",
+    "listTitle": "All reviews",
+    "writtenOn": "Written on {{date}}",
+    "photo": "See {{name}}’s photo"
   },
   "promoCodes": {
-    "title": "Promo codes"
+    "title": "Promo codes",
+    "intro": "Offer discounts to the app’s customers to make them want to come.",
+    "newTitle": "Create a promo code",
+    "code": "Code",
+    "codeHelp": "Letters and numbers, no spaces. For example WELCOME10.",
+    "description": "What the code offers",
+    "descriptionHelp": "For example: 10% off hot drinks.",
+    "validFrom": "Valid from",
+    "validUntil": "Valid until",
+    "dateHelp": "Optional.",
+    "submit": "Create the code",
+    "submitting": "Creating…",
+    "created": "The code {{code}} is created.",
+    "listTitle": "Your codes",
+    "empty": "No promo codes yet.",
+    "period": {
+      "both": "From {{from}} to {{until}}",
+      "from": "From {{from}}",
+      "until": "Until {{until}}",
+      "always": "No end date"
+    },
+    "state": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "expired": "Expired"
+    }
   },
   "noEstablishment": {
     "title": "No establishment yet",

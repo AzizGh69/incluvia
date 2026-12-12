@@ -6,7 +6,6 @@
   "common": {
     "loading": "Chargement…",
     "loadError": "Impossible de charger les données. Réessayez plus tard.",
-    "comingSoon": "Cette page sera bientôt disponible.",
     "establishmentLine": "{{category}} · {{city}}"
   },
   "layout": {
@@ -46,11 +45,13 @@
     "phone": "Saisissez un numéro valide, par exemple +216 71 000 000.",
     "emailTaken": "Un compte existe déjà avec cette adresse e-mail. Connectez-vous plutôt.",
     "positionRequired": "Placez votre établissement sur la carte.",
-    "positionOutside": "Le repère doit être en Tunisie."
+    "positionOutside": "Le repère doit être en Tunisie.",
+    "codeFormat": "Utilisez seulement des lettres, des chiffres, - ou _, sans espaces.",
+    "codeTaken": "Ce code existe déjà. Choisissez-en un autre.",
+    "dateOrder": "La date de fin doit être après la date de début."
   },
   "signUp": {
     "title": "Créer un compte",
-    "backToLogin": "Retour à la connexion",
     "intro": "Créez le compte de votre établissement, puis demandez votre première visite.",
     "displayName": "Nom affiché",
     "displayNameHelp": "Par exemple le nom de votre établissement.",
@@ -95,7 +96,19 @@
     "publishedOn": "Publiée le {{date}}",
     "yourMessage": "Votre message",
     "rejectionReason": "Raison du refus",
-    "seeReport": "Voir le rapport"
+    "seeReport": "Voir le rapport",
+    "listTitle": "Historique des demandes",
+    "update": {
+      "title": "Demander une nouvelle visite",
+      "intro": "Vous avez amélioré l’accessibilité ? Dites-nous ce qui a changé : un auditeur reviendra, sans prévenir de la date, puis vos scores seront mis à jour.",
+      "field": "Qu’avez-vous ajouté ou amélioré ?",
+      "help": "Par exemple : un menu en braille, une rampe, des toilettes adaptées.",
+      "submit": "Envoyer la demande de mise à jour",
+      "submitting": "Envoi…",
+      "pending": "Une demande est déjà en attente pour cet établissement. Vous pourrez en envoyer une nouvelle après sa publication.",
+      "sent": "Demande de mise à jour envoyée. Elle restera « En attente » jusqu’à la publication de vos nouveaux scores.",
+      "notYet": "Vous pourrez demander une nouvelle visite après la publication de vos premiers scores."
+    }
   },
   "newOpening": {
     "title": "Demande d’ouverture",
@@ -159,10 +172,41 @@
     }
   },
   "reviews": {
-    "title": "Avis des clients"
+    "title": "Avis des clients",
+    "intro": "Les avis sont écrits par les clients de l’application. Vous pouvez les lire, mais pas les modifier ni les supprimer.",
+    "empty": "Aucun avis pour l’instant.",
+    "average": "Note moyenne",
+    "listTitle": "Tous les avis",
+    "writtenOn": "Écrit le {{date}}",
+    "photo": "Voir la photo de {{name}}"
   },
   "promoCodes": {
-    "title": "Codes promo"
+    "title": "Codes promo",
+    "intro": "Proposez des réductions aux clients de l’application pour leur donner envie de venir.",
+    "newTitle": "Créer un code promo",
+    "code": "Code",
+    "codeHelp": "Lettres et chiffres, sans espaces. Par exemple BIENVENUE10.",
+    "description": "Ce que le code offre",
+    "descriptionHelp": "Par exemple : 10 % sur les boissons chaudes.",
+    "validFrom": "Valable à partir du",
+    "validUntil": "Valable jusqu’au",
+    "dateHelp": "Facultatif.",
+    "submit": "Créer le code",
+    "submitting": "Création…",
+    "created": "Le code {{code}} est créé.",
+    "listTitle": "Vos codes",
+    "empty": "Aucun code promo pour l’instant.",
+    "period": {
+      "both": "Du {{from}} au {{until}}",
+      "from": "À partir du {{from}}",
+      "until": "Jusqu’au {{until}}",
+      "always": "Sans date limite"
+    },
+    "state": {
+      "active": "Actif",
+      "upcoming": "À venir",
+      "expired": "Expiré"
+    }
   },
   "noEstablishment": {
     "title": "Pas encore d’établissement",

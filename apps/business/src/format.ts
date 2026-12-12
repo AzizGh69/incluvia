@@ -31,3 +31,8 @@ export function useFormat() {
     },
   };
 }
+
+/** Average of the stars, to one decimal. */
+export function averageStars(stars: number[]) {
+  return Math.round((stars.reduce((sum, value) => sum + value, 0) / stars.length) * 10) / 10;
+}

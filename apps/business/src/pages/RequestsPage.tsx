@@ -1,13 +1,19 @@
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { CircleCheck, ClipboardList, Plus } from 'lucide-react';
-import { Card, StatusLabel } from '@dauphine-ey/ui';
-import { useRequests } from '../api/queries';
+import { CircleCheck, ClipboardList, Plus, Send } from 'lucide-react';
+import { Button, Card, StatusLabel } from '@dauphine-ey/ui';
+import { ApiError } from '../api/client';
+import { useRequests, useSendUpdateRequest } from '../api/queries';
 import type { BusinessRequest } from '../api/types';
 import { ButtonLink } from '../components/ButtonLink';
 import { Page } from '../components/Page';
 import { LoadError, Loading } from '../components/QueryState';
 import { RequireEstablishment } from '../components/RequireEstablishment';
+import { FormAlert, FormTextField, focusFirstError } from '../forms/fields';
+import { updateSchema, type UpdateInput } from '../forms/schemas';
 import { useFormat } from '../format';
 
 export function RequestsPage() {
@@ -33,31 +39,113 @@ export function RequestsPage() {
         </p>
       )}
       <p className="max-w-prose text-ink-muted">{t('requests.intro')}</p>
-      <RequireEstablishment>{(establishment) => <RequestList establishmentId={establishment.id} />}</RequireEstablishment>
+      <RequireEstablishment>
+        {/* key: switching establishment starts again from a clean form. */}
+        {(establishment) => <EstablishmentRequests key={establishment.id} establishmentId={establishment.id} />}
+      </RequireEstablishment>
     </Page>
   );
 }
 
-function RequestList({ establishmentId }: { establishmentId: string }) {
+function EstablishmentRequests({ establishmentId }: { establishmentId: string }) {
   const { t } = useTranslation();
   const { data, isPending, isError } = useRequests(establishmentId);
+  const [updateSent, setUpdateSent] = useState(false);
+  const sentMessage = useRef<HTMLParagraphElement>(null);
+
+  // The form disappears once sent: move the cursor to the confirmation, so it is read and the focus is not lost.
+  useEffect(() => {
+    if (updateSent) sentMessage.current?.focus();
+  }, [updateSent]);
 
   if (isPending) return <Loading />;
   if (isError) return <LoadError />;
-  if (data.items.length === 0) return <p className="text-ink">{t('requests.empty')}</p>;
+  const hasPending = data.items.some((request) => request.status === 'pending');
+  const hasPublished = data.items.some((request) => request.status === 'published');
 
   return (
-    <ul className="flex flex-col gap-4">
-      {newestFirst(data.items).map((request) => (
-        <li key={request.id}>
-          <RequestCard request={request} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <Card as="section" title={t('requests.update.title')} headingLevel={2}>
+        {updateSent ? (
+          <p ref={sentMessage} tabIndex={-1} className="flex items-start gap-2 font-medium text-ink focus-visible:focus-ring">
+            <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-score-high" />
+            {t('requests.update.sent')}
+          </p>
+        ) : hasPending ? (
+          // Only one request at a time (409 in the contract): say why rather than show a form that would fail.
+          <p className="max-w-prose text-ink">{t('requests.update.pending')}</p>
+        ) : !hasPublished ? (
+          // An update only makes sense once a first visit has been published.
+          <p className="max-w-prose text-ink">{t('requests.update.notYet')}</p>
+        ) : (
+          <UpdateForm establishmentId={establishmentId} onSent={() => setUpdateSent(true)} />
+        )}
+      </Card>
+
+      <section aria-labelledby="request-history" className="flex flex-col gap-4">
+        <h2 id="request-history" className="text-xl font-semibold text-ink">
+          {t('requests.listTitle')}
+        </h2>
+        {data.items.length === 0 ? (
+          <p className="text-ink">{t('requests.empty')}</p>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {newestFirst(data.items).map((request) => (
+              <li key={request.id}>
+                <RequestCard request={request} headingLevel={3} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }
 
-export function RequestCard({ request, headingLevel = 2 }: { request: BusinessRequest; headingLevel?: 2 | 3 }) {
+function UpdateForm({ establishmentId, onSent }: { establishmentId: string; onSent: () => void }) {
+  const { t } = useTranslation();
+  const sendUpdate = useSendUpdateRequest(establishmentId);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { control, handleSubmit, formState } = useForm<UpdateInput>({
+    resolver: zodResolver(updateSchema),
+    defaultValues: { services_added: '' },
+    shouldFocusError: false,
+  });
+
+  const onSubmit = handleSubmit(async (values) => {
+    setFormError(null);
+    try {
+      await sendUpdate.mutateAsync(values);
+      onSent();
+    } catch (error) {
+      const alreadyPending = error instanceof ApiError && error.code === 'conflict';
+      setFormError(t(alreadyPending ? 'requests.update.pending' : 'errors.generic'));
+    }
+  }, focusFirstError);
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="flex flex-col items-start gap-4">
+      <p className="max-w-prose text-ink">{t('requests.update.intro')}</p>
+      {formError && <FormAlert>{formError}</FormAlert>}
+      <FormTextField
+        control={control}
+        name="services_added"
+        label={t('requests.update.field')}
+        description={t('requests.update.help')}
+        multiline
+        rows={3}
+        isRequired
+        className="w-full max-w-2xl"
+      />
+      <Button type="submit" isPending={formState.isSubmitting}>
+        <Send aria-hidden className="rtl:-scale-x-100" />
+        {formState.isSubmitting ? t('requests.update.submitting') : t('requests.update.submit')}
+      </Button>
+    </form>
+  );
+}
+
+function RequestCard({ request, headingLevel = 2 }: { request: BusinessRequest; headingLevel?: 2 | 3 }) {
   const { t } = useTranslation();
   const format = useFormat();
 

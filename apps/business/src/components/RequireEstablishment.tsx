@@ -17,7 +17,7 @@ export function RequireEstablishment({ children }: { children: (establishment: B
   return children(selected);
 }
 
-export function NoEstablishment() {
+function NoEstablishment() {
   const { t } = useTranslation();
   return (
     <Card title={t('noEstablishment.title')} headingLevel={2}>

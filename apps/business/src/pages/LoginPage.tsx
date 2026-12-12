@@ -7,8 +7,8 @@ import { ApiError, IS_FAKE_API } from '../api/client';
 import { SAMPLE_ACCOUNT } from '../api/fakeData';
 import { safeReturnPath, useAuth } from '../auth/AuthContext';
 import { Page } from '../components/Page';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { focusFirstError } from '../forms/fields';
+import { EMAIL_PATTERN } from '../forms/schemas';
 
 type LoginErrors = { email?: string; password?: string; form?: string };
 
@@ -36,7 +36,7 @@ export function LoginPage() {
     setErrors(found);
     if (found.email || found.password) {
       // Put the cursor in the first wrong field, so people know where to look.
-      requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus());
+      focusFirstError();
       return;
     }
 

@@ -536,3 +536,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
 | 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-30). Added Q-20 |
+| 2026-12-12 | Branch `business/interface` | Added the business app in `apps/business` on fake API data: sign-up, login, opening request with a map position, dashboard, requests and update requests, visit report, reviews and promo codes, in French, Arabic and English (section 4.3). Large score badges now wrap on narrow screens in `packages/ui` |

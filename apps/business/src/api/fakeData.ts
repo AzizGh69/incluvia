@@ -48,9 +48,10 @@ export const fakeDb = {
       id: '30000000-0000-4000-8000-000000000002',
       establishment: cafeName,
       type: 'update',
-      status: 'pending',
+      // Refused, so the demo shows a refusal reason and the café can send a new update request.
+      status: 'rejected',
       message: 'Menu en braille disponible depuis cette semaine.',
-      rejection_reason: null,
+      rejection_reason: 'Il manque des détails : précisez ce qui a changé pour le menu en braille (langues, nombre d’exemplaires).',
       sent_on: '2026-12-08',
       published_on: null,
     },
