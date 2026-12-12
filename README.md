@@ -50,9 +50,18 @@ npm install
 npm run dev:user
 ```
 
-Then open http://localhost:5181. To check a production build, run `npm run build:user`.
+Then open http://localhost:5180. To check a production build, run `npm run build:user`.
 
 The user app shows the map of Tunisia with its controls. It has no establishments yet: they come in the next step (issue #2).
+
+## Preview the theme and shared components
+
+```
+npm install
+npm run ui
+```
+
+Then open http://localhost:5181. The page shows the colours, typography and every shared component, in French, Arabic and English, and can run an automatic accessibility check. How to use the components in an app: [packages/ui/README.md](packages/ui/README.md).
 
 ## Project context
 

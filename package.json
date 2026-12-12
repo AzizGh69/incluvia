@@ -2,11 +2,13 @@
   "name": "dauphine-ey",
   "private": true,
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "dev:user": "npm run dev --workspace apps/user",
-    "build:user": "npm run build --workspace apps/user"
+    "dev:user": "npm run dev -w @dauphine-ey/user",
+    "build:user": "npm run build -w @dauphine-ey/user",
+    "ui": "npm run dev -w @dauphine-ey/ui",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   }
 }

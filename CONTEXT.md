@@ -258,7 +258,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 
 #### Hiba: charte graphique and business interface
 
-- **Stack:** Figma, Tailwind theme, Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
+- **Stack:** Figma, Tailwind theme, React Aria Components for accessible behaviour (*Proposed*), a preview page in `packages/ui` instead of Storybook, then the shared stack with React Hook Form and Zod. axe and a screen reader for accessibility.
 - **Builds first:**
   - Logo, colours, typography, icons and map indicators.
   - Shared components: button, field, card, score badge, stars, chat message, status label.
@@ -300,7 +300,8 @@ packages/i18n    Translations
 backend/         FastAPI project, with the AI in its own module
 ```
 
-- The root `package.json` declares npm workspaces for `apps/*` and `packages/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`.
+- The repo root uses npm workspaces for `apps/*` and `packages/*`: run `npm install` once at the root, then scripts such as `npm run dev:user`. An app can import `@dauphine-ey/ui`.
+- `packages/ui` already holds the theme, the first shared components and a preview page (`npm run ui`). How to use them: [packages/ui/README.md](packages/ui/README.md).
 - One branch per task, named `area/short-description`, such as `admin/request-list`.
 - No direct pushes to `main` once the work is split. Each PR is reviewed by one other person.
 - Passwords and API keys stay in a local `.env` file and are never committed.
@@ -492,5 +493,8 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
 | 2026-12-12 | Direct commit | Added the user assistant, map actions and voice (D-25, D-26, section 8.9) |
 | 2026-12-12 | Direct commit | Added the Tunisian language findings and a corpus download script |
+| 2026-12-12 | ui/theme-and-components | Added `packages/ui`: theme, first shared components and a preview page (sections 8.4 and 8.6) |
+| 2026-12-12 | ui/theme-and-components | Added comfort settings in `packages/ui`: calm mode, text size and text spacing, kept on the device only |
+| 2026-12-12 | ui/theme-and-components | Adjusted the score colours after colour-blindness simulations, and added a colour-blindness simulator to the preview page |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Set up npm workspaces and the user app project in `apps/user`, without the map yet (sections 4.1 and 8.6) |
 | 2026-12-12 | Branch `user/map-react` (issue #2) | Moved the map to React in `apps/user`, removed `map/`, and proposed leaving out the satellite flight mode (section 4.1) |
