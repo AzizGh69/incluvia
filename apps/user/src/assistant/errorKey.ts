@@ -5,6 +5,7 @@ export function assistantErrorKey(error: unknown) {
   const code = error instanceof ApiError ? error.code : null;
   switch (code) {
     case ERROR_CODES.tooManyRequests: return 'assistant.errors.tooMany';
+    case ERROR_CODES.notBuilt:
     case ERROR_CODES.aiUnavailable: return 'assistant.errors.unavailable';
     case ERROR_CODES.fileTooLarge: return 'assistant.errors.fileTooLarge';
     case ERROR_CODES.invalidInput: return 'assistant.errors.invalid';

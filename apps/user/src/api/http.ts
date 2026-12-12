@@ -1,17 +1,18 @@
 import {
-  ApiError, ERROR_CODES, type AssistantReply, type CurrentAccount, type ErrorResponse, type Review, type Session,
-  type Transcription,
+  ApiError, ERROR_CODES, type AssistantReply, type CurrentAccount, type ErrorResponse, type EstablishmentDetails,
+  type MapEstablishment, type Review, type ReviewPage, type Session, type Transcription,
 } from './types.ts';
-import type { Api } from './contract.ts';
+import type { Api, PlacesApi } from './contract.ts';
 
 /** The real API, at `baseUrl` (for example http://localhost:8000). Each error becomes an ApiError with the API's code. */
-export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThis.fetch.bind(globalThis)): Api {
+export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThis.fetch.bind(globalThis)): Api & PlacesApi {
+  const server = baseUrl.replace(/\/$/, '');
   async function send(path: string, init: RequestInit & { token?: string }): Promise<Response> {
     const headers = new Headers(init.headers);
     if (init.token) headers.set('Authorization', `Bearer ${init.token}`);
     let response: Response;
     try {
-      response = await fetchFn(`${baseUrl.replace(/\/$/, '')}/api${path}`, { ...init, headers });
+      response = await fetchFn(`${server}/api${path}`, { ...init, headers });
     } catch {
       throw new ApiError(0, { code: ERROR_CODES.network, message: 'The API could not be reached.', fields: [] });
     }
@@ -32,17 +33,31 @@ export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThi
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
 
+  const placePath = (id: string) => `/establishments/${encodeURIComponent(id)}`;
+  /** The API gives the address of an image as a path on its own server. */
+  const withImageAddress = (review: Review): Review =>
+    ({ ...review, image_url: review.image_url && `${server}${review.image_url}` });
+
   return {
+    getEstablishments: () => request<MapEstablishment[]>('/establishments?limit=500', {}),
+    getEstablishment: (id) => request<EstablishmentDetails>(placePath(id), {}),
+    async getReviews(id, { limit, offset }) {
+      const page = await request<ReviewPage>(`${placePath(id)}/reviews?limit=${limit}&offset=${offset}`, {});
+      return { ...page, items: page.items.map(withImageAddress) };
+    },
     signUp: (body) => request<Session>('/auth/signup', json(body)),
     logIn: (body) => request<Session>('/auth/login', json(body)),
     getMe: (token) => request<CurrentAccount>('/auth/me', { token }),
-    postReview(token, placeId, { stars, comment, image }) {
+    async postReview(token, placeId, { stars, comment, image }) {
       // Sent as a form, because of the image (Body_post_review).
       const form = new FormData();
       form.set('stars', String(stars));
       if (comment?.trim()) form.set('comment', comment.trim());
       if (image) form.set('image', image);
-      return request<Review>(`/establishments/${encodeURIComponent(placeId)}/reviews`, { method: 'POST', body: form, token });
+      return withImageAddress(await request<Review>(`${placePath(placeId)}/reviews`, { method: 'POST', body: form, token }));
+    },
+    async reportReview(token, placeId, reviewId, reason) {
+      await send(`${placePath(placeId)}/reviews/${encodeURIComponent(reviewId)}/reports`, { ...json({ reason }), token });
     },
     askAssistant: (question) => request<AssistantReply>('/assistant/messages', json(question)),
     transcribe(audio, language) {

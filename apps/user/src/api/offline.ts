@@ -5,7 +5,7 @@ import { ApiError, ERROR_CODES } from './types.ts';
 export const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 /** What sends something: refused at once when offline, with a clear text, and nothing typed is lost. */
-const SENDS = ['signUp', 'logIn', 'postReview', 'askAssistant', 'transcribe'] as const;
+const SENDS = ['signUp', 'logIn', 'postReview', 'reportReview', 'askAssistant', 'transcribe'] as const;
 
 /**
  * Refuses the requests that send something while the browser is offline, with the `offline` code.

@@ -30,6 +30,8 @@
 
 /* Outside any layer, so it also beats MapLibre's `outline: none` on its own buttons, such as the attribution one. */
 :focus-visible { outline: 3px solid var(--color-brand-focus); outline-offset: 2px; }
+/* Yellow is for the dark map. On light pages and panels it is too pale to see (WCAG 1.4.11). */
+:is(.bg-canvas, .bg-surface) :focus-visible { outline-color: var(--color-focus); }
 
 /* A marker or group under the pointer or with the focus is drawn above its neighbours, so its score
    and its focus outline are never covered. The open place's marker is raised too (PlaceMarkers). */

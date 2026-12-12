@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useLanguage } from '@dauphine-ey/i18n';
 import { getMe, logIn as apiLogIn, signUp as apiSignUp } from '../api';
 import { ApiError, ERROR_CODES, type CurrentAccount, type Session } from '../api/types';
+import { forgetDrafts } from './drafts';
 import { loadToken, saveToken } from './session';
 
 export interface SignUpInput {
@@ -38,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logOut = useCallback(() => {
     saveToken(null);
+    forgetDrafts();
     setToken(null);
     setAccount(null);
   }, []);

@@ -1,7 +1,7 @@
 import { userResources } from '@dauphine-ey/i18n/user';
 import samplePlaces from '../data/sample-establishments.json';
 import { browserCanSpeak, speakWithBrowser } from './browserSpeech.ts';
-import type { Api } from './contract.ts';
+import type { Api, PlacesApi } from './contract.ts';
 import { createHttpApi } from './http.ts';
 import { createMockApi } from './mock.ts';
 import { refuseWhenOffline } from './offline.ts';
@@ -30,9 +30,13 @@ const fake = apiUrl ? null : createMockApi({
 });
 
 export const usingFakeApi = fake !== null;
+const real = apiUrl ? createHttpApi(apiUrl) : null;
 // Offline, nothing is sent, with the fake API as with the real one (offline.ts).
-export const api: Api = refuseWhenOffline(fake ?? createHttpApi(apiUrl!));
+export const api: Api = refuseWhenOffline(fake ?? real!);
+/** Null with the fake API: the places then come from the sample files (data/establishments.ts). */
+export const placesApi: PlacesApi | null = real;
 export const { signUp, logIn, getMe, postReview, askAssistant, transcribe, speak } = api;
+export const reportReview: Api['reportReview'] = (...input) => api.reportReview(...input);
 
 /** Reviews posted with the fake API, shown at the top of the sample reviews. Empty with the real API. */
 export const postedReviews = (placeId: string) => fake?.postedReviews(placeId) ?? [];

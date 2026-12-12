@@ -131,7 +131,7 @@ describe('fake API: reviews', () => {
 
   it('answers 413 for an image over the limit and 422 for a file that is not an image', async () => {
     const { api, token } = await loggedIn();
-    const large = await errorOf(() => api.postReview(token, place, { stars: 4, comment: null, image: image('image/png', 5 * 1024 * 1024 + 1) }));
+    const large = await errorOf(() => api.postReview(token, place, { stars: 4, comment: null, image: image('image/png', 10 * 1024 * 1024 + 1) }));
     assert.equal(large.status, 413);
     assert.equal(large.code, 'file_too_large');
     const pdf = await errorOf(() => api.postReview(token, place, { stars: 4, comment: null, image: image('application/pdf', 10) }));
