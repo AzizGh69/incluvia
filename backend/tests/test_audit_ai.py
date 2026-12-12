@@ -59,12 +59,15 @@ def test_an_unclear_criterion_is_asked_about_not_recorded():
 @pytest.mark.parametrize("language", list(Language))
 def test_the_service_dog_question_is_proposed_until_it_is_answered(language):
     question = guidance.SERVICE_DOG_QUESTION[language]
-    outcome, _ = read(chat_turn(language=language))
+    message = {"ar": "يوجد منحدر عند المدخل", "aeb-Arab": "فمة منحدر في الباب", "aeb-Latn": "famma rampe fel beb"}.get(
+        language, "Il y a une rampe large à l'entrée."
+    )
+    outcome, _ = read(chat_turn(language=language), message)
     assert outcome.questions == [question]
     pets_only = Recorded("animal_friendly", "met", "Animaux acceptés.", {})
-    assert read(chat_turn(language=language), recorded=[pets_only])[0].questions == [question]
+    assert read(chat_turn(language=language), message, recorded=[pets_only])[0].questions == [question]
     answered = Recorded("animal_friendly", "met", None, {"service_dogs_accepted": False})
-    assert read(chat_turn(language=language), recorded=[answered])[0].questions == []
+    assert read(chat_turn(language=language), message, recorded=[answered])[0].questions == []
 
 
 def test_service_dogs_are_kept_when_the_result_changes():
@@ -182,3 +185,15 @@ def test_guidance_covers_everything():
     for texts in (guidance.REPLY_EXAMPLES, guidance.SERVICE_DOG_QUESTION, guidance.SAY_AGAIN):
         assert set(texts) == set(Language)
     assert all(code in CHAT_INSTRUCTIONS for code in CRITERIA)
+
+
+@pytest.mark.parametrize(
+    ("reply", "language"),
+    [("C'est noté pour le menu.", "fr"), ("Noted.", "en"), ("تم تسجيل سؤالكم.", "ar"), ("باهي، قيّدت المنيو.", "aeb-Arab"),
+     ("Behi, 9ayyadt el menu.", "aeb-Latn")],
+)
+def test_a_reply_cannot_claim_a_record_when_nothing_is_recorded(reply, language):
+    outcome, _ = read(chat_turn(reply=reply, language=language, unclear=["braille_menu"]), message="menu ?")
+    assert outcome.reply != reply and outcome.findings == []
+    kept, _ = read(chat_turn(reply="Regardez l'entrée.", unclear=[]), message="bonjour")
+    assert kept.reply == "Regardez l'entrée."

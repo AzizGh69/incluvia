@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.ai import guidance
 from app.ai.client import AiClient
+from app.ai.languages import settle
 from app.ai.privacy import sounds_like_a_customer, without_revealing_sentences
 from app.enums import CriterionCode, Language, NeedCode, ResultCode
 from app.ontology.content import CRITERIA
@@ -36,6 +37,12 @@ REPORT_RULE = """
 Never write a date, a day, a time or a part of the day. Never mention the auditor, a visit, or "I". Never mention one
 employee or repeat what someone said: describe the place, and write "the staff" in general.
 """
+
+
+# "Noted", in the languages of the auditors.
+_CLAIMS_A_RECORD = re.compile(
+    r"\b(?:not[ée]e?s?|enregistrée?s?|noted|recorded|[9q]ay+[ae]?dt?|sajj?[ae]lt)\b|تسجيل|سج[ّ]?لت|ق[ي]ّ?دت|ق[يّ]+دت", re.IGNORECASE
+)
 
 
 @dataclass
@@ -129,6 +136,9 @@ Reply:
 - In the language and the script of auditor_message. Simple, warm and short. Say what you recorded, then ask about one
   criterion from still_missing, or an unclear one. If nothing is missing, say that the visit can be ended.
 - If the auditor only greets you or asks what to do, name two or three things to look at first.
+- To a Tunisian message, answer in everyday Tunisian, never in standard Arabic: "باهي، قيّدت" and not "تم تسجيل",
+  "فمة" and not "هل يوجد" or "هل هناك".
+- If you record nothing, never say that something was noted.
 - You cannot score, publish or end the visit. Never say that you did.
 - Tone to follow:
 {chr(10).join(f"  {code}: {text}" for code, text in guidance.REPLY_EXAMPLES.items())}
@@ -204,7 +214,7 @@ def read_message(
     turn = ai.generate(
         instructions=CHAT_INSTRUCTIONS, data=json.dumps(data, ensure_ascii=False, indent=1), output=ChatTurn
     )
-    spoken = language or turn.language
+    spoken = language or settle(str(turn.language), message)
 
     findings: dict[str, Recorded] = {}
     unproven: list[str] = []
@@ -222,9 +232,10 @@ def read_message(
         )
     unproven = [code for code in dict.fromkeys(unproven) if code not in findings]
     reply = turn.reply.strip()
-    if unproven or not reply:
+    if unproven or not reply or (not findings and _CLAIMS_A_RECORD.search(reply)):
         # The AI's reply could claim to have noted something that was refused.
-        asked = unproven or [code for code in CRITERIA if code not in known][:2]
+        unclear = [str(code) for code in dict.fromkeys(turn.unclear)]
+        asked = unproven or unclear or [code for code in CRITERIA if code not in known][:2]
         reply = guidance.SAY_AGAIN[spoken].format(criteria=criterion_names(asked, spoken))
 
     questions = [question.strip() for question in turn.questions if sounds_like_a_customer(question)][:2]

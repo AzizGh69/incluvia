@@ -224,7 +224,7 @@ export interface paths {
         put?: never;
         /**
          * Ask Assistant
-         * @description Answers with text and, when useful, actions for the map. Open to everyone.
+         * @description Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved.
          */
         post: operations["ask_assistant"];
         delete?: never;
@@ -244,7 +244,7 @@ export interface paths {
         put?: never;
         /**
          * Transcribe
-         * @description Speech to text.
+         * @description Speech to text. Tunisian is written in Arabic letters, and must be corrected by the person.
          */
         post: operations["transcribe"];
         delete?: never;
@@ -264,7 +264,7 @@ export interface paths {
         put?: never;
         /**
          * Speak
-         * @description Text to speech.
+         * @description Text to speech. Not built: the app reads answers aloud with the voices of the device.
          */
         post: operations["speak"];
         delete?: never;
@@ -438,13 +438,13 @@ export interface paths {
         };
         /**
          * List Promo Codes
-         * @description All the codes of the establishment, expired ones included.
+         * @description All the codes of the establishment, expired ones included. Newest first.
          */
         get: operations["list_promo_codes"];
         put?: never;
         /**
          * Create Promo Code
-         * @description Usage limits and admin approval are not decided (Q-10).
+         * @description The code is only displayed to users, on the map card and the page of the place (D-38). Nothing checks its use.
          */
         post: operations["create_promo_code"];
         delete?: never;
@@ -1342,6 +1342,11 @@ export interface components {
              * @description Metres from the near position, rounded. Empty when the search has no near position.
              */
             distance_m: number | null;
+            /**
+             * Promo Codes
+             * @description Codes valid today, to display as they are.
+             */
+            promo_codes: components["schemas"]["PromoCode"][];
             /** Description */
             description: string | null;
             /** Address */
@@ -1357,11 +1362,6 @@ export interface components {
              * @description Empty when there is no review. Separate from the scores.
              */
             average_stars: number | null;
-            /**
-             * Promo Codes
-             * @description Codes valid today.
-             */
-            promo_codes: components["schemas"]["PromoCode"][];
         };
         /** EstablishmentName */
         EstablishmentName: {
@@ -1474,7 +1474,7 @@ export interface components {
             database: "ok" | "unavailable";
             /**
              * Ai Configured
-             * @description Whether a Gemini key is set. The status stays ok without it.
+             * @description Whether an AI key is set. The status stays ok without it.
              */
             ai_configured: boolean;
         };
@@ -1543,6 +1543,11 @@ export interface components {
              * @description Metres from the near position, rounded. Empty when the search has no near position.
              */
             distance_m: number | null;
+            /**
+             * Promo Codes
+             * @description Codes valid today, to display as they are.
+             */
+            promo_codes: components["schemas"]["PromoCode"][];
         };
         /**
          * MoveMap
@@ -2905,7 +2910,16 @@ export interface operations {
                      *           "hearing": 7.5
                      *         },
                      *         "is_sample": true,
-                     *         "distance_m": null
+                     *         "distance_m": null,
+                     *         "promo_codes": [
+                     *           {
+                     *             "id": "60000000-0000-4000-8000-000000000001",
+                     *             "code": "BIENVENUE10",
+                     *             "description": "10 % sur les boissons chaudes.",
+                     *             "valid_from": "2026-12-01",
+                     *             "valid_until": "2027-01-31"
+                     *           }
+                     *         ]
                      *       },
                      *       {
                      *         "id": "20000000-0000-4000-8000-000000000002",
@@ -2924,7 +2938,8 @@ export interface operations {
                      *           "hearing": 6
                      *         },
                      *         "is_sample": true,
-                     *         "distance_m": null
+                     *         "distance_m": null,
+                     *         "promo_codes": []
                      *       }
                      *     ]
                      */
@@ -2985,6 +3000,15 @@ export interface operations {
                      *       },
                      *       "is_sample": true,
                      *       "distance_m": null,
+                     *       "promo_codes": [
+                     *         {
+                     *           "id": "60000000-0000-4000-8000-000000000001",
+                     *           "code": "BIENVENUE10",
+                     *           "description": "10 % sur les boissons chaudes.",
+                     *           "valid_from": "2026-12-01",
+                     *           "valid_until": "2027-01-31"
+                     *         }
+                     *       ],
                      *       "address": "1 rue de l'Exemple",
                      *       "phone": null,
                      *       "description": "Café avec terrasse.",
@@ -3085,16 +3109,7 @@ export interface operations {
                      *         }
                      *       ],
                      *       "review_count": 1,
-                     *       "average_stars": 4,
-                     *       "promo_codes": [
-                     *         {
-                     *           "id": "60000000-0000-4000-8000-000000000001",
-                     *           "code": "BIENVENUE10",
-                     *           "description": "10 % sur les boissons chaudes.",
-                     *           "valid_from": "2026-12-01",
-                     *           "valid_until": "2027-01-31"
-                     *         }
-                     *       ]
+                     *       "average_stars": 4
                      *     }
                      */
                     "application/json": components["schemas"]["EstablishmentDetails"];
@@ -3613,7 +3628,16 @@ export interface operations {
                      *               "hearing": 7.5
                      *             },
                      *             "is_sample": true,
-                     *             "distance_m": null
+                     *             "distance_m": null,
+                     *             "promo_codes": [
+                     *               {
+                     *                 "id": "60000000-0000-4000-8000-000000000001",
+                     *                 "code": "BIENVENUE10",
+                     *                 "description": "10 % sur les boissons chaudes.",
+                     *                 "valid_from": "2026-12-01",
+                     *                 "valid_until": "2027-01-31"
+                     *               }
+                     *             ]
                      *           },
                      *           "reasons": [
                      *             "Score autisme / sensoriel : 6,5 sur 10",
@@ -3655,22 +3679,6 @@ export interface operations {
                      * @example {
                      *       "code": "too_many_requests",
                      *       "message": "Wait before trying again.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -3765,22 +3773,6 @@ export interface operations {
                      * @example {
                      *       "code": "too_many_requests",
                      *       "message": "Wait before trying again.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */
@@ -4940,22 +4932,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     create_promo_code: {
@@ -5065,22 +5041,6 @@ export interface operations {
                      * @example {
                      *       "code": "invalid_input",
                      *       "message": "Some fields are invalid.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */

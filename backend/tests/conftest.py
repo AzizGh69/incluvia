@@ -19,7 +19,7 @@ from app.config import BACKEND_DIR, settings
 server_url = settings.database_url
 test_name = f"dauphine_ey_test_{uuid.uuid4().hex[:8]}"
 settings.database_url = make_url(server_url).set(database=test_name).render_as_string(hide_password=False)
-settings.gemini_api_key = None
+settings.gemini_api_key = settings.groq_api_key = None
 settings.s3_bucket = ""
 _images = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 settings.image_folder = Path(_images.name)
@@ -31,6 +31,7 @@ from tests.helpers import make_admin, sign_up  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.accounts.routes import failed_logins_per_address, failed_logins_per_email, sign_ups_per_address  # noqa: E402
+from app.ai.routes import assistant_messages, transcriptions  # noqa: E402
 from app.ontology.load import load_ontology  # noqa: E402
 from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
 
@@ -38,6 +39,7 @@ from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
 def reset_limits():
     for limiter in (
         failed_logins_per_email, failed_logins_per_address, sign_ups_per_address, review_attempts, report_attempts,
+        assistant_messages, transcriptions,
     ):
         limiter.reset()
 

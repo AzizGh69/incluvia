@@ -73,6 +73,7 @@ class Place:
     rejection_reason: str | None
     criteria: dict[str, dict[str, Any]]
     scores: dict[str, dict[str, Any]]
+    promo_code: dict[str, str] | None = None
 
     @property
     def owner_email(self) -> str:
@@ -112,9 +113,12 @@ def _check_place(raw: dict[str, Any]) -> Place:
         rejection_reason=raw.get("rejection_reason"),
         criteria=raw.get("criteria", {}),
         scores=raw.get("scores", {}),
+        promo_code=raw.get("promo_code"),
     )
     if not key or any(character.isspace() for character in key):
         _fail(key, "'key' is needed, without spaces.")
+    if place.promo_code is not None and not (place.promo_code.get("code") and place.promo_code.get("description")):
+        _fail(key, "a promo code needs a 'code' and a 'description'.")
     if EXAMPLE_WORD not in place.name:
         _fail(key, f"the name must contain '{EXAMPLE_WORD}' (sample data is clearly fictional).")
     if place.category not in CATEGORIES:
@@ -291,6 +295,7 @@ def load_sample(session: Session, data: SampleData | None = None, *, password: s
             session.flush()
 
             _write_audit(session, place, request, auditor.id, now)
+            _write_promo_code(session, place, establishment.id)
         session.commit()
     except Exception:
         session.rollback()
@@ -300,6 +305,22 @@ def load_sample(session: Session, data: SampleData | None = None, *, password: s
         "published": sum(place.status == PUBLISHED_STATUS for place in data.places),
         "accounts": len(data.places) + 1,
     }
+
+
+def _write_promo_code(session: Session, place: Place, establishment_id: uuid.UUID) -> None:
+    """One code without dates. A code added by hand on a sample place is left alone."""
+    promo_id = _id("promo", place.key)
+    session.execute(delete(PromoCode).where(PromoCode.id == promo_id))
+    if place.promo_code:
+        session.add(
+            PromoCode(
+                id=promo_id,
+                establishment_id=establishment_id,
+                code=place.promo_code["code"],
+                description=place.promo_code["description"],
+            )
+        )
+    session.flush()
 
 
 def _write_audit(session: Session, place: Place, request: Request, auditor_id: uuid.UUID, now: datetime) -> None:
@@ -358,10 +379,13 @@ def remove_sample(session: Session, *, allow_non_local: bool = False) -> dict[st
     check_environment(allow_non_local)
     try:
         sample_ids = select(Establishment.id).where(Establishment.is_sample.is_(True))
+        own_codes = [_id("promo", place.key) for place in read_sample_data().places]
         attached = session.scalar(
             select(func.count()).select_from(Review).where(Review.establishment_id.in_(sample_ids))
         ) + session.scalar(
-            select(func.count()).select_from(PromoCode).where(PromoCode.establishment_id.in_(sample_ids))
+            select(func.count())
+            .select_from(PromoCode)
+            .where(PromoCode.establishment_id.in_(sample_ids), PromoCode.id.not_in(own_codes))
         )
         if attached:
             raise SampleDataError(

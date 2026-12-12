@@ -57,11 +57,19 @@ ONTOLOGY = {
 # Places
 CAFE_NAME = {"id": CAFE_ID, "name": "Café Exemple", "category": "cafe", "city": "Tunis"}
 CAFE_SCORES = {"overall": 7, "mobility": 8, "sensory": 6.5, "vision": 5, "hearing": 7.5}
+PROMO_CODE = {
+    "id": "60000000-0000-4000-8000-000000000001",
+    "code": "BIENVENUE10",
+    "description": "10 % sur les boissons chaudes.",
+    "valid_from": "2026-12-01",
+    "valid_until": "2027-01-31",
+}
 CAFE_ON_MAP = CAFE_NAME | {
     "position": {"longitude": 10.1815, "latitude": 36.8065},
     "scores": CAFE_SCORES,
     "is_sample": True,
     "distance_m": None,
+    "promo_codes": [PROMO_CODE],
 }
 RESTAURANT_ON_MAP = {
     "id": RESTAURANT_ID,
@@ -72,6 +80,7 @@ RESTAURANT_ON_MAP = {
     "scores": {"overall": 5.5, "mobility": 3, "sensory": 7, "vision": 6, "hearing": 6},
     "is_sample": True,
     "distance_m": None,
+    "promo_codes": [],
 }
 
 
@@ -99,18 +108,11 @@ FINDINGS = [
     finding("ambiance", "partly_met", "Calme le matin, bruyant à midi."),
     ANIMALS,
 ]
-PROMO_CODE = {
-    "id": "60000000-0000-4000-8000-000000000001",
-    "code": "BIENVENUE10",
-    "description": "10 % sur les boissons chaudes.",
-    "valid_from": "2026-12-01",
-    "valid_until": "2027-01-31",
-}
 CAFE_PLACE = {"address": "1 rue de l'Exemple", "phone": None, "description": "Café avec terrasse."}
 CAFE_DETAILS = (
     CAFE_ON_MAP
     | CAFE_PLACE
-    | {"criteria": FINDINGS, "review_count": 1, "average_stars": 4, "promo_codes": [PROMO_CODE]}
+    | {"criteria": FINDINGS, "review_count": 1, "average_stars": 4}
 )
 REVIEW = {
     "id": "70000000-0000-4000-8000-000000000001",

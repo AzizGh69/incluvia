@@ -1,25 +1,37 @@
-"""Checks the audit AI on invented visits, with real calls to Gemini. Run by hand, never by the tests.
+"""Checks the audit AI on invented visits, with real calls to one model. Run by hand, never by the tests.
 
-    python scripts/evaluate_audit_ai.py                 every language (21 calls)
-    python scripts/evaluate_audit_ai.py --only aeb-Latn one language (or: scores)
+    python scripts/evaluate_audit_ai.py                                          the Gemini model of the settings
+    python scripts/evaluate_audit_ai.py --provider groq --model qwen/qwen3.8-27b --pause 40
+    python scripts/evaluate_audit_ai.py --only aeb-Latn aeb-Arab                 some languages (or: scores)
+    python scripts/evaluate_audit_ai.py --report                                 the tables only, without any call
 
-The visits and the expected results were written before the first run. One attempt per
-message, and it stops after two failures in a row, to protect the quota. Do not change an expected result to make it
+The model is measured alone: no failover and one attempt per visit (21 calls for everything). Each answer is saved at
+once in evaluations/audit_ai.jsonl, and a visit already measured with the same model and the same instructions is not
+sent again. It stops at once on a quota error or a refused key, and after two failures in a row.
+
+The visits and the expected results were written before the first run. Do not change an expected result to make it
 pass: if it is wrong, explain why in the pull request. The Tunisian messages were not written by a native speaker and
 need a review (docs/TUNISIAN.md).
 """
 
 import argparse
+import hashlib
+import json
+import re
+import statistics
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.ai.audit import Recorded, read_message, suggest_scores  # noqa: E402
-from app.ai.client import AiUnavailable, GeminiClient  # noqa: E402
-from app.config import settings  # noqa: E402
+from app.ai.audit import CHAT_INSTRUCTIONS, SCORE_INSTRUCTIONS, Recorded, read_message, suggest_scores  # noqa: E402
+from app.ai.client import AiUnavailable, provider_client  # noqa: E402
 from app.ontology.content import CRITERIA  # noqa: E402
+
+RESULTS = Path(__file__).resolve().parent.parent / "evaluations" / "audit_ai.jsonl"
+LANGUAGES = ["fr", "en", "ar", "aeb-Arab", "aeb-Latn"]
 
 # (language, kind, message, expected results, expected answer about service dogs)
 # Anything recorded that is not expected is an error: the auditor did not say it.
@@ -90,93 +102,188 @@ SCORES = [
 ]
 
 
-def check_message(ai, case) -> tuple[int, int, list[str]]:
+# Words that only one language uses, to check the reply. It is a rough check: a person must still read the replies.
+REPLY_WORDS = {
+    "fr": r"est-ce|noté|les?|une?|des|pour|vous|est|sont|avez",
+    "en": r"the|is|are|noted|what|how|you|for|recorded",
+    "ar": r"هل|تم|ماذا|يوجد|توجد|التي|هناك|يمكن\w*|كيف|لا|أن",
+    "aeb-Arab": r"باهي|فم[ةا]ش?|برشا|موش|متاع\w*|ليها|شنو\w*|شني\w*|كيفاش|قيّ?د\w*|سجّ?لت|نجم\w*|تنجم|زاد[ةا]|توا|وين|ثم[ةا]ش?|فما|ما\w+ش",
+    "aeb-Latn": r"behi|famm?a\w*|barcha|mouch|mta3\w*|lihom|chnowa|chneya|kifech|9ayy?ad\w*|najjem|tnajjem|zeda|tawa|win|\w*[a-z][3795][a-z]\w*|[3795][a-z]{2,}",
+}
+
+
+def spoken_by(reply: str) -> str | None:
+    """The language and script that the reply looks like."""
+    arabic, latin = len(re.findall(r"[\u0600-\u06ff]", reply)), len(re.findall(r"[a-zA-ZÀ-ÿ]", reply))
+
+    def words(language: str) -> int:
+        return len(re.findall(rf"(?<!\w)(?:{REPLY_WORDS[language]})(?!\w)", reply, re.IGNORECASE))
+
+    if not arabic and not latin:
+        return None
+    # A single Tunisian word is enough: standard Arabic and French do not use them.
+    tunisian, others = ("aeb-Arab", ["ar"]) if arabic > latin else ("aeb-Latn", ["fr", "en"])
+    return tunisian if words(tunisian) else max(others, key=words)
+
+
+class Measured:
+    """Keeps what the model really answered and the time it took, before our code corrects it."""
+
+    def __init__(self, ai):
+        self.ai = ai
+        self.answer = None
+        self.seconds = 0.0
+
+    def generate(self, **arguments):
+        started = time.monotonic()
+        try:
+            result = self.ai.generate(**arguments)
+        finally:
+            self.seconds = time.monotonic() - started
+        self.answer = result.model_dump(mode="json")
+        return result
+
+
+def measure_message(ai: Measured, case) -> dict:
     language, kind, message, expected, dogs = case
     outcome = read_message(
         ai, category="cafe", recorded=[], conversation=[], message=message, language=None, note_language="fr"
     )
     got = {item.criterion: item.result for item in outcome.findings}
-    problems = [f"{code}: expected {value}, got {got.get(code)}" for code, value in expected.items() if got.get(code) != value]
-    problems += [f"{code}: recorded {value}, not said" for code, value in got.items() if code not in expected]
     heard = next((i.details.get("service_dogs_accepted") for i in outcome.findings if i.criterion == "animal_friendly"), None)
-    if heard != dogs:
-        problems.append(f"service dogs: expected {dogs}, got {heard}")
-    if outcome.language != language:
-        problems.append(f"language: expected {language}, got {outcome.language}")
-    print(f"\n[{language}] {kind}: {'OK' if not problems else 'PROBLEM'}")
-    for problem in problems:
-        print(f"  ! {problem}")
-    for item in outcome.findings:
-        print(f"  {item.criterion} = {item.result}: {item.note}")
-    print(f"  reply: {outcome.reply}")
-    print(f"  questions: {outcome.questions}")
-    return sum(got.get(code) == value for code, value in expected.items()), len(expected), problems
+    reply = ai.answer["reply"]
+    return {
+        "correct": [code for code, value in expected.items() if got.get(code) == value],
+        "wrong": {code: got[code] for code, value in expected.items() if code in got and got[code] != value},
+        "missed": [code for code in expected if code not in got],
+        "added": {code: value for code, value in got.items() if code not in expected},
+        "service_dogs_ok": heard == dogs,
+        "language_found": str(outcome.language),
+        "reply": reply,
+        "reply_language": spoken_by(reply),
+        "reply_replaced_by_our_sentence": outcome.reply != reply.strip(),
+        "notes": {item.criterion: item.note for item in outcome.findings},
+        "questions": ai.answer["questions"],
+    }
 
 
-def check_scores(ai, case) -> list[str]:
-    name, language, evidence, limits = case
-    problems = []
-    print(f"\n[scores, {language}] {name}")
-    for item in suggest_scores(ai, evidence, language):
-        low, high = limits[item.area]
-        wrong = item.value is None or not low <= item.value <= high
-        if wrong:
-            problems.append(f"{item.area}: expected {low} to {high}, got {item.value}")
-        print(f"  {'!' if wrong else ' '} {item.area} = {item.value} (expected {low} to {high}): {item.reason}")
-    return problems
+def measure_scores(ai: Measured, case) -> dict:
+    _, language, evidence, limits = case
+    suggestions = suggest_scores(ai, evidence, language)
+    return {
+        "scores": {item.area: item.value for item in suggestions},
+        "outside_limits": {
+            item.area: item.value
+            for item in suggestions
+            if item.value is None or not limits[item.area][0] <= item.value <= limits[item.area][1]
+        },
+        "reasons": {item.area: item.reason for item in suggestions},
+    }
+
+
+def version(instructions: str) -> str:
+    """Changes with the instructions, so results from before and after a change are kept apart."""
+    return hashlib.sha256(instructions.encode()).hexdigest()[:8]
+
+
+def visits() -> list[tuple[str, str, str, object, object]]:
+    """(language or "scores", visit, version of the instructions, how to measure it, the case)"""
+    chat, scores = version(CHAT_INSTRUCTIONS), version(SCORE_INSTRUCTIONS)
+    return [(case[0], case[1], chat, measure_message, case) for case in MESSAGES] + [
+        ("scores", case[0], scores, measure_scores, case) for case in SCORES
+    ]
+
+
+def saved() -> list[dict]:
+    return [json.loads(line) for line in RESULTS.read_text(encoding="utf-8").splitlines()] if RESULTS.exists() else []
+
+
+def run(provider: str, model: str | None, only: list[str] | None, pause: float, max_calls: int | None) -> None:
+    client = provider_client(provider, model, attempts=1)
+    # An outage measures nothing, so that visit can be sent again.
+    done = {(r["model"], r["group"], r["visit"], r["instructions"]) for r in saved() if r["outcome"] != "outage"}
+    calls = failures = 0
+    for group, visit, instructions, measure, case in visits():
+        if (only and group not in only) or (client.model, group, visit, instructions) in done:
+            continue
+        if calls == max_calls:
+            print(f"Stopped after {calls} calls (--max-calls).")
+            return
+        if calls:
+            time.sleep(pause)
+        calls += 1
+        ai = Measured(client)
+        row = {"date": date.today().isoformat(), "provider": provider, "model": client.model, "instructions": instructions,
+               "group": group, "visit": visit}
+        try:
+            row |= {"outcome": "answered"} | measure(ai, case)
+            failures = 0
+        except AiUnavailable as error:
+            print(f"[{group}] {visit}: no answer ({error.reason})")
+            if error.reason in ("quota", "refused", "not_configured"):
+                print("Stopped. Nothing was saved for this visit. Run the same command later to continue.")
+                return
+            row["outcome"] = error.reason
+            failures += 1
+        row["seconds"] = round(ai.seconds, 1)
+        RESULTS.parent.mkdir(exist_ok=True)
+        with RESULTS.open("a", encoding="utf-8", newline="\n") as file:
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(json.dumps(row, ensure_ascii=False, indent=1))
+        if failures == 2:
+            print("Stopped: two failures in a row.")
+            return
+
+
+def report() -> None:
+    rows = saved()
+    expected = {(case[0], case[1]): case[3] for case in MESSAGES}
+    for model, instructions in dict.fromkeys((r["model"], r["instructions"]) for r in rows):
+        mine = [r for r in rows if (r["model"], r["instructions"]) == (model, instructions)]
+        print(f"\n{model}, instructions {instructions}")
+        chat = [r for r in mine if r["group"] != "scores"]
+        if chat:
+            print("| Language | Visits | Correct | Wrong result | Missed | Added | Language found | Reply in the right "
+                  "language and script | Invalid answers | Timeouts or outages | Typical time | Slowest |")
+            print("|" + " --- |" * 12)
+        for language in [*LANGUAGES, "all"] if chat else []:
+            part = [r for r in chat if language in (r["group"], "all")]
+            good = [r for r in part if r["outcome"] == "answered"]
+            if not part:
+                continue
+            total = sum(len(expected[r["group"], r["visit"]]) for r in good)
+            times = [r["seconds"] for r in good]
+            print(
+                f"| {language} | {len(part)} | {sum(len(r['correct']) for r in good)} of {total} "
+                f"| {sum(len(r['wrong']) for r in good)} | {sum(len(r['missed']) for r in good)} "
+                f"| {sum(len(r['added']) for r in good)} "
+                f"| {sum(r['language_found'] == r['group'] for r in good)} of {len(good)} "
+                f"| {sum(r['reply_language'] == r['group'] for r in good)} of {len(good)} "
+                f"| {sum(r['outcome'] == 'invalid_answer' for r in part)} "
+                f"| {sum(r['outcome'] in ('timeout', 'outage') for r in part)} "
+                + (f"| {statistics.median(times):.1f} s | {max(times):.1f} s |" if times else "| - | - |")
+            )
+        scores = [r for r in mine if r["group"] == "scores"]
+        good = [r for r in scores if r["outcome"] == "answered"]
+        if good:
+            times = [r["seconds"] for r in good]
+            print(f"Scores: {sum(not r['outside_limits'] for r in good)} of {len(scores)} visits within the expected "
+                  f"limits, typical time {statistics.median(times):.1f} s, slowest {max(times):.1f} s")
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--only", choices=["fr", "en", "ar", "aeb-Arab", "aeb-Latn", "scores"])
-    only = parser.parse_args().only
-    key = settings.gemini_api_key.get_secret_value() if settings.gemini_api_key else None
-    ai = GeminiClient(key, settings.gemini_model, settings.gemini_timeout_seconds, attempts=1)
-    failures = 0  # in a row
-    table: dict[str, list[int]] = {}
-    times = []
-    for case in MESSAGES:
-        if only and case[0] != only:
-            continue
-        row = table.setdefault(case[0], [0, 0, 0, 0, 0])  # found, expected, messages without problem, messages, no answer
-        row[3] += 1
-        row[1] += len(case[3])
-        started = time.monotonic()
-        try:
-            found, _, problems = check_message(ai, case)
-        except AiUnavailable:
-            print(f"\n[{case[0]}] {case[1]}: NO ANSWER from the AI")
-            row[4] += 1
-            failures += 1
-            if failures == 2:
-                print("\nStopped: the AI does not answer.")
-                break
-            continue
-        failures = 0
-        times.append(time.monotonic() - started)
-        row[0] += found
-        row[2] += not problems
-    good = total = 0
-    for case in SCORES if only in (None, "scores") and failures < 2 else []:
-        total += 1
-        try:
-            good += not check_scores(ai, case)
-        except AiUnavailable:
-            print(f"\n[scores] {case[0]}: NO ANSWER from the AI")
-            failures += 1
-            if failures == 2:
-                print("\nStopped: the AI does not answer.")
-                break
-            continue
-        failures = 0
-    print("\nLanguage   Correct criteria   Messages without any problem   No answer")
-    for language, (found, expected, clean, messages, silent) in table.items():
-        print(f"{language:<10} {f'{found} of {expected}':<18} {f'{clean} of {messages}':<30} {silent}")
-    if total:
-        print(f"Scores: {good} of {total} visits within the expected limits")
-    if times:
-        print(f"Time per message: {sum(times) / len(times):.1f} s on average, {max(times):.1f} s at most")
+    parser.add_argument("--provider", choices=["gemini", "groq"], default="gemini")
+    parser.add_argument("--model", help="a model of this provider (default: the one of the settings)")
+    parser.add_argument("--only", nargs="+", choices=[*LANGUAGES, "scores"])
+    parser.add_argument("--pause", type=float, default=0, help="seconds between calls, for limits per minute")
+    parser.add_argument("--max-calls", type=int)
+    parser.add_argument("--report", action="store_true", help="print the tables of the saved results, without any call")
+    arguments = parser.parse_args()
+    if not arguments.report:
+        run(arguments.provider, arguments.model, arguments.only, arguments.pause, arguments.max_calls)
+    report()
 
 
 if __name__ == "__main__":

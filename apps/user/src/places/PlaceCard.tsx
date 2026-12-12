@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { TicketPercent } from 'lucide-react';
 import { Button, ScoreSummary } from '@dauphine-ey/ui';
 import { NEEDS } from '../data/scores';
 import { useTranslation } from '@dauphine-ey/i18n';
@@ -69,6 +70,19 @@ export function PlaceCard() {
         overall={place.scores.overall}
         needs={Object.fromEntries(NEEDS.map((n) => [n, place.scores[n]])) as Record<(typeof NEEDS)[number], number>}
       />
+      {place.promo_codes.length > 0 && (
+        <ul aria-label={t('promoSection.title')} className="mt-4 grid gap-2">
+          {place.promo_codes.map((promo) => (
+            <li key={promo.id} className="flex items-start gap-2 rounded-xl border-2 border-dashed border-brand-700 px-3 py-2 text-sm">
+              <TicketPercent aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
+              <span>
+                <span dir="ltr" className="font-mono font-bold">{promo.code}</span>{' '}
+                <bdi>{promo.description}</bdi>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <Link
           ref={pageLink} to={`/place/${place.id}`} onClick={() => rememberOpener(key, { placeId: place.id, from: 'card' })}

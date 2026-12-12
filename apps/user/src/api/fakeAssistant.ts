@@ -246,8 +246,8 @@ const labelLanguage = (language: Language): 'fr' | 'ar' | 'en' =>
 
 /** Answers a question like POST /api/assistant/messages would, from the sample places only. */
 export function createFakeAssistant({ places, labels, fallbackLanguage = () => 'fr', now = Date.now }: FakeAssistantOptions) {
-  const mapPlace = ({ id, name, category, city, position, scores, is_sample, distance_m }: EstablishmentDetails) => ({
-    id, name, category, city, position, scores, is_sample, distance_m,
+  const mapPlace = ({ id, name, category, city, position, scores, is_sample, distance_m, promo_codes }: EstablishmentDetails) => ({
+    id, name, category, city, position, scores, is_sample, distance_m, promo_codes,
   });
 
   /** The language of the reply: the one asked for, the message's own, the conversation's, the interface's. */
