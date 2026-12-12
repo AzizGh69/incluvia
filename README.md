@@ -52,7 +52,9 @@ npm run dev:user
 
 Then open http://localhost:5180. To check a production build, run `npm run build:user`.
 
-The user app shows the map of Tunisia with its controls. It has no establishments yet: they come in the next step (issue #2).
+The user app shows the map of Tunisia with its controls, a list of the places, and a page for each place with its scores and reviews. The places are not on the map yet (issue #19). The interface is in French only.
+
+The places, login and reviews need the backend on http://localhost:8000 with its sample data (see below). Set `VITE_API_URL` to use another address. Run the tests with `npm run test -w @dauphine-ey/user`.
 
 ## Run the admin app
 

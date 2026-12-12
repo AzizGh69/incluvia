@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@dauphine-ey/ui/theme.css";
 
 /*
  * Temporary colours, taken from the map prototype.
@@ -22,6 +23,10 @@
 
 /* Outside any layer, so it also beats MapLibre's `outline: none` on its own buttons, such as the attribution one. */
 :focus-visible { outline: 3px solid var(--color-brand-focus); outline-offset: 2px; }
+
+/* The yellow ring is for the dark map. The pages are light: they use the focus colour of the shared theme. */
+.page :focus-visible { outline-color: var(--color-focus); }
+.page header :focus-visible { outline-color: #fff; }
 
 /* MapLibre draws these controls itself, outside React, so they keep plain CSS. */
 .maplibregl-ctrl-scale {
