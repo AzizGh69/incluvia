@@ -3,7 +3,7 @@
 This file is the shared reference for the whole project. Read it before starting work, and update it in every PR (see [Keeping this file current](#11-keeping-this-file-current)).
 
 **Last updated:** 2026-12-12
-**Stage:** Definition, with a first map prototype in `map/`.
+**Stage:** Foundations. A first map prototype is in `map/`, and the database and API contract are in `backend/`.
 
 How to read it:
 
@@ -25,7 +25,7 @@ The first version is a **demo for a school / EY challenge**, covering **Tunisia*
 | Admin | The project team, including the auditors who visit establishments | Admin space with a dashboard and an audit chatbot | Audit establishments and manage business accounts |
 | Business | Establishments | Business space | Get audited, follow their score and reviews, run promo codes |
 
-An **auditor** is an admin carrying out a visit. Whether auditors need different permissions from other admins is open (Q-03).
+An **auditor** is an admin carrying out a visit. All admins have the same permissions, and any of them can carry out a visit (D-27).
 
 ## 3. Core flow
 
@@ -119,13 +119,17 @@ The audit chatbot must record these on every visit (D-14, D-15). The notes and t
 
 Any further criteria, the weights and the calculation of the overall score are open (Q-05).
 
-## 6. Statuses (*Proposed*)
+## 6. Statuses
 
-The brief confirms only that accounts have statuses and that some are pending. Suggested statuses for a request:
+A request has one of these statuses (D-28):
 
 `Pending` → `Visit planned` → `Visited, awaiting confirmation` → `Published`
 
-A request could also be `Rejected`. During an update request, the existing score would stay visible until the new one is confirmed. See Q-06.
+A request can also be `Rejected`, always with a reason that the business can read.
+
+The business does not see the two visit stages. Both are shown as `In progress`, so it cannot tell when the visit happens.
+
+During an update request, the existing score stays visible until the new one is confirmed.
 
 ## 7. Main concepts
 
@@ -176,11 +180,11 @@ Chatbots read scores from the database with normal queries. RAG is for reports, 
 
 ### 8.3 Agree before splitting up
 
-- [ ] Database schema
-- [ ] API contract between the backend, the interfaces and the AI
+- [x] Database schema (section 8.8)
+- [x] API contract between the backend, the interfaces and the AI ([backend/openapi.json](backend/openapi.json))
 - [ ] Basic colours and shared components
 
-Once these are agreed, each interface can start with fake data without waiting for the backend.
+Each interface can now start with fake data: [backend/README.md](backend/README.md) shows how to run a fake API from the contract.
 
 ### 8.4 Work plan per person (*Proposed*)
 
@@ -209,7 +213,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 - **Builds:**
   - Schema, migrations and a script that loads the sample data.
   - API with automatic documentation. Data and endpoints are outlined in section 8.8.
-  - Permissions for the three roles (Q-03).
+  - Permissions for the three roles (D-27).
   - Search by position, such as places near the user or inside the visible map.
   - Hosting and automatic checks on each PR.
 - **Keeps separate:** AI logic has its own module in the same FastAPI project, so the rest of the API works even when the AI is unavailable.
@@ -246,7 +250,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 - **Stack:** shared stack, TanStack Table, React Hook Form with Zod.
 - **Screens:** login, dashboard, business details, request details, audit chat, score confirmation.
 - **Builds:**
-  - Lists of business accounts and requests, with filters by status (Q-06).
+  - Lists of business accounts and requests, with filters by status (section 6).
   - Audit chat designed for a phone and discreet enough to look like ordinary messaging, because visits are undercover.
   - Score confirmation: each suggested score with its reasons and recorded details, editable before publishing.
   - Sample audits for the demo, clearly identifiable as sample data (Q-12).
@@ -264,7 +268,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
   - Mock-ups of the main screens for the three interfaces.
 - **Builds next, the business interface:**
   - Sign-up, login and the opening request, with the establishment's details and its position on a map.
-  - Dashboard showing the status of each request (Q-06).
+  - Dashboard showing the status of each request (section 6).
   - Report with the overall score, the four need scores and the recorded details behind them.
   - List of the establishment's reviews (Q-09).
   - Update request, describing the services added since the last visit.
@@ -316,45 +320,73 @@ Dates depend on the demo date (Q-15).
 
 If time runs short, keep the core flow first: request, audit, confirmed score, place on the map, report. Promo codes, RAG and update requests can come later.
 
-### 8.8 Backend outline (*Proposed*)
+### 8.8 Backend
 
-A starting point for the schema and the API contract, not the final version.
+**Built:** the database schema, the ontology content, the API contract with example responses, and the health and ontology routes. Run instructions are in [backend/README.md](backend/README.md).
+
+**Not built yet:** every other route. They answer 501, and their examples serve as fake data. Login, AI, voice, image storage and the bad-word filter come in later tasks.
+
+The contract is [backend/openapi.json](backend/openapi.json). Changing it needs a review from someone who uses it (section 8.5). Details not covered by a decision are *Proposed*.
 
 **Main data**
 
-| Data | Contains | Notes |
-| --- | --- | --- |
-| Account | Email, hashed password, role, language | Roles: user, business, admin (Q-03) |
-| Establishment | Name, category, address, position, owner account, visible on map | Position uses PostGIS. Several per business account is open (Q-11) |
-| Request | Establishment, type (opening or update), status, dates | Statuses in section 6 (Q-06) |
-| Audit | Request, auditor, visit date, status | The auditor is visible to admins only |
-| Audit message | Audit, author (auditor or chatbot), text, time | Never shared with the business |
-| Need and criterion | Names in each language, link between criterion and needs | The ontology (section 5) |
-| Evidence | Audit, criterion, result, note | Result includes "not applicable". Photos are open (Q-13) |
-| Score | Audit, need or overall, suggested value, confirmed value, reason | Out of 10. Keeps both values, so corrections can be traced |
-| Review | Establishment, account, stars, comment, image, date | Posted only after the bad-word filter |
-| Promo code | Establishment, code, description, validity | Rules are open (Q-10) |
-| Document chunk | Source, text, language, embedding | Used by RAG through pgvector |
+| Data | Table | Contains | Notes |
+| --- | --- | --- | --- |
+| Account | `accounts` | Email, hashed password, role, name shown, language | Roles: user, business, admin (D-27) |
+| Establishment | `establishments` | Name, category, description, address, city, phone, position, owner account, visible on map, sample data or not | Several per business account (D-29). Hidden from the map by default. Category is free text until Q-12 is answered |
+| Request | `requests` | Establishment, type (opening or update), status, message, rejection reason, dates | Statuses in section 6. The database refuses a rejection without a reason |
+| Audit | `audits` | Request, auditor, status, planned, start, end and confirmation times | One per request. For admins only |
+| Audit message | `audit_messages` | Audit, author (auditor or chatbot), text, language, time | For admins only |
+| Need, criterion, result | `needs`, `criteria`, `results` | The ontology (section 5) | Names are in `need_names`, `criterion_names` and `result_names`, one row per language. Arabic names need human review |
+| Links | `criterion_needs`, `criterion_results` | Needs a criterion counts towards, and results it allows | Each link to a need says if it is confirmed or still proposed. No weights (Q-05) |
+| Evidence | `evidence` | Audit, criterion, result, note, extra details, source message | One per criterion and audit. No row means "not checked yet" |
+| Score | `scores` | Audit, need (empty for overall), suggested value, confirmed value, reason | Out of 10. Keeps both values. The suggestion can be empty if the AI was unavailable |
+| Review | `reviews` | Establishment, account, stars (1 to 5), comment, image name, date | Saved only after the bad-word filter |
+| Promo code | `promo_codes` | Establishment, code, description, validity dates | Other rules are open (Q-10) |
+| Document chunk | `document_chunks` | Source, text, language, embedding, embedding model | For RAG. The embedding size is free until a model is chosen |
 
-**Main endpoints**
+**Results of a criterion** (*Proposed*): `met`, `partly_met`, `not_met` and `not_applicable`, shown as "Suitable", "Partly suitable", "Not suitable" and "Not applicable". The same four apply to every criterion. Service dogs are noted in the details of the animal criterion.
+
+**Language codes:** `fr`, `ar`, `en`, and Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script).
+
+**Main endpoints** (all start with `/api`)
 
 | Area | Endpoints | Who |
 | --- | --- | --- |
+| Health | Check the API and the database | Public |
+| Ontology | Needs, criteria and results, with their names | Public |
 | Login | Sign up, log in, current account | Everyone |
-| Map | Establishments in the visible area, establishment details | Public |
+| Map | Establishments in the visible area or near a position, establishment details | Public |
 | Reviews | List; create | Public; logged-in users |
-| User assistant | Send a message, get text and map actions | Public |
+| User assistant | Send a message, get text, map actions and the places behind the answer | Public |
 | Voice | Speech to text, text to speech | Public, with a request limit |
-| Business | Own establishments, requests, reports, reviews, promo codes | Business, own data only |
-| Admin | Accounts, requests, change a status | Admin |
-| Audit | Start, send a message, recorded evidence, suggested scores, confirm | Admin |
+| Business | Own establishments, opening and update requests, report, reviews, promo codes | Business, own data only |
+| Admin | Accounts, requests, plan a visit or reject | Admin |
+| Audit | Start, messages, evidence, suggested scores, confirm | Admin |
+
+- Chat messages have the same shape in both chats: `id`, `author`, `text`, `language`, `created_at`.
+- Evidence can be recorded and scores confirmed by hand, so a visit can be finished when the AI is unavailable.
+
+**Waiting for an answer**
+
+| Subject | Question | What the schema does for now |
+| --- | --- | --- |
+| Score calculation and weights | Q-05 | Stores the values only |
+| Interface in Derja | Q-07 | Accepts both scripts as an account language |
+| Review moderation and reporting | Q-08 | No moderation field |
+| Replies to reviews, contested scores | Q-09 | Nothing stored |
+| Promo code limits and approval | Q-10 | Validity dates only |
+| Categories of establishment | Q-12 | Free text |
+| Audit photos | Q-13 | Nothing stored |
+| Audio format | Q-18 | MP3 in the contract, can change |
+| Sending a rejected request again | Q-20 | Each request is separate, so either answer is possible |
 
 **Rules the backend enforces**
 
 - An establishment appears on the map only after its scores are confirmed.
 - During an update request, the last confirmed scores stay visible until the new ones are confirmed.
 - A business can only read and change its own data.
-- Responses to businesses and users never include the auditor, the audit messages or the exact visit time.
+- Responses to businesses and users never include the auditor, the audit messages or the exact visit time. Tests check this in the contract. Notes and reasons are typed or generated text, so they must not mention them either.
 - Image location and device details are removed on upload.
 - Reviews and the public chat have a request limit, to prevent abuse and AI costs getting out of control.
 
@@ -439,20 +471,20 @@ The backend checks every action before sending it, for example that the place ex
 | D-24 | The AI uses the Gemini API | 2026-12-12 |
 | D-25 | The user assistant answers questions about the map, acts on it and recommends places, in French, Arabic, Derja and English (answers Q-01) | 2026-12-12 |
 | D-26 | The project includes speech to text and text to speech | 2026-12-12 |
+| D-27 | All admins have the same permissions. Any admin can carry out a visit, confirm scores and manage accounts (answers Q-03) | 2026-12-12 |
+| D-28 | Request statuses are pending, visit planned, visited and published, plus rejected with a reason the business can read. The business sees both visit stages as "in progress" (answers Q-06) | 2026-12-12 |
+| D-29 | One business account can manage several establishments (answers Q-11) | 2026-12-12 |
 
 ## 10. Open questions
 
 | ID | Question | Needed before |
 | --- | --- | --- |
 | Q-02 | Which Gemini model and hosting do we use? Do we keep the Esri imagery from the map prototype? Its terms must be checked before a public launch. | AI work and deployment |
-| Q-03 | Do auditors and other admins have different permissions? | Admin accounts |
 | Q-05 | Which criteria do we add to the confirmed list (section 5.1), how much does each one weigh, and how is the overall score calculated from the four needs? | Audit chatbot |
-| Q-06 | Are the proposed statuses right, and can a request be rejected? | Admin dashboard |
 | Q-07 | The assistant speaks Derja. Is the interface itself also translated into Derja, and in which script? | Translations and chat |
 | Q-08 | Are review images moderated, and can users or businesses report a review? | Reviews |
 | Q-09 | Can a business reply to reviews or contest its score? | Business space |
 | Q-10 | What are the promo code rules (expiry, usage limits, admin approval)? | Promo codes |
-| Q-11 | Can one business account manage several establishments? | Data model |
 | Q-12 | Which categories of establishment are included, and in which Tunisian cities do we start? | Sample data |
 | Q-13 | Can auditors take photos, and are these shown in the report? | Audit chatbot |
 | Q-14 | Is the service free for businesses? | Business space |
@@ -460,6 +492,7 @@ The backend checks every action before sending it, for example that the place ex
 | Q-16 | Is "Dauphine-Ey" the product name or only the repo name? | Branding |
 | Q-18 | Which tools do we use for speech, especially for Derja? If no good Derja voice exists, is a standard Arabic voice acceptable? | Voice |
 | Q-19 | Do auditors also need voice during a visit? | Audit chat |
+| Q-20 | After a rejection, can a business correct and resend its request, or must it create a new one? | Request logic |
 
 ## 11. Keeping this file current
 
@@ -490,3 +523,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Direct commit | Chose the Gemini API (D-24) and added the environment file example |
 | 2026-12-12 | Direct commit | Added the user assistant, map actions and voice (D-25, D-26, section 8.9) |
 | 2026-12-12 | Direct commit | Added the Tunisian language findings and a corpus download script |
+| 2026-12-12 | Backend foundations (issue 1) | Added the database schema, ontology and API contract. One admin role, request statuses and several establishments per account are decided (D-27 to D-29). Added Q-20 |

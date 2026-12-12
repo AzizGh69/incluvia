@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "map", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "map"], "port": 5180 }
+    { "name": "map", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "map"], "port": 5180 },
+    { "name": "backend", "runtimeExecutable": "backend/.venv/Scripts/python", "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--port", "8000"], "port": 8000 }
   ]
 }
