@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Map } from 'maplibre-gl';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { TEXTS } from '../texts';
 import { MapContext } from './MapContext';
 import { createTunisiaMap } from './tunisia';
 import { useMapMode } from './useMapMode';
 
 /** Creates the map once and shares it, with its view mode, with the controls passed as children. */
-export function MapView({ children }: { children: ReactNode }) {
+export function MapView({ inert = false, children }: { inert?: boolean; children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -30,12 +31,15 @@ export function MapView({ children }: { children: ReactNode }) {
 
   return (
     <MapContext.Provider value={state}>
-      {/* MapLibre's own CSS sets the map element to position: relative and wins over Tailwind's layered
-          utilities, so the positioning goes on a wrapper and the map just fills it. */}
-      <div className="absolute inset-0">
-        <div ref={container} className="h-full" role="application" aria-label="Carte interactive de la Tunisie" />
-      </div>
+      {/* The controls come first so the keyboard reaches them before the places on the map;
+          they still sit above it through their z-index. */}
       {children}
+      {/* MapLibre's own CSS sets the map element to position: relative and wins over Tailwind's layered
+          utilities, so the positioning goes on a wrapper and the map just fills it.
+          `inert` takes the map and its markers out of reach while the list view covers them. */}
+      <div className="absolute inset-0 isolate" inert={inert}>
+        <div ref={container} className="h-full" role="application" aria-label={TEXTS.map.label} />
+      </div>
       {!ready && <LoadingScreen />}
     </MapContext.Provider>
   );

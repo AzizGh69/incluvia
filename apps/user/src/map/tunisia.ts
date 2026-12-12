@@ -65,8 +65,8 @@ export function showAllTunisia(map: maplibregl.Map): void {
   map.fitBounds(OVERVIEW, { padding: overviewPadding(map.getContainer()), duration: 700, pitch: 0, bearing: 0 });
 }
 
-/** Leaves room for the banner at the top. */
+/** Leaves room for the banner and its "Mon besoin" row at the top, and the chat bubble at the bottom. */
 function overviewPadding(el: HTMLElement): maplibregl.PaddingOptions {
   const side = el.clientWidth < 600 ? 16 : 48;
-  return { top: 90, bottom: 40, left: side, right: side };
+  return { top: 150, bottom: 60, left: side, right: side };
 }

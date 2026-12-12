@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type RefObject } from 'react';
 import { useMap } from '../map/MapContext';
 import { showAllTunisia } from '../map/tunisia';
+import { TEXTS } from '../texts';
 import { Icon } from './Icon';
 import { useFullscreen } from './useFullscreen';
 
@@ -8,7 +9,8 @@ import { useFullscreen } from './useFullscreen';
 export function MapControls({ fullscreenTarget }: { fullscreenTarget: RefObject<HTMLElement | null> }) {
   const { map, setMode } = useMap();
   const fullscreen = useFullscreen(fullscreenTarget);
-  const [labels, setLabels] = useState(true);
+  // Read from the map, because these controls are hidden (unmounted) while the list view is shown.
+  const [labels, setLabels] = useState(() => map?.getLayoutProperty('labels', 'visibility') !== 'none');
 
   const toggleLabels = () => {
     if (!map) return;
@@ -22,22 +24,22 @@ export function MapControls({ fullscreenTarget }: { fullscreenTarget: RefObject<
   };
 
   return (
-    <div className="absolute start-[14px] top-[88px] z-1 grid gap-[7px]">
-      <ControlButton label="Zoom avant" disabled={!map} onClick={() => map?.zoomIn()}>
+    <div className="pointer-events-auto grid gap-[7px]">
+      <ControlButton label={TEXTS.map.zoomIn} disabled={!map} onClick={() => map?.zoomIn()}>
         <Icon name="plus" />
       </ControlButton>
-      <ControlButton label="Zoom arrière" disabled={!map} onClick={() => map?.zoomOut()}>
+      <ControlButton label={TEXTS.map.zoomOut} disabled={!map} onClick={() => map?.zoomOut()}>
         <Icon name="minus" />
       </ControlButton>
       {fullscreen.supported && (
-        <ControlButton label={fullscreen.active ? 'Quitter le plein écran' : 'Plein écran'} onClick={fullscreen.toggle}>
+        <ControlButton label={fullscreen.active ? TEXTS.map.exitFullscreen : TEXTS.map.fullscreen} onClick={fullscreen.toggle}>
           <Icon name="fullscreen" />
         </ControlButton>
       )}
-      <ControlButton label="Noms des lieux" pressed={labels} disabled={!map} onClick={toggleLabels}>
+      <ControlButton label={TEXTS.map.labels} pressed={labels} disabled={!map} onClick={toggleLabels}>
         <Icon name="layers" />
       </ControlButton>
-      <ControlButton label="Voir toute la Tunisie" disabled={!map} onClick={reset}>
+      <ControlButton label={TEXTS.map.reset} disabled={!map} onClick={reset}>
         <Icon name="home" />
       </ControlButton>
     </div>

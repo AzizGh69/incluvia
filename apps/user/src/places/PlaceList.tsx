@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react';
+import type { LngLatBounds } from 'maplibre-gl';
+import { ScoreBadge } from '@dauphine-ey/ui';
+import { SCORE_KEYS } from '../data/types';
+import { useMap } from '../map/MapContext';
+import { TEXTS } from '../texts';
+import { usePlaces } from './PlacesContext';
+
+/** The area the map shows, kept up to date when the map moves. */
+function useVisibleBounds(): LngLatBounds | null {
+  const { map } = useMap();
+  const [bounds, setBounds] = useState<LngLatBounds | null>(() => map?.getBounds() ?? null);
+  useEffect(() => {
+    if (!map) return;
+    const update = () => setBounds(map.getBounds());
+    update();
+    map.on('moveend', update);
+    return () => { map.off('moveend', update); };
+  }, [map]);
+  return bounds;
+}
+
+/**
+ * List view (proposed in issue #2): the same places as the map, in the area it shows, for people who
+ * cannot use a map, such as screen reader users. Opening a place goes back to the map with it open.
+ */
+export function PlaceList({ onOpen }: { onOpen: () => void }) {
+  const { places, focusPlace } = usePlaces();
+  const bounds = useVisibleBounds();
+  const visible = bounds ? places.filter((p) => bounds.contains([p.position.lng, p.position.lat])) : [];
+
+  return (
+    <section
+      aria-labelledby="place-list-title"
+      className="pointer-events-auto min-h-0 flex-1 overflow-y-auto rounded-2xl bg-surface p-4 text-ink shadow-control"
+    >
+      <h2 id="place-list-title" className="mb-3 text-lg font-semibold">{TEXTS.list.title(visible.length)}</h2>
+      {visible.length === 0 && <p className="text-ink-muted">{TEXTS.list.empty}</p>}
+      <ul className="grid gap-3">
+        {visible.map((place) => (
+          <li key={place.id} className="rounded-xl border border-line-subtle p-3">
+            <h3 className="font-semibold">
+              <button
+                type="button" onClick={() => { focusPlace(place.id); onOpen(); }}
+                aria-label={TEXTS.list.open(place.name)}
+                className="min-h-11 cursor-pointer text-start text-brand-700 underline underline-offset-4 hover:text-brand-900"
+              >
+                {place.name}
+              </button>
+            </h3>
+            <p className="text-sm text-ink-muted">
+              {place.category} · {place.city}
+              {place.sample && <> · {TEXTS.place.sample}</>}
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+              {SCORE_KEYS.map((key) => (
+                <li key={key} className="flex items-center gap-1.5 text-sm">
+                  {/* The badge reads the need's name itself, so the visible name is hidden from screen readers. */}
+                  <span aria-hidden>{key === 'overall' ? TEXTS.myNeed.overall : TEXTS.scores.needs[key]}</span>
+                  <ScoreBadge score={place.scores[key]} need={key} size="sm" />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
