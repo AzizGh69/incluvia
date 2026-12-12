@@ -1,0 +1,240 @@
+{
+  "app": {
+    "name": "Business space",
+    "sampleData": "Sample data"
+  },
+  "common": {
+    "loading": "Loading…",
+    "loadError": "The data could not be loaded. Try again later.",
+    "establishmentLine": "{{category}} · {{city}}"
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "mainMenu": "Main menu",
+    "language": "Language",
+    "establishment": "Establishment",
+    "display": "Display",
+    "logOut": "Log out"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "report": "Report",
+    "reviews": "Reviews",
+    "promoCodes": "Promo codes"
+  },
+  "login": {
+    "title": "Log in",
+    "intro": "Open your establishment’s space.",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "noAccount": "No account yet?",
+    "signUp": "Create an account",
+    "demoTitle": "Demo mode",
+    "demoHint": "Sample account: {{email}}, with any password of at least 8 characters."
+  },
+  "errors": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address, for example name@example.com.",
+    "wrongLogin": "Wrong email address or password.",
+    "generic": "Something went wrong. Try again.",
+    "tooLong": "This text is too long.",
+    "passwordShort": "The password must have at least 8 characters.",
+    "phone": "Enter a valid number, for example +216 71 000 000.",
+    "emailTaken": "An account already uses this email address. Log in instead.",
+    "positionRequired": "Place your establishment on the map.",
+    "positionOutside": "The marker must be in Tunisia.",
+    "codeFormat": "Use only letters, numbers, - or _, without spaces.",
+    "codeTaken": "This code already exists. Choose another one.",
+    "dateOrder": "The end date must be after the start date.",
+    "notBusiness": "This is not a business account.",
+    "network": "The server is not answering. Check your connection, then try again.",
+    "tooMany": "Too many attempts. Wait a little before trying again.",
+    "badWords": "This text contains words that are not allowed. Please edit it."
+  },
+  "signUp": {
+    "title": "Create an account",
+    "intro": "Create your establishment’s account, then ask for your first visit.",
+    "displayName": "Display name",
+    "displayNameHelp": "For example the name of your establishment.",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHelp": "At least 8 characters.",
+    "showPassword": "Show the password",
+    "submit": "Create the account",
+    "submitting": "Creating…",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello, {{name}}",
+    "onMap": "Visible on the map",
+    "notOnMap": "Not on the map yet. It will appear when your scores are published.",
+    "scoresTitle": "Your scores",
+    "noScores": "No scores yet. They will appear here once published.",
+    "lastRequest": "Latest request",
+    "noRequest": "No requests yet.",
+    "allRequests": "See all requests",
+    "reviewsTitle": "Customer reviews",
+    "reviewsCount_one": "{{count}} review",
+    "reviewsCount_other": "{{count}} reviews",
+    "noReviews": "No reviews yet.",
+    "seeReviews": "See the reviews",
+    "seeReport": "See the detailed report",
+    "promoCodes": "Manage promo codes"
+  },
+  "requests": {
+    "title": "Requests",
+    "new": "New opening request",
+    "sent": "Request sent. It will stay “Pending” until your scores are published.",
+    "intro": "A request stays “Pending” until your scores are published. We never give the date of the visit, so that it stays anonymous.",
+    "empty": "No requests for this establishment.",
+    "type": {
+      "opening": "Opening request",
+      "update": "Update request"
+    },
+    "sentOn": "Sent on {{date}}",
+    "publishedOn": "Published on {{date}}",
+    "yourMessage": "Your message",
+    "rejectionReason": "Reason for the refusal",
+    "seeReport": "See the report",
+    "listTitle": "Request history",
+    "update": {
+      "title": "Ask for a new visit",
+      "intro": "Have you improved accessibility? Tell us what changed: an auditor will come back, without telling you the date, then your scores will be updated.",
+      "field": "What have you added or improved?",
+      "help": "For example: a braille menu, a ramp, accessible toilets.",
+      "submit": "Send the update request",
+      "submitting": "Sending…",
+      "pending": "A request is already pending for this establishment. You can send a new one once it is published.",
+      "sent": "Update request sent. It will stay “Pending” until your new scores are published.",
+      "notYet": "You can ask for a new visit once your first scores are published."
+    }
+  },
+  "newOpening": {
+    "title": "Opening request",
+    "intro": "Describe your establishment. It will appear on the map once we have visited and your scores are published.",
+    "visitInfo": "After you send it, an auditor will visit your establishment like an ordinary customer, without telling you the date.",
+    "sectionPlace": "The establishment",
+    "name": "Name of the establishment",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "categories": {
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel",
+      "shop": "Shop",
+      "museum": "Museum",
+      "pharmacy": "Pharmacy",
+      "health": "Health (clinic, practice)",
+      "culture": "Culture and leisure",
+      "administration": "Public service",
+      "other": "Other"
+    },
+    "description": "Description",
+    "descriptionHelp": "Optional. What customers should know about your establishment.",
+    "sectionAddress": "Address and position",
+    "address": "Address",
+    "city": "City",
+    "phone": "Phone",
+    "phoneHelp": "Optional. For example +216 71 000 000.",
+    "sectionMessage": "Message",
+    "message": "Message for our team",
+    "messageHelp": "Optional. For example recent improvements.",
+    "submit": "Send the request",
+    "submitting": "Sending…"
+  },
+  "report": {
+    "title": "Visit report",
+    "publishedOn": "Published on {{date}}",
+    "anonymity": "To keep the visit anonymous, this report never says who came or when.",
+    "notYetTitle": "No report yet",
+    "notYetText": "Your report will appear here once your scores are published.",
+    "scoresTitle": "Scores and explanations",
+    "criteriaTitle": "Criteria checked",
+    "criteriaCount": "Summary of the criteria",
+    "concerns": "Concerns: {{needs}}",
+    "criteria": {
+      "wheelchair_ramps": "Wheelchair ramps",
+      "table_height": "Table height",
+      "spacing": "Room to move around",
+      "toilet_passage": "Access to the toilets",
+      "sign_language": "Sign language",
+      "written_communication": "Written communication",
+      "visual_alerts": "Visual alerts",
+      "braille_menu": "Braille menu",
+      "ambiance": "Atmosphere (noise, light)",
+      "animal_friendly": "Assistance animals"
+    },
+    "results": {
+      "met": "Met",
+      "partly_met": "Partly met",
+      "not_met": "Not met",
+      "not_applicable": "Does not apply"
+    }
+  },
+  "reviews": {
+    "title": "Customer reviews",
+    "intro": "Reviews are written by the app’s customers. You can read them, but not change or delete them.",
+    "empty": "No reviews yet.",
+    "average": "Average rating",
+    "listTitle": "All reviews",
+    "writtenOn": "Written on {{date}}",
+    "photo": "See {{name}}’s photo"
+  },
+  "promoCodes": {
+    "title": "Promo codes",
+    "intro": "Offer discounts to the app’s customers to make them want to come.",
+    "newTitle": "Create a promo code",
+    "code": "Code",
+    "codeHelp": "Letters and numbers, no spaces. For example WELCOME10.",
+    "description": "What the code offers",
+    "descriptionHelp": "For example: 10% off hot drinks.",
+    "validFrom": "Valid from",
+    "validUntil": "Valid until",
+    "dateHelp": "Optional.",
+    "submit": "Create the code",
+    "submitting": "Creating…",
+    "created": "The code {{code}} is created.",
+    "listTitle": "Your codes",
+    "empty": "No promo codes yet.",
+    "period": {
+      "both": "From {{from}} to {{until}}",
+      "from": "From {{from}}",
+      "until": "Until {{until}}",
+      "always": "No end date"
+    },
+    "state": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "expired": "Expired"
+    }
+  },
+  "noEstablishment": {
+    "title": "No establishment yet",
+    "text": "To appear on the map, start with an opening request.",
+    "action": "Send an opening request"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address matches no page of the business space.",
+    "back": "Back to the dashboard"
+  },
+  "map": {
+    "legend": "Position on the map",
+    "title": "Map to place your establishment",
+    "instructions": "Click the map to place the marker, then drag it if needed. With a keyboard: move the map with the arrow keys, then use “Place the marker in the centre”.",
+    "placeAtCenter": "Place the marker in the centre",
+    "useMyLocation": "Use my location",
+    "locating": "Finding your location…",
+    "locationError": "Your location could not be found. Place the marker on the map.",
+    "noPosition": "No marker placed yet.",
+    "positionSet": "Marker placed: latitude {{lat}}, longitude {{lng}}.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "marker": "Marker for your establishment"
+  }
+}

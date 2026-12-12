@@ -75,8 +75,11 @@ export const AREA_LABELS: Record<Area, string> = {
   overall: 'Score global', mobility: 'Mobilité', sensory: 'Autisme et sensoriel', vision: 'Vue', hearing: 'Audition',
 };
 
-/** The four categories of the sample data (D-32). The final list is open (Q-12): another one is shown as it was typed. */
-const CATEGORY_LABELS: Record<string, string> = { cafe: 'Café', restaurant: 'Restaurant', shop: 'Boutique', museum: 'Musée' };
+/** The categories that a business can choose. The final list is open (Q-12): another one is shown as it was typed. */
+const CATEGORY_LABELS: Record<string, string> = {
+  cafe: 'Café', restaurant: 'Restaurant', hotel: 'Hôtel', shop: 'Boutique', museum: 'Musée', pharmacy: 'Pharmacie',
+  health: 'Santé', culture: 'Culture et loisirs', administration: 'Administration', other: 'Autre',
+};
 export const categoryLabel = (category: string) =>
   (Object.hasOwn(CATEGORY_LABELS, category) ? CATEGORY_LABELS[category] : category);
 

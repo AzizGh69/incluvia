@@ -385,6 +385,9 @@ def test_an_owner_adds_a_code_that_everyone_sees_on_the_map(sample, people):
     assert sample.post(address, json=code, headers=stranger).status_code == 404
     assert sample.post(address, json=code, headers=owner).status_code == 201
     assert sample.post(address, json=code, headers=owner).status_code == 409
+    assert sample.post(address, json=code | {"code": "olivier"}, headers=owner).status_code == 409
+    rude = sample.post(address, json=code | {"code": "AUTRE", "description": "Offre pour les connards"}, headers=owner)
+    assert (rude.status_code, rude.json()["code"], rude.json()["fields"][0]["field"]) == (422, "bad_words", "description")
     old = {"code": "ANCIEN", "description": "Fini.", "valid_until": "2020-01-01"}
     assert sample.post(address, json=old, headers=owner).status_code == 201
     assert [c["code"] for c in sample.get(address, headers=owner).json()] == ["ANCIEN", "OLIVIER"]

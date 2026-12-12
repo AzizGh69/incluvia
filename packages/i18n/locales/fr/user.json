@@ -326,7 +326,13 @@
   "categories": {
     "cafe": "Café",
     "restaurant": "Restaurant",
+    "hotel": "Hôtel",
     "shop": "Boutique",
-    "museum": "Musée"
+    "museum": "Musée",
+    "pharmacy": "Pharmacie",
+    "health": "Santé",
+    "culture": "Culture et loisirs",
+    "administration": "Administration",
+    "other": "Autre"
   }
 }

@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://dauphine:dauphine@127.0.0.1:5434/dauphine_ey"
     # Comma-separated addresses of the interfaces allowed to call the API from a browser.
-    cors_origins: str = "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5180"
+    cors_origins: str = "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5180,http://localhost:5182"
     # Optional: everything except the AI routes works without a key.
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")

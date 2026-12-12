@@ -350,7 +350,13 @@
   "categories": {
     "cafe": "مقهى",
     "restaurant": "مطعم",
+    "hotel": "نزل",
     "shop": "متجر",
-    "museum": "متحف"
+    "museum": "متحف",
+    "pharmacy": "صيدلية",
+    "health": "صحة",
+    "culture": "ثقافة وترفيه",
+    "administration": "إدارة",
+    "other": "أخرى"
   }
 }

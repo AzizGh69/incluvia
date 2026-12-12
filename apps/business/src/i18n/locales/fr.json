@@ -1,0 +1,240 @@
+{
+  "app": {
+    "name": "Espace établissement",
+    "sampleData": "Données d’exemple"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "loadError": "Impossible de charger les données. Réessayez plus tard.",
+    "establishmentLine": "{{category}} · {{city}}"
+  },
+  "layout": {
+    "skipToContent": "Aller au contenu",
+    "mainMenu": "Menu principal",
+    "language": "Langue",
+    "establishment": "Établissement",
+    "display": "Affichage",
+    "logOut": "Se déconnecter"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "requests": "Demandes",
+    "report": "Rapport",
+    "reviews": "Avis",
+    "promoCodes": "Codes promo"
+  },
+  "login": {
+    "title": "Connexion",
+    "intro": "Accédez à l’espace de votre établissement.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "noAccount": "Pas encore de compte ?",
+    "signUp": "Créer un compte",
+    "demoTitle": "Mode démo",
+    "demoHint": "Compte exemple : {{email}}, avec n’importe quel mot de passe d’au moins 8 caractères."
+  },
+  "errors": {
+    "required": "Ce champ est obligatoire.",
+    "email": "Saisissez une adresse e-mail valide, par exemple nom@exemple.com.",
+    "wrongLogin": "Adresse e-mail ou mot de passe incorrect.",
+    "generic": "Une erreur est survenue. Réessayez.",
+    "tooLong": "Ce texte est trop long.",
+    "passwordShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "phone": "Saisissez un numéro valide, par exemple +216 71 000 000.",
+    "emailTaken": "Un compte existe déjà avec cette adresse e-mail. Connectez-vous plutôt.",
+    "positionRequired": "Placez votre établissement sur la carte.",
+    "positionOutside": "Le repère doit être en Tunisie.",
+    "codeFormat": "Utilisez seulement des lettres, des chiffres, - ou _, sans espaces.",
+    "codeTaken": "Ce code existe déjà. Choisissez-en un autre.",
+    "dateOrder": "La date de fin doit être après la date de début.",
+    "notBusiness": "Ce compte n’est pas un compte d’établissement.",
+    "network": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "tooMany": "Trop de tentatives. Attendez un peu avant de réessayer.",
+    "badWords": "Ce texte contient des mots qui ne sont pas acceptés. Modifiez-le."
+  },
+  "signUp": {
+    "title": "Créer un compte",
+    "intro": "Créez le compte de votre établissement, puis demandez votre première visite.",
+    "displayName": "Nom affiché",
+    "displayNameHelp": "Par exemple le nom de votre établissement.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "passwordHelp": "Au moins 8 caractères.",
+    "showPassword": "Afficher le mot de passe",
+    "submit": "Créer le compte",
+    "submitting": "Création…",
+    "haveAccount": "Déjà un compte ?",
+    "logIn": "Se connecter"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bonjour, {{name}}",
+    "onMap": "Visible sur la carte",
+    "notOnMap": "Pas encore visible sur la carte. Il apparaîtra à la publication de vos scores.",
+    "scoresTitle": "Vos scores",
+    "noScores": "Pas encore de scores. Ils apparaîtront ici une fois publiés.",
+    "lastRequest": "Dernière demande",
+    "noRequest": "Aucune demande pour l’instant.",
+    "allRequests": "Voir toutes les demandes",
+    "reviewsTitle": "Avis des clients",
+    "reviewsCount_one": "{{count}} avis",
+    "reviewsCount_other": "{{count}} avis",
+    "noReviews": "Aucun avis pour l’instant.",
+    "seeReviews": "Voir les avis",
+    "seeReport": "Voir le rapport détaillé",
+    "promoCodes": "Gérer les codes promo"
+  },
+  "requests": {
+    "title": "Demandes",
+    "new": "Nouvelle demande d’ouverture",
+    "sent": "Demande envoyée. Elle restera « En attente » jusqu’à la publication de vos scores.",
+    "intro": "Une demande reste « En attente » jusqu’à la publication de vos scores. Nous ne donnons jamais la date de la visite, pour qu’elle reste anonyme.",
+    "empty": "Aucune demande pour cet établissement.",
+    "type": {
+      "opening": "Demande d’ouverture",
+      "update": "Demande de mise à jour"
+    },
+    "sentOn": "Envoyée le {{date}}",
+    "publishedOn": "Publiée le {{date}}",
+    "yourMessage": "Votre message",
+    "rejectionReason": "Raison du refus",
+    "seeReport": "Voir le rapport",
+    "listTitle": "Historique des demandes",
+    "update": {
+      "title": "Demander une nouvelle visite",
+      "intro": "Vous avez amélioré l’accessibilité ? Dites-nous ce qui a changé : un auditeur reviendra, sans prévenir de la date, puis vos scores seront mis à jour.",
+      "field": "Qu’avez-vous ajouté ou amélioré ?",
+      "help": "Par exemple : un menu en braille, une rampe, des toilettes adaptées.",
+      "submit": "Envoyer la demande de mise à jour",
+      "submitting": "Envoi…",
+      "pending": "Une demande est déjà en attente pour cet établissement. Vous pourrez en envoyer une nouvelle après sa publication.",
+      "sent": "Demande de mise à jour envoyée. Elle restera « En attente » jusqu’à la publication de vos nouveaux scores.",
+      "notYet": "Vous pourrez demander une nouvelle visite après la publication de vos premiers scores."
+    }
+  },
+  "newOpening": {
+    "title": "Demande d’ouverture",
+    "intro": "Décrivez votre établissement. Il apparaîtra sur la carte une fois notre visite faite et vos scores publiés.",
+    "visitInfo": "Après l’envoi, un auditeur visitera votre établissement comme un client ordinaire, sans vous prévenir de la date.",
+    "sectionPlace": "L’établissement",
+    "name": "Nom de l’établissement",
+    "category": "Catégorie",
+    "categoryPlaceholder": "Choisissez une catégorie",
+    "categories": {
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "hotel": "Hôtel",
+      "shop": "Commerce",
+      "museum": "Musée",
+      "pharmacy": "Pharmacie",
+      "health": "Santé (clinique, cabinet)",
+      "culture": "Culture et loisirs",
+      "administration": "Administration",
+      "other": "Autre"
+    },
+    "description": "Description",
+    "descriptionHelp": "Facultatif. Ce que les clients doivent savoir sur votre établissement.",
+    "sectionAddress": "Adresse et position",
+    "address": "Adresse",
+    "city": "Ville",
+    "phone": "Téléphone",
+    "phoneHelp": "Facultatif. Par exemple +216 71 000 000.",
+    "sectionMessage": "Message",
+    "message": "Message pour notre équipe",
+    "messageHelp": "Facultatif. Par exemple les aménagements faits récemment.",
+    "submit": "Envoyer la demande",
+    "submitting": "Envoi…"
+  },
+  "report": {
+    "title": "Rapport de visite",
+    "publishedOn": "Publié le {{date}}",
+    "anonymity": "Pour que la visite reste anonyme, ce rapport ne dit ni qui est venu ni quand.",
+    "notYetTitle": "Pas encore de rapport",
+    "notYetText": "Votre rapport apparaîtra ici une fois vos scores publiés.",
+    "scoresTitle": "Scores et explications",
+    "criteriaTitle": "Critères vérifiés",
+    "criteriaCount": "Résumé des critères",
+    "concerns": "Concerne : {{needs}}",
+    "criteria": {
+      "wheelchair_ramps": "Rampes pour fauteuil roulant",
+      "table_height": "Hauteur des tables",
+      "spacing": "Espace pour circuler",
+      "toilet_passage": "Accès aux toilettes",
+      "sign_language": "Langue des signes",
+      "written_communication": "Communication écrite",
+      "visual_alerts": "Alertes visuelles",
+      "braille_menu": "Menu en braille",
+      "ambiance": "Ambiance (bruit, lumière)",
+      "animal_friendly": "Animaux d’assistance"
+    },
+    "results": {
+      "met": "Respecté",
+      "partly_met": "En partie",
+      "not_met": "Non respecté",
+      "not_applicable": "Non concerné"
+    }
+  },
+  "reviews": {
+    "title": "Avis des clients",
+    "intro": "Les avis sont écrits par les clients de l’application. Vous pouvez les lire, mais pas les modifier ni les supprimer.",
+    "empty": "Aucun avis pour l’instant.",
+    "average": "Note moyenne",
+    "listTitle": "Tous les avis",
+    "writtenOn": "Écrit le {{date}}",
+    "photo": "Voir la photo de {{name}}"
+  },
+  "promoCodes": {
+    "title": "Codes promo",
+    "intro": "Proposez des réductions aux clients de l’application pour leur donner envie de venir.",
+    "newTitle": "Créer un code promo",
+    "code": "Code",
+    "codeHelp": "Lettres et chiffres, sans espaces. Par exemple BIENVENUE10.",
+    "description": "Ce que le code offre",
+    "descriptionHelp": "Par exemple : 10 % sur les boissons chaudes.",
+    "validFrom": "Valable à partir du",
+    "validUntil": "Valable jusqu’au",
+    "dateHelp": "Facultatif.",
+    "submit": "Créer le code",
+    "submitting": "Création…",
+    "created": "Le code {{code}} est créé.",
+    "listTitle": "Vos codes",
+    "empty": "Aucun code promo pour l’instant.",
+    "period": {
+      "both": "Du {{from}} au {{until}}",
+      "from": "À partir du {{from}}",
+      "until": "Jusqu’au {{until}}",
+      "always": "Sans date limite"
+    },
+    "state": {
+      "active": "Actif",
+      "upcoming": "À venir",
+      "expired": "Expiré"
+    }
+  },
+  "noEstablishment": {
+    "title": "Pas encore d’établissement",
+    "text": "Pour apparaître sur la carte, commencez par une demande d’ouverture.",
+    "action": "Faire une demande d’ouverture"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Cette adresse ne correspond à aucune page de l’espace établissement.",
+    "back": "Retour au tableau de bord"
+  },
+  "map": {
+    "legend": "Position sur la carte",
+    "title": "Carte pour placer votre établissement",
+    "instructions": "Cliquez sur la carte pour poser le repère, puis faites-le glisser si besoin. Au clavier : déplacez la carte avec les flèches, puis utilisez « Placer le repère au centre ».",
+    "placeAtCenter": "Placer le repère au centre",
+    "useMyLocation": "Utiliser ma position",
+    "locating": "Recherche de votre position…",
+    "locationError": "Votre position est introuvable. Placez le repère sur la carte.",
+    "noPosition": "Aucun repère placé pour l’instant.",
+    "positionSet": "Repère placé : latitude {{lat}}, longitude {{lng}}.",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "marker": "Repère de votre établissement"
+  }
+}

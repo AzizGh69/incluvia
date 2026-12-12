@@ -4,6 +4,7 @@
     { "name": "user", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:user"], "port": 5180 },
     { "name": "admin", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo:admin"], "port": 5174 },
     { "name": "ui", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "@dauphine-ey/ui"], "port": 5181 },
+    { "name": "business", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:business"], "port": 5182 },
     { "name": "backend", "runtimeExecutable": "backend/.venv/Scripts/python", "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--port", "8000"], "port": 8000 }
   ]
 }

@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -11,6 +11,7 @@ from app.accounts.models import Account
 from app.database import get_session
 from app.errors import ApiError, documented
 from app.establishments.models import Establishment
+from app.moderation import check_comment
 from app.promo_codes import models
 from app.promo_codes.schemas import NewPromoCode, PromoCode
 from app.security import business_only, current_account
@@ -49,6 +50,16 @@ def list_promo_codes(establishment_id: uuid.UUID, account: Current, session: Db)
 def create_promo_code(establishment_id: uuid.UUID, body: NewPromoCode, account: Current, session: Db) -> PromoCode:
     """The code is only displayed to users, on the map card and the page of the place (D-38). Nothing checks its use."""
     _check_owner(session, establishment_id, account)
+    for field in ("code", "description"):  # Read by the public, like a review.
+        if not check_comment(getattr(body, field)).accepted:
+            message = "Contains words that are not allowed."
+            raise ApiError(422, "bad_words", "The text contains words that are not allowed.", [{"field": field, "message": message}])
+    taken = select(models.PromoCode.id).where(
+        models.PromoCode.establishment_id == establishment_id,
+        func.lower(models.PromoCode.code) == body.code.lower(),
+    )
+    if session.scalar(taken):
+        raise ApiError(409, "conflict", "This establishment already has this code.")
     code = models.PromoCode(establishment_id=establishment_id, **body.model_dump())
     session.add(code)
     try:

@@ -20,10 +20,11 @@ export const levelIcons: Record<ScoreLevel, LucideIcon> = {
   none: CircleDashed,
 };
 
+// The large badge may wrap onto two lines (big text on a phone): softer corners keep the words off the curve.
 const sizes = {
-  sm: { box: 'gap-1 px-2 py-0.5 text-sm', icon: 'size-4' },
-  md: { box: 'gap-1.5 px-3 py-1 text-base', icon: 'size-5' },
-  lg: { box: 'gap-2 px-4 py-2 text-xl', icon: 'size-6' },
+  sm: { box: 'gap-1 rounded-full px-2 py-0.5 text-sm', icon: 'size-4' },
+  md: { box: 'gap-1.5 rounded-full px-3 py-1 text-base', icon: 'size-5' },
+  lg: { box: 'gap-2 rounded-2xl px-4 py-2 text-xl', icon: 'size-6' },
 } as const;
 
 export interface ScoreBadgeProps {
@@ -44,11 +45,13 @@ export function ScoreBadge({ score, need = 'overall', size = 'md', showLabel = s
   const Icon = levelIcons[level];
   const subject = need === 'overall' ? strings.overall : strings.needs[need];
   const formatted = score === null ? null : formatNumber(score);
+  const label = showLabel || formatted === null;
 
   return (
-    <span className={cx('inline-flex items-center rounded-full font-semibold', sizes[size].box, levelStyles[level], className)}>
+    <span className={cx('inline-flex items-center font-semibold', sizes[size].box, levelStyles[level], className)}>
       <span className="sr-only">{strings.scoreSentence(subject, formatted, strings.levels[level])}</span>
-      <span aria-hidden className="inline-flex items-center gap-[inherit]">
+      {/* With words: on a narrow screen with large text, the level goes under the number instead of overflowing. */}
+      <span aria-hidden className={cx('inline-flex items-center gap-[inherit]', label && 'flex-wrap')}>
         <Icon className={cx(sizes[size].icon, 'shrink-0')} />
         {formatted !== null && (
           <span dir="ltr" className="tabular-nums">
@@ -56,7 +59,7 @@ export function ScoreBadge({ score, need = 'overall', size = 'md', showLabel = s
             <span className="font-normal">/10</span>
           </span>
         )}
-        {(showLabel || formatted === null) && <span className="font-medium">{strings.levels[level]}</span>}
+        {label && <span className="font-medium">{strings.levels[level]}</span>}
       </span>
     </span>
   );

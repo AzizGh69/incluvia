@@ -107,6 +107,8 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 
 *Proposed:* the report must not reveal who the auditor was.
 
+*Built:* `apps/business` (port 5182), in French, Arabic and English. It uses the real backend when `VITE_API_URL` is set, and fake data otherwise.
+
 ### 4.4 Association (*Proposed*, D-33)
 
 An independent association evaluates a place, and the admin team decides. Built in `apps/admin` with a fictional server. The backend does not have these routes yet.
@@ -669,6 +671,7 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-12 | Fixes after review | Report sentences about hearing ("audition", "auditif") are no longer removed as if they named the auditor. The bad-word filter refuses more insults aimed at disabled people and accepts "ya kelb l mousa3da" (guide dog). No decision changed |
 | 2026-12-12 | Automatic checks (A2) | Added checks on each pull request and on `main`: backend, frontend and committed secrets (section 8.8). No decision changed |
 | 2026-12-12 | Hosting preparation (A2) | Added the API image, production settings, the trusted proxy setting and a comparison of hosting options. Hosting stays open (Q-02). No decision changed |
+| 2026-12-12 | Branch `business/interface` | Added the business app in `apps/business` on fake API data: sign-up, login, opening request with a map position, dashboard, requests and update requests, visit report, reviews and promo codes, in French, Arabic and English (section 4.3). Large score badges now wrap on narrow screens in `packages/ui`. Then connected to the real backend (`VITE_API_URL`; without it, the fake data stays). Every app and the assistant now know the ten categories a business can choose. Promo codes go through the bad-word filter, and capital letters no longer make a second code (D-38). No decision changed |
 | 2026-12-12 | Branch `admin/association-audits` | Built the admin app and the association audit workspace in `apps/admin`, with a fictional server for the demo and the tests. Proposed D-33 (associations instead of undercover visits), section 4.4, and Q-21 and Q-22. D-06 stays decided until the owner confirms. The proposed TanStack Table is not used: the lists are short, and a plain table does the job |
 | 2026-12-12 | Branch `admin/association-audits` | Admin app run against the real backend. Planning a visit is now separate from opening it, the refusal form warns never to mention a visit (D-30), an expired session is explained, and categories are shown in French. No decision changed |
 | 2026-12-12 | Reviews and images (#18) | Built reviews, images, reports and hiding in `backend/` (section 8.8). D-34 answers Q-08. No interface uses them yet |

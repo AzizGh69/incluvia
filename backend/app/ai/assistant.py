@@ -71,7 +71,9 @@ class Wish(BaseModel):
     kind: Literal["find_place", "about_place", "see_city", "reset_map", "greeting", "unclear", "other_subject"]
     needs: list[NeedCode] = Field(description="Needs the person states or clearly implies. Empty if none.")
     criteria: list[CriterionCode] = Field(description="Only precise things they ask for. Empty if none.")
-    category: Literal["cafe", "restaurant", "shop", "museum"] | None
+    category: Literal[
+        "cafe", "restaurant", "hotel", "shop", "museum", "pharmacy", "health", "culture", "administration"
+    ] | None
     city: Literal[*CITIES] | None = Field(description="City or governorate asked for, or null.")  # type: ignore[valid-type]
     near_me: bool = Field(description="They want something close to where they are.")
     place: int | None = Field(description="Number of the place for about_place, otherwise null.")
