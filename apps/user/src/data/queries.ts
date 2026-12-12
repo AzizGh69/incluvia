@@ -11,7 +11,10 @@ export const queryClient = new QueryClient({
       // Retry a failed call twice, but not a place that does not exist.
       retry: (failures, error) => !isNotFound(error) && failures < 2,
       staleTime: 5 * 60 * 1000,
+      // Without a network, say so instead of loading forever: the installed app also opens offline.
+      networkMode: 'always',
     },
+    mutations: { networkMode: 'always' },
   },
 });
 

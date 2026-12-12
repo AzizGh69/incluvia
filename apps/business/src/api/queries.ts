@@ -36,7 +36,10 @@ export const queryClient = new QueryClient({
       // Retry network and server failures twice, but not answers such as 404 "no report yet".
       retry: (failureCount, error) => !(error instanceof ApiError && error.status < 500) && failureCount < 2,
       staleTime: 30_000,
+      // Without a network, say so instead of loading forever: the installed app also opens offline.
+      networkMode: 'always',
     },
+    mutations: { networkMode: 'always' },
   },
 });
 
