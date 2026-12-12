@@ -5,10 +5,12 @@ from app import health
 from app.accounts import routes as accounts
 from app.ai import routes as ai
 from app.audits import routes as audits
+from app.body_limit import BodyLimit
 from app.config import settings
 from app.contract import keep_null_fields_in_examples
 from app.errors import add_error_handlers, error_doc
 from app.establishments import routes as establishments
+from app.images.clean import MAX_BYTES
 from app.ontology import routes as ontology
 from app.promo_codes import routes as promo_codes
 from app.requests import routes as requests
@@ -34,6 +36,8 @@ app = FastAPI(
     # Short names, such as "log_in", for tools that generate a client.
     generate_unique_id_function=lambda route: route.name,
 )
+# A little more than the largest image, for the rest of the form. Added before CORS, so that a browser can read the refusal.
+app.add_middleware(BodyLimit, max_bytes=MAX_BYTES + 1024 * 1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()],
@@ -48,6 +52,7 @@ for router in (
     ontology.router,
     establishments.router,
     reviews.router,
+    reviews.image_router,
     ai.router,
     establishments.business_router,
     requests.business_router,
@@ -57,6 +62,7 @@ for router in (
     accounts.admin_router,
     requests.admin_router,
     audits.admin_router,
+    reviews.admin_router,
 ):
     api.include_router(router)
 

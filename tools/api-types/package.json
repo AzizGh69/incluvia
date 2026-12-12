@@ -1,0 +1,13 @@
+{
+  "name": "@dauphine-ey/api-types",
+  "private": true,
+  "type": "module",
+  "description": "Generates the TypeScript types of the API from backend/openapi.json. A workspace of its own because openapi-typescript still needs TypeScript 5, while the apps use TypeScript 7.",
+  "scripts": {
+    "user": "node generate.mjs apps/user/src/api/schema.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

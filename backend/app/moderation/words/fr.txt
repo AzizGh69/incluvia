@@ -1,0 +1,196 @@
+# French bad words.
+# Status: DRAFT written for this project. Please read it before the demo (a French speaker is enough).
+#
+# How to change this file: see "Change the word lists" in backend/README.md.
+# Rule of the project: when a word is both ordinary and insulting, it goes under [context:...] and is
+# refused only after a frame such as "espèce de". Words for disabled people, service dogs and ordinary
+# complaints must never be refused alone.
+
+[insult]
+connard
+connasse
+conard
+salope
+salopard
+salaud
+enculé
+enculer
+enfoiré
+pute
+putain
+ptn
+pétasse
+merde
+merdique
+merdeux
+fdp
+=tg
+ta gueule
+ferme ta gueule
+ferme ta gueul
+casser la gueule
+nique
+niquer
+niqué
+ntm
+nique ta mère
+nique ta race
+va te faire foutre
+faire foutre
+fils de pute
+fils de chien
+fils de salope
+trou du cul
+trouduc
+branleur
+branleuse
+couillon
+bouffon
+=pd
+pédé
+tapette
+fait chier
+gros porc
+sac à merde
+
+[sexual]
+bite
+bites
+suce moi
+sucer ma bite
+couilles
+nichons
+enculade
+
+[hate]
+nègre
+négresse
+négro
+bougnoule
+bicot
+youpin
+chinetoque
+sale arabe
+sale noir
+sale juif
+sale nègre
+gogol
+attardé
+attardée
+sourdingue
+mongolien
+
+[threat]
+je vais te tuer
+je vais vous tuer
+je te tuerai
+je vous tuerai
+je te tue
+je te bute
+je vais te massacrer
+je vais te défoncer
+je vais te crever
+je vais te casser la gueule
+je vais t égorger
+je vais te frapper
+je vais vous frapper
+tu vas crever
+tu mérites de mourir
+suicide toi
+
+[context:insult]
+con
+conne
+cons
+connes
+crétin
+crétine
+imbécile
+idiot
+idiote
+abruti
+abrutie
+andouille
+débile
+taré
+tarée
+bâtard
+batard
+ordure
+dégénéré
+
+[context:animal]
+chien
+chienne
+porc
+cochon
+âne
+singe
+vache
+rat
+animal
+bête
+
+[context:hate]
+arabe
+juif
+juive
+musulman
+musulmane
+africain
+gitan
+
+[context:plain]
+handicapé
+handicapée
+handicapés
+autiste
+aveugle
+sourd
+sourde
+muet
+muette
+boiteux
+infirme
+paralytique
+mongol
+retardé
+demeuré
+
+[frames]
+espèce de
+espece de
+espèce d
+espece d
+bande de
+bande d
+tas de
+tas d
+va te faire
+connard de
+bouffon de
+abruti de
+
+[frames:insult]
+tu es
+t es
+vous êtes
+vous etes
+
+[frames:animal]
+tu es
+t es
+vous êtes
+vous etes
+sale
+
+[frames:hate]
+sale
+sales
+
+[frames:plain]
+sale
+
+[allow]
+salopette
+salopettes

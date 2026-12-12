@@ -1,0 +1,318 @@
+{
+  "app": {
+    "title": "Dauphine-Ey",
+    "subtitle": "Interactive map of Tunisia",
+    "loading": "Loading the map of Tunisia…"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "map": {
+    "label": "Interactive map of Tunisia",
+    "modes": {
+      "group": "Map view",
+      "plan": "Map",
+      "3d": "3D"
+    },
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "labels": "Place names",
+    "reset": "Show all of Tunisia",
+    "attribution": "Map credits",
+    "group": {
+      "zoom_one": "{{n}} place, zoom in",
+      "zoom_other": "{{n}} places, zoom in",
+      "list_one": "{{n}} place at the same spot, show the list",
+      "list_other": "{{n}} places at the same spot, show the list",
+      "places": "Places in this group"
+    }
+  },
+  "legend": {
+    "button": "Key",
+    "border": "Border of Tunisia",
+    "outside": "Outside Tunisia",
+    "marker": "Audited place, with the score chosen in “My need”",
+    "group": "Group of nearby places: choose it to zoom in"
+  },
+  "chat": {
+    "title": "Assistant"
+  },
+  "myNeed": {
+    "label": "My need",
+    "help": "The score shown on the map. This choice stays on this device."
+  },
+  "view": {
+    "list": "List"
+  },
+  "list": {
+    "title_zero": "No places in the area shown",
+    "title_one": "{{n}} place in the area shown",
+    "title_other": "{{n}} places in the area shown",
+    "shown_zero": "No places shown by the assistant",
+    "shown_one": "{{n}} place shown by the assistant",
+    "shown_other": "{{n}} places shown by the assistant",
+    "empty": "Move the map or zoom out to see other places.",
+    "error": "The places could not be loaded."
+  },
+  "place": {
+    "close": "Close",
+    "sample": "Fictional place: sample data",
+    "openPage": "Open the place’s page",
+    "label": "{{name}}, {{category}}"
+  },
+  "page": {
+    "back": "Back to the map",
+    "documentTitle": "{{name}} · Dauphine-Ey",
+    "loading": "Loading the place…",
+    "notFound": {
+      "title": "Place not found",
+      "text": "This place does not exist or is no longer on the map. The link may be incomplete."
+    },
+    "error": {
+      "title": "This place cannot be shown",
+      "text": "The connection may have dropped.",
+      "retry": "Try again"
+    },
+    "sampleBadge": "Sample data",
+    "sampleNote": "This place is fictional: it is for the demo."
+  },
+  "scoresSection": {
+    "title": "Accessibility scores",
+    "intro": "Out of 10, after an audit visit. The overall score is always shown with the four needs.",
+    "myNeed": "Your need: {{need}}",
+    "myNeedHelp": "The need chosen in “My need” on the map.",
+    "weakPoints_one": "Weak point: {{list}}.",
+    "weakPoints_other": "Weak points: {{list}}.",
+    "weakPoint": "{{need}} ({{score}} {{outOf10}})",
+    "hiddenByOverall": "The overall score does not show it."
+  },
+  "criteriaSection": {
+    "title": "What explains these scores",
+    "intro": "The points checked during the audit, for each need.",
+    "note": "Note:",
+    "empty": "No points checked for this need.",
+    "criteria": {
+      "wheelchair_ramps": "Wheelchair ramps",
+      "table_height": "Table height",
+      "spacing": "Spacing",
+      "toilet_passage": "Toilet passage",
+      "sign_language": "Sign language",
+      "written_communication": "Written communication",
+      "visual_alerts": "Visual alerts",
+      "braille_menu": "Braille menu",
+      "ambiance": "Ambiance",
+      "animal_friendly": "Animal friendly"
+    },
+    "results": {
+      "met": "Suitable",
+      "partly_met": "Partly suitable",
+      "not_met": "Not suitable",
+      "not_applicable": "Not applicable"
+    },
+    "serviceDogsAccepted": "Assistance dogs welcome.",
+    "serviceDogsRefused": "Assistance dogs not allowed."
+  },
+  "infoSection": {
+    "title": "Practical information",
+    "address": "Address",
+    "phone": "Phone",
+    "noPhone": "No phone number given."
+  },
+  "reviewsSection": {
+    "title": "Visitors’ reviews",
+    "starsNote": "The stars come from visitors’ reviews. They are not part of the accessibility scores.",
+    "count_zero": "No reviews yet.",
+    "count_one": "{{n}} review",
+    "count_other": "{{n}} reviews",
+    "average": "Average of the reviews",
+    "posted": "Posted on {{date}}",
+    "more": "See more reviews",
+    "loadingMore": "Loading reviews…",
+    "error": "The reviews could not be loaded.",
+    "imageAlt": "Image added to {{name}}’s review"
+  },
+  "promoSection": {
+    "title": "Promo codes",
+    "until": "Valid until {{date}}",
+    "noEnd": "No end date"
+  },
+  "account": {
+    "logIn": "Log in",
+    "logOut": "Log out",
+    "loggedOut": "You are logged out.",
+    "logInShort": "Log in",
+    "logOutShort": "Log out"
+  },
+  "auth": {
+    "back": "Back",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHelp": "At least {{min}} characters.",
+    "showPassword": "Show password",
+    "displayName": "Display name",
+    "displayNameHelp": "It will appear next to your reviews. A first name or a nickname is enough.",
+    "logIn": {
+      "title": "Log in",
+      "intro": "You need an account only to write reviews. Everything else on the map works without one.",
+      "submit": "Log in",
+      "pending": "Logging in…",
+      "noAccount": "No account yet?",
+      "toSignUp": "Create an account"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "intro": "You need an account only to write reviews. Everything else on the map works without one.",
+      "privacy": "We do not ask you anything about a disability.",
+      "submit": "Create my account",
+      "pending": "Creating your account…",
+      "hasAccount": "Already have an account?",
+      "toLogIn": "Log in"
+    },
+    "errors": {
+      "emailMissing": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address, such as name@example.tn.",
+      "emailTaken": "An account already uses this email address. Log in, or use another address.",
+      "emailTakenShort": "This email address is already used.",
+      "passwordMissing": "Enter your password.",
+      "passwordShort": "The password must have at least {{min}} characters.",
+      "passwordLong": "The password must have {{max}} characters at most.",
+      "displayNameMissing": "Enter the name to show next to your reviews.",
+      "displayNameLong": "The display name must have {{max}} characters at most.",
+      "wrongCredentials": "Wrong email address or password. Check them, then try again."
+    }
+  },
+  "form": {
+    "summaryTitle": "There is a problem with the form:"
+  },
+  "errors": {
+    "network": "Cannot connect. Check your internet connection, then try again.",
+    "tooMany": "Too many tries in a short time. Wait one minute, then try again.",
+    "sessionExpired": "Your session has expired. Your review is kept: log in, then post it.",
+    "unknown": "Something went wrong. Try again in a moment."
+  },
+  "reviewForm": {
+    "write": "Write a review",
+    "accountNeeded": "You need an account to write a review. The rest of this page works without one.",
+    "title": "Your review",
+    "intro": "Your stars give your opinion. They are kept apart from the accessibility scores, which come from audits.",
+    "postingAs": "Posted under the name <name>{{name}}</name>.",
+    "stars": "Your rating",
+    "starsMissing": "Choose a rating from 1 to 5 stars.",
+    "comment": "Comment (optional)",
+    "commentHelp": "{{max}} characters at most. Written so far: {{used}}.",
+    "remaining_one": "{{n}} character left.",
+    "remaining_other": "{{n}} characters left.",
+    "badWords": "This comment contains words that are not accepted. Edit it, then send your review again.",
+    "blocked": "Your review is not published: the comment must be edited. The rest of your review is kept.",
+    "forbidden": "Only visitor accounts can post a review. Your review is not sent; it stays written here.",
+    "notSent": "Your review was not sent. Fix what is shown, then send it again.",
+    "image": "Image (optional)",
+    "imageHelp": "JPEG, PNG or WebP, {{max}} at most. The location and device details are removed from the image.",
+    "chooseImage": "Choose an image",
+    "changeImage": "Change image",
+    "removeImage": "Remove image",
+    "imagePreview": "Preview of the chosen image: {{name}}",
+    "imageType": "This file is not a JPEG, PNG or WebP image. Choose another image.",
+    "imageTooLarge": "This image is too large ({{size}}). Choose an image of {{max}} at most.",
+    "imageTooLargeServer": "Your review was not sent: this image is too large. Choose an image of {{max}} at most, or send the review without an image.",
+    "invalid": {
+      "stars": "Choose a rating from 1 to 5 stars.",
+      "comment": "Check the comment.",
+      "image": "Choose another image."
+    },
+    "submit": "Post review",
+    "pending": "Sending…",
+    "cancel": "Cancel",
+    "posted": "Thank you! Your review is posted.",
+    "tooMany": "You have sent many reviews. Your review stays written here: try again later.",
+    "imagesUnavailable": "Images are not available at the moment. Remove the image to post your review without it."
+  },
+  "assistant": {
+    "title": "Assistant",
+    "open": "Open the assistant",
+    "close": "Close the assistant",
+    "conversation": "Conversation with the assistant",
+    "intro": "Ask about the audited places, for example: \"I'm looking for a quiet café in Tunis\". You can write in English, French, Arabic or Tunisian.",
+    "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
+    "privacy": "The conversation is not saved anywhere: it is gone when you close the page.",
+    "input": "Your message",
+    "send": "Send",
+    "thinking": "The assistant is answering…",
+    "authorMe": "You",
+    "position": {
+      "use": "Use my location",
+      "locating": "Finding your location…",
+      "ready": "Your location will go with your next message, then it will be forgotten.",
+      "cancel": "Don't send it",
+      "denied": "Location refused or unavailable. Name a city in your message instead.",
+      "unsupported": "This browser does not give your location. Name a city in your message."
+    },
+    "mic": {
+      "start": "Speak",
+      "stop": "Stop recording",
+      "recording": "Recording. Press \"Stop recording\" when you are done.",
+      "transcribing": "Turning your message into text…",
+      "heard": "Recognised text: check it and correct it if needed, then send it.",
+      "help": "Recording stops by itself after {{seconds}} seconds. It is not kept.",
+      "denied": "The microphone is blocked. You can allow it in the browser settings, or type your message.",
+      "unsupported": "This browser cannot record your voice. You can type your message."
+    },
+    "voice": {
+      "readAloud": "Read answers aloud",
+      "listen": "Listen",
+      "stop": "Stop",
+      "listenLabel": "Listen to the answer",
+      "stopLabel": "Stop reading",
+      "unsupported": "Reading aloud is not possible in this browser. The answers stay written.",
+      "noVoice": "No voice on this device can read this message. The text stays on screen."
+    },
+    "places": {
+      "title": "Suggested places",
+      "reasons": "What was found",
+      "barriers": "Barriers found during the audit",
+      "open": "Open the page of {{name}}"
+    },
+    "map": {
+      "changed": "The map has been changed by the assistant.",
+      "reset": "Back to the normal map",
+      "shown_one": "The map shows {{n}} place.",
+      "shown_other": "The map shows {{n}} places.",
+      "shownIn_one": "The map shows {{n}} place in {{city}}.",
+      "shownIn_other": "The map shows {{n}} places in {{city}}.",
+      "focused": "The page of {{name}} is open.",
+      "moved": "The map has moved: {{label}}.",
+      "filtered": "Score shown: {{needs}}.",
+      "filteredMin": "Only places with a {{needs}} score of at least {{min}} out of 10 are shown.",
+      "unfiltered": "The assistant's filters are removed.",
+      "cleared": "The map is back to normal."
+    },
+    "errors": {
+      "tooMany": "Too many messages in a short time. Wait a minute, then try again.",
+      "unavailable": "The assistant is not available right now. You can still search on the map or in the list.",
+      "fileTooLarge": "The recording is too long. Speak for a shorter time, or type your message.",
+      "invalid": "This message cannot be sent. Shorten it, then try again."
+    }
+  },
+  "report": {
+    "open": "Report",
+    "openFor": "Report {{name}}’s review",
+    "title": "Report a review",
+    "reason": "Why do you report this review?",
+    "reasonHelp": "Only administrators read this reason. They do not see your name.",
+    "reasonMissing": "Explain the problem in a few words.",
+    "submit": "Send the report",
+    "sent": "Thank you. Your report is sent. An administrator will look at it, and the review stays visible until then.",
+    "sessionExpired": "Your session has expired. Your text is kept: log in, then send it.",
+    "forbidden": "Only visitor accounts can report a review.",
+    "gone": "This review is no longer published.",
+    "tooMany": "You have sent many reports. Try again later."
+  },
+  "categories": {
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "shop": "Shop",
+    "museum": "Museum"
+  }
+}

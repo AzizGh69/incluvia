@@ -1,0 +1,78 @@
+# Runs on every pull request and on every push to main.
+# No repository secret is needed and the AI is never called: the tests use a fake one.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the previous one. Runs on main always finish.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install Python packages
+        run: python -m pip install -r requirements-dev.txt
+      # The same image and settings as on a developer's computer.
+      - name: Build and start the database
+        run: docker compose up -d --wait
+      - name: Run the migrations
+        run: python -m alembic upgrade head
+      - name: Run the tests
+        run: python -m pytest
+      - name: Check that openapi.json is up to date
+        run: |
+          python -m app.export_openapi
+          if ! git diff --exit-code -- openapi.json; then
+            echo "::error::backend/openapi.json is out of date. Run 'python -m app.export_openapi' in backend/ and commit it."
+            exit 1
+          fi
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Both commands cover every workspace that has the script, so new apps are checked without a change here.
+      - run: npm run typecheck
+      - run: npm run build --workspaces --if-present
+
+  safety:
+    name: No secrets in files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for committed .env files and API keys
+        run: python3 .github/scripts/check_secrets.py

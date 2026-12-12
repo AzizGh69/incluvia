@@ -7,7 +7,7 @@ An interactive map that helps people with disabilities and autistic people find 
 ## How it works
 
 1. A business asks to be listed.
-2. An auditor visits undercover, guided by an AI chatbot that records the details.
+2. An auditor visits, guided by an AI chatbot that records the details. *Proposed (D-33):* the auditor comes from an independent association, instead of visiting undercover.
 3. The chatbot suggests scores, and the auditor confirms them.
 4. The place appears on the map, and the business receives a report explaining its score.
 
@@ -50,9 +50,22 @@ npm install
 npm run dev:user
 ```
 
-Then open http://localhost:5180. To check a production build, run `npm run build:user`.
+Then open http://localhost:5180. To check a production build, run `npm run build:user`. `npm test` runs the tests of the shared packages and of the user app (node tests, and Vitest with jsdom for the components).
 
-The user app shows the map of Tunisia with its controls. It has no establishments yet: they come in the next step (issue #2).
+The user app shows the map of Tunisia with 12 sample establishments, a list view and a page for each place (`/place/<id>`). By default, all of it is sample data. The interface is in French, Arabic (right to left) and English: the language selector is in the banner. The texts are in [packages/i18n](packages/i18n/README.md).
+
+By default, login, sign-up, reviews, reports and the assistant use a fake API (`apps/user/src/api/mock.ts`). In the fake API, accounts are kept in the browser tab only, and the comment is refused if it contains one of the invented test words of `FAKE_BAD_WORDS`. To use the real API instead, start the backend ([backend/README.md](backend/README.md)), copy `apps/user/.env.example` to `apps/user/.env.local`, set `VITE_API_URL=http://localhost:8000`, then restart `npm run dev:user`. Places, accounts, reviews and reports then come from the database. The assistant is not built in the backend yet, so it says that it is not available.
+
+The API types of the user app are generated from Aziz's contract. After `backend/openapi.json` changes, run `npm run api:types -w @dauphine-ey/user`, then commit `apps/user/src/api/schema.ts`.
+
+## Run the admin app
+
+```
+npm install
+npm run demo:admin
+```
+
+Then open http://localhost:5174 and choose a role. This mode uses fictional data and a scripted assistant in the browser, without the backend. To use the real backend instead, see [apps/admin/README.md](apps/admin/README.md).
 
 ## Preview the theme and shared components
 

@@ -1,0 +1,243 @@
+# Standard Arabic bad words (Arabic letters).
+# Status: PROPOSED. Written by an AI assistant, NOT checked by native speakers. Do not rely on it
+# until Arabic speakers of the team have read it, especially the [context:...] sections.
+#
+# How to change this file: see "Change the word lists" in backend/README.md.
+# Prefixes (و ف ب ل ك س ال) and endings (ه ها هم ك كم ي ني نا ات ين ون ان) are added automatically, and the
+# letter variants (أ إ آ ا، ى ي، ة ه), diacritics, tatweel and repeated letters are ignored: write each word once.
+# كلب (dog), a guide dog and the words for disabled people are never refused alone: they are under [context:...].
+
+[insult]
+=خرا
+=الخرا
+=بالخرا
+=عرص
+=العرص
+صرم امك
+صرم امو
+عاهرات
+عاهرين
+قحبة
+قحاب
+قحبات
+شرموطة
+شرموط
+شراميط
+عاهرة
+منيوك
+متناك
+ناك
+نيك
+ينيك
+ننيك
+نيكمك
+نيك امك
+كس امك
+كسمك
+=كس
+زبي
+زبك
+طيز
+طيزك
+ابن الكلب
+ابن كلب
+ولد الكلب
+ولد كلب
+اولاد الكلب
+ولاد الكلب
+ابن الحمار
+ابن الحرام
+ابن حرام
+ولد الحرام
+اولاد الحرام
+ولاد الحرام
+ابن القحبة
+ابن الشرموطة
+ابن الزانية
+ينعل
+يلعن ابوك
+يلعن ابو
+يلعن امك
+يلعن دين
+ملعون ابوك
+اللعنة على امك
+ديوث
+
+[sexual]
+=سكس
+زب
+مص زبي
+انيك
+ناكح
+نكاح امك
+اغتصاب امك
+كسها
+
+[hate]
+مخنث
+مخانيث
+زنجي
+لوطي
+شاذ جنسيا
+كحلوش
+يهودي قذر
+كافر قذر
+نصراني قذر
+مسلم قذر
+عرب قذرون
+ارهابي قذر
+
+[threat]
+اقتلك
+اقتلكم
+اذبحك
+اذبحكم
+اقتل نفسك
+سنقتلك
+سنقتلكم
+سأضربك
+احرقك
+احرقكم
+اكسر راسك
+اكسر رأسك
+سوف اقتلك
+اتمنى موتك
+اتمنى ان تموت
+
+[context:insult]
+غبي
+غبية
+احمق
+حقير
+حقيرة
+وقح
+تافه
+سافل
+وضيع
+منحط
+قذر
+قذرة
+مجنون
+مجنونة
+
+[context:animal]
+كلب
+كلبة
+كلاب
+حمار
+حمارة
+خنزير
+خنازير
+حيوان
+حيوانات
+بقرة
+قرد
+تيس
+جحش
+بهيمة
+بهائم
+ثور
+حشرة
+
+[context:hate]
+يهودي
+يهودية
+نصراني
+
+[context:disability]
+منغولي
+منغولية
+متخلف
+متخلفة
+معتوه
+اهبل
+ابله
+مختل
+مختلة
+مشلول
+اعرج
+اطرش
+
+[context:plain]
+معاق
+معاقة
+معاقين
+معوق
+معوقة
+معوقين
+اعمى
+عمياء
+اصم
+صماء
+اخرس
+خرساء
+مقعد
+اعور
+ضرير
+
+[frames]
+يا
+
+[frames:insult]
+انت
+انتم
+انتي
+يا ابن
+ابن
+
+[frames:animal]
+كلكم
+احفاد
+انت
+انتم
+انتي
+ابن
+بن
+ولد
+اولاد
+ولاد
+بنت
+يا ابن
+يا بنت
+ابناء
+قطيع
+مجموعة من
+
+[frames:hate]
+انت
+انتم
+قذر
+قذرة
+قذرين
+يا قذر
+
+[frames:disability]
+انت
+انتم
+انتي
+يا
+غبي
+قذر
+
+[helpers]
+المساعدة
+مساعدة
+الارشاد
+ارشاد
+دليل
+مرشد
+
+[allow]
+# Places and names that contain a word of the lists (the Tunisian town of Ben Guerdane).
+قردان
+كسر
+كسوة
+كسول
+زبدة
+زبون
+زبيب
+كسلان
+نيكل
+عبدالله
+عبدالرحمن
+عبدالقادر

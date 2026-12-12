@@ -1,7 +1,8 @@
 import os
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
+from sqlalchemy.engine import make_url
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -9,12 +10,16 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Used only in local development, when no secret is set. It is public: never accept it elsewhere.
 LOCAL_JWT_SECRET = "local-development-secret-not-for-real-use"
 
+# The password of the local database in docker-compose.yml. It is public: never accept it elsewhere.
+LOCAL_DATABASE_PASSWORD = "dauphine"
+
 # ENV_FILE can name another settings file, for example the one of the main folder when working in a git worktree.
 ENV_FILE = os.environ.get("ENV_FILE") or BACKEND_DIR / ".env"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    # A startup error must not print the values: they include the database password and the secrets.
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
 
     database_url: str = "postgresql+psycopg://dauphine:dauphine@127.0.0.1:5434/dauphine_ey"
     # Comma-separated addresses of the interfaces allowed to call the API from a browser.
@@ -22,8 +27,8 @@ class Settings(BaseSettings):
     # Optional: everything except the AI routes works without a key.
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")
-    # The order in which providers are asked, separated by commas (D-32). One without a key is skipped.
-    ai_providers: str = "gemini,groq"
+    # The order in which providers are asked, separated by commas (D-36). One without a key is skipped.
+    ai_providers: str = "groq,gemini"
     # For all attempts at one provider. The longest wait for an answer is this, once per provider.
     ai_seconds_per_provider: float = Field(default=30, gt=0, le=120)
     # How long a provider is skipped after a quota error, when it does not say it itself.
@@ -41,6 +46,24 @@ class Settings(BaseSettings):
     # Signs the login tokens. Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"
     jwt_secret: SecretStr | None = None
     access_token_minutes: int = Field(default=60, ge=1)
+    # How many proxies in front of the API add the caller's address to X-Forwarded-For.
+    # 0 ignores the header. See app/client_address.py.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+
+    # Review images. Without a bucket they go to a folder, in local development only (app/images/storage.py).
+    image_folder: Path = BACKEND_DIR / "data" / "images"
+    s3_bucket: str = ""
+    s3_endpoint: str = ""  # Empty for Amazon itself.
+    s3_region: str = "auto"
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def use_the_installed_driver(cls, url: str) -> str:
+        """Hosting providers give postgres:// or postgresql://, which would select a driver we do not have."""
+        scheme, separator, rest = url.partition("://")
+        return f"postgresql+psycopg://{rest}" if separator and scheme in ("postgres", "postgresql") else url
 
     @property
     def provider_order(self) -> list[str]:
@@ -63,11 +86,33 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def refuse_incomplete_storage(self) -> "Settings":
+        keys = (self.s3_access_key, self.s3_secret_key)
+        if self.s3_bucket and not all(key and key.get_secret_value() for key in keys):
+            raise ValueError("S3_BUCKET also needs S3_ACCESS_KEY and S3_SECRET_KEY.")
+        return self
+
+    @model_validator(mode="after")
     def refuse_weak_secret_outside_local(self) -> "Settings":
         if self.environment.lower() != "local" and (
             self.signing_secret == LOCAL_JWT_SECRET or len(self.signing_secret) < 32
         ):
             raise ValueError("Set JWT_SECRET to a random value of at least 32 characters (ENVIRONMENT is not local).")
+        return self
+
+    @model_validator(mode="after")
+    def refuse_local_settings_outside_local(self) -> "Settings":
+        if self.environment.lower() == "local":
+            return self
+        origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        if "cors_origins" not in self.model_fields_set or not origins or any("*" in origin for origin in origins):
+            raise ValueError(
+                "Set CORS_ORIGINS to the addresses of the interfaces, without * (ENVIRONMENT is not local)."
+            )
+        if make_url(self.database_url).password in (None, "", LOCAL_DATABASE_PASSWORD):
+            raise ValueError(
+                "Set DATABASE_URL with a password other than the development one (ENVIRONMENT is not local)."
+            )
         return self
 
 

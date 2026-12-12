@@ -121,6 +121,14 @@ REVIEW = {
     "created_at": "2026-12-11T14:30:00Z",
 }
 
+ADMIN_REVIEW = REVIEW | {
+    "establishment": CAFE_NAME,
+    "status": "visible",
+    "reports": [
+        {"reason": "Ce commentaire donne le nom d'un employé.", "created_at": "2026-12-12T09:00:00Z", "handled": False}
+    ],
+}
+
 # Business
 BUSINESS_CAFE = (
     CAFE_NAME

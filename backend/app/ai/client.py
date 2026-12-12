@@ -1,6 +1,6 @@
 """The only place that calls an AI provider. Everything else asks for a Pydantic model and gets one, or AiUnavailable.
 
-Providers are tried in the order of the setting AI_PROVIDERS (D-32): when one cannot answer, the next one is asked.
+Providers are tried in the order of the setting AI_PROVIDERS (D-36): when one cannot answer, the next one is asked.
 The AI has no tools: it can only return text that fits the model. It cannot read or change the database.
 """
 

@@ -105,7 +105,9 @@ def get_establishment(establishment_id: uuid.UUID, session: Db) -> Establishment
         raise ApiError(404, "not_found", "No such item.")
     place = row.Establishment
     count, average = session.execute(
-        select(func.count(Review.id), func.avg(Review.stars)).where(Review.establishment_id == place.id)
+        select(func.count(Review.id), func.avg(Review.stars)).where(
+            Review.establishment_id == place.id, Review.hidden_at.is_(None)
+        )
     ).one()
     today = date.today()
     codes = session.scalars(
