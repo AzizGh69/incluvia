@@ -153,7 +153,10 @@ Steps of a visit, for an admin:
 | `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |
 | `GROQ_SECOND_MODEL` | Asked when the first Groq model has no quota left. Each model has its own limit, with the same key. Default: `qwen/qwen3.8-27b` |
-| `GROQ_SPEECH_MODEL` | Speech to text. Default: `whisper-large-v3` |
+| `GEMINI_LISTENING_MODEL` | Speech to text. Default: `gemini-transcribe-1` |
+| `GEMINI_SPEAKING_MODEL`, `GEMINI_SECOND_SPEAKING_MODEL` | Text to speech. The second one is asked when the first cannot answer |
+| `GEMINI_VOICE` | Name of the voice. Default: `Kore` |
+| `SPEECH_FOLDER`, `SPEECH_FILES_KEPT` | Where the audio of the answers is kept, and how many files. Default: `data/speech`, 500 |
 | `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
 | `GROQ_TIMEOUT_SECONDS`, `GROQ_ATTEMPTS` | 10 seconds for one attempt, 2 attempts |
 | `ENV_FILE` | Path of another settings file. Useful in a git worktree, to use the `.env` of the main folder. Set it in the terminal, not in `.env` |
@@ -238,7 +241,7 @@ To change the needs, the criteria or their names, edit `app/ontology/content.py`
 | --- | --- |
 | `app/accounts`, `establishments`, `requests`, `audits`, `reviews`, `promo_codes` | One module per area: `models.py` (tables), `schemas.py` (API), `routes.py` |
 | `app/ontology` | Needs, criteria and allowed results, with their content |
-| `app/ai` | `client.py` (the only file that calls Gemini and Groq, and that switches between them), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). Also the user assistant and voice, not built yet. Only `audits` uses it |
+| `app/ai` | `client.py` (the only file that calls Gemini and Groq, and that switches between them), `audit.py` (audit chatbot and scores), `guidance.py` (criteria, score levels, Tunisian words: to review), `privacy.py` (removes revealing sentences from AI text). `assistant.py` (user assistant), `speech.py` (listening and reading aloud, with Gemini) |
 | `app/audits/service.py` | The steps of a visit. `publish` is the only function that makes something visible |
 | `app/moderation` | The bad-word filter and its word lists (`words/`). Used by the review route |
 | `app/images` | `clean.py` (makes an image safe), `storage.py` (local folder or S3) |

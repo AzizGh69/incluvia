@@ -1,5 +1,6 @@
 """What the code guarantees whatever the AI answers, and the routes of the assistant, of speech and of promo codes."""
 
+import base64
 import json
 import uuid
 from types import SimpleNamespace
@@ -9,11 +10,15 @@ import pytest
 from app.ai import speech
 from app.ai.assistant import REPLY_INSTRUCTIONS, WISH_INSTRUCTIONS, Place, Wish, answer
 from app.ai.client import AiUnavailable, get_ai
-from app.ai.languages import is_tunisian, settle
+from app.ai.languages import is_arabizi, is_tunisian, settle
+from app.config import settings
 from app.database import SessionLocal
 from app.establishments.models import Establishment
 from app.main import app
 from app.sample.load import load_sample
+
+
+HERE = (10.2189, 36.7533)  # Ben Arous
 
 
 class TwoStepAi:
@@ -43,9 +48,9 @@ def place(number, scores=None, city="Tunis", category="cafe", **criteria):
     )
 
 
-def ask(listed, text="Je cherche un lieu", language=None, has_position=False, **turn):
+def ask(listed, text="Je cherche un lieu", language=None, position=None, history=(), **turn):
     ai = TwoStepAi(**turn)
-    return answer(ai, text=text, language=language, history=[], places=listed, has_position=has_position), ai
+    return answer(ai, text=text, language=language, history=list(history), places=listed, position=position), ai
 
 
 def chosen(result):
@@ -81,7 +86,7 @@ def test_a_place_that_accepts_only_guide_dogs_suits():
 def test_at_most_three_places_the_nearest_first_with_a_position():
     listed = [place(n, {"overall": n}) for n in range(1, 6)]
     assert chosen(ask(listed)[0]) == ["5", "4", "3"]
-    assert chosen(ask(listed, near_me=True, has_position=True)[0]) == ["1", "2", "3"]
+    assert chosen(ask(listed, near_me=True, position=HERE)[0]) == ["1", "2", "3"]
     result, ai = ask(listed, near_me=True)
     assert chosen(result) == [] and "does not know where they are" in ai.sent[1]
 
@@ -186,6 +191,54 @@ def test_the_position_is_not_sent_to_the_ai(sample):
     assert "10.179" not in "".join(ai.sent) and "36.799" not in "".join(ai.sent)
 
 
+def test_the_assistant_knows_where_the_person_is():
+    # Reported by Aziz: with a shared position, it kept asking for the city.
+    result, ai = ask([place(1), place(2)], position=HERE)
+    assert '"near_city": "Ben Arous"' in ai.sent[0]
+    assert chosen(result) == ["1", "2"]  # The nearest first, without the words "near me".
+    for kind in ("unclear", "greeting"):
+        assert "Never ask where they are" in ask([place(1)], position=HERE, kind=kind)[1].sent[1]
+        assert "in which city" in ask([place(1)], kind=kind)[1].sent[1]
+
+
+@pytest.mark.parametrize(
+    "promise",
+    ["Ma fama hata moshkel kbir.", "Ma fama hata 7aja okhra t9alleb 3liha.", "ما فمة حتى مشكل.", "Il n'y a aucun autre obstacle.",
+     "There are no other barriers."],
+)
+def test_a_reply_never_promises_that_a_place_has_no_problem(promise):
+    arabic = "فمة" in promise
+    first = "الدخلة ما فيهاش دروج." if arabic else "Entrée bla droj."
+    result, _ = ask([place(1)], language="aeb-Arab" if arabic else "aeb-Latn", reply=f"{first} {promise}")
+    assert result.text == first
+
+
+def test_no_steps_is_still_said():
+    assert ask([place(1)], language="aeb-Latn", reply="Ma famech droj.")[0].text == "Ma famech droj."
+
+
+def test_one_french_word_does_not_end_a_conversation_in_tunisian():
+    earlier = [{"author": "user", "text": "n7eb nemchi l blasa"}, {"author": "assistant", "text": "Behi."},
+               {"author": "user", "text": "Ben Arous"}]
+    assert ask([place(1)], text="café", history=earlier, reply="Behi.")[0].language == "aeb-Latn"
+    assert ask([place(1)], text="café")[0].language == "fr"
+    assert ask([place(1)], text="Je cherche plutôt un café", history=earlier)[0].language == "fr"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("ahaya win nosken", True),
+        ("par exemple café au bien restaurant wla 7ata espace najem no5rej fih", True),
+        ("Je cherche un café ouvert à 9h pour 3 personnes", False),
+        ("la 3eme rue", False),
+        ("Where can I go near the 5th street?", False),
+    ],
+)
+def test_tunisian_in_latin_letters_is_recognised(text, expected):
+    assert is_arabizi(text) is expected
+
+
 def test_the_ai_is_unavailable_and_the_limit(sample):
     assert sample.post("/api/assistant/messages", json={"text": "bonjour"}).json()["code"] == "ai_unavailable"
     for _ in range(19):
@@ -193,16 +246,35 @@ def test_the_ai_is_unavailable_and_the_limit(sample):
     assert sample.post("/api/assistant/messages", json={"text": "bonjour"}).status_code == 429
 
 
-def whisper(monkeypatch, text, language="arabic", silence=0.0):
-    calls = []
+class Gemini:
+    """Stands in for the Gemini library. Each call takes the next answer; an exception is raised."""
 
-    def create(**arguments):
-        calls.append(arguments)
-        return SimpleNamespace(text=text, language=language, segments=[{"text": text, "no_speech_prob": silence}])
+    def __init__(self, monkeypatch, *answers):
+        self.answers, self.calls = list(answers), []
+        self.interactions = SimpleNamespace(create=self.create)
+        monkeypatch.setattr(speech, "gemini_sdk", lambda: self)
 
-    sdk = SimpleNamespace(audio=SimpleNamespace(transcriptions=SimpleNamespace(create=create)))
-    monkeypatch.setattr(speech, "groq_sdk", lambda: sdk)
-    return calls
+    def create(self, **arguments):
+        self.calls.append(arguments)
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+def heard(text, code=None):
+    note = SimpleNamespace(language_code=code)
+    return SimpleNamespace(
+        output_text=text, steps=[SimpleNamespace(content=[SimpleNamespace(annotations=[note])])]
+    )
+
+
+def sound(data=b"mp3"):
+    return SimpleNamespace(output_audio=SimpleNamespace(data=base64.b64encode(data).decode()) if data else None)
+
+
+class Quota(Exception):
+    status_code = 429
 
 
 def record(client, data=b"sound", content_type="audio/webm;codecs=opus", **form):
@@ -210,30 +282,88 @@ def record(client, data=b"sound", content_type="audio/webm;codecs=opus", **form)
 
 
 @pytest.mark.parametrize(
-    ("text", "heard", "expected"),
+    ("text", "code", "expected"),
     [
-        ("نحب قهوة هادية", "arabic", "aeb-Arab"),
-        ("أبحث عن مقهى هادئ", "arabic", "ar"),
-        ("Je cherche un café", "french", "fr"),
-        ("A quiet place", "english", "en"),
+        ("نحب قهوة هادية", "ar", "aeb-Arab"),
+        ("أبحث عن مقهى هادئ", "ar", "ar"),
+        ("Je cherche un café", "fr", "fr"),
+        ("A quiet place", "en-US", "en"),
+        ("Bonjour", None, "fr"),
     ],
 )
-def test_speech_to_text(client, monkeypatch, text, heard, expected):
-    calls = whisper(monkeypatch, f" {text} ", heard)
+def test_speech_to_text(client, monkeypatch, text, code, expected):
+    gemini = Gemini(monkeypatch, heard(f" {text} ", code))
     assert record(client).json() == {"text": text, "language": expected}
-    assert "language" not in calls[0] and calls[0]["file"][0] == "recording.webm"
+    assert gemini.calls[0]["store"] is False  # Nothing stays in Google's history.
+    assert gemini.calls[0]["input"][0]["mime_type"] == "audio/webm"
+
+
+def test_gemini_gets_our_words_and_the_names_of_the_places(sample, monkeypatch):
+    gemini = Gemini(monkeypatch, heard("القہوة فيها رمب", "ar"))
+    assert record(sample).json()["text"] == "القهوة فيها رمب"  # The letter of Urdu is replaced.
+    words = gemini.calls[0]["generation_config"]["transcription_config"]["custom_vocabulary"]
+    assert {"رمب", "صفاقس", "Café Exemple Jasmin"} <= set(words)
+    assert len(words) == len(set(words)) <= 1000
 
 
 def test_recordings_that_are_refused(client, monkeypatch):
-    whisper(monkeypatch, "Merci d'avoir regardé.", "french", silence=0.9)
-    assert record(client).status_code == 422  # Silence: Whisper invents a sentence.
+    Gemini(monkeypatch, heard(""))
+    assert record(client).status_code == 422  # Silence.
     assert record(client, b"").status_code == 422
     assert record(client, content_type="text/html").status_code == 422
     assert record(client, b"0" * (speech.MAX_AUDIO_BYTES + 1)).status_code == 413
 
 
+def test_the_microphone_has_no_backup(client, monkeypatch):
+    gemini = Gemini(monkeypatch, Quota("what was said"))
+    assert record(client).json()["code"] == "ai_unavailable"
+    assert len(gemini.calls) == 1
+
+
+def test_one_error_of_google_is_not_shown(client, monkeypatch):
+    Gemini(monkeypatch, RuntimeError(), heard("Bonjour", "fr"))
+    assert record(client).json()["text"] == "Bonjour"
+
+
+def listen(client, text, language="aeb-Arab"):
+    return client.post("/api/assistant/speech", json={"text": text, "language": language})
+
+
+def test_a_sentence_already_read_is_not_asked_again(client, monkeypatch):
+    gemini = Gemini(monkeypatch, sound(b"one"), sound(b"two"))
+    first = listen(client, "باهي، قيّدت المنحدر.")
+    assert (first.status_code, first.content, first.headers["content-type"]) == (200, b"one", "audio/mpeg")
+    assert listen(client, " باهي،  قيّدت المنحدر.").content == b"one"
+    assert listen(client, "باهي، قيّدت المنحدر.", "ar").content == b"two"  # Another way of speaking.
+    assert len(gemini.calls) == 2
+    assert all(call["store"] is False for call in gemini.calls)
+
+
+def test_the_second_voice_model_answers_when_the_first_has_no_quota(client, monkeypatch, caplog):
+    gemini = Gemini(monkeypatch, Quota("secret text"), sound(b"lite"))
+    assert listen(client, "secret text", "en").content == b"lite"
+    assert [call["model"] for call in gemini.calls] == ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+    assert "secret text" not in caplog.text
+
+
+def test_a_failed_reading_is_not_saved(client, monkeypatch):
+    Gemini(monkeypatch, Quota(), sound(b""), sound(b"later"))
+    assert listen(client, "Réessayez", "fr").json()["code"] == "ai_unavailable"
+    assert listen(client, "Réessayez", "fr").content == b"later"
+
+
+def test_only_the_last_readings_are_kept(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "speech_folder", tmp_path)
+    monkeypatch.setattr(settings, "speech_files_kept", 2)
+    Gemini(monkeypatch, *[sound(bytes([65 + n])) for n in range(4)])
+    for n in range(4):
+        assert listen(client, f"Phrase {n}", "fr").status_code == 200
+    assert len(list(tmp_path.iterdir())) == 2
+
+
 def test_speech_without_a_key(client):
     assert record(client).json()["code"] == "ai_unavailable"
+    assert listen(client, "Sans clé", "fr").json()["code"] == "ai_unavailable"
 
 
 # Promo codes

@@ -264,7 +264,7 @@ export interface paths {
         put?: never;
         /**
          * Speak
-         * @description Text to speech. Not built: the app reads answers aloud with the voices of the device.
+         * @description Text to speech, in the four languages. A sentence already read is answered at once, from a saved file.
          */
         post: operations["speak"];
         delete?: never;
@@ -3810,7 +3810,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The audio. The final format depends on the chosen tool (Q-18). */
+            /** @description The audio. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3845,22 +3845,6 @@ export interface operations {
                      * @example {
                      *       "code": "too_many_requests",
                      *       "message": "Wait before trying again.",
-                     *       "fields": []
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not built yet */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "not_built",
-                     *       "message": "This route is not built yet. Use the documented example for now.",
                      *       "fields": []
                      *     }
                      */

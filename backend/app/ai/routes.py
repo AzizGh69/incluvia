@@ -15,7 +15,7 @@ from app.audits.models import Evidence
 from app.client_address import client_address
 from app.database import get_session
 from app.enums import Language
-from app.errors import ApiError, documented, error_doc, not_built
+from app.errors import ApiError, documented, error_doc
 from app.establishments.models import Establishment
 from app.establishments.routes import map_places, published_places
 from app.rate_limit import AttemptLimiter
@@ -30,6 +30,7 @@ Address = Annotated[str, Depends(client_address)]
 # Open to everyone, so one address must not use up the AI for the others.
 assistant_messages = AttemptLimiter(max_attempts=20, window_seconds=60)
 transcriptions = AttemptLimiter(max_attempts=10, window_seconds=60)
+readings = AttemptLimiter(max_attempts=20, window_seconds=60)
 
 
 def _check_limit(limiter: AttemptLimiter, address: str) -> None:
@@ -80,7 +81,7 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
         # Enough to understand "the first one". More would use up the limit per minute of the free plan.
         history=[{"author": item.author, "text": item.text[:500]} for item in body.history[-6:]],
         places=places,
-        has_position=body.position is not None,
+        position=(body.position.longitude, body.position.latitude) if body.position else None,
     )
     return AssistantReply(
         message={
@@ -100,6 +101,7 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
 
 @router.post("/transcriptions", responses=documented(examples.TRANSCRIPTION, 413, 422, 429, 503, built=True))
 def transcribe(
+    session: Db,
     address: Address,
     audio: Annotated[UploadFile, File(description="A short recording. It is not kept.")],
     language: Annotated[Language | None, Form(description="Leave empty to detect it.")] = None,
@@ -114,8 +116,11 @@ def transcribe(
         raise ApiError(413, "file_too_large", f"The recording is larger than {speech.MAX_AUDIO_BYTES // 1024 // 1024} MB.")
     if not data:
         raise _invalid_audio("The recording is empty.")
+    names = session.scalars(published_places()[0].with_only_columns(Establishment.name).limit(800)).all()
+    # The database connection is given back before the wait for the AI.
+    session.rollback()
     try:
-        text, spoken = speech.transcribe(data, content_type, language)
+        text, spoken = speech.transcribe(data, content_type, language, names)
     except speech.NothingHeard:
         raise _invalid_audio("Nobody is heard in the recording.") from None
     return Transcription(text=text, language=spoken)
@@ -129,13 +134,11 @@ def _invalid_audio(message: str) -> ApiError:
     "/speech",
     response_class=Response,
     responses={
-        200: {
-            "description": "The audio. The final format depends on the chosen tool (Q-18).",
-            "content": {"audio/mpeg": {"schema": {"type": "string", "format": "binary"}}},
-        }
+        200: {"description": "The audio.", "content": {"audio/mpeg": {"schema": {"type": "string", "format": "binary"}}}}
     }
-    | {status: error_doc(status) for status in (429, 501, 503)},
+    | {status: error_doc(status) for status in (429, 503)},
 )
-def speak(body: SpeechRequest) -> Response:
-    """Text to speech. Not built: the app reads answers aloud with the voices of the device."""
-    not_built("Text to speech")
+def speak(body: SpeechRequest, address: Address) -> Response:
+    """Text to speech, in the four languages. A sentence already read is answered at once, from a saved file."""
+    _check_limit(readings, address)
+    return Response(speech.speak(body.text, body.language), media_type="audio/mpeg")

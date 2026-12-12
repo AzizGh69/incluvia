@@ -4,11 +4,11 @@ import { textDirection, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread } from '@dauphine-ey/ui';
 import { QUESTION_MAX, RECORDING_MAX_SECONDS, usingFakeApi } from '../api';
 import { FormAlert } from '../components/form/FormAlert';
-import { assistantErrorKey } from './errorKey';
+import { assistantErrorKey, microphoneErrorKey, voiceErrorKey } from './errorKey';
 import { MapChanges, ResetMapButton } from './MapChanges';
 import { RecommendedPlaces } from './RecommendedPlaces';
 import { useAssistantChat } from './useAssistantChat';
-import { usePositionOnce } from './usePositionOnce';
+import { usePosition } from './usePosition';
 import { useReadAloud } from './useReadAloud';
 import { useRecorder } from './useRecorder';
 
@@ -62,10 +62,11 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
   const [voiceNotice, setVoiceNotice] = useState<{ id: string; key: string } | null>(null);
+  const [micError, setMicError] = useState<string | null>(null);
   const chat = useAssistantChat();
-  const position = usePositionOnce();
+  const position = usePosition();
   const voice = useReadAloud(useCallback((messageId: string, error: unknown) => {
-    setVoiceNotice({ id: messageId, key: assistantErrorKey(error) });
+    setVoiceNotice({ id: messageId, key: voiceErrorKey(error) });
   }, []));
   const recorder = useRecorder(
     ({ text: heard }) => {
@@ -74,7 +75,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
       setStatus(t('assistant.mic.heard'));
       field.current?.focus();
     },
-    (error) => chat.setError(error),
+    (error) => { setStatus(''); setMicError(microphoneErrorKey(error)); },
   );
 
   useCoverHeight(panel, open);
@@ -100,6 +101,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
   }, [last?.id]);
 
   useEffect(() => {
+    if (recorder.state === 'recording') setMicError(null);
     if (recorder.state === 'recording') setStatus(t('assistant.mic.recording'));
     else if (recorder.state === 'transcribing') setStatus(t('assistant.mic.transcribing'));
   }, [recorder.state, t]);
@@ -110,7 +112,8 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
     const sent = text;
     setText('');
     setStatus('');
-    if (!(await chat.send(sent, position.take()))) setText(sent);
+    setMicError(null);
+    if (!(await chat.send(sent, position.current))) setText(sent);
     field.current?.focus();
   };
 
@@ -189,6 +192,9 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
                     </button>
                   </span>
                 )}
+                <span role="status" className="mt-1 block whitespace-normal text-sm text-ink-muted empty:hidden">
+                  {voice.preparing && voice.playingId === entry.id ? t('assistant.voice.preparing') : null}
+                </span>
                 {voiceNotice?.id === entry.id && <span className="mt-1 block whitespace-normal text-sm text-ink-muted">{t(voiceNotice.key as 'assistant.voice.noVoice')}</span>}
               </ChatMessage>
             ))}
@@ -196,7 +202,7 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
       </div>
 
       <div className="border-t border-line-subtle px-3 pt-2 pb-3">
-        <FormAlert>{chat.error ? t(assistantErrorKey(chat.error) as 'errors.unknown') : null}</FormAlert>
+        <FormAlert>{chat.error ? t(assistantErrorKey(chat.error) as 'errors.unknown') : micError && t(micError as 'errors.unknown')}</FormAlert>
         <p role="status" className="text-sm empty:hidden">
           {chat.pending ? <span className="motion-safe:animate-pulse">{t('assistant.thinking')}</span> : status}
         </p>
@@ -223,18 +229,19 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
               type="button"
               disabled={!recorder.supported || recorder.denied || recorder.state === 'asking' || recorder.state === 'transcribing'}
               onClick={recording ? recorder.stop : () => void recorder.start()}
+              aria-label={t(recording ? 'assistant.mic.stop' : 'assistant.mic.start')}
               className={`${button} border px-3 ${recording ? 'border-danger bg-danger text-white' : 'border-line bg-surface text-ink hover:bg-canvas'}`}
             >
               {recording
-                ? <><Square aria-hidden className="size-4 fill-current" /><span aria-hidden className="motion-safe:animate-pulse">●</span>{t('assistant.mic.stop')}</>
-                : <><Mic aria-hidden className="size-5" />{t('assistant.mic.start')}</>}
+                ? <><Square aria-hidden className="size-4 fill-current" /><span aria-hidden className="motion-safe:animate-pulse">●</span></>
+                : <Mic aria-hidden className="size-5" />}
             </button>
             {position.state === 'ready' ? (
-              <button type="button" onClick={position.forget} className={`${secondary} text-sm`}>
+              <button type="button" onClick={position.forget} className={`${secondary} border-brand-700 text-sm`}>
                 <LocateFixed aria-hidden className="size-4" />{t('assistant.position.cancel')}
               </button>
             ) : (
-              <button type="button" onClick={position.ask} disabled={position.state === 'locating'} className={`${secondary} text-sm`}>
+              <button type="button" onClick={position.ask} disabled={['locating', 'denied', 'unsupported'].includes(position.state)} className={`${secondary} text-sm`}>
                 <LocateFixed aria-hidden className="size-4" />{t('assistant.position.use')}
               </button>
             )}

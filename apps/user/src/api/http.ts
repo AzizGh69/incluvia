@@ -2,6 +2,7 @@ import {
   ApiError, ERROR_CODES, type AssistantReply, type CurrentAccount, type ErrorResponse, type EstablishmentDetails,
   type MapEstablishment, type Review, type ReviewPage, type Session, type Transcription,
 } from './types.ts';
+import { playAudio, unlockPlayer } from './audioPlayer.ts';
 import type { Api, PlacesApi } from './contract.ts';
 
 /** The real API, at `baseUrl` (for example http://localhost:8000). Each error becomes an ApiError with the API's code. */
@@ -67,18 +68,9 @@ export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThi
       return request<Transcription>('/assistant/transcriptions', { method: 'POST', body: form });
     },
     async speak(text, language) {
-      // The API sends audio/mpeg. It is played from memory and dropped when it ends or is stopped.
-      const audio = await (await send('/assistant/speech', { ...json({ text, language }), headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' } })).blob();
-      const url = URL.createObjectURL(audio);
-      const player = new Audio(url);
-      const finished = new Promise<void>((resolve) => {
-        const done = () => { URL.revokeObjectURL(url); resolve(); };
-        player.onended = done;
-        player.onerror = done;
-        player.onpause = done;
-      });
-      await player.play();
-      return { finished, stop: () => player.pause() };
+      unlockPlayer(); // Before the wait, while the press on the button still counts.
+      const answer = await send('/assistant/speech', { ...json({ text, language }), headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' } });
+      return playAudio(await answer.blob());
     },
   };
 }

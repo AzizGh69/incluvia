@@ -3,11 +3,13 @@
 The spellings were checked by Aziz, a Tunisian speaker (docs/TUNISIAN.md). Positions are approximate city centres.
 """
 
+import math
+
 # name: (longitude, latitude, name in Arabic, other spellings)
 CITIES: dict[str, tuple[float, float, str, tuple[str, ...]]] = {
     "Tunis": (10.1815, 36.8065, "تونس", ("tounes", "tunus")),
     "Ariana": (10.1647, 36.8625, "أريانة", ("aryana",)),
-    "Ben Arous": (10.2189, 36.7533, "بن عروس", ("benarous", "ben 3rous")),
+    "Ben Arous": (10.2189, 36.7533, "بن عروس", ("benarous", "ben 3rous", "ben arorus", "fouchana", "fouchena", "فوشانة")),
     "Manouba": (10.0972, 36.8101, "منوبة", ("mannouba",)),
     "Nabeul": (10.7376, 36.4561, "نابل", ("nabel", "naboul")),
     "Zaghouan": (10.1429, 36.4029, "زغوان", ("zaghwan", "zaghouen")),
@@ -30,3 +32,11 @@ CITIES: dict[str, tuple[float, float, str, tuple[str, ...]]] = {
     "Tozeur": (8.1335, 33.9197, "توزر", ("touzeur",)),
     "Kébili": (8.9690, 33.7044, "قبلي", ("kebili", "9bili", "kbeli")),
 }
+
+
+def nearest_city(longitude: float, latitude: float) -> str:
+    """The closest centre, which is enough to speak of an area. Near a border it can be the neighbour."""
+    narrower = math.cos(math.radians(latitude))  # A degree of longitude is shorter than one of latitude.
+    return min(
+        CITIES, key=lambda name: ((CITIES[name][0] - longitude) * narrower) ** 2 + (CITIES[name][1] - latitude) ** 2
+    )

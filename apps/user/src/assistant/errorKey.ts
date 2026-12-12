@@ -14,3 +14,16 @@ export function assistantErrorKey(error: unknown) {
     default: return 'errors.unknown';
   }
 }
+
+/** For the microphone: writing still works, and "invalid" means that nobody was heard. */
+export function microphoneErrorKey(error: unknown) {
+  const key = assistantErrorKey(error);
+  if (key === 'assistant.errors.unavailable') return 'assistant.mic.unavailable';
+  return key === 'assistant.errors.invalid' ? 'assistant.mic.notHeard' : key;
+}
+
+/** For reading aloud: the text stays on screen. */
+export function voiceErrorKey(error: unknown) {
+  const key = assistantErrorKey(error);
+  return key === 'assistant.voice.noVoice' || key === 'errors.network' ? key : 'assistant.voice.unavailable';
+}

@@ -6,7 +6,7 @@ Three steps, so that the AI cannot recommend an unsuitable place or hide a barri
 3. The AI writes the sentence, from the facts of the chosen places only.
 
 In a first version the AI chose the places itself: it once offered a noisy café to the parent of an autistic child.
-The person's position never leaves our server, and nothing of the conversation is kept or written in the log.
+The person's exact position never leaves our server: the AI gets only the governorate. Nothing of the conversation is kept or written in the log.
 """
 
 import json
@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 from app.ai import guidance
 from app.ai.audit import DATA_RULE, LANGUAGE_NAMES
-from app.ai.cities import CITIES
+from app.ai.cities import CITIES, nearest_city
 from app.ai.client import AiClient
 from app.ai.languages import settle
 from app.enums import CriterionCode, Language, NeedCode, ResultCode
@@ -87,6 +87,8 @@ WISH_INSTRUCTIONS = f"""
 You read a message sent to a map of Tunisia that shows how suitable places are for disabled and autistic people. Say what
 the person wants. They write in French, English, Arabic or Tunisian (Arabic or Latin letters), often with mistakes.
 {DATA_RULE}
+near_city, when it is there, is where the person is: they shared their position. "Where I live", "here" or "near me"
+then means there: near_me is true, city stays null, and kind is find_place, never unclear.
 kind:
 - find_place: they look for a place, or ask if something exists or is allowed (a guide dog, sign language) without
   naming a place. Whether an assistance dog may come in is always find_place with animal_friendly, never other_subject.
@@ -100,6 +102,11 @@ low vision. hearing = deaf or hard of hearing. They can look for someone else, s
 criteria: {"; ".join(f"{code} = {item['names'][1].lower()}" for code, item in CRITERIA.items())}.
 No steps or a ramp = wheelchair_ramps. Calm = ambiance. Guide or assistance dog = animal_friendly.
 Use conversation only to understand user_message, for example "and in Ariana?" keeps the earlier need and category.
+A need the person gave earlier stays in needs for each later request, unless they say that it changed: someone who said
+that they have a walking difficulty still has it when they only write "café". Never add a need that nobody gave.
+"handicapé" or "handicap" without more detail = mobility. A message that only tells where they live or are, after they
+asked for a place, continues that request: find_place, with the earlier category. The city they gave earlier stays too,
+unless they name another one.
 
 Cities: {"; ".join(f"{name}: {', '.join((item[2], *item[3]))}" for name, item in CITIES.items())}
 Tunisian: {guidance.TUNISIAN_PLACE_WORDS}
@@ -134,6 +141,8 @@ SITUATIONS = {
     "alternatives": "Nothing suits exactly, in this city or for this type of place. Say it, then present these other places, which do suit the need.",
     "nothing": "No audited place suits the request. Say it honestly, and offer to look in another city or for another type.",
     "about": "They ask about this place. Answer from its facts. Its page is opening.",
+    "greeting_located": "Greet them, and ask what they need. Never ask where they are: the app knows it.",
+    "unclear_located": "Ask, in another way, what kind of place they want and what would help them there. Never ask where they are: the app knows it.",
     "where": "They want a place near them, but the app does not know where they are. Ask the city, or to share the position.",
     "city": "The map is moving to the city in facts. Say it, and ask what they need.",
     "reset": "The map is back to normal. Say it.",
@@ -218,6 +227,22 @@ def _recommend(place: Place, needs: list[str], asked: list[str], language: str) 
     return Recommendation(place, scores + lines(ResultCode.MET), lines(ResultCode.NOT_MET))
 
 
+# The audit covers ten criteria: nobody can say that a place has no other problem. The AI is told so, and still writes it.
+_NO_PROBLEM = re.compile(
+    r"\bma\s?f[ae]mm?a?(?:ch|mech|mch|ma)?\s+(?:(?:7at+a|hat+a|mouch|moch|ay)\s+)+(?:mo?u?[cs]h?k[ie]l|7aja|haja)"
+    r"|ما\s?فم(?:ة|ا|ّة|ّا|اش|ّاش)\s+(?:حتى|أي)\s+(?:مشكل|حاجة|عائق)"
+    r"|\b(?:aucun|pas d['’])\s?(?:autre\s+)?(?:problème|obstacle|souci)|\bno (?:other |major )?(?:problems?|obstacles?|barriers?|issues?)\b"
+    r"|لا (?:توجد|يوجد) (?:أي )?(?:مشكلة|مشاكل|عوائق|عائق)",
+    re.IGNORECASE,
+)
+
+
+def _without_promises(text: str) -> str:
+    """The reply without the sentences that say a place has no problem, when something else is left."""
+    kept = [part for part in re.split(r"(?<=[.!?؟])\s+", text) if not _NO_PROBLEM.search(part)]
+    return " ".join(kept) or text
+
+
 def _readable(text: str, places: list[Place]) -> str:
     """The text without the names of places, which are in French in every language."""
     for place in places:
@@ -232,8 +257,10 @@ def answer(
     language: str | None,
     history: list[dict[str, str]],
     places: list[Place],
-    has_position: bool = False,
+    position: tuple[float, float] | None = None,
 ) -> Answer:
+    """`position` is (longitude, latitude). `places` are then the nearest first."""
+    has_position = position is not None
     listed = places[:MAX_LISTED]
 
     def check_wish(wish: Wish) -> None:
@@ -247,13 +274,19 @@ def answer(
                 "places": [f"{number} {place.name}, {place.city}" for number, place in enumerate(listed, 1)],
                 "conversation": history,
                 "user_message": text,
-            },
+            }
+            | ({"near_city": nearest_city(*position)} if position else {}),
             ensure_ascii=False,
         ),
         output=Wish,
         check=check_wish,
     )
-    spoken = language or settle(str(wish.language), text)
+    spoken = language or settle(
+        str(wish.language), text, [item["text"] for item in history if item["author"] == "user"]
+    )
+    # With a shared position and no city in the request, the nearest places come first.
+    if has_position and wish.kind == "find_place" and not wish.city:
+        wish.near_me = True
     needs = [str(need) for need in dict.fromkeys(wish.needs)]
     chosen: list[Place] = []
     actions: list[dict[str, Any]] = []
@@ -290,6 +323,9 @@ def answer(
     elif wish.kind == "reset_map":
         situation, actions = "reset", [{"type": "clear"}]
 
+    if has_position and situation in ("greeting", "unclear"):
+        situation += "_located"
+
     def check_reply(written: Reply) -> None:
         # One name can be part of another, so the chosen ones are taken out first.
         words = _readable(written.reply, chosen)
@@ -320,5 +356,5 @@ def answer(
     )
     asked = [str(code) for code in wish.criteria]
     return Answer(
-        Language(spoken), written.reply.strip(), actions, [_recommend(place, needs, asked, spoken) for place in chosen]
+        Language(spoken), _without_promises(written.reply.strip()), actions, [_recommend(place, needs, asked, spoken) for place in chosen]
     )

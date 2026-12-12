@@ -38,10 +38,17 @@ class Settings(BaseSettings):
     # For one attempt. A temporary failure or an invalid answer is tried again, up to gemini_attempts in total.
     gemini_timeout_seconds: float = Field(default=30, gt=0, le=120)
     gemini_attempts: int = Field(default=2, ge=1, le=5)
+    # Speech (D-40). The second voice model is asked when the first one cannot answer: each has its own limit.
+    gemini_listening_model: str = "gemini-transcribe-1"
+    gemini_speaking_model: str = "gemini-3.8-flash-tts"
+    gemini_second_speaking_model: str = "gemini-3.8-flash-lite-tts"
+    gemini_voice: str = "Kore"
+    # The audio of the answers, without their text. The oldest are deleted above this number.
+    speech_folder: Path = BACKEND_DIR / "data" / "speech"
+    speech_files_kept: int = Field(default=500, ge=1)
     groq_model: str = "openai/gpt-oss-120b"
     # Asked when the first model has no quota left: Groq gives each model its own limit, with the same key.
     groq_second_model: str = "qwen/qwen3.8-27b"
-    groq_speech_model: str = "whisper-large-v3"
     groq_timeout_seconds: float = Field(default=10, gt=0, le=120)
     groq_attempts: int = Field(default=2, ge=1, le=5)
     # "local" on a developer's computer. Any other value makes JWT_SECRET compulsory.

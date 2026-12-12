@@ -236,7 +236,7 @@
     "conversation": "Conversation with the assistant",
     "intro": "Ask about the audited places, for example: \"I'm looking for a quiet café in Tunis\". You can write in English, French, Arabic or Tunisian.",
     "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
-    "privacy": "The conversation is not saved anywhere: it is gone when you close the page.",
+    "privacy": "We do not save the conversation: it disappears when you close the page. If you listen to an answer, Google reads it and we keep only that sound, with no link to you.",
     "input": "Your message",
     "send": "Send",
     "thinking": "The assistant is answering…",
@@ -244,20 +244,23 @@
     "position": {
       "use": "Use my location",
       "locating": "Finding your location…",
-      "ready": "Your location will go with your next message, then it will be forgotten.",
-      "cancel": "Don't send it",
-      "denied": "Location refused or unavailable. Name a city in your message instead.",
-      "unsupported": "This browser does not give your location. Name a city in your message."
+      "ready": "Your location is shared with the assistant until you close the page. It is not saved.",
+      "cancel": "Stop sharing my location",
+      "denied": "Your location is blocked. Allow it in the browser settings, or name a city in your message.",
+      "unsupported": "This browser does not give your location. Name a city in your message.",
+      "unavailable": "Your location cannot be found right now. Try again, or name a city in your message."
     },
     "mic": {
       "start": "Speak",
       "stop": "Stop recording",
-      "recording": "Recording. Press \"Stop recording\" when you are done.",
+      "recording": "Speak. Recording stops by itself when you are done.",
       "transcribing": "Turning your message into text…",
       "heard": "Recognised text: check it and correct it if needed, then send it.",
-      "help": "Recording stops by itself after {{seconds}} seconds. It is not kept.",
+      "help": "Recording stops by itself when you finish speaking, or after {{seconds}} seconds. Your voice is sent to Google to become text. We do not keep it.",
       "denied": "The microphone is blocked. You can allow it in the browser settings, or type your message.",
-      "unsupported": "This browser cannot record your voice. You can type your message."
+      "unsupported": "This browser cannot record your voice. You can type your message.",
+      "unavailable": "The microphone is not available right now. You can type your message.",
+      "notHeard": "No voice was heard. Try again closer to the microphone, or type your message."
     },
     "voice": {
       "readAloud": "Read answers aloud",
@@ -266,7 +269,9 @@
       "listenLabel": "Listen to the answer",
       "stopLabel": "Stop reading",
       "unsupported": "Reading aloud is not possible in this browser. The answers stay written.",
-      "noVoice": "No voice on this device can read this message. The text stays on screen."
+      "noVoice": "No voice on this device can read this message. The text stays on screen.",
+      "preparing": "Preparing the voice…",
+      "unavailable": "The voice is not available right now. The text stays on screen."
     },
     "places": {
       "title": "Suggested places",

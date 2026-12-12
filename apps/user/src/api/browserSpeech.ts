@@ -2,11 +2,11 @@ import { ApiError, ERROR_CODES, type Language } from './types.ts';
 import type { Playback } from './contract.ts';
 
 /*
- * Reading aloud with the browser's own voices (speechSynthesis). It stands in for POST /api/assistant/speech
- * while the voice tools are chosen (Q-18). Nothing leaves the device.
+ * Reading aloud with the browser's own voices (speechSynthesis), only with the fake API. The real one answers with
+ * Gemini's voice (D-40). Nothing leaves the device.
  */
 
-/** The voice language for each reply language. Tunisian is not read aloud: a standard Arabic voice sounds wrong (D-37). */
+/** The voice language for each reply language. Tunisian is not read aloud: a standard Arabic voice sounds wrong. */
 const VOICE_LANGUAGE: Record<Language, string | null> = {
   fr: 'fr-FR', en: 'en-GB', ar: 'ar', 'aeb-Arab': null, 'aeb-Latn': null,
 };
