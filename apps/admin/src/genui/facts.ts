@@ -17,7 +17,7 @@ const byCriterion: Partial<Record<CriterionCode, Facts>> = {
 const byType: Record<AssessmentInstruction['type'], Facts> = {
   confirmation: [],
   mobility_assessment: ['assistance_needed', 'to_verify'],
-  sensory_assessment: ['quiet', 'soft_light', 'crowded'],
+  ambiance_assessment: ['quiet', 'soft_light', 'crowded'],
   communication_assessment: ['limited_hours'],
   vision_assessment: [],
 };

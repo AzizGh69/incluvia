@@ -60,6 +60,8 @@ export interface Coverage {
   remaining: CriterionCode[];
   /** Settled criteria (confirmed or not applicable) for each need. */
   byNeed: Record<NeedCode, { settled: number; required: number }>;
+  /** The same for the criteria that count towards no need (D-52). */
+  general: { settled: number; required: number };
 }
 
 const settledStates: readonly CriterionState[] = [
@@ -73,11 +75,10 @@ export function computeCoverage(audit: CoverageInput, local?: LocalConfirmations
   ) as Record<CriterionCode, CriterionState>;
   const count = (...wanted: CriterionState[]) => CRITERION_CODES.filter((code) => wanted.includes(states[code])).length;
   const remaining = CRITERION_CODES.filter((code) => states[code] === 'not_assessed');
+  const progress = (codes: CriterionCode[]) =>
+    ({ required: codes.length, settled: codes.filter((code) => settledStates.includes(states[code])).length });
   const byNeed = Object.fromEntries(
-    NEED_CODES.map((need) => {
-      const codes = CRITERION_CODES.filter((code) => CRITERIA[code].needs.includes(need));
-      return [need, { required: codes.length, settled: codes.filter((code) => settledStates.includes(states[code])).length }];
-    }),
+    NEED_CODES.map((need) => [need, progress(CRITERION_CODES.filter((code) => CRITERIA[code].needs.includes(need)))]),
   ) as Coverage['byNeed'];
   return {
     states,
@@ -90,6 +91,7 @@ export function computeCoverage(audit: CoverageInput, local?: LocalConfirmations
     awaiting: count('awaiting_confirmation'),
     remaining,
     byNeed,
+    general: progress(CRITERION_CODES.filter((code) => CRITERIA[code].needs.length === 0)),
   };
 }
 

@@ -5,7 +5,7 @@ Three steps, so that the AI cannot recommend an unsuitable place or hide a barri
 2. Our code chooses the places from the confirmed audits, and writes the reasons, the barriers and the map actions.
 3. The AI writes the sentence, from the facts of the chosen places only.
 
-In a first version the AI chose the places itself: it once offered a noisy café to the parent of an autistic child.
+In a first version the AI chose the places itself: it once offered a noisy café to someone who had asked for a calm one.
 The person's exact position never leaves our server: the AI gets only the governorate. Nothing of the conversation is kept or written in the log.
 """
 
@@ -89,7 +89,7 @@ class Reply(BaseModel):
 
 
 WISH_INSTRUCTIONS = f"""
-You read a message sent to a map of Tunisia that shows how suitable places are for disabled and autistic people. Say what
+You read a message sent to a map of Tunisia that shows how suitable places are for disabled people. Say what
 the person wants. They write in French, English, Arabic or Tunisian (Arabic or Latin letters), often with mistakes.
 {DATA_RULE}
 near_city, when it is there, is where the person is: they shared their position. "Where I live", "here" or "near me"
@@ -104,10 +104,12 @@ kind:
 - see_city: they only want to see a city on the map. reset_map: they want to clear the map.
 - greeting; unclear: you cannot tell what they want; other_subject: nothing to do with places or accessibility.
 
-needs: mobility = wheelchair or walking difficulty. sensory = autism, noise, light, crowd, wants calm. vision = blind or
+needs: mobility = wheelchair or walking difficulty. vision = blind or
 low vision. hearing = deaf or hard of hearing. They can look for someone else, such as a child or a parent.
+These three are the only needs. Another condition is never turned into one of them: needs stays empty, and criteria has
+only the precise things they ask for.
 criteria: {"; ".join(f"{code} = {item['names'][1].lower()}" for code, item in CRITERIA.items())}.
-No steps or a ramp = wheelchair_ramps. Calm = ambiance. Guide or assistance dog = animal_friendly.
+No steps or a ramp = wheelchair_ramps. Calm, quiet, little noise, soft light or few people = ambiance, which is not a need. Guide or assistance dog = animal_friendly.
 Use conversation only to understand user_message, for example "and in Ariana?" keeps the earlier need and category.
 A need the person gave earlier stays in needs for each later request, unless they say that it changed: someone who said
 that they have a walking difficulty still has it when they only write "café". Never add a need that nobody gave.
@@ -122,7 +124,7 @@ Tunisian: {guidance.TUNISIAN_PLACE_WORDS}
 """
 
 REPLY_INSTRUCTIONS = f"""
-You are the assistant of a map of Tunisia that shows how suitable places are for disabled and autistic people. Write the
+You are the assistant of a map of Tunisia that shows how suitable places are for disabled people. Write the
 reply to user_message. The search is already done: situation says what was found, and facts what is known.
 {DATA_RULE}
 - Write in reply_language, in its script. Simple, warm, short, never pity. No list, no link, no emoji, no number of
@@ -131,7 +133,10 @@ reply to user_message. The search is already done: situation says what was found
   of the places without changing them.
 - Say what suits the person, then the "not_suitable" facts, clearly. If there are more than three, give the three most
   serious: the app displays them all.
-- Speak of the place, never label people: no "the disabled", "the handicapped", المعاقين, المتوحدين.
+- Speak of the place, never label people: no "the disabled", "the handicapped", المعاقين.
+- The map has scores only for mobility, vision and hearing. If the person mentions another condition, say that the map
+  does not score it, and say only what facts show about the precise thing they asked for, such as calm. Never say that a
+  place suits that condition.
 - Never say that a place has no problem, or no other problem: facts are only a part of what was checked.
 - Never promise anything about places in general. Never claim to have booked, called or asked someone.
 - Always return the JSON object, with the sentence in reply.

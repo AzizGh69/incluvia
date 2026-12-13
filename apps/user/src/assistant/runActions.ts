@@ -24,7 +24,7 @@ export type DoneAction =
   | { type: 'set_filters'; needs: NeedCode[]; minScore: number | null }
   | { type: 'clear' };
 
-const NEED_CODES: readonly NeedCode[] = ['mobility', 'sensory', 'vision', 'hearing'];
+const NEED_CODES: readonly NeedCode[] = ['mobility', 'vision', 'hearing'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);

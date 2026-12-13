@@ -96,15 +96,15 @@ def everything(result: str, **changes: tuple[str, str]) -> list[Recorded]:
 
 # (name, language, evidence, lowest and highest acceptable score for each area)
 SCORES = [
-    ("everything suitable", "fr", everything("met"), dict.fromkeys(("overall", "mobility", "sensory", "vision", "hearing"), (8, 10))),
-    ("nothing suitable", "ar", everything("not_met"), dict.fromkeys(("overall", "mobility", "sensory", "vision", "hearing"), (0, 3))),
+    ("everything suitable", "fr", everything("met"), dict.fromkeys(("overall", "mobility", "vision", "hearing"), (8, 10))),
+    ("nothing suitable", "ar", everything("not_met"), dict.fromkeys(("overall", "mobility", "vision", "hearing"), (0, 3))),
     ("steps without ramp, the rest suitable", "fr",
      everything("met", wheelchair_ramps=("not_met", "Trois marches, sans rampe.")),
-     {"overall": (3, 6), "mobility": (0, 4), "sensory": (7, 10), "vision": (7, 10), "hearing": (7, 10)}),
+     {"overall": (3, 6), "mobility": (0, 4), "vision": (7, 10), "hearing": (7, 10)}),
     ("no menu, no tables and no sound alert in a shop: must not lower the scores", "en",
      everything("met", braille_menu=("not_applicable", "No menu."), table_height=("not_applicable", "No tables."),
                 visual_alerts=("not_applicable", "No sound alert.")),
-     dict.fromkeys(("overall", "mobility", "sensory", "vision", "hearing"), (8, 10))),
+     dict.fromkeys(("overall", "mobility", "vision", "hearing"), (8, 10))),
 ]
 
 

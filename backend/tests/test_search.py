@@ -99,7 +99,7 @@ def text(number, words, source=ChunkSource.REVIEW):
 
 @pytest.fixture
 def two_places():
-    good, bad = place(1, {"sensory": 8}), place(2, {"sensory": 2})
+    good, bad = place(1, {"hearing": 8}), place(2, {"hearing": 2})
     for item, number in ((good, 1), (bad, 2)):
         item.id = str(uuid.UUID(int=number))
     return good, bad
@@ -120,7 +120,7 @@ def test_the_answer_gives_its_sources(two_places):
 
 
 def test_a_nice_comment_does_not_make_a_place_suitable(two_places):
-    result, ai = ask_texts(two_places, [text(2, "Génial pour les autistes !"), text(1, "Calme.")], needs=["sensory"])
+    result, ai = ask_texts(two_places, [text(2, "Génial pour les sourds !"), text(1, "Calme.")], needs=["hearing"])
     assert [item.place.name for item in result.recommendations] == ["Lieu 1"]
     assert "Génial" not in ai.sent[1] and [item.place_name for item in result.sources] == ["Lieu 1"]
 

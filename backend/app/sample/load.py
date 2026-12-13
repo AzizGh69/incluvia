@@ -61,7 +61,7 @@ CITY_CENTRES = {
 MAX_DISTANCE_KM = 6
 # Longitude and latitude of Tunisia, roughly.
 TUNISIA_BOX = (7.5, 30.2, 11.6, 37.6)
-NEEDS = ("mobility", "sensory", "vision", "hearing")
+NEEDS = ("mobility", "vision", "hearing")
 AREAS = ("overall", *NEEDS)
 STATUSES = ("published", "visited", "visit_planned", "pending", "rejected")
 PUBLISHED_STATUS = "published"
@@ -203,7 +203,7 @@ def _check_audit(place: Place) -> None:
         if "details" in item and not isinstance(item["details"], dict):
             _fail(place.key, f"criterion '{code}': 'details' must be an object.")
     if set(place.scores) != set(AREAS):
-        _fail(place.key, "the five scores are needed: overall, mobility, sensory, vision, hearing.")
+        _fail(place.key, "the four scores are needed: overall, mobility, vision, hearing.")
     for area, item in place.scores.items():
         value = item.get("value")
         if not isinstance(value, (int, float)) or not 0 <= value <= 10 or round(value, 1) != value:

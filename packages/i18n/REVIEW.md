@@ -65,7 +65,7 @@ Derja is not an interface language. Only the assistant writes it, in the script 
 | This is …, in Tunis: overall score 7 out of 10. I'm opening its page. | هاذي … في تونس: التقييم العام 7 على 10. هاني نحللك الصفحة متاعها. | Hethi … fi Tounes: el note el 3amma 7 3la 10. Hani n7allek el page mte3ha. |
 | Near you (Tunis) | قريب منك (تونس) | 9rib menek (Tounes) |
 | … score: 8 out of 10 | تقييم …: 8 على 10 | Note …: 8 3la 10 |
-| The needs | الحركة، التوحد والحواس، البصر، السمع | el 7araka, el autisme w el 7awas, el nadhar, el sma3 |
+| The needs | الحركة، البصر، السمع | el 7araka, el nadhar, el sma3 |
 
 Doubts to check in particular:
 
@@ -73,7 +73,6 @@ Doubts to check in particular:
 - **Problems or barriers**: مشاكل / machekel was chosen over عوائق, which is standard Arabic. Is it strong enough for a serious barrier?
 - **Score**: تقييم / note. Tunisians often say "note" in Arabizi. Is that fine next to the stars of reviews, which must not be confused with scores (CONTEXT.md 7)?
 - **Map**: خريطة in Arabic letters, "carta" in Arabizi. Is "carta" natural, or "kharita"?
-- **Autism**: "el autisme" in Arabizi, التوحد in Arabic letters. Which do people concerned prefer? The wording must be respectful (docs/TUNISIAN.md).
 - **Spelling of Arabizi**: 3, 7, 9 and 5 follow common use, but spellings vary (n7eb, nheb). Should the fake API detect more variants?
 - **Words used to detect Derja** (`DERJA_ARABIC` and `DERJA_LATIN` in fakeAssistant.ts): are some of them also standard Arabic or French, which would give a wrong guess?
 - In replies, the criterion names and results stay in Arabic (Arabic letters) or French (Arabizi), from the interface texts, and the auditors' notes stay as written (French in the sample). Is that acceptable for a Derja reply?

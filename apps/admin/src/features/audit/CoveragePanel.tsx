@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { ClipboardList } from 'lucide-react';
 import { Button, NeedIcon } from '@dauphine-ey/ui';
 import { StateLabel } from '../../components/labels';
-import { AREA_LABELS, CRITERIA, CRITERION_CODES, NEED_CODES, type CriterionCode } from '../../domain/ontology';
+import { AREA_LABELS, CRITERIA, CRITERION_CODES, GENERAL_LABEL, NEED_CODES, type CriterionCode } from '../../domain/ontology';
 import type { Coverage } from '../../domain/coverage';
 import { ManualEvidence } from '../../genui/cards';
 import { useAuditActions } from './AuditContext';
@@ -37,6 +38,10 @@ export function CoverageSummary({ coverage }: { coverage: Coverage }) {
             {AREA_LABELS[need]} : {coverage.byNeed[need].settled} sur {coverage.byNeed[need].required}
           </li>
         ))}
+        <li className="flex items-center gap-2 text-sm">
+          <ClipboardList aria-hidden className="size-4 shrink-0 text-brand-700" />
+          {GENERAL_LABEL} : {coverage.general.settled} sur {coverage.general.required}
+        </li>
       </ul>
       <p className="text-sm text-ink-muted">L’avancement ne dit pas si le lieu est accessible : un critère « non adapté » est aussi vérifié.</p>
     </div>

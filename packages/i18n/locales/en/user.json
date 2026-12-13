@@ -80,7 +80,7 @@
   },
   "scoresSection": {
     "title": "Accessibility scores",
-    "intro": "Out of 10, after an audit visit. The overall score is always shown with the four needs.",
+    "intro": "Out of 10, after an audit visit. The overall score is always shown with the three needs.",
     "myNeed": "Your need: {{need}}",
     "myNeedHelp": "The need chosen in “My need” on the map.",
     "weakPoints_one": "Weak point: {{list}}.",
@@ -93,6 +93,7 @@
     "intro": "The points checked during the audit, for each need.",
     "note": "Note:",
     "empty": "No points checked for this need.",
+    "general": "General information",
     "criteria": {
       "wheelchair_ramps": "Wheelchair ramps",
       "table_height": "Table height",

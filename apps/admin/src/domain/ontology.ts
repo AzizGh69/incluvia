@@ -2,7 +2,7 @@
  * Codes shared with the backend (backend/app/enums.py). src/test/contract.test.ts compares them with
  * backend/openapi.json, so a change on one side is noticed.
  */
-export const NEED_CODES = ['mobility', 'sensory', 'vision', 'hearing'] as const;
+export const NEED_CODES = ['mobility', 'vision', 'hearing'] as const;
 export type NeedCode = (typeof NEED_CODES)[number];
 
 export const AREAS = ['overall', ...NEED_CODES] as const;
@@ -22,6 +22,7 @@ export type Source = (typeof SOURCES)[number];
 
 export interface Criterion {
   label: string;
+  /** Empty for general information, which counts only towards the overall score (D-52). */
   needs: readonly NeedCode[];
   /** Asked when the criterion is missing. */
   question: string;
@@ -62,18 +63,21 @@ export const CRITERIA: Record<CriterionCode, Criterion> = {
     question: 'Y a-t-il un menu en braille ?',
   },
   ambiance: {
-    label: 'Ambiance', needs: ['sensory'],
+    label: 'Ambiance', needs: [],
     question: 'Comment sont le bruit, la lumière et l’affluence ?',
   },
   animal_friendly: {
-    label: 'Animaux et chiens d’assistance', needs: ['vision', 'sensory'],
+    label: 'Animaux et chiens d’assistance', needs: ['vision'],
     question: 'Les animaux sont-ils acceptés ? Et les chiens d’assistance ?',
   },
 };
 
 export const AREA_LABELS: Record<Area, string> = {
-  overall: 'Score global', mobility: 'Mobilité', sensory: 'Autisme et sensoriel', vision: 'Vue', hearing: 'Audition',
+  overall: 'Score global', mobility: 'Mobilité', vision: 'Vue', hearing: 'Audition',
 };
+
+/** Title of the criteria that count towards no need. */
+export const GENERAL_LABEL = 'Informations générales';
 
 /** The categories that a business can choose. The final list is open (Q-12): another one is shown as it was typed. */
 const CATEGORY_LABELS: Record<string, string> = {

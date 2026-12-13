@@ -64,7 +64,7 @@ export interface State {
   reviews: StoredReview[];
 }
 
-const KEY = 'dauphine-admin:demo-v2';
+const KEY = 'dauphine-admin:demo-v3';
 
 export function readState(): State {
   const saved = localStorage.getItem(KEY);

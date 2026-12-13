@@ -13,7 +13,7 @@ How to read it:
 
 ## 1. Purpose
 
-People with disabilities and autistic people often cannot tell in advance whether a place will suit them. Incluvia gives them an interactive map of establishments with accessibility scores based on real visits, so they can choose where to go.
+People with disabilities often cannot tell in advance whether a place will suit them. Incluvia gives them an interactive map of establishments with accessibility scores based on real visits, so they can choose where to go.
 
 The first version is a **demo for a school / EY challenge**, covering **Tunisia**. It should show the main flows working from end to end. Sample data is acceptable where needed, but must be identifiable as sample data.
 
@@ -21,7 +21,7 @@ The first version is a **demo for a school / EY challenge**, covering **Tunisia*
 
 | Role | Who | Interface | Main goal |
 | --- | --- | --- | --- |
-| User | People with disabilities, autistic people | Mobile app | Find suitable places and share experiences |
+| User | People with disabilities | Mobile app | Find suitable places and share experiences |
 | Admin | The project team, including the auditors who visit establishments | Admin space with a dashboard and an audit chatbot | Audit establishments and manage business accounts |
 | Business | Establishments | Business space | Get audited, follow their score and reviews, run promo codes |
 
@@ -44,15 +44,15 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
 
 - **Map:** interactive map showing audited establishments and their score indicators.
   - *Prototype built:* the base map of Tunisia in the user app (`apps/user`), in React with Tailwind CSS, with its controls (Plan and 3D views, zoom, full screen, place names, legend) and the assistant's chat bubble. The colours are temporary until the charte graphique is ready. The first prototype in `map/` has been removed.
-  - *Prototype built:* 12 sample establishments, clearly marked as fictional, in Tunis, Sousse and Sfax (`apps/user/src/data`). Each one is a marker that the keyboard reaches and that shows its score as a number, using the shared components of `packages/ui`. Opening one shows a short card with the overall score and the four need scores together (5.3). The data follows the API contract: its TypeScript types are generated from `backend/openapi.json` (`npm run api:types`). The five map actions of the assistant (section 8.9) are functions of the app, which the assistant's answers call.
+  - *Prototype built:* 12 sample establishments, clearly marked as fictional, in Tunis, Sousse and Sfax (`apps/user/src/data`). Each one is a marker that the keyboard reaches and that shows its score as a number, using the shared components of `packages/ui`. Opening one shows a short card with the overall score and the three need scores together (5.3). The data follows the API contract: its TypeScript types are generated from `backend/openapi.json` (`npm run api:types`). The five map actions of the assistant (section 8.9) are functions of the app, which the assistant's answers call.
   - *Prototype built:* the interface in French, Arabic (right to left) and English (D-35), with a language selector on the map that shows each language in its own name. The choice is kept on the device only. In Arabic the banner, controls, legend, chat bubble, list, card and establishment page are mirrored; the map keeps north at the top, and numbers and scores are not reversed. Data from the API, such as place names and reviews, is shown as written. The Arabic texts still need a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)).
   - *Proposed* (issue #2): places close enough to cover each other's score are **grouped** (clustering of MapLibre's GeoJSON source, no extra library). A group is a button with its number of places ("3 lieux, zoomer") that zooms in until they separate, or lists them when even the closest zoom cannot. The open place is never grouped, a marker with the focus or the pointer is drawn above its neighbours, and the focus follows to the group or marker that replaces the one it was on. The list view stays the full alternative, without groups.
-  - *Proposed* (issue #2): a **"Mon besoin"** selector (Global, Mobilité, Autisme / sensoriel, Vision, Audition) chooses which score every marker shows. The choice is kept on the device only, never sent to a server and needs no account, because a person's need is sensitive data (section 8).
-  - *Proposed* (issue #2): a **list view** of the places in the area the map shows, with their name, category, city and five scores, for people who cannot use a map, such as screen reader users.
+  - *Proposed* (issue #2): a **"Mon besoin"** selector (Global, Mobilité, Vision, Audition) chooses which score every marker shows. The choice is kept on the device only, never sent to a server and needs no account, because a person's need is sensitive data (section 8).
+  - *Proposed* (issue #2): a **list view** of the places in the area the map shows, with their name, category, city and four scores, for people who cannot use a map, such as screen reader users.
   - *Proposed* (issue #2): the view is kept in the address (`/?view=list`), so a link can open the list and the back button returns to it from an establishment page, at the same scroll position, with the focus on the place just opened. Opening a place from the list no longer moves the map. Back from a page opened from the map, the focus returns to its marker or to the card's link.
   - *Proposed* (issue #2): the first prototype's satellite flight mode is not carried over. It is driven with keyboard keys, so it does not work on a phone, and it does not help anyone find an accessible place. It can come back for the demo if wanted.
 - **Establishment page:** opened by tapping a place. Shows scores, reviews and active promo codes.
-  - *Prototype built:* the page at `/place/:id`, opened from a marker, the list view or the card, and from a shared link. In this order: the name, category and city with a visible sample-data badge; the five scores together, with the need chosen in "Mon besoin" first and any low need score spelled out; the recorded criteria grouped by need, with their result and note; the address and phone; the average stars and reviews, kept apart from the scores; the promo codes valid today. Nothing about the auditor or the visit date (D-06). An unknown place shows "Lieu introuvable". The data still comes from sample files, through TanStack Query, in the shape of the API routes.
+  - *Prototype built:* the page at `/place/:id`, opened from a marker, the list view or the card, and from a shared link. In this order: the name, category and city with a visible sample-data badge; the four scores together, with the need chosen in "Mon besoin" first and any low need score spelled out; the recorded criteria grouped by need, with their result and note; the address and phone; the average stars and reviews, kept apart from the scores; the promo codes valid today. Nothing about the auditor or the visit date (D-06). An unknown place shows "Lieu introuvable". The data still comes from sample files, through TanStack Query, in the shape of the API routes.
   - *Proposed* (issue #2): the map stays loaded under the page, so going back (the page's link or the phone's back button) returns to the same place on the map, with the same zoom, open place and chosen need.
   - *Proposed* (issue #2): a need score below 5 (the low level of the score colours) is spelled out at the top of the page as a weak point, since the overall score can hide it (5.3).
 - **Reviews:** star rating, comment and image.
@@ -73,7 +73,7 @@ An **auditor** is an admin carrying out a visit. All admins have the same permis
   - recommends places that suit the person's needs, and says why;
   - can read its answers aloud.
   - *Prototype built:* the chat in the user app (`apps/user/src/assistant`), with Hiba's chat components. With `VITE_API_URL` set, the real assistant answers (section 8.9). Without it, a fake API answers in its documented shape (`askAssistant`, `transcribe`, `speak` in `apps/user/src/api`, behind the same `VITE_API_URL` switch). It knows only a few scripted requests about the sample places (a quiet café in Tunis, a place name, a city, "efface"), and says it does not know otherwise. Every reason and barrier it gives comes from the sample data, and scores are quoted as they are (D-31). It answers in the language and script of the message (D-35): Tunisian in Arabic letters, Arabizi, French, Arabic or English. Its Tunisian sentences need a native speaker's review ([packages/i18n/REVIEW.md](packages/i18n/REVIEW.md)). A note in the panel says the answers are a demo from a fake API.
-  - *Prototype built:* the answer's map actions run in order with the map's functions; an unknown action or place is skipped. They work with grouped markers and with the list view, which then shows the same places. A short text under the answer says what changed ("La carte montre 1 lieu à Tunis"), and "Revenir à la carte normale" undoes it. Under the answer, cards for the recommended places give the name, the five scores, the reasons and, always when there are any, the barriers, framed and titled; each card opens the place's page.
+  - *Prototype built:* the answer's map actions run in order with the map's functions; an unknown action or place is skipped. They work with grouped markers and with the list view, which then shows the same places. A short text under the answer says what changed ("La carte montre 1 lieu à Tunis"), and "Revenir à la carte normale" undoes it. Under the answer, cards for the recommended places give the name, the four scores, the reasons and, always when there are any, the barriers, framed and titled; each card opens the place's page.
   - *Prototype built:* the conversation lives in memory only: not on the server, not in `localStorage` or `sessionStorage`. At most the last 20 messages are sent with a question. The position is sent only after "Utiliser ma position", then with each message until the person presses again or leaves the page (D-41). A need mentioned in the chat changes the markers for the conversation but is not saved, and does not change "Mon besoin".
   - *Prototype built:* voice is optional (D-26). "Parler" asks for the microphone, shows that it is recording and stops by itself after a pause of 2 seconds, on a second press, or after 60 seconds. The recognised text goes into the field, where the person can correct it; nothing is sent by itself and the recording is not kept. A spoken question gets its answer read aloud by itself (D-42); for written ones, reading aloud is off by default; each answer has "Écouter" and "Arrêter". When the browser cannot record or read aloud, or the microphone is refused, the buttons are disabled with an explanation. Errors 413, 429 and 503 show a text chosen from their code. Focus goes to the field on opening and back to the bubble on closing, Escape closes the panel, and new messages are announced.
   - *Proposed* (issue #2): the chat is a panel beside the map on a large screen and a sheet at the bottom on a phone. It stops under the map's banner and above the map credits, so it never covers "© Esri" (Q-02) or the banner's fields; pages under it keep room at their bottom and scroll a focused field above it.
@@ -128,7 +128,6 @@ A member can never publish, and never sees another member's visits. The demo mod
 Each audited establishment has **one overall score** and **one score for each need**, all **out of 10** where higher is better (D-17):
 
 - Mobility / wheelchair
-- Autism / sensory
 - Blind / low vision
 - Deaf / hard of hearing
 
@@ -146,15 +145,14 @@ The audit chatbot must record these on every visit (D-14, D-15). The notes and t
 | Written communication | Whether staff can communicate in writing, and whether key information is available in written form | Hearing |
 | Visual alerts | Whether sound alerts, such as alarms or order calls, also have a visual signal | Hearing |
 | Braille menu | Whether a braille menu is available | Vision |
-| Ambiance | What the atmosphere is like, such as noise, lighting and crowding | Autism / sensory |
-| Animal friendly | Whether animals are welcome, with service dogs noted separately | Vision, autism / sensory |
+| Ambiance | What the atmosphere is like, such as noise, lighting and crowding | None: general information (D-52) |
+| Animal friendly | Whether animals are welcome, with service dogs noted separately | Vision |
 
 *Proposed:* a criterion that does not apply, such as a menu in a place that has none, is recorded as "not applicable" and does not lower the score.
 
 ### 5.2 Further criteria to consider (*Proposed*)
 
 - **Mobility:** door widths, lifts, adapted toilets, parking
-- **Autism / sensory:** quiet space, predictable service
 - **Vision:** contrast, tactile guidance
 
 ### 5.3 Rules
@@ -168,9 +166,9 @@ The audit chatbot must record these on every visit (D-14, D-15). The notes and t
 There is no formula and there are no weights.
 
 1. The auditor describes the visit and the AI records the ten criteria.
-2. For each of the four needs, the AI suggests a score out of 10 with a reason, using only the recorded evidence.
+2. For each of the three needs, the AI suggests a score out of 10 with a reason, using only the recorded evidence.
 3. It suggests the overall score in the same way, and mentions any serious barrier.
-4. The auditor corrects and confirms all five scores before anything is published.
+4. The auditor corrects and confirms all four scores before anything is published.
 
 Examples of a low, medium and high score for each need, and how to choose a result for each criterion, are in `backend/app/ai/guidance.py`. They are *Proposed* and need a review by the team and by people concerned by each need.
 
@@ -299,7 +297,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 - **Screens:** map, establishment page, write a review, login and sign-up, chat.
 - **Builds:**
   - The map, moved from the prototype to React, with establishments and score indicators.
-  - Establishment page with the overall score, the four need scores, reviews and promo codes.
+  - Establishment page with the overall score, the three need scores, reviews and promo codes.
   - Review form with stars, comment and image, and a clear message when the filter blocks it.
   - Assistant panel: chat, microphone button, read-aloud controls, and running the map actions it receives (section 8.9).
   - Translation setup shared by the three interfaces, and the right-to-left layout.
@@ -332,7 +330,7 @@ The areas are decided (D-21, D-23). The tools, screens and order below are propo
 - **Builds next, the business interface:**
   - Sign-up, login and the opening request, with the establishment's details and its position on a map.
   - Dashboard showing the status of each request (section 6).
-  - Report with the overall score, the four need scores and the recorded details behind them.
+  - Report with the overall score, the three need scores and the recorded details behind them.
   - List of the establishment's reviews (Q-09).
   - Update request, describing the services added since the last visit.
   - Creation and list of promo codes (D-38).
@@ -429,7 +427,7 @@ The contract is [backend/openapi.json](backend/openapi.json). Changing it needs 
 
 **Results of a criterion** (*Proposed*): `met`, `partly_met`, `not_met` and `not_applicable`, shown as "Suitable", "Partly suitable", "Not suitable" and "Not applicable". The same four apply to every criterion. Service dogs are noted in the details of the animal criterion.
 
-**Need codes:** `mobility`, `sensory` (autism / sensory), `vision` and `hearing`, the same as in `packages/ui`.
+**Need codes:** `mobility`, `vision` and `hearing`, the same as in `packages/ui`.
 
 **Language codes:** `fr`, `ar`, `en`, and Derja as `aeb-Arab` (Arabic script) or `aeb-Latn` (Latin script). Derja codes are for chat messages only: the interface language is `fr`, `ar` or `en` (D-35).
 
@@ -579,7 +577,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-02 | Launch area is Tunisia | 2026-12-12 |
 | D-03 | Three roles: user (mobile app), admin, business | 2026-12-12 |
 | D-04 | Scores are shown as one overall score plus one per need | 2026-12-12 |
-| D-05 | Four needs are scored: mobility, autism / sensory, vision, hearing | 2026-12-12 |
+| D-05 | Four needs are scored: mobility, autism / sensory, vision, hearing. **Replaced by D-52** | 2026-12-12 |
 | D-06 | Auditors visit undercover. Confirmed with D-33: the associations visit undercover too | 2026-12-12 |
 | D-07 | The AI suggests a score and the auditor confirms it | 2026-12-12 |
 | D-08 | Only audited places appear on the map | 2026-12-12 |
@@ -626,6 +624,7 @@ The backend checks every action before sending it, for example that the place ex
 | D-49 | Everyone runs the same version with `python run.py`: the sample data is in the repo, and the AI keys are not. They are kept on Cloudflare, behind a relay with an access key given in private (`backend/scripts/online_ai.js`) | 2026-12-12 |
 | D-50 | The landing page takes the main address, `incluvia.pages.dev`, and the map moves to `incluvia-map.pages.dev` at the next publication. It is made for visitors first, then businesses, under the temporary name "Incluvia" (Q-16 stays open) | 2026-12-12 |
 | D-51 | Every app shows the name "Incluvia". "Dauphine-Ey" stays the name of the repository, the packages, the database and the settings saved on devices: renaming those would log people out and lose their choices (answers part of Q-16) | 2026-12-13 |
+| D-52 | Three needs are scored: mobility, vision and hearing. Autism is dropped: after some research, it is deeper than this project can cover honestly. Each place has four scores: the overall one and one for each need. The ambiance is still recorded on every visit, as general information that counts towards no need: it can change the overall score, and people can ask for a quiet place. The bad-word filter still refuses insults that use the word (replaces D-05) | 2026-12-13 |
 
 ## 10. Open questions
 
@@ -715,3 +714,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-13 | Branch `claude/rename-incluvia` | Replaced the visible name "Dauphine-Ey" with "Incluvia" in the apps, their page titles and their installed names (D-51) |
 | 2026-12-13 | Branch `claude/demo-suburbs` | Added 25 sample places in La Marsa, Gammarth, Sidi Bou Said, Hammam Lif, Ezzahra, Radès and Mégrine (D-32, D-46). The assistant knows these areas, looks in the areas around before another type of place, and reads "specialised equipment" without detail as a mobility need. `run.py` now adds new sample places to a database that already has some. The Tunisian spellings of the areas need a native speaker's check |
 | 2026-12-13 | Branch `claude/more-groq-keys` | Up to three Groq keys (`Groq`, `Groq2`, `Groq3`): the next one is asked after a quota error or a refused key (D-36). The relay on Cloudflare holds them too (D-49) |
+| 2026-12-13 | Branch `claude/remove-autism` | Removed the autism / sensory need from the database (migration `0004`), the API, the AI, the sample data and the four interfaces (D-52). Criteria without a need are shown under "Informations générales". After updating, run `python run.py --reset` once to replace the old sample texts. The changed Arabic needs a native speaker's check |

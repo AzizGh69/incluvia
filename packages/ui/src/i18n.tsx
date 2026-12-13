@@ -4,12 +4,12 @@ import type { TextSize } from './comfort';
 
 /** Interface languages. Derja waits for Q-07 (interface or chat only, and which script). */
 export type UiLocale = 'fr' | 'ar' | 'en';
-export type NeedKey = 'mobility' | 'sensory' | 'vision' | 'hearing';
+export type NeedKey = 'mobility' | 'vision' | 'hearing';
 export type ScoreLevel = 'high' | 'mid' | 'low' | 'none';
 /** Request statuses from CONTEXT.md section 6 (still proposed, Q-06). */
 export type RequestStatus = 'pending' | 'visitPlanned' | 'visited' | 'published' | 'rejected';
 
-export const NEEDS: readonly NeedKey[] = ['mobility', 'sensory', 'vision', 'hearing'];
+export const NEEDS: readonly NeedKey[] = ['mobility', 'vision', 'hearing'];
 
 /** Full locale tags: Tunisian formats for French and Arabic (Arabic keeps the digits 0-9). */
 export const LOCALE_TAGS: Record<UiLocale, string> = { fr: 'fr-TN', ar: 'ar-TN', en: 'en-GB' };
@@ -47,7 +47,7 @@ export interface UiStrings {
 export const uiStrings: Record<UiLocale, UiStrings> = {
   fr: {
     overall: 'Score global',
-    needs: { mobility: 'Mobilité', sensory: 'Autisme et sensoriel', vision: 'Vue', hearing: 'Audition' },
+    needs: { mobility: 'Mobilité', vision: 'Vue', hearing: 'Audition' },
     levels: { high: 'Très accessible', mid: 'Partiellement accessible', low: 'Peu accessible', none: 'Non évalué' },
     outOf10: 'sur 10',
     scoreSentence: (subject, score, level) =>
@@ -75,7 +75,7 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
   },
   ar: {
     overall: 'التقييم العام',
-    needs: { mobility: 'الحركة', sensory: 'التوحد والحواس', vision: 'البصر', hearing: 'السمع' },
+    needs: { mobility: 'الحركة', vision: 'البصر', hearing: 'السمع' },
     levels: { high: 'وصول سهل', mid: 'وصول جزئي', low: 'وصول صعب', none: 'غير مقيّم' },
     outOf10: 'من 10',
     scoreSentence: (subject, score, level) =>
@@ -103,7 +103,7 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
   },
   en: {
     overall: 'Overall score',
-    needs: { mobility: 'Mobility', sensory: 'Autism and sensory', vision: 'Vision', hearing: 'Hearing' },
+    needs: { mobility: 'Mobility', vision: 'Vision', hearing: 'Hearing' },
     levels: { high: 'Very accessible', mid: 'Partly accessible', low: 'Hard to access', none: 'Not rated' },
     outOf10: 'out of 10',
     scoreSentence: (subject, score, level) =>

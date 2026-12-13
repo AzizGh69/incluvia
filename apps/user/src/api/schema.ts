@@ -1467,7 +1467,10 @@ export interface components {
          */
         CriterionFinding: {
             criterion: components["schemas"]["CriterionCode"];
-            /** Needs */
+            /**
+             * Needs
+             * @description Empty for general information, such as the ambiance.
+             */
             needs: components["schemas"]["NeedCode"][];
             result: components["schemas"]["ResultCode"];
             /** Note */
@@ -1585,7 +1588,10 @@ export interface components {
         /** Evidence */
         Evidence: {
             criterion: components["schemas"]["CriterionCode"];
-            /** Needs */
+            /**
+             * Needs
+             * @description Empty for general information, such as the ambiance.
+             */
             needs: components["schemas"]["NeedCode"][];
             result: components["schemas"]["ResultCode"];
             /** Note */
@@ -1795,7 +1801,7 @@ export interface components {
          * NeedCode
          * @enum {string}
          */
-        NeedCode: "mobility" | "sensory" | "vision" | "hearing";
+        NeedCode: "mobility" | "vision" | "hearing";
         /**
          * NewAssociationAccount
          * @description For one member of an association. The API chooses the password.
@@ -2140,13 +2146,12 @@ export interface components {
         Role: "user" | "business" | "association" | "admin";
         /**
          * ScoreConfirmation
-         * @description The five scores chosen by the auditor, changed or not. Confirming publishes the place.
+         * @description The four scores chosen by the auditor, changed or not. Confirming publishes the place.
          * @example {
          *       "scores": {
          *         "hearing": 7.5,
          *         "mobility": 8,
          *         "overall": 7,
-         *         "sensory": 6.5,
          *         "vision": 5
          *       }
          *     }
@@ -2165,8 +2170,6 @@ export interface components {
             overall?: string | null;
             /** Mobility */
             mobility?: string | null;
-            /** Sensory */
-            sensory?: string | null;
             /** Vision */
             vision?: string | null;
             /** Hearing */
@@ -2174,7 +2177,7 @@ export interface components {
         };
         /**
          * ScoreSet
-         * @description The five confirmed scores. Always show the overall score together with the four others.
+         * @description The four confirmed scores. Always show the overall score together with the three others.
          */
         ScoreSet: {
             /**
@@ -2187,11 +2190,6 @@ export interface components {
              * @description Out of 10, higher is better.
              */
             mobility: number;
-            /**
-             * Sensory
-             * @description Out of 10, higher is better.
-             */
-            sensory: number;
             /**
              * Vision
              * @description Out of 10, higher is better.
@@ -2698,23 +2696,6 @@ export interface operations {
                      *           }
                      *         },
                      *         {
-                     *           "code": "sensory",
-                     *           "names": {
-                     *             "fr": {
-                     *               "text": "Autisme / sensoriel",
-                     *               "needs_review": false
-                     *             },
-                     *             "en": {
-                     *               "text": "Autism / sensory",
-                     *               "needs_review": false
-                     *             },
-                     *             "ar": {
-                     *               "text": "التوحد / الحساسية الحسية",
-                     *               "needs_review": true
-                     *             }
-                     *           }
-                     *         },
-                     *         {
                      *           "code": "vision",
                      *           "names": {
                      *             "fr": {
@@ -2975,9 +2956,7 @@ export interface operations {
                      *               "needs_review": true
                      *             }
                      *           },
-                     *           "needs": [
-                     *             "sensory"
-                     *           ],
+                     *           "needs": [],
                      *           "results": [
                      *             "met",
                      *             "partly_met",
@@ -3002,7 +2981,6 @@ export interface operations {
                      *             }
                      *           },
                      *           "needs": [
-                     *             "sensory",
                      *             "vision"
                      *           ],
                      *           "results": [
@@ -3151,7 +3129,6 @@ export interface operations {
                      *         "scores": {
                      *           "overall": 7,
                      *           "mobility": 8,
-                     *           "sensory": 6.5,
                      *           "vision": 5,
                      *           "hearing": 7.5
                      *         },
@@ -3179,7 +3156,6 @@ export interface operations {
                      *         "scores": {
                      *           "overall": 5.5,
                      *           "mobility": 3,
-                     *           "sensory": 7,
                      *           "vision": 6,
                      *           "hearing": 6
                      *         },
@@ -3240,7 +3216,6 @@ export interface operations {
                      *       "scores": {
                      *         "overall": 7,
                      *         "mobility": 8,
-                     *         "sensory": 6.5,
                      *         "vision": 5,
                      *         "hearing": 7.5
                      *       },
@@ -3334,9 +3309,7 @@ export interface operations {
                      *         },
                      *         {
                      *           "criterion": "ambiance",
-                     *           "needs": [
-                     *             "sensory"
-                     *           ],
+                     *           "needs": [],
                      *           "result": "partly_met",
                      *           "note": "Calme le matin, bruyant à midi.",
                      *           "details": {}
@@ -3344,7 +3317,6 @@ export interface operations {
                      *         {
                      *           "criterion": "animal_friendly",
                      *           "needs": [
-                     *             "sensory",
                      *             "vision"
                      *           ],
                      *           "result": "met",
@@ -3830,7 +3802,7 @@ export interface operations {
                      *         {
                      *           "type": "set_filters",
                      *           "needs": [
-                     *             "sensory"
+                     *             "mobility"
                      *           ],
                      *           "criteria": [],
                      *           "min_score": 6
@@ -3869,7 +3841,6 @@ export interface operations {
                      *             "scores": {
                      *               "overall": 7,
                      *               "mobility": 8,
-                     *               "sensory": 6.5,
                      *               "vision": 5,
                      *               "hearing": 7.5
                      *             },
@@ -3886,8 +3857,8 @@ export interface operations {
                      *             ]
                      *           },
                      *           "reasons": [
-                     *             "Score autisme / sensoriel : 6,5 sur 10",
-                     *             "Calme le matin"
+                     *             "Score mobilité : 8 sur 10",
+                     *             "Rampe à l'entrée"
                      *           ],
                      *           "barriers": [
                      *             "Bruyant à midi"
@@ -4156,7 +4127,6 @@ export interface operations {
                      *         "scores": {
                      *           "overall": 7,
                      *           "mobility": 8,
-                     *           "sensory": 6.5,
                      *           "vision": 5,
                      *           "hearing": 7.5
                      *         }
@@ -4250,7 +4220,6 @@ export interface operations {
                      *       "scores": {
                      *         "overall": 7,
                      *         "mobility": 8,
-                     *         "sensory": 6.5,
                      *         "vision": 5,
                      *         "hearing": 7.5
                      *       }
@@ -4789,11 +4758,6 @@ export interface operations {
                      *           "reason": "Rampe et tables adaptées. Passage étroit au comptoir."
                      *         },
                      *         {
-                     *           "area": "sensory",
-                     *           "value": 6.5,
-                     *           "reason": "Calme le matin, bruyant à midi."
-                     *         },
-                     *         {
                      *           "area": "vision",
                      *           "value": 5,
                      *           "reason": "Pas de menu en braille."
@@ -4880,9 +4844,7 @@ export interface operations {
                      *         },
                      *         {
                      *           "criterion": "ambiance",
-                     *           "needs": [
-                     *             "sensory"
-                     *           ],
+                     *           "needs": [],
                      *           "result": "partly_met",
                      *           "note": "Calme le matin, bruyant à midi.",
                      *           "details": {}
@@ -4890,7 +4852,6 @@ export interface operations {
                      *         {
                      *           "criterion": "animal_friendly",
                      *           "needs": [
-                     *             "sensory",
                      *             "vision"
                      *           ],
                      *           "result": "met",
@@ -5954,7 +5915,6 @@ export interface operations {
                      * @example {
                      *       "criterion": "animal_friendly",
                      *       "needs": [
-                     *         "sensory",
                      *         "vision"
                      *       ],
                      *       "result": "met",
@@ -6099,16 +6059,6 @@ export interface operations {
                      *           "table_height",
                      *           "spacing",
                      *           "toilet_passage"
-                     *         ]
-                     *       },
-                     *       {
-                     *         "area": "sensory",
-                     *         "suggested_value": 6.5,
-                     *         "confirmed_value": null,
-                     *         "reason": "Calme le matin, bruyant à midi.",
-                     *         "criteria": [
-                     *           "ambiance",
-                     *           "animal_friendly"
                      *         ]
                      *       },
                      *       {
@@ -7610,7 +7560,6 @@ export interface operations {
                      * @example {
                      *       "criterion": "animal_friendly",
                      *       "needs": [
-                     *         "sensory",
                      *         "vision"
                      *       ],
                      *       "result": "met",
@@ -7755,16 +7704,6 @@ export interface operations {
                      *           "table_height",
                      *           "spacing",
                      *           "toilet_passage"
-                     *         ]
-                     *       },
-                     *       {
-                     *         "area": "sensory",
-                     *         "suggested_value": 6.5,
-                     *         "confirmed_value": null,
-                     *         "reason": "Calme le matin, bruyant à midi.",
-                     *         "criteria": [
-                     *           "ambiance",
-                     *           "animal_friendly"
                      *         ]
                      *       },
                      *       {
@@ -8032,9 +7971,7 @@ export interface operations {
                      *         },
                      *         {
                      *           "criterion": "ambiance",
-                     *           "needs": [
-                     *             "sensory"
-                     *           ],
+                     *           "needs": [],
                      *           "result": "partly_met",
                      *           "note": "Calme le matin, bruyant à midi.",
                      *           "details": {},
@@ -8045,7 +7982,6 @@ export interface operations {
                      *         {
                      *           "criterion": "animal_friendly",
                      *           "needs": [
-                     *             "sensory",
                      *             "vision"
                      *           ],
                      *           "result": "met",
@@ -8088,16 +8024,6 @@ export interface operations {
                      *             "table_height",
                      *             "spacing",
                      *             "toilet_passage"
-                     *           ]
-                     *         },
-                     *         {
-                     *           "area": "sensory",
-                     *           "suggested_value": 6.5,
-                     *           "confirmed_value": 6.5,
-                     *           "reason": "Calme le matin, bruyant à midi.",
-                     *           "criteria": [
-                     *             "ambiance",
-                     *             "animal_friendly"
                      *           ]
                      *         },
                      *         {

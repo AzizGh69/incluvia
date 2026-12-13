@@ -30,12 +30,12 @@ See them all, in French, Arabic and English, by running `npm run ui` at the repo
 | `TextField` | Labelled field, one line or `multiline`, with `description` and `errorMessage` (for example the bad-word filter) |
 | `Card` | A block with an optional title and actions |
 | `ScoreBadge` | A score out of 10: icon, number and level, with a full sentence for screen readers |
-| `ScoreSummary` | The overall score with the four need scores, as CONTEXT.md 5.3 requires |
+| `ScoreSummary` | The overall score with the three need scores, as CONTEXT.md 5.3 requires |
 | `ScoreMarker` | Map marker for an establishment, visible on satellite imagery |
 | `StarRating`, `StarRatingInput` | Review stars, to display and to choose |
 | `StatusLabel` | Status of an opening or update request |
 | `ChatThread`, `ChatMessage` | Chat screens (user chat and audit chat) |
-| `NeedIcon` | Icon of a need: mobility, autism / sensory, vision, hearing |
+| `NeedIcon` | Icon of a need: mobility, vision, hearing |
 | `ComfortPanel` | Display settings each person chooses: calm mode, text size, text spacing |
 
 ## Comfort settings

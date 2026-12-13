@@ -10,7 +10,7 @@
   },
   "hero": {
     "title": "An {{score}} out of 10 can hide a staircase.",
-    "text": "{{name}} scores places in Tunisia for mobility, autism, vision and hearing, after a visit in person. You know what to expect before you go.",
+    "text": "{{name}} scores places in Tunisia for mobility, vision and hearing, after a visit in person. You know what to expect before you go.",
     "openMap": "Open the map",
     "noAccount": "No account needed."
   },
@@ -21,17 +21,15 @@
     "choose": "And for you? Choose a need.",
     "found": {
       "mobility": "Steps at the entrance, with no ramp. Toilets upstairs, up a narrow staircase.",
-      "sensory": "Calm, soft light, few people. Service dogs welcome.",
       "vision": "Braille menu available. Service dogs welcome.",
       "hearing": "One member of staff uses sign language. The alarm also has a light signal."
     }
   },
   "needs": {
     "title": "What we check for each need",
-    "text": "The same list on every visit. The overall score is always shown with the other four.",
+    "text": "The same list on every visit. The overall score is always shown with the other three. We also note the ambiance: noise, lighting and crowding.",
     "checked": {
       "mobility": "Ramps, table height, room to move around and the way to the toilets.",
-      "sensory": "Noise, lighting, crowding and whether service dogs are welcome.",
       "vision": "Braille menu, obstacles in the way and whether service dogs are welcome.",
       "hearing": "Sign language, communication in writing and visual alerts."
     }
@@ -60,7 +58,7 @@
     "text": "The map's assistant understands French, Arabic, Tunisian and English, written or spoken. It shows the places that suit you, says why, and points out the barriers.",
     "chat": "Example conversation",
     "caption": "Example with a fictional place. The same question, in three languages.",
-    "answer": "Café Exemple 1, in Tunis: {{score}} out of 10 for autism and sensory needs.\nPlease note, the way past the counter is narrow.",
+    "answer": "Café Exemple 1, in Tunis: calm, soft light and few people.\nPlease note, the way past the counter is narrow.",
     "action": "Try it on the map"
   },
   "business": {

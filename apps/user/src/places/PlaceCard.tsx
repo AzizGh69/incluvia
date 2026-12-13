@@ -9,7 +9,7 @@ import { usePlaces } from './PlacesContext';
 import { openerFor, placeMarkerButton, rememberOpener } from './returnTo';
 
 /**
- * Short card for the open place: name, then the overall score always with the four need scores
+ * Short card for the open place: name, then the overall score always with the three need scores
  * (CONTEXT.md 5.3), and a link to the establishment page. It shows again when coming back from that page.
  */
 export function PlaceCard() {

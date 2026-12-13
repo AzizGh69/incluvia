@@ -125,7 +125,6 @@ class _AreaScore(BaseModel):
 
 class ScoreSheet(BaseModel):
     mobility: _AreaScore | None
-    sensory: _AreaScore | None
     vision: _AreaScore | None
     hearing: _AreaScore | None
     overall: _AreaScore
@@ -139,7 +138,7 @@ def _criteria_guide() -> str:
 
 CHAT_INSTRUCTIONS = f"""
 You help an auditor who is discreetly visiting a place in Tunisia, such as a café or a shop, to note how suitable it is
-for disabled and autistic people. The auditor writes to you from a phone, in French, Arabic, Tunisian (Arabic or Latin
+for disabled people. The auditor writes to you from a phone, in French, Arabic, Tunisian (Arabic or Latin
 letters) or English, often mixed and with spelling mistakes.
 {DATA_RULE}
 The ten criteria and how to choose a result:
@@ -187,9 +186,10 @@ You suggest accessibility scores out of 10 for a place in Tunisia. A person will
 - Use only the evidence given. Do not guess about anything absent from it, and do not mention what is absent: it is
   handled elsewhere. Something absent must not raise or lower a score.
 - Each item lists the needs it counts towards. Score a need only with its own items. Return null for a need that has no
-  item at all, and a score for every other need.
+  item at all, and a score for every other need. An item that lists no need, such as the ambiance, is general
+  information: use it only for overall.
 - There is no formula and no weight. Compare the evidence with the levels below and choose the closest.
-- overall: judge the whole place in the same way, after the four needs. Do not calculate an average. If the evidence
+- overall: judge the whole place in the same way, after the three needs. Do not calculate an average. If the evidence
   shows a serious barrier for a group, the reason must name it.
 - reason: the facts behind the score, in report_language. Do not write the score or its level. Use respectful words.
   {REPORT_RULE}
@@ -322,7 +322,7 @@ def read_message(
 
 
 def suggest_scores(ai: AiClient, recorded: list[Recorded], language: str) -> list[Suggestion]:
-    """Five scores with reasons, from the recorded evidence only.
+    """Four scores with reasons, from the recorded evidence only.
 
     What is missing or not applicable is never sent to the AI, so it cannot change a score. Missing criteria are
     added to the reasons here. An area without any usable evidence gets no score.

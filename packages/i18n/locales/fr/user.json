@@ -84,7 +84,7 @@
   },
   "scoresSection": {
     "title": "Scores d’accessibilité",
-    "intro": "Sur 10, après une visite d’audit. Le score global est toujours montré avec les quatre besoins.",
+    "intro": "Sur 10, après une visite d’audit. Le score global est toujours montré avec les trois besoins.",
     "myNeed": "Votre besoin : {{need}}",
     "myNeedHelp": "Le besoin choisi dans « Mon besoin » sur la carte.",
     "weakPoints_one": "Point faible : {{list}}.",
@@ -98,6 +98,7 @@
     "intro": "Les points vérifiés pendant l’audit, pour chaque besoin.",
     "note": "Observation :",
     "empty": "Aucun point vérifié pour ce besoin.",
+    "general": "Informations générales",
     "criteria": {
       "wheelchair_ramps": "Rampes pour fauteuil roulant",
       "table_height": "Hauteur des tables",
