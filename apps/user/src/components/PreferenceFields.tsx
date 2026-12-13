@@ -42,7 +42,7 @@ export function CategoryFields() {
   const { t } = useTranslation();
   const { preferences, change } = usePreferences();
   return (
-    <div className="grid grid-cols-2 gap-2 max-[22rem]:grid-cols-1">
+    <div className="grid grid-cols-2 gap-2 max-[27rem]:grid-cols-1">
       {MAIN_CATEGORIES.map((category) => {
         const { icon: Icon } = categoryLook(category);
         return (

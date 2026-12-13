@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { Check, ChevronUp, Info, LocateFixed, Mic, PanelBottom, PanelRight, Send, SlidersHorizontal, Square, Trash2, Volume2, X } from 'lucide-react';
 import { textDirection, useLanguage, useListFormat, useTranslation } from '@dauphine-ey/i18n';
@@ -103,6 +103,19 @@ interface Props {
 }
 
 /**
+ * The message field grows with its text, typed or spoken, so that all of it can be checked before sending. CSS does it
+ * (`field-sizing`). This is for browsers that do not know it yet.
+ */
+function useGrowingField(field: RefObject<HTMLTextAreaElement | null>, text: string) {
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element || typeof CSS === 'undefined' || CSS.supports?.('field-sizing', 'content')) return;
+    element.style.height = 'auto';
+    element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
+  }, [field, text]);
+}
+
+/**
  * The assistant (CONTEXT.md 8.9): a conversation, the map actions of each answer, the places behind it, and optional
  * voice (D-26). On a large screen it is a bar along the bottom of the map, always there, which opens upwards for the
  * conversation, floating on the map, with the recommended places in the room of the list; the person can move it to a panel on the side.
@@ -126,6 +139,7 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
   const field = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [text, setText] = useState('');
+  useGrowingField(field, text);
   const [status, setStatus] = useState('');
   const [voiceNotice, setVoiceNotice] = useState<{ id: string; key: string } | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
@@ -389,18 +403,9 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
 
         {!docked && <div className="mt-1">{questions}</div>}
         {mustLogIn && (text.trim() !== '' || triedVoice) && <div role="status" className="mt-2"><LoginPrompt first={logInLink} /></div>}
-        <form onSubmit={submit} className={docked ? 'mt-1 flex flex-wrap items-center gap-2' : 'mt-2'}>
+        <form onSubmit={submit} className={docked ? 'mt-1 flex flex-wrap items-center gap-2' : cx('mt-2', !canDock && 'sticky bottom-0 bg-surface pt-1 pb-3')}>
           <label htmlFor={`${id}-field`} className="sr-only">{t('assistant.input')}</label>
-          <div className="flex min-w-0 flex-1 basis-72 items-stretch gap-2">
-            <textarea
-              ref={field} id={`${id}-field`} value={text} rows={1} maxLength={QUESTION_MAX} dir="auto"
-              placeholder={t(docked ? 'assistant.placeholder' : 'assistant.input')} aria-describedby={`${id}-mic-help`}
-              onChange={(event) => {
-                setText(event.target.value);
-                if (!event.target.value.trim()) spoken.current = false; // A new message, written this time.
-              }} onKeyDown={onFieldKey}
-              className="block min-w-0 flex-1 resize-none rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted"
-            />
+          <div className="flex min-w-0 flex-1 basis-72 items-end gap-1.5 sm:gap-2">
             <button
               type="button"
               disabled={!recorder.supported || recorder.denied || recorder.state === 'asking' || recorder.state === 'transcribing'}
@@ -416,23 +421,37 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
                 ? <><Square aria-hidden className="size-4 fill-current" /><span aria-hidden className="motion-safe:animate-pulse">●</span></>
                 : <Mic aria-hidden className="size-5" />}
             </button>
-            <button type="submit" aria-label={t('assistant.send')} title={t('assistant.send')} disabled={chat.pending || !text.trim()} className={`${button} bg-fill px-4 text-on-fill hover:bg-fill-strong`}>
+            <textarea
+              ref={field} id={`${id}-field`} value={text} rows={1} maxLength={QUESTION_MAX} dir="auto"
+              placeholder={t(docked ? 'assistant.placeholder' : 'assistant.input')} aria-describedby={`${id}-mic-help`}
+              onChange={(event) => {
+                setText(event.target.value);
+                if (!event.target.value.trim()) spoken.current = false; // A new message, written this time.
+              }} onKeyDown={onFieldKey}
+              className={cx(
+                'block field-sizing-content min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted',
+                // Then it scrolls. Beside the map, what is above it (about 32rem at most) must still fit in the window.
+                canDock ? 'max-h-[clamp(4.5rem,100dvh-32rem,12rem)]' : 'max-h-[min(15rem,40dvh)]',
+              )}
+            />
+            <button type="submit" aria-label={t('assistant.send')} title={t('assistant.send')} disabled={chat.pending || !text.trim()} className={`${button} bg-fill px-3 text-on-fill sm:px-4 hover:bg-fill-strong`}>
               <Send aria-hidden className="size-5 rtl:-scale-x-100" />
             </button>
-          </div>
-          <div className={cx('flex flex-wrap items-center gap-2', !docked && 'mt-2')}>
             <button
               type="button" aria-pressed={position.state === 'ready'} onClick={position.state === 'ready' ? position.forget : position.ask}
-              disabled={['locating', 'denied', 'unsupported'].includes(position.state)} className={extra}
+              disabled={['locating', 'denied', 'unsupported'].includes(position.state)}
+              aria-label={t(position.state === 'ready' ? 'assistant.position.cancel' : 'assistant.position.use')}
+              title={t(position.state === 'ready' ? 'assistant.position.cancel' : 'assistant.position.use')}
+              className={`${button} shrink-0 border ${position.state === 'ready' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line bg-surface text-ink hover:bg-canvas'}`}
             >
-              <LocateFixed aria-hidden className="size-4" />{t(position.state === 'ready' ? 'assistant.position.cancel' : 'assistant.position.use')}
+              <LocateFixed aria-hidden className="size-5" />
             </button>
-            {describe && (
-              <button type="button" aria-pressed={withPreferences} onClick={() => setWithPreferences(!withPreferences)} className={extra}>
-                {withPreferences ? <Check aria-hidden className="size-4" /> : <SlidersHorizontal aria-hidden className="size-4" />}{t('local.withPreferences')}
-              </button>
-            )}
           </div>
+          {describe && (
+            <button type="button" aria-pressed={withPreferences} onClick={() => setWithPreferences(!withPreferences)} className={cx(extra, !docked && 'mt-2')}>
+              {withPreferences ? <Check aria-hidden className="size-4" /> : <SlidersHorizontal aria-hidden className="size-4" />}{t('local.withPreferences')}
+            </button>
+          )}
           {/* Why the microphone cannot be used, in sight. Its normal help is above the conversation. */}
           {!micReady && <p id={`${id}-mic-help`} className="mt-2 text-xs text-ink-muted">{micHelp}</p>}
         </form>
@@ -506,7 +525,8 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
       <div ref={scroller} role="group" aria-label={t('assistant.title')} tabIndex={0} className={cx('min-h-0 flex-1 overflow-y-auto px-3 py-3 focus-visible:-outline-offset-3 short:flex-none short:overflow-visible', canDock && 'assistant-talk')}>
         {conversation}
       </div>
-      <div className={cx('px-3 pt-2 pb-3', !canDock && 'border-t border-line-subtle')}>{write}</div>
+      {/* On a phone, what is above the field scrolls when a long message needs the room: the field and its buttons stay in sight. */}
+      <div className={cx('px-3 pt-2', canDock ? 'pb-3' : 'min-h-0 overflow-y-auto border-t border-line-subtle short:shrink-0 short:overflow-visible')}>{write}</div>
     </section>
   );
 }

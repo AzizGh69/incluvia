@@ -209,21 +209,18 @@ main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bub
 @media (max-width: 1023px), (max-height: 480px) { main:has(.side-list:not(.invisible)) .map-controls-slot { visibility: hidden; } }
 
 /* MapLibre draws these controls itself, outside React, so they keep plain CSS. */
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale {
-  color: #14212b; background: rgb(255 255 255 / 0.85); border-color: #14212b; font-weight: 600; text-align: center;
-}
 /* Readable on any map: MapLibre's own background is half transparent. */
 .maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib {
-  color: #1f2937; background: rgb(255 255 255 / 0.92); border-radius: 6px;
-  max-width: calc(100vw - var(--panel-inline, 0px) - 170px);
+  color: #1f2937; background: rgb(255 255 255 / 0.92); border-radius: 12px; box-sizing: border-box;
+  max-width: calc(100vw - var(--panel-inline, 0px) - 182px);
 }
 .maplibregl-ctrl-attrib a { color: inherit; }
 
 /*
- * The scale and the credits sit on the start side, beside the open panel or above the sheet, so in Arabic they move to
+ * The credits sit on the start side, beside the open panel or above the sheet, so in Arabic they move to
  * the right and stay clear of the assistant on the end side. The map itself is never mirrored: north stays up.
  */
 .maplibregl-ctrl-bottom-left { left: auto; inset-inline-start: var(--panel-inline, 0px); bottom: max(var(--panel-cover, 0px), var(--dock-cover, 0px)); }
 .maplibregl-ctrl-bottom-left .maplibregl-ctrl { float: inline-start; margin: 0 0 8px; margin-inline-start: 10px; }
-/* "100 km" and the credits are Latin text with numbers: they keep their order in Arabic. */
-.maplibregl-ctrl-scale, .maplibregl-ctrl-attrib-inner { direction: ltr; }
+/* The credits are Latin text: they keep their order in Arabic. */
+.maplibregl-ctrl-attrib-inner { direction: ltr; }
