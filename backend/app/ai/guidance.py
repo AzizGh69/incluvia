@@ -106,6 +106,50 @@ SAY_AGAIN = {
     "aeb-Latn": "Ma najjemtech n9ayyed kol chay bel madhbout. Tnajjem twadhah: {criteria}?",
 }
 
+# Asked when the auditor only said that the thing exists: that does not say whether a wheelchair user can use it.
+# *Proposed*: the Tunisian sentences here and below were not checked by a Tunisian speaker yet.
+IS_IT_USABLE = {
+    "wheelchair_ramps": {
+        "fr": "La rampe est-elle facile à utiliser, et y en a-t-il une partout où il y a des marches ?",
+        "en": "Is the ramp easy to use, and is there one wherever there are steps?",
+        "ar": "هل المنحدر سهل الاستعمال، وهل يوجد منحدر في كل مكان فيه درج؟",
+        "aeb-Arab": "المنحدر ساهل؟ وفمة منحدر وين ما فمة دروج؟",
+        "aeb-Latn": "Er-rampe sehla? W famma rampe win ma famma droj?",
+    },
+    "table_height": {
+        "fr": "Une personne en fauteuil roulant peut-elle s'installer à certaines tables ?",
+        "en": "Can a wheelchair user sit at some of the tables?",
+        "ar": "هل يمكن لشخص على كرسي متحرك الجلوس إلى بعض الطاولات؟",
+        "aeb-Arab": "الكرسي المتحرك يدخل تحت الطواول؟",
+        "aeb-Latn": "El korsi el moutaharrek yod5ol ta7t et-twel?",
+    },
+    "toilet_passage": {
+        "fr": "Le passage et la porte des toilettes sont-ils assez larges pour un fauteuil roulant ?",
+        "en": "Are the way to the toilets and the door wide enough for a wheelchair?",
+        "ar": "هل الطريق إلى المراحيض وبابها واسعان بما يكفي لكرسي متحرك؟",
+        "aeb-Arab": "الثنية للتوالات والباب واسعين للكرسي المتحرك؟",
+        "aeb-Latn": "Eththniya lel toilettes wel beb wes3in lel korsi el moutaharrek?",
+    },
+}
+
+# Our own reply, when the AI's cannot be used: what was recorded, then what to look at.
+NOTED = {
+    "fr": "C'est noté : {criteria}.", "en": "Noted: {criteria}.", "ar": "تم تسجيل: {criteria}.",
+    "aeb-Arab": "باهي، قيّدت: {criteria}.", "aeb-Latn": "Behi, 9ayyadt: {criteria}.",
+}
+LOOK_AT = {
+    "fr": "Vous pouvez regarder maintenant : {criteria}.", "en": "You can look at these now: {criteria}.",
+    "ar": "يمكنك الآن النظر إلى: {criteria}.", "aeb-Arab": "توا تنجم تشوف: {criteria}.",
+    "aeb-Latn": "Tawa tnajjem tchouf: {criteria}.",
+}
+NOTHING_LEFT = {
+    "fr": "Tous les critères sont remplis : vous pouvez terminer la visite.",
+    "en": "Every criterion is filled in: you can end the visit.",
+    "ar": "تم ملء جميع المعايير: يمكنك إنهاء الزيارة.",
+    "aeb-Arab": "كل شيء تعمّر: تنجم توفّي الزيارة.",
+    "aeb-Latn": "Kol chay t3ammar: tnajjem twaffi ez-ziyara.",
+}
+
 NOT_CHECKED = {"fr": "Non vérifié : {criteria}.", "en": "Not checked: {criteria}.", "ar": "لم يتم التحقق من: {criteria}."}
 NOTHING_APPLIES = {
     "fr": "Aucun critère noté ne s'applique à ce besoin.",

@@ -406,7 +406,7 @@ def test_the_real_groq_library(local_groq, caplog):
 def test_a_visit_continues_with_groq_when_gemini_has_no_quota_left(client, people):
     from tests.test_audits import Visit
 
-    turn = json.dumps(chat_turn(("wheelchair_ramps", "une rampe", "met", "Rampe à l'entrée.")))
+    turn = json.dumps(chat_turn(("wheelchair_ramps", "la rampe est large", "met", "Rampe à l'entrée.")))
     first, _ = gemini(ProviderError(429))
     second, _ = groq(turn)
     app.dependency_overrides[get_ai] = lambda: ai
@@ -414,7 +414,7 @@ def test_a_visit_continues_with_groq_when_gemini_has_no_quota_left(client, peopl
     try:
         visit = Visit(client, people)
         visit.started()
-        answer = visit.say("Il y a une rampe")
+        answer = visit.say("La rampe est large")
         assert answer.status_code == 200
         assert [e["criterion"] for e in answer.json()["recorded_evidence"]] == ["wheelchair_ramps"]
     finally:

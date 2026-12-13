@@ -30,7 +30,8 @@ def is_arabizi(text: str) -> bool:
 
 # Small words that Tunisian in Latin letters does not use. "i ya un ramp" is French, with mistakes.
 _FRENCH = re.compile(
-    r"\b(?:une?|le|la|les|des|du|de|il|elle|ya|est|sont|et|avec|sans|pas|pour|dans|sur|oui|non|je|on|trop|très|tres|c'est)\b", re.I
+    r"\b(?:une?|le|la|les|des|du|de|il|elle|ya|est|sont|et|avec|sans|pas|pour|dans|sur|oui|non|je|on|trop|très|tres|c'est"
+    r"|petite?s?|grande?s?|[ée]troite?s?|bruyante?s?|marches?|entr[ée]e)\b", re.I
 )
 _ENGLISH = re.compile(r"\b(?:the|there|is|are|an|and|with|without|not|no|yes|it|has|have|very|to)\b", re.I)
 _TUNISIAN_NEGATION = re.compile(r"\bma[a-z0-9]+(?:ch|sh)\b|\b(?:mouch|mch|mech|moch|mush)\b", re.I)
@@ -48,6 +49,14 @@ def clear_language(text: str) -> str | None:
     if max(french, english) * 4 < words or french == english:
         return None
     return "fr" if french > english else "en"
+
+
+def wrong_language(text: str, expected: str) -> bool:
+    """Whether a text written by the AI is clearly not in the language asked for. A doubt is not an error."""
+    arabic, latin = len(re.findall(r"[\u0600-\u06ff]", text)), len(re.findall(r"[a-zA-ZÀ-ÿ]", text))
+    if arabic + latin and (arabic > latin) != (expected in ("ar", "aeb-Arab")):
+        return True
+    return clear_language(text) not in (None, expected)
 
 
 def settle(language: str, text: str, earlier: list[str] | None = None) -> str:
