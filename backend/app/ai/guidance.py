@@ -65,12 +65,13 @@ SPOKEN_TUNISIAN = [
     "كيفاش", "قداش", "نلوّج", "نحب", "متاع", "اللي", "توا", "هكا", "موش", "باهي", "قريب",
 ]
 
-# How the voice speaks. *Proposed*: the Tunisian one was heard and liked by Aziz, a Tunisian speaker.
-_TUNISIAN_VOICE = "warm native Tunisian from Tunis speaking everyday Tunisian Derja, not formal Arabic, not Egyptian"
+# How the voice speaks. Aziz, a Tunisian speaker, liked the Tunisian one, then asked for a softer and younger woman.
+_VOICE = "soft, gentle young woman, friendly, unhurried"
+_TUNISIAN_VOICE = f"{_VOICE}, warm native Tunisian from Tunis speaking everyday Tunisian Derja, not formal Arabic, not Egyptian"
 VOICE_STYLES = {
-    "fr": "warm, calm and clear French",
-    "en": "warm, calm and clear English",
-    "ar": "warm, calm and clear standard Arabic",
+    "fr": f"{_VOICE}, warm, calm and clear French",
+    "en": f"{_VOICE}, warm, calm and clear English",
+    "ar": f"{_VOICE}, warm, calm and clear standard Arabic",
     "aeb-Arab": _TUNISIAN_VOICE,
     "aeb-Latn": _TUNISIAN_VOICE,
 }

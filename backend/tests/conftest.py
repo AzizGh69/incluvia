@@ -34,6 +34,7 @@ from tests.helpers import make_admin, make_association, sign_up  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.accounts.routes import failed_logins_per_address, failed_logins_per_email, sign_ups_per_address  # noqa: E402
+from app.ai import speech  # noqa: E402
 from app.ai.routes import assistant_messages, readings, transcriptions  # noqa: E402
 from app.ontology.load import load_ontology  # noqa: E402
 from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
@@ -45,6 +46,7 @@ def reset_limits():
         assistant_messages, transcriptions, readings,
     ):
         limiter.reset()
+    speech.paused_until.clear()
 
 
 

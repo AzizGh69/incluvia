@@ -481,4 +481,6 @@ def test_the_relay_replaces_the_keys():
     assert relay.ai_key("gemini") == relay.ai_key("groq") == "access" and relay.ai_configured
     assert relay.ai_address("gemini") == "https://relay.example/ai/gemini"
     assert relay.ai_address("groq2") == "https://relay.example/ai/groq2" and relay.ai_key("groq2") == "access"
+    assert relay.ai_address("dauph5") == "https://relay.example/ai/dauph5"
+    assert from_settings(GeminiApiKEy="one", dauph6="three").gemini_accounts == ["gemini", "dauph6"]
     assert from_settings(Groq2="spare").groq_accounts == ["groq2"] and from_settings(Groq2="spare").ai_configured

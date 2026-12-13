@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5180,http://localhost:5182"
     # Optional: everything except the AI routes works without a key.
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
+    # More Gemini keys, for the voice: the next one is asked for the same model and the same voice (D-53).
+    # Useful only from other Google projects: the keys of one project share its limits.
+    gemini_api_key_2: SecretStr | None = Field(default=None, validation_alias="dauph5")
+    gemini_api_key_3: SecretStr | None = Field(default=None, validation_alias="dauph6")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")
     # More Groq keys. Useful only from other Groq organizations: the keys of one organization share its limits.
     groq_api_key_2: SecretStr | None = Field(default=None, validation_alias="Groq2")
@@ -46,11 +50,10 @@ class Settings(BaseSettings):
     # For one attempt. A temporary failure or an invalid answer is tried again, up to gemini_attempts in total.
     gemini_timeout_seconds: float = Field(default=30, gt=0, le=120)
     gemini_attempts: int = Field(default=2, ge=1, le=5)
-    # Speech (D-40). The second voice model is asked when the first one cannot answer: each has its own limit.
+    # Speech (D-40). One model and one voice: when a key has no quota left, the next key is asked.
     gemini_listening_model: str = "gemini-transcribe-1"
     gemini_speaking_model: str = "gemini-3.8-flash-tts"
-    gemini_second_speaking_model: str = "gemini-3.8-flash-lite-tts"
-    gemini_voice: str = "Kore"
+    gemini_voice: str = "Leda"
     # Search in the published texts (D-45). Changing it makes the index again.
     gemini_embedding_model: str = "gemini-embedding-2"
     # Pictures of reviews (D-44). The second model is asked when the first one cannot answer.
@@ -109,13 +112,20 @@ class Settings(BaseSettings):
         """The Groq keys there are, in the order they are used. The relay answers 403 for one it does not have."""
         return [account for account in ("groq", "groq2", "groq3") if self.ai_key(account)]
 
+    @property
+    def gemini_accounts(self) -> list[str]:
+        """The Gemini keys there are, in the order they are used. The names are those of the relay."""
+        return [account for account in ("gemini", "dauph5", "dauph6") if self.ai_key(account)]
+
     def ai_key(self, account: str) -> str | None:
-        """`account` is gemini, groq, groq2 or groq3."""
+        """`account` is gemini, dauph5, dauph6, groq, groq2 or groq3."""
         if self.ai_relay_url:
             secret = self.ai_relay_key
         else:
             secret = {
                 "gemini": self.gemini_api_key,
+                "dauph5": self.gemini_api_key_2,
+                "dauph6": self.gemini_api_key_3,
                 "groq": self.groq_api_key,
                 "groq2": self.groq_api_key_2,
                 "groq3": self.groq_api_key_3,

@@ -6,6 +6,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
+from pydantic import SecretStr
 
 from app.ai import speech
 from app.ai.assistant import REPLY_INSTRUCTIONS, WISH_INSTRUCTIONS, Place, Wish, answer
@@ -296,7 +297,8 @@ class Gemini:
     def __init__(self, monkeypatch, *answers):
         self.answers, self.calls = list(answers), []
         self.interactions = SimpleNamespace(create=self.create)
-        monkeypatch.setattr(speech, "gemini_sdk", lambda: self)
+        self.keys = []  # The key used for each call.
+        monkeypatch.setattr(speech, "gemini_sdk", lambda account="gemini": self.keys.append(account) or self)
 
     def create(self, **arguments):
         self.calls.append(arguments)
@@ -383,15 +385,40 @@ def test_a_sentence_already_read_is_not_asked_again(client, monkeypatch):
     assert all(call["store"] is False for call in gemini.calls)
 
 
-def test_the_second_voice_model_answers_when_the_first_has_no_quota(client, monkeypatch, caplog):
-    gemini = Gemini(monkeypatch, Quota("secret text"), sound(b"lite"))
-    assert listen(client, "secret text", "en").content == b"lite"
-    assert [call["model"] for call in gemini.calls] == ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
-    assert "secret text" not in caplog.text
+def three_keys(monkeypatch):
+    for name in ("gemini_api_key", "gemini_api_key_2", "gemini_api_key_3"):
+        monkeypatch.setattr(settings, name, SecretStr(f"test-{name}"))
+
+
+def test_the_next_key_reads_with_the_same_model_and_the_same_voice(client, monkeypatch, caplog):
+    three_keys(monkeypatch)
+    gemini = Gemini(monkeypatch, Quota("secret text"), Quota(), sound(b"third"), sound(b"again"))
+    assert listen(client, "secret text", "en").content == b"third"
+    assert gemini.keys == ["gemini", "dauph5", "dauph6"]
+    assert {call["model"] for call in gemini.calls} == {"gemini-3.8-flash-tts"}
+    assert {call["generation_config"]["speech_config"][0]["voice"] for call in gemini.calls} == {"Leda"}
+    assert len({str(call["input"]) for call in gemini.calls}) == 1  # And the same way of speaking.
+    # The keys without quota are not asked again for a while.
+    assert listen(client, "another text", "en").content == b"again" and gemini.keys[3:] == ["dauph6"]
+    assert "secret text" not in caplog.text and "test-gemini" not in caplog.text
+
+
+def test_without_any_quota_left_the_voice_stops(client, monkeypatch):
+    three_keys(monkeypatch)
+    gemini = Gemini(monkeypatch, Quota(), Quota(), Quota())
+    assert listen(client, "Bonjour", "fr").json()["code"] == "ai_unavailable"
+    assert listen(client, "Bonjour", "fr").json()["code"] == "ai_unavailable" and len(gemini.calls) == 3
+
+
+def test_listening_uses_the_next_key(client, monkeypatch):
+    three_keys(monkeypatch)
+    gemini = Gemini(monkeypatch, RuntimeError(), Quota(), heard("Bonjour", "fr"))
+    assert record(client).json()["text"] == "Bonjour"
+    assert gemini.keys == ["gemini", "gemini", "dauph5"]  # An error of Google is tried again with the same key.
 
 
 def test_a_failed_reading_is_not_saved(client, monkeypatch):
-    Gemini(monkeypatch, Quota(), sound(b""), sound(b"later"))
+    Gemini(monkeypatch, sound(b""), sound(b"later"))
     assert listen(client, "Réessayez", "fr").json()["code"] == "ai_unavailable"
     assert listen(client, "Réessayez", "fr").content == b"later"
 
