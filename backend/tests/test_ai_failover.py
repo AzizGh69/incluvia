@@ -6,12 +6,13 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
 
+import httpx
 import pytest
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 from app.ai import client as client_module
 from app.ai.audit import ChatTurn, ScoreSheet
-from app.ai.client import AiUnavailable, FailoverClient, GeminiClient, GroqClient, get_ai, strict_schema
+from app.ai.client import AiUnavailable, EveryAddress, FailoverClient, GeminiClient, GroqClient, get_ai, strict_schema
 from app.config import Settings, settings
 from app.main import app
 from tests.helpers import chat_turn
@@ -484,3 +485,32 @@ def test_the_relay_replaces_the_keys():
     assert relay.ai_address("dauph5") == "https://relay.example/ai/dauph5"
     assert from_settings(GeminiApiKEy="one", dauph6="three").gemini_accounts == ["gemini", "dauph6"]
     assert from_settings(Groq2="spare").groq_accounts == ["groq2"] and from_settings(Groq2="spare").ai_configured
+
+
+def test_the_other_address_of_the_relay_is_tried_when_one_cuts_the_connection(monkeypatch):
+    tried = []
+
+    def connect(self, request):
+        tried.append((request.url.host, request.headers["host"], request.extensions.get("sni_hostname")))
+        if request.url.host != "192.0.2.2":
+            raise httpx.ConnectError("cut")
+        return httpx.Response(200)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", connect)
+    monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(0, 0, 0, "", (ip, 443)) for ip in ("192.0.2.1", "192.0.2.2")])
+    http = httpx.Client(transport=EveryAddress())
+    assert http.post("https://relay.example/ai/groq").status_code == 200
+    name = "relay.example"  # Still the name that the certificate is checked against.
+    assert tried == [(name, name, None), ("192.0.2.1", name, name), ("192.0.2.2", name, name)]
+    http.post("https://relay.example/ai/groq")
+    assert tried[3:] == [("192.0.2.2", name, name)]  # The address that works is used at once.
+
+
+def test_no_address_of_the_relay_works(monkeypatch):
+    def cut(self, request):
+        raise httpx.ConnectError("cut")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", cut)
+    monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("192.0.2.1", 443))])
+    with pytest.raises(httpx.ConnectError):
+        httpx.Client(transport=EveryAddress()).get("https://relay.example/")

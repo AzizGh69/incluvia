@@ -5,11 +5,13 @@ The AI has no tools: it can only return text that fits the model. It cannot read
 """
 
 import logging
+import socket
 import time
 from collections.abc import Callable
 from functools import lru_cache
 from typing import Any, Literal, Protocol
 
+import httpx
 from pydantic import BaseModel
 
 from app.config import settings
@@ -154,6 +156,48 @@ class ProviderClient:
         )
 
 
+class EveryAddress(httpx.HTTPTransport):
+    """Tries the other addresses of a site when one cuts the connection. The library stops at the first that opens.
+
+    Some networks cut the encrypted connection to one address of Cloudflare only. Nothing was sent at that moment, so a
+    new attempt cannot ask twice. The certificate is still checked against the name of the site.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._works: dict[str, str] = {}
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        name, url = request.url.host, request.url
+        if name not in self._works:
+            try:
+                return super().handle_request(request)
+            except httpx.ConnectError:
+                log.warning("%s: connection cut, trying its other addresses", name)
+        try:
+            found = [place[4][0] for place in socket.getaddrinfo(name, url.port or 443, type=socket.SOCK_STREAM)]
+        except OSError as error:
+            raise httpx.ConnectError(str(error), request=request) from error
+        for address in dict.fromkeys([self._works.get(name, found[0]), *found]):
+            request.url = url.copy_with(host=address)
+            request.extensions = request.extensions | {"sni_hostname": name}
+            try:
+                answer = super().handle_request(request)
+                self._works[name] = address
+                return answer
+            except (httpx.ConnectError, httpx.ConnectTimeout) as error:
+                last = error
+            finally:
+                request.url = url
+        self._works.pop(name, None)
+        raise last
+
+
+def _relay_http(seconds: float) -> httpx.Client | None:
+    """For our relay only. None: the library connects by itself."""
+    return httpx.Client(transport=EveryAddress(), timeout=seconds) if settings.ai_relay_url else None
+
+
 class GeminiClient(ProviderClient):
     name = "gemini"
     key_setting = "GeminiApiKEy"
@@ -173,6 +217,7 @@ class GeminiClient(ProviderClient):
                     base_url=settings.ai_address(self.account or "gemini"),
                     api_version=self.api_version,
                     timeout=int(self.timeout_seconds * 1000),
+                    httpx_client=_relay_http(self.timeout_seconds),
                     # Attempts are counted in ProviderClient, in one place.
                     retry_options=types.HttpRetryOptions(attempts=1),
                 ),
@@ -249,6 +294,7 @@ class GroqClient(ProviderClient):
             self._sdk = groq.Groq(
                 api_key=self.api_key,
                 base_url=settings.ai_address(self.account),
+                http_client=_relay_http(self.timeout_seconds),
                 timeout=self.timeout_seconds,
                 max_retries=0,
             )
