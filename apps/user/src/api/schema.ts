@@ -229,7 +229,9 @@ export interface paths {
         put?: never;
         /**
          * Ask Assistant
-         * @description Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved.
+         * @description Answers with text and, when useful, actions for the map. Open to everyone.
+         *
+         *     Saved only with a `conversation_id`, for the analysis of the admins, and never with who wrote it.
          */
         post: operations["ask_assistant"];
         delete?: never;
@@ -1003,6 +1005,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/chats/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat Insights
+         * @description Totals only. One message can name several needs.
+         */
+        get: operations["get_chat_insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chat Records
+         * @description Newest first. Nothing says who wrote a message.
+         */
+        get: operations["list_chat_records"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1389,12 +1431,17 @@ export interface components {
             language?: components["schemas"]["Language"] | null;
             /**
              * History
-             * @description The last messages. The server does not save the conversation.
+             * @description The last messages, for this answer only. They are not saved from here.
              * @default []
              */
             history: components["schemas"]["HistoryMessage"][];
             /** @description Only if the user allowed it. Not saved. */
             position?: components["schemas"]["Position"] | null;
+            /**
+             * Conversation Id
+             * @description Any random id made by the app for the conversation. With it, the message and its answer are saved for the admins' analysis, without the account, the address or the position. Without it, nothing is saved.
+             */
+            conversation_id?: string | null;
             /**
              * Establishment Id
              * @description The place open on the screen, which "here" and "this place" then mean.
@@ -1640,6 +1687,35 @@ export interface components {
          * @enum {string}
          */
         BusinessRequestStatus: "pending" | "published" | "rejected";
+        /** ChatInsights */
+        ChatInsights: {
+            /** Days */
+            days: number;
+            /** Messages */
+            messages: number;
+            /** Conversations */
+            conversations: number;
+            /**
+             * Unanswered
+             * @description The AI did not answer these. The app answered from the places, or said it did not know.
+             */
+            unanswered: number;
+            /** Needs */
+            needs: components["schemas"]["Count"][];
+            /** Topics */
+            topics: components["schemas"]["Count"][];
+            /** Categories */
+            categories: components["schemas"]["Count"][];
+            /** Cities */
+            cities: components["schemas"]["Count"][];
+            /** Languages */
+            languages: components["schemas"]["Count"][];
+            /**
+             * Per Day
+             * @description Days without a message are left out.
+             */
+            per_day: components["schemas"]["DayCount"][];
+        };
         /**
          * ChatMessage
          * @description The message format of the user assistant. The audit chatbot uses the same shape (AuditMessage).
@@ -1664,6 +1740,45 @@ export interface components {
              */
             created_at: string;
         };
+        /** ChatRecord */
+        ChatRecord: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /**
+             * Question
+             * @description Without emails, phone numbers, links and the name given by the person.
+             */
+            question: string;
+            /** Answer */
+            answer: string | null;
+            language: components["schemas"]["Language"] | null;
+            /** Needs */
+            needs: components["schemas"]["VisitorNeed"][];
+            /** Category */
+            category: string | null;
+            /** City */
+            city: string | null;
+            topic: components["schemas"]["ChatTopic"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ChatTopic
+         * @description What a message to the assistant is about (app/insights).
+         * @enum {string}
+         */
+        ChatTopic: "search" | "compare" | "practical" | "review" | "app" | "greeting" | "other";
         /**
          * ChunkSource
          * @enum {string}
@@ -1679,6 +1794,16 @@ export interface components {
              * @enum {string}
              */
             type: "clear";
+        };
+        /**
+         * Count
+         * @description `name` is a code (need, subject, language, type of place) or a region. Most frequent first.
+         */
+        Count: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
         };
         /** Criterion */
         Criterion: {
@@ -1738,6 +1863,16 @@ export interface components {
             display_name: string;
             role: components["schemas"]["Role"];
             language: components["schemas"]["Language"];
+        };
+        /** DayCount */
+        DayCount: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Count */
+            count: number;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -2230,6 +2365,16 @@ export interface components {
         Page_BusinessRequest_: {
             /** Items */
             items: components["schemas"]["BusinessRequest"][];
+            /**
+             * Total
+             * @description Number of items on all pages.
+             */
+            total: number;
+        };
+        /** Page[ChatRecord] */
+        Page_ChatRecord_: {
+            /** Items */
+            items: components["schemas"]["ChatRecord"][];
             /**
              * Total
              * @description Number of items on all pages.
@@ -9336,6 +9481,227 @@ export interface operations {
                      * @example {
                      *       "code": "conflict",
                      *       "message": "The current status does not allow this.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_chat_insights: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "days": 30,
+                     *       "messages": 42,
+                     *       "conversations": 17,
+                     *       "unanswered": 3,
+                     *       "needs": [
+                     *         {
+                     *           "name": "mobility",
+                     *           "count": 21
+                     *         },
+                     *         {
+                     *           "name": "hearing",
+                     *           "count": 6
+                     *         }
+                     *       ],
+                     *       "topics": [
+                     *         {
+                     *           "name": "search",
+                     *           "count": 30
+                     *         },
+                     *         {
+                     *           "name": "practical",
+                     *           "count": 12
+                     *         }
+                     *       ],
+                     *       "categories": [
+                     *         {
+                     *           "name": "cafe",
+                     *           "count": 14
+                     *         }
+                     *       ],
+                     *       "cities": [
+                     *         {
+                     *           "name": "Tunis",
+                     *           "count": 11
+                     *         }
+                     *       ],
+                     *       "languages": [
+                     *         {
+                     *           "name": "fr",
+                     *           "count": 25
+                     *         },
+                     *         {
+                     *           "name": "aeb-Latn",
+                     *           "count": 17
+                     *         }
+                     *       ],
+                     *       "per_day": [
+                     *         {
+                     *           "day": "2026-12-12",
+                     *           "count": 42
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ChatInsights"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "invalid_input",
+                     *       "message": "Some fields are invalid.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_chat_records: {
+        parameters: {
+            query?: {
+                days?: number;
+                limit?: number;
+                offset?: number;
+                need?: components["schemas"]["VisitorNeed"] | null;
+                topic?: components["schemas"]["ChatTopic"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "72000000-0000-4000-8000-000000000001",
+                     *           "conversation_id": "73000000-0000-4000-8000-000000000001",
+                     *           "question": "Un café accessible en fauteuil à Tunis ?",
+                     *           "answer": "Le Café Exemple convient : l'entrée est de plain-pied.",
+                     *           "language": "fr",
+                     *           "needs": [
+                     *             "mobility"
+                     *           ],
+                     *           "category": "cafe",
+                     *           "city": "Tunis",
+                     *           "topic": "search",
+                     *           "created_at": "2026-12-12T14:30:00Z"
+                     *         }
+                     *       ],
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Page_ChatRecord_"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "not_logged_in",
+                     *       "message": "Log in to use this route.",
+                     *       "fields": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed for this account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "forbidden",
+                     *       "message": "This account cannot use this route.",
                      *       "fields": []
                      *     }
                      */

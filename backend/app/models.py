@@ -5,6 +5,7 @@ from app.ai.models import DocumentChunk
 from app.audits.models import Audit, AuditMessage, Evidence, Score
 from app.database import Base
 from app.establishments.models import Establishment
+from app.insights.models import ChatRecord
 from app.monitoring.models import Alert, AlertReview
 from app.ontology.models import (
     Criterion,
@@ -27,6 +28,7 @@ __all__ = [
     "Audit",
     "AuditMessage",
     "Base",
+    "ChatRecord",
     "Criterion",
     "CriterionName",
     "CriterionNeed",

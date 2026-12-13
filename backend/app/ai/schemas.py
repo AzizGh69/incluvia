@@ -84,9 +84,14 @@ class AssistantQuestion(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     language: Language | None = Field(default=None, description="Leave empty to let the assistant detect it.")
     history: list[HistoryMessage] = Field(
-        default=[], max_length=20, description="The last messages. The server does not save the conversation."
+        default=[], max_length=20, description="The last messages, for this answer only. They are not saved from here."
     )
     position: Position | None = Field(default=None, description="Only if the user allowed it. Not saved.")
+    conversation_id: uuid.UUID | None = Field(
+        default=None,
+        description="Any random id made by the app for the conversation. With it, the message and its answer are saved "
+        "for the admins' analysis, without the account, the address or the position. Without it, nothing is saved.",
+    )
     establishment_id: uuid.UUID | None = Field(
         default=None, description="The place open on the screen, which \"here\" and \"this place\" then mean."
     )

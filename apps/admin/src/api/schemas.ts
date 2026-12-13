@@ -156,6 +156,22 @@ export const alertSchema = z.object({
   request_id: id.nullable(),
 });
 export type Alert = z.infer<typeof alertSchema>;
+export const CHAT_TOPICS = ['search', 'compare', 'practical', 'review', 'app', 'greeting', 'other'] as const;
+export type ChatTopic = (typeof CHAT_TOPICS)[number];
+export const VISITOR_NEEDS = ['mobility', 'vision', 'hearing'] as const;
+export type VisitorNeed = (typeof VISITOR_NEEDS)[number];
+const countSchema = z.object({ name: z.string(), count: z.number() });
+export type Count = z.infer<typeof countSchema>;
+export const chatInsightsSchema = z.object({
+  days: z.number(), messages: z.number(), conversations: z.number(), unanswered: z.number(),
+  needs: z.array(countSchema), topics: z.array(countSchema), categories: z.array(countSchema), cities: z.array(countSchema), languages: z.array(countSchema),
+  per_day: z.array(z.object({ day: z.string(), count: z.number() })),
+});
+export const chatRecordSchema = z.object({
+  id: z.string(), conversation_id: z.string(), question: z.string(), answer: z.string().nullable(), language: z.string().nullable(),
+  needs: z.array(z.enum(VISITOR_NEEDS)), category: z.string().nullable(), city: z.string().nullable(), topic: z.enum(CHAT_TOPICS), created_at: z.string(),
+});
+export type ChatRecord = z.infer<typeof chatRecordSchema>;
 export const analysisSchema = z.object({ places: z.number(), new_alerts: z.number() });
 
 // Audit

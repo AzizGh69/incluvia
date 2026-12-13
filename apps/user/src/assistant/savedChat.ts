@@ -1,8 +1,8 @@
 import type { ChatEntry } from './useAssistantChat';
 
 /*
- * The conversation of the person logged in, kept on this device so that it is still there on the next visit. It is never
- * sent to be kept on the server: a conversation can mention a disability. Without an account nothing is kept.
+ * The conversation of the person logged in, kept on this device so that it is still there on the next visit. Without an
+ * account nothing is kept here. What the team receives has no author: shareChats.ts.
  */
 const KEPT = 60;
 const key = (account: string) => `dauphine-ey.chat.${account}`;

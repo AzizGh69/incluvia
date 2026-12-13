@@ -10,6 +10,7 @@ import { usePlaces } from '../places/PlacesContext';
 import { usePreferences } from '../places/preferences';
 import { historyToSend } from './history';
 import { readChat, saveChat } from './savedChat';
+import { newConversation, sharedConversation } from './shareChats';
 import { answerQuestion, isPlaceFact, readQuestion, type LocalResult } from './localAnswer';
 import type { ProfileTopic } from './profileFacts';
 import { runActions, type ActionTarget, type DoneAction } from './runActions';
@@ -36,7 +37,7 @@ export interface ChatEntry {
 
 /**
  * The conversation with the assistant. With an account it is kept on this device (savedChat.ts) until the person erases
- * it. The server keeps none of it (CONTEXT.md 8.9).
+ * it. The server keeps the messages without their author, for the team, unless the person refuses (shareChats.ts).
  */
 export function useAssistantChat(accountId: string | undefined) {
   const [entries, setEntries] = useState<ChatEntry[]>([]);
@@ -101,7 +102,7 @@ export function useAssistantChat(accountId: string | undefined) {
     let position: Position | null = null;
     try {
       position = await findPosition();
-      const reply = await askAssistant({ text: question, language: null, history, position, establishment_id: latest.current.places.selectedId });
+      const reply = await askAssistant({ text: question, language: null, history, position, conversation_id: sharedConversation(), establishment_id: latest.current.places.selectedId });
       const { places: state, navigate: go } = latest.current;
       const target: ActionTarget = {
         showPlaces: state.showPlaces,
@@ -156,7 +157,7 @@ export function useAssistantChat(accountId: string | undefined) {
     ]);
   }, []);
 
-  const clear = useCallback(() => { setEntries([]); setError(null); }, []);
+  const clear = useCallback(() => { newConversation(); setEntries([]); setError(null); }, []);
 
   return { entries, restoredId, pending, error, setError, clear, send, askLocally, answerFromProfile };
 }

@@ -125,6 +125,18 @@ class AccessAnswer(StrEnum):
     NO = "no"
 
 
+class ChatTopic(StrEnum):
+    """What a message to the assistant is about (app/insights)."""
+
+    SEARCH = "search"
+    COMPARE = "compare"
+    PRACTICAL = "practical"
+    REVIEW = "review"
+    APP = "app"
+    GREETING = "greeting"
+    OTHER = "other"
+
+
 class IssueCode(StrEnum):
     """What reviews complain about (app/monitoring). The last five are incidents: one review is enough."""
 

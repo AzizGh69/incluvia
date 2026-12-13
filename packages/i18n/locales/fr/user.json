@@ -235,7 +235,7 @@
     "conversation": "Conversation avec l’assistant",
     "intro": "Posez une question sur les lieux audités, par exemple : « Je cherche un café accessible à Tunis ». Vous pouvez écrire en français, en arabe, en anglais ou en tunisien.",
     "demo": "Démo : les réponses viennent d’une fausse API, à partir des lieux d’exemple. Elles ne sont pas celles du vrai assistant.",
-    "privacy": "Avec un compte, la conversation est gardée sur cet appareil, jamais sur notre serveur. Vous pouvez l’effacer ici. Les vingt derniers messages sont envoyés à l’assistant avec votre question. Si vous écoutez une réponse, Google la lit et nous gardons seulement ce son, sans lien avec vous.",
+    "privacy": "Avec un compte, la conversation est gardée sur cet appareil. Vous pouvez l’effacer ici. Si vous êtes d’accord, l’équipe garde aussi vos messages pendant un an, sans votre nom, votre compte ni votre position, pour savoir ce dont les gens ont besoin. Les e-mails et les numéros sont masqués. Les vingt derniers messages sont envoyés à l’assistant avec votre question. Si vous écoutez une réponse, Google la lit et nous gardons seulement ce son, sans lien avec vous.",
     "input": "Votre message",
     "send": "Envoyer",
     "thinking": "L’assistant répond…",
@@ -332,7 +332,9 @@
       "title": "Connectez-vous pour écrire à l’assistant.",
       "text": "Votre message reste ici. Les questions proposées restent libres, sans compte."
     },
-    "erase": "Effacer la conversation"
+    "erase": "Effacer la conversation",
+    "share": "Aider l’équipe avec mes messages, sans mon nom",
+    "shareNotice": "Vos messages aident l’équipe à connaître les besoins, sans votre nom. Vous pouvez refuser ci-dessous."
   },
   "report": {
     "open": "Signaler",
@@ -524,7 +526,7 @@
       "business": "Vous gérez un établissement ? Créez un compte professionnel pour l’ajouter et demander une vérification.",
       "account": "Le bouton « Se connecter » est en haut de l’écran. Un compte sert à écrire des avis et à m’écrire. La carte, les fiches et les questions proposées sont libres.",
       "preferences": "Vos besoins, vos types de lieux et votre région se changent dans les préférences. Ils restent sur cet appareil.",
-      "privacy": "Vos préférences et votre conversation restent sur cet appareil. Vous pouvez effacer la conversation dans « Confidentialité et microphone ».",
+      "privacy": "Vos préférences restent sur cet appareil, et votre conversation aussi. L’équipe garde une copie de vos messages sans votre nom, sauf si vous refusez dans « Confidentialité et microphone ».",
       "languages": "Vous pouvez écrire en français, en arabe, en anglais ou en tunisien. L’application existe en français, en arabe et en anglais.",
       "count_one": "{{n}} lieu correspond.",
       "count_many": "{{n}} lieux correspondent.",

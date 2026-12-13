@@ -11,6 +11,7 @@ from app.contract import keep_null_fields_in_examples
 from app.errors import add_error_handlers, error_doc
 from app.establishments import routes as establishments
 from app.images.clean import MAX_BYTES
+from app.insights import routes as insights
 from app.monitoring import routes as monitoring
 from app.ontology import routes as ontology
 from app.promo_codes import routes as promo_codes
@@ -68,6 +69,7 @@ for router in (
     audits.admin_router,
     reviews.admin_router,
     monitoring.router,
+    insights.router,
 ):
     api.include_router(router)
 

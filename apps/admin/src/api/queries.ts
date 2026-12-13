@@ -19,6 +19,8 @@ export const queries = {
   requests: () => queryOptions({ queryKey: ['requests'], queryFn: api.requests }),
   request: (id: string) => queryOptions({ queryKey: ['requests', id], queryFn: () => api.request(id) }),
   reviews: (show: ReviewFilter) => queryOptions({ queryKey: ['reviews', show], queryFn: () => api.reviews(show) }),
+  chatInsights: (days: number) => queryOptions({ queryKey: ['chats', 'insights', days], queryFn: () => api.chatInsights(days) }),
+  chats: (days: number, need?: string) => queryOptions({ queryKey: ['chats', days, need], queryFn: () => api.chats(days, need) }),
   alerts: (show: AlertFilter) => queryOptions({ queryKey: ['alerts', show], queryFn: () => api.alerts(show) }),
   // Not under 'reviews': an image never changes, so a decision does not load it again.
   reviewImage: (id: string) =>

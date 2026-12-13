@@ -121,7 +121,7 @@ def sample_input(operation: dict) -> dict:
 
 
 BUILT = {
-    "get_health", "get_ontology", "sign_up", "log_in", "get_current_account", "list_accounts", "get_account",
+    "get_chat_insights", "list_chat_records", "get_health", "get_ontology", "sign_up", "log_in", "get_current_account", "list_accounts", "get_account",
     "send_opening_request", "send_update_request", "list_own_requests", "get_own_request", "list_requests",
     "get_request", "change_request_status", "search_establishments", "get_establishment",
     "list_own_establishments", "get_own_establishment", "start_audit", "get_audit", "list_audit_messages",

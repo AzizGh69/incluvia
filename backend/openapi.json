@@ -1718,7 +1718,7 @@
           "User assistant"
         ],
         "summary": "Ask Assistant",
-        "description": "Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved.",
+        "description": "Answers with text and, when useful, actions for the map. Open to everyone.\n\nSaved only with a `conversation_id`, for the analysis of the admins, and never with who wrote it.",
         "operationId": "ask_assistant",
         "requestBody": {
           "content": {
@@ -7586,6 +7586,306 @@
           }
         }
       }
+    },
+    "/api/admin/chats/insights": {
+      "get": {
+        "tags": [
+          "Admin: assistant"
+        ],
+        "summary": "Get Chat Insights",
+        "description": "Totals only. One message can name several needs.",
+        "operationId": "get_chat_insights",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatInsights"
+                },
+                "example": {
+                  "days": 30,
+                  "messages": 42,
+                  "conversations": 17,
+                  "unanswered": 3,
+                  "needs": [
+                    {
+                      "name": "mobility",
+                      "count": 21
+                    },
+                    {
+                      "name": "hearing",
+                      "count": 6
+                    }
+                  ],
+                  "topics": [
+                    {
+                      "name": "search",
+                      "count": 30
+                    },
+                    {
+                      "name": "practical",
+                      "count": 12
+                    }
+                  ],
+                  "categories": [
+                    {
+                      "name": "cafe",
+                      "count": 14
+                    }
+                  ],
+                  "cities": [
+                    {
+                      "name": "Tunis",
+                      "count": 11
+                    }
+                  ],
+                  "languages": [
+                    {
+                      "name": "fr",
+                      "count": 25
+                    },
+                    {
+                      "name": "aeb-Latn",
+                      "count": 17
+                    }
+                  ],
+                  "per_day": [
+                    {
+                      "day": "2026-12-12",
+                      "count": 42
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/chats": {
+      "get": {
+        "tags": [
+          "Admin: assistant"
+        ],
+        "summary": "List Chat Records",
+        "description": "Newest first. Nothing says who wrote a message.",
+        "operationId": "list_chat_records",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "need",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VisitorNeed"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Need"
+            }
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ChatTopic"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ChatRecord_"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "72000000-0000-4000-8000-000000000001",
+                      "conversation_id": "73000000-0000-4000-8000-000000000001",
+                      "question": "Un café accessible en fauteuil à Tunis ?",
+                      "answer": "Le Café Exemple convient : l'entrée est de plain-pied.",
+                      "language": "fr",
+                      "needs": [
+                        "mobility"
+                      ],
+                      "category": "cafe",
+                      "city": "Tunis",
+                      "topic": "search",
+                      "created_at": "2026-12-12T14:30:00Z"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8441,7 +8741,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "History",
-            "description": "The last messages. The server does not save the conversation.",
+            "description": "The last messages, for this answer only. They are not saved from here.",
             "default": []
           },
           "position": {
@@ -8454,6 +8754,19 @@
               }
             ],
             "description": "Only if the user allowed it. Not saved."
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id",
+            "description": "Any random id made by the app for the conversation. With it, the message and its answer are saved for the admins' analysis, without the account, the address or the position. Without it, nothing is saved."
           },
           "establishment_id": {
             "anyOf": [
@@ -9163,6 +9476,84 @@
         "title": "BusinessRequestStatus",
         "description": "What a business sees. A request stays \"pending\" until it is published or rejected (D-30).\n\nAny other change would warn the business that an undercover visit is coming."
       },
+      "ChatInsights": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "messages": {
+            "type": "integer",
+            "title": "Messages"
+          },
+          "conversations": {
+            "type": "integer",
+            "title": "Conversations"
+          },
+          "unanswered": {
+            "type": "integer",
+            "title": "Unanswered",
+            "description": "The AI did not answer these. The app answered from the places, or said it did not know."
+          },
+          "needs": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": "array",
+            "title": "Needs"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "per_day": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "type": "array",
+            "title": "Per Day",
+            "description": "Days without a message are left out."
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "messages",
+          "conversations",
+          "unanswered",
+          "needs",
+          "topics",
+          "categories",
+          "cities",
+          "languages",
+          "per_day"
+        ],
+        "title": "ChatInsights"
+      },
       "ChatMessage": {
         "properties": {
           "id": {
@@ -9202,6 +9593,111 @@
         "title": "ChatMessage",
         "description": "The message format of the user assistant. The audit chatbot uses the same shape (AuditMessage)."
       },
+      "ChatRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "description": "Without emails, phone numbers, links and the name given by the person."
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needs": {
+            "items": {
+              "$ref": "#/components/schemas/VisitorNeed"
+            },
+            "type": "array",
+            "title": "Needs"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/ChatTopic"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "conversation_id",
+          "question",
+          "answer",
+          "language",
+          "needs",
+          "category",
+          "city",
+          "topic",
+          "created_at"
+        ],
+        "title": "ChatRecord"
+      },
+      "ChatTopic": {
+        "type": "string",
+        "enum": [
+          "search",
+          "compare",
+          "practical",
+          "review",
+          "app",
+          "greeting",
+          "other"
+        ],
+        "title": "ChatTopic",
+        "description": "What a message to the assistant is about (app/insights)."
+      },
       "ChunkSource": {
         "type": "string",
         "enum": [
@@ -9225,6 +9721,25 @@
         ],
         "title": "Clear",
         "description": "Return to the normal map."
+      },
+      "Count": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "Count",
+        "description": "`name` is a code (need, subject, language, type of place) or a region. Most frequent first."
       },
       "Criterion": {
         "properties": {
@@ -9371,6 +9886,25 @@
           "language"
         ],
         "title": "CurrentAccount"
+      },
+      "DayCount": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "count"
+        ],
+        "title": "DayCount"
       },
       "ErrorResponse": {
         "properties": {
@@ -10463,6 +10997,28 @@
           "total"
         ],
         "title": "Page[BusinessRequest]"
+      },
+      "Page_ChatRecord_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChatRecord"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of items on all pages."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[ChatRecord]"
       },
       "Page_Review_": {
         "properties": {

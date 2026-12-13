@@ -27,11 +27,11 @@ Docker Desktop must be started. The script applies the new migrations. To also l
 
 ## Assistant
 
-- It is a bar at the bottom of the map and can be moved to the side. The conversation floats on a grey, blurred map.
+- It is a bar at the bottom of the map and can be moved to the side. It has no box: the blurred map shows behind the messages and fades into lavender at the bottom.
 - The places it recommends are shown on the left (on the right in Arabic).
 - It answers everyday questions even when the AI service is not available: greetings, what "Vérifié" means, how to write a review, the address or toilets of a place, how many restaurants in a town.
 - Writing a message needs an account. The ready questions do not.
-- **Chat history:** with an account, the last 60 messages are kept on the device and come back at the next visit. They can be erased under "Confidentialité et microphone". They are not stored on our server, because a conversation can mention a disability.
+- **Chat history:** with an account, the last 60 messages are kept on the device and come back at the next visit. They can be erased under "Confidentialité et microphone".
 
 ## Scores and reviews
 
@@ -46,10 +46,17 @@ Docker Desktop must be started. The script applies the new migrations. To also l
 - Each alert has a priority, the reason and the reviews behind it. The admin can examine it, write to the business, ask for a new visit, close it or dismiss it.
 - It uses word lists and statistics, not an AI service. It can miss an unusual wording, so a person always decides.
 
+## Needs expressed, for the admin
+
+- New page **Besoins exprimés**: what people ask the assistant. It shows the most frequent needs, subjects, types of places, regions and languages, then the latest messages.
+- Messages are saved **without the name, account or position**, because they can mention a disability. Emails, phone numbers and the name a person gives are masked. They are deleted after a year.
+- The chat says so, and a switch lets the person refuse. The switch is on by default: to confirm before a real launch.
+- The ready questions are answered on the device, so they are not counted.
+
 ## Backend
 
-- Migrations `0004` (alerts) and `0005` (accessibility answers in the reviews).
-- New routes under `/api/admin/alerts`. `GET /api/establishments/{id}` adds `verified_by` and `accessibility_feedback`.
+- Migrations `0004` (alerts), `0005` (accessibility answers in the reviews) and `0006` (messages to the assistant).
+- New routes under `/api/admin/alerts` and `/api/admin/chats`. `GET /api/establishments/{id}` adds `verified_by` and `accessibility_feedback`.
 
 ## Not done yet
 
@@ -59,4 +66,4 @@ Docker Desktop must be started. The script applies the new migrations. To also l
 
 ## Before merging into main
 
-`main` now has its own migration `0004` (`0004_three_needs`). Mine must be renumbered after it (`0005` and `0006`), and about 30 files were changed on both sides.
+`main` now has its own migration `0004` (`0004_three_needs`). Mine must be renumbered after it (`0005` to `0007`), and about 30 files were changed on both sides.

@@ -227,7 +227,7 @@
     "conversation": "Conversation with the assistant",
     "intro": "Ask about the audited places, for example: \"I'm looking for a accessible café in Tunis\". You can write in English, French, Arabic or Tunisian.",
     "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
-    "privacy": "With an account, the conversation is kept on this device, never on our server. You can erase it here. The last twenty messages are sent to the assistant with your question. If you listen to an answer, Google reads it and we keep only that sound, with no link to you.",
+    "privacy": "With an account, the conversation is kept on this device. You can erase it here. If you agree, the team also keeps your messages for a year, without your name, account or position, to learn what people need. Emails and numbers are hidden. The last twenty messages are sent to the assistant with your question. If you listen to an answer, Google reads it and we keep only that sound, with no link to you.",
     "input": "Your message",
     "send": "Send",
     "thinking": "The assistant is answering…",
@@ -322,7 +322,9 @@
       "title": "Log in to write to the assistant.",
       "text": "Your message stays here. The suggested questions need no account."
     },
-    "erase": "Erase the conversation"
+    "erase": "Erase the conversation",
+    "share": "Help the team with my messages, without my name",
+    "shareNotice": "Your messages help the team learn what people need, without your name. You can refuse below."
   },
   "report": {
     "open": "Report",
@@ -514,7 +516,7 @@
       "business": "Do you run a business? Create a business account to add it and ask for a verification.",
       "account": "The “Log in” button is at the top of the screen. An account lets you write reviews and write to me. The map, the profiles and the suggested questions are free to use.",
       "preferences": "You can change your needs, kinds of places and region in the preferences. They stay on this device.",
-      "privacy": "Your preferences and your conversation stay on this device. You can erase the conversation in “Privacy and microphone”.",
+      "privacy": "Your preferences stay on this device, and so does your conversation. The team keeps a copy of your messages without your name, unless you refuse in “Privacy and microphone”.",
       "languages": "You can write in French, Arabic, English or Tunisian. The app is available in French, Arabic and English.",
       "count_one": "{{n}} place matches.",
       "count_other": "{{n}} places match.",

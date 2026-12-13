@@ -21,6 +21,7 @@ import { AnswerSources } from './AnswerSources';
 import { PreparedQuestions } from './PreparedQuestions';
 import { ProfileAnswer } from './ProfileAnswer';
 import { PlacesAside, RecommendedPlaces } from './RecommendedPlaces';
+import { useShareChats } from './shareChats';
 import { useAssistantChat, type ChatEntry } from './useAssistantChat';
 import { usePosition } from './usePosition';
 import { useReadAloud } from './useReadAloud';
@@ -69,7 +70,8 @@ function useCover(box: RefObject<HTMLElement | null>, active: boolean, kind: 'pa
         return root.style.setProperty('--panel-inline', mine);
       }
       const height = `${Math.ceil(window.innerHeight - area.top + 8)}px`;
-      if (kind === 'dock') root.style.setProperty('--dock-cover', height);
+      // With the soft start of the glass above it, which must not cover the credits of the map.
+      if (kind === 'dock') root.style.setProperty('--dock-cover', `${parseInt(height) + 40}px`);
       if (kind === 'panel') root.style.setProperty('--chat-cover', height);
       if (kind === 'panel') root.style.setProperty('--chat-inline', `${Math.ceil(fromEnd + 8)}px`);
     };
@@ -131,6 +133,7 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
   /** The question being answered was spoken. */
   const answerAloud = useRef(false);
   const chat = useAssistantChat(account?.id);
+  const [share, setShare] = useShareChats();
   const describe = useDescribePreferences();
   const [withPreferences, setWithPreferences] = useState(false);
   const position = usePosition();
@@ -307,7 +310,7 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && open) { event.stopPropagation(); onClose(); } };
   const conversation = (
     <>
-        {chat.entries.length === 0 && <p className="mb-2 text-sm">{t('assistant.intro')}</p>}
+        {chat.entries.length === 0 && <p className="mb-2 text-sm">{t('assistant.intro')} {share && t('assistant.shareNotice')}</p>}
         {usingFakeApi && (
           <p className="mb-2 flex items-start gap-1.5 rounded-lg bg-canvas p-2 text-xs text-ink-muted">
             <Info aria-hidden className="size-4 shrink-0" />
@@ -317,6 +320,9 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
         <details className="mb-3 text-xs text-ink-muted">
           <summary className="min-h-6 w-fit cursor-pointer font-semibold underline underline-offset-2">{t('assistant.privacyTitle')}</summary>
           <p className="mt-1">{t('assistant.privacy')}</p>
+          <label className="mt-1 flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
+            <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="size-5 shrink-0 accent-accent" />{t('assistant.share')}
+          </label>
           {chat.entries.length > 0 && (
             <button type="button" onClick={() => { chat.clear(); showAnswerPlaces(null); field.current?.focus(); }} className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-accent bg-surface px-3 text-sm font-semibold text-accent-ink hover:bg-accent-soft">
               <Trash2 aria-hidden className="size-4" />{t('assistant.erase')}
@@ -435,13 +441,12 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
     return (
       <>
         {/* The bar. The conversation opens above it, and the places of the answer take the room of the list. */}
-        {open && !covered && <div aria-hidden className="assistant-veil pointer-events-none absolute z-2" />}
-        <section ref={panel} id={id} aria-labelledby={titleId} hidden={covered} onKeyDown={onKeyDown} className="assistant-dock pointer-events-auto absolute bottom-3 z-3 flex flex-col gap-2 text-ink">
+        <section ref={panel} id={id} aria-labelledby={titleId} hidden={covered} onKeyDown={onKeyDown} className="assistant-dock assistant-glass pointer-events-auto absolute bottom-3 z-3 flex flex-col rounded-3xl text-ink">
           <h2 id={titleId} className="sr-only">{t('assistant.title')}</h2>
-          <div ref={scroller} role="group" aria-label={t('assistant.conversation')} tabIndex={0} hidden={!open} className="assistant-talk reveal min-h-0 overflow-y-auto overscroll-contain rounded-3xl px-2 pt-7 pb-2 focus-visible:-outline-offset-3">
+          <div ref={scroller} role="group" aria-label={t('assistant.conversation')} tabIndex={0} hidden={!open} className="assistant-talk reveal min-h-0 overflow-y-auto overscroll-contain rounded-3xl px-4 pt-6 pb-2 focus-visible:-outline-offset-3">
             {conversation}
           </div>
-          <div className="assistant-bar flex items-end gap-3 rounded-3xl p-2.5 ps-3 shadow-float">
+          <div className="flex items-end gap-3 p-2.5 ps-3">
             <img src={wave} alt="" draggable={false} className="pointer-events-none -mt-7 h-27 w-auto shrink-0 self-end max-lg:hidden" />
             <AssistantFace className="size-11 self-start lg:hidden" />
             <div className="min-w-0 flex-1">

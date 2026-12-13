@@ -112,8 +112,8 @@ main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bub
 
 /*
  * The assistant along the bottom of the map: beside the list or the open place on a large screen, under them on a tablet.
- * The conversation has no box of its own. It floats on the map, which turns grey and blurred behind it and comes back
- * little by little above it. The places it recommends take the start side, in the room of the list.
+ * It is one sheet of frosted glass: milky at the top, a light lavender at the bottom, with the map faintly visible
+ * through it. The places it recommends take the start side, in the room of the list.
  */
 .assistant-dock {
   inset-inline-start: 12px; inset-inline-end: calc(12px + max(0px, var(--chat-inline, 0px) - 8px));
@@ -121,28 +121,36 @@ main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bub
 }
 .assistant-talk {
   max-height: max(8rem, min(36dvh, calc(100dvh - var(--bar-bottom, 72px) - 20rem)));
-  mask-image: linear-gradient(to bottom, transparent, #000 28px);
+  mask-image: linear-gradient(to bottom, transparent, #000 44px);
+  scrollbar-width: thin; scrollbar-color: var(--color-brand-300) transparent;
 }
-/* The answer is on the map and beside it: the conversation leaves them the room. */
-.assistant-veil {
-  --veil: 232 230 238;
-  inset-inline: 0; bottom: 0; height: calc(var(--dock-cover, 50dvh) + 72px);
-  backdrop-filter: blur(9px) grayscale(0.75);
-  background: linear-gradient(to top, rgb(var(--veil) / 0.82), rgb(var(--veil) / 0.62));
-  mask-image: linear-gradient(to top, #000 calc(100% - 120px), transparent);
-  animation: veil 0.3s ease-out;
+.assistant-glass {
+  --glass-top: rgb(255 255 255 / 0.16); --glass-middle: rgb(243 237 255 / 0.36); --glass-bottom: rgb(205 184 244 / 0.82);
+  --glass-fade: 120px;
+  /* Small grey texts are on the glass itself, above any colour of the map: darker than elsewhere. */
+  --color-ink-muted: #2f2740;
 }
-[data-theme="dark"] .assistant-veil { --veil: 24 18 34; }
-@keyframes veil { from { opacity: 0; } }
-.assistant-bar {
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--color-surface) 60%, var(--color-brand-300));
+/* No box and no edge: the glass goes to the sides of the map, and the map melts into it above the conversation. */
+.assistant-glass::before {
+  content: ""; position: absolute; z-index: -1; inset: -48px -12px -12px; pointer-events: none;
+  background: linear-gradient(to bottom, var(--glass-top), var(--glass-middle) 55%, var(--glass-bottom));
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--glass-fade) * 0.35), rgb(0 0 0 / 0.85) calc(var(--glass-fade) * 0.75), #000 var(--glass-fade));
 }
-/* Nothing to read through for people who see poorly, or who ask their device for it. */
-[data-calm="true"] :is(.assistant-bar, .assistant-veil) { backdrop-filter: none; background: var(--color-surface); }
-[data-calm="true"] .assistant-veil { mask-image: none; height: var(--dock-cover, 50dvh); background: var(--color-canvas); }
-@media (prefers-reduced-transparency: reduce) { .assistant-bar { backdrop-filter: none; background: var(--color-surface); } }
+[data-theme="dark"] .assistant-glass {
+  --glass-top: rgb(30 24 42 / 0.3); --glass-middle: rgb(42 33 58 / 0.52); --glass-bottom: rgb(74 54 114 / 0.86); --color-ink-muted: #d3c9e4;
+}
+/* Calm mode shows less of the map. The texts are never on the map itself: see below. */
+[data-calm="true"] .assistant-glass { --glass-top: rgb(255 252 244 / 0.35); --glass-middle: rgb(250 244 250 / 0.6); --glass-bottom: #dccdf7; }
+[data-calm="true"][data-theme="dark"] .assistant-glass { --glass-top: rgb(24 18 34 / 0.45); --glass-middle: rgb(30 23 44 / 0.7); --glass-bottom: #3f2d66; }
+/* The texts outside the bubbles have their own background, so that they can be read above any map. */
+.assistant-talk > :is(p, details), .assistant-talk li > span:first-child:not(.sr-only) {
+  width: fit-content; padding: 2px 10px; border-radius: 14px; background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+}
+/* For people who ask their device for it: the same soft start, but nothing shows behind. */
+@media (prefers-reduced-transparency: reduce) {
+  .assistant-glass { --glass-top: var(--color-surface); --glass-middle: var(--color-surface); --glass-bottom: var(--color-surface); --glass-fade: 64px; }
+}
 .assistant-places { inset-inline-start: 12px; top: calc(var(--bar-bottom, 72px) + 12px); bottom: calc(var(--dock-cover, 8px) + 4px); width: 22rem; }
 @media (min-width: 1024px) {
   .assistant-dock { inset-inline-start: calc(var(--panel-inline, 0px) + 12px); }
