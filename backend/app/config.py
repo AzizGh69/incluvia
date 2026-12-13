@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     # Optional: everything except the AI routes works without a key.
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GeminiApiKEy")
     groq_api_key: SecretStr | None = Field(default=None, validation_alias="Groq")
+    # More Groq keys. Useful only from other Groq organizations: the keys of one organization share its limits.
+    groq_api_key_2: SecretStr | None = Field(default=None, validation_alias="Groq2")
+    groq_api_key_3: SecretStr | None = Field(default=None, validation_alias="Groq3")
     # Optional, instead of the two keys above: our relay on Cloudflare, which holds them (scripts/online_ai.js).
     ai_relay_url: str = ""
     ai_relay_key: SecretStr | None = None
@@ -97,18 +100,31 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        return any(self.ai_key("gemini" if name.startswith("gemini") else "groq") for name in self.provider_order)
+        return any(
+            self.ai_key("gemini") if name.startswith("gemini") else self.groq_accounts for name in self.provider_order
+        )
 
-    def ai_key(self, provider: str) -> str | None:
+    @property
+    def groq_accounts(self) -> list[str]:
+        """The Groq keys there are, in the order they are used. The relay answers 403 for one it does not have."""
+        return [account for account in ("groq", "groq2", "groq3") if self.ai_key(account)]
+
+    def ai_key(self, account: str) -> str | None:
+        """`account` is gemini, groq, groq2 or groq3."""
         if self.ai_relay_url:
             secret = self.ai_relay_key
         else:
-            secret = self.gemini_api_key if provider == "gemini" else self.groq_api_key
+            secret = {
+                "gemini": self.gemini_api_key,
+                "groq": self.groq_api_key,
+                "groq2": self.groq_api_key_2,
+                "groq3": self.groq_api_key_3,
+            }[account]
         return secret.get_secret_value().strip() if secret else None
 
-    def ai_address(self, provider: str) -> str | None:
+    def ai_address(self, account: str) -> str | None:
         """None: the address of the provider itself."""
-        return f"{self.ai_relay_url.rstrip('/')}/ai/{provider}" if self.ai_relay_url else None
+        return f"{self.ai_relay_url.rstrip('/')}/ai/{account}" if self.ai_relay_url else None
 
     @property
     def signing_secret(self) -> str:

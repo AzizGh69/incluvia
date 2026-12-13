@@ -235,7 +235,7 @@ Use these terms consistently in code, interfaces and PRs.
 | User mobile app | Installable web app (PWA), reusing the map prototype |
 | Map | MapLibre |
 | Backend | FastAPI (Python) |
-| AI provider | Groq, then Gemini (D-36). The keys are `Groq` and `GeminiApiKEy` in `backend/.env`, which is never committed |
+| AI provider | Groq, then Gemini (D-36). The keys are `Groq` (and optionally `Groq2` and `Groq3`) and `GeminiApiKEy` in `backend/.env`, which is never committed |
 | Database | PostgreSQL, with PostGIS for positions and pgvector for AI search |
 | Ontology | PostgreSQL tables: need → criterion → evidence → score |
 
@@ -714,3 +714,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-13 | Branch `claude/honest-evidence` | Visit assistant: saying that a ramp, tables or toilets exist is no longer recorded as suitable, it asks whether they can be used. Notes and replies in the wrong language are refused, and "what next?" gets an answer. New Tunisian sentences in `guidance.py` need a native speaker's review |
 | 2026-12-13 | Branch `claude/rename-incluvia` | Replaced the visible name "Dauphine-Ey" with "Incluvia" in the apps, their page titles and their installed names (D-51) |
 | 2026-12-13 | Branch `claude/demo-suburbs` | Added 25 sample places in La Marsa, Gammarth, Sidi Bou Said, Hammam Lif, Ezzahra, Radès and Mégrine (D-32, D-46). The assistant knows these areas, looks in the areas around before another type of place, and reads "specialised equipment" without detail as a mobility need. `run.py` now adds new sample places to a database that already has some. The Tunisian spellings of the areas need a native speaker's check |
+| 2026-12-13 | Branch `claude/more-groq-keys` | Up to three Groq keys (`Groq`, `Groq2`, `Groq3`): the next one is asked after a quota error or a refused key (D-36). The relay on Cloudflare holds them too (D-49) |
