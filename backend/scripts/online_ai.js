@@ -2,13 +2,18 @@
 // nobody can read back, and passes the calls of our API on to them. Each computer of the team only has ACCESS_KEY.
 // scripts/online.py sends this file and the keys. Nothing that passes here is written down.
 
+const groq = (secret) => ({
+  address: 'https://api.groq.com',
+  path: /^\/openai\/v1\/chat\/completions$/,
+  secret,
+  sign: (headers, key) => headers.set('Authorization', `Bearer ${key}`),
+});
+
 const PROVIDERS = {
-  groq: {
-    address: 'https://api.groq.com',
-    path: /^\/openai\/v1\/chat\/completions$/,
-    secret: 'Groq',
-    sign: (headers, key) => headers.set('Authorization', `Bearer ${key}`),
-  },
+  groq: groq('Groq'),
+  // Our API asks these when the key before has no quota left.
+  groq2: groq('Groq2'),
+  groq3: groq('Groq3'),
   gemini: {
     address: 'https://generativelanguage.googleapis.com',
     path: /^\/v1[a-z0-9]*\/(interactions|models\/[\w.-]+:\w+)$/,

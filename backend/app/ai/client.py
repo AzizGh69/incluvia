@@ -78,6 +78,7 @@ class ProviderClient:
 
     name: str
     key_setting: str
+    account: str = ""  # Which key is used, for a provider that can have several.
 
     def __init__(
         self,
@@ -94,6 +95,11 @@ class ProviderClient:
         self.attempts = attempts
         self.total_seconds = total_seconds  # For all attempts together.
         self._sdk = sdk
+
+    @property
+    def label(self) -> str:
+        """For the log: the name, and which key when it is not the first one. Never the key itself."""
+        return f"{self.name} with {self.account}" if self.account not in ("", "groq") else self.name
 
     def _connect(self) -> Any:
         raise NotImplementedError
@@ -144,7 +150,7 @@ class ProviderClient:
         status = getattr(error, "status_code", None)
         log.warning(
             "%s (%s) attempt %s: %s (%s, status %s, code %s)",
-            self.name, self.model, attempt, reason, type(error).__name__, status, _error_code(error),
+            self.label, self.model, attempt, reason, type(error).__name__, status, _error_code(error),
         )
 
 
@@ -231,6 +237,7 @@ def strict_schema(output: type[BaseModel]) -> dict[str, Any]:
 class GroqClient(ProviderClient):
     name = "groq"
     key_setting = "Groq"
+    account = "groq"
 
     def _connect(self) -> Any:
         if self._sdk is None:
@@ -240,7 +247,10 @@ class GroqClient(ProviderClient):
             logging.getLogger("groq").setLevel(logging.WARNING)
             # Attempts are counted in ProviderClient, in one place.
             self._sdk = groq.Groq(
-                api_key=self.api_key, base_url=settings.ai_address("groq"), timeout=self.timeout_seconds, max_retries=0
+                api_key=self.api_key,
+                base_url=settings.ai_address(self.account),
+                timeout=self.timeout_seconds,
+                max_retries=0,
             )
         return self._sdk
 
@@ -276,12 +286,15 @@ class FailoverClient:
 
     After a quota error, a provider is skipped for a while, so that each message does not wait for it again. This is
     kept in memory, by one process.
+
+    A provider can be there several times, with different keys. The next key is asked only after a quota error or a
+    refused key: after a timeout or an outage it would fail in the same way, and make the visitor wait longer.
     """
 
     def __init__(self, providers: list[ProviderClient], quota_pause_seconds: float):
         self.providers = [provider for provider in providers if provider.api_key]
         self.quota_pause_seconds = quota_pause_seconds
-        self._skipped_until: dict[str, float] = {}
+        self._skipped_until: dict[tuple[str, str], float] = {}
 
     def generate[Output: BaseModel](
         self, *, instructions: str, data: str, output: type[Output], check: Callable[[Output], None] | None = None
@@ -290,19 +303,25 @@ class FailoverClient:
             log.warning("No AI provider is configured")
             raise AiUnavailable("not_configured")
         reason: Reason = "quota"
+        failed: set[str] = set()  # Another key would not help these.
         for provider in self.providers:
-            if time.monotonic() < self._skipped_until.get(provider.name, 0):
-                log.info("%s (%s) skipped: quota", provider.name, provider.model)
+            if provider.name in failed:
+                continue
+            if time.monotonic() < self._skipped_until.get((provider.name, provider.account), 0):
+                log.info("%s (%s) skipped: quota", provider.label, provider.model)
                 continue
             try:
                 result = provider.generate(instructions=instructions, data=data, output=output, check=check)
-                log.info("%s (%s) answered", provider.name, provider.model)
+                log.info("%s (%s) answered", provider.label, provider.model)
                 return result
             except AiUnavailable as error:
                 reason = error.reason
                 if reason == "quota":
                     pause = self.quota_pause_seconds if error.retry_after is None else max(error.retry_after, 1)
-                    self._skipped_until[provider.name] = time.monotonic() + min(pause, LONGEST_QUOTA_PAUSE_SECONDS)
+                    until = time.monotonic() + min(pause, LONGEST_QUOTA_PAUSE_SECONDS)
+                    self._skipped_until[provider.name, provider.account] = until
+                elif reason != "refused":
+                    failed.add(provider.name)
         raise AiUnavailable(reason)
 
 
@@ -322,8 +341,13 @@ def gemini_sdk() -> Any:
     return _speech_client(key)._connect()
 
 
-def provider_client(name: str, model: str | None = None, attempts: int | None = None) -> ProviderClient:
-    """One provider alone, without failover. The evaluation script uses it to measure a chosen model."""
+def provider_client(
+    name: str, model: str | None = None, attempts: int | None = None, account: str = "groq"
+) -> ProviderClient:
+    """One provider alone, without failover. The evaluation script uses it to measure a chosen model.
+
+    `account` chooses the key of Groq. Gemini has only one.
+    """
     if name in ("gemini", "gemini-lite"):
         client = GeminiClient(
             settings.ai_key("gemini"),
@@ -335,19 +359,25 @@ def provider_client(name: str, model: str | None = None, attempts: int | None = 
         client.name = name  # Google also counts its limits per model.
         return client
     client = GroqClient(
-        settings.ai_key("groq"),
+        settings.ai_key(account),
         model or (settings.groq_second_model if name == "groq-second" else settings.groq_model),
         settings.groq_timeout_seconds,
         attempts or settings.groq_attempts,
         settings.ai_seconds_per_provider,
     )
     client.name = name  # Groq counts its limits per model, so a quota error of one model does not stop the other.
+    client.account = account
+    client.key_setting = account.capitalize()
     return client
 
 
 @lru_cache
 def get_ai() -> AiClient:
     """The AI used by the routes. Tests replace it with a fake one."""
-    return FailoverClient(
-        [provider_client(name) for name in settings.provider_order], settings.ai_quota_pause_seconds
-    )
+    providers = []
+    for name in settings.provider_order:
+        if name.startswith("groq"):
+            providers += [provider_client(name, account=account) for account in settings.groq_accounts]
+        else:
+            providers.append(provider_client(name))
+    return FailoverClient(providers, settings.ai_quota_pause_seconds)
