@@ -80,7 +80,7 @@ Load the **sample places** so the map and the interfaces have something to show.
 .\.venv\Scripts\python -m app.sample.load
 ```
 
-- 14 places are published and appear on the map. Four others do not: a visit is planned, a visit is finished, a request is pending, and one is rejected.
+- 39 places are published and appear on the map, in Tunis, Ariana, Ben Arous, the northern suburbs (La Marsa, Gammarth, Sidi Bou Said) and the southern ones (Mégrine, Radès, Ezzahra, Hammam Lif). Four others do not: a visit is planned, a visit is finished, a request is pending, and one is rejected.
 - Sample accounts end with `@sample.example`. Their password is random and nobody knows it. To log in to them locally, add `--set-password` and type a password (it is not displayed):
 
 ```powershell
@@ -88,6 +88,7 @@ Load the **sample places** so the map and the interfaces have something to show.
 ```
 
 - Or, for a demo, add `--easy-logins`: the accounts `user` (it replaces `yasmine`), `business` (it replaces `owner-cafe-jasmin`), `association` and `admin`, whose password is the same word. Anyone can guess them.
+- `--if-missing` adds only the places that are new in `places.json`, and leaves the others as they are. `python run.py` does this at each start.
 - Remove only the sample data (anything else is left alone):
 
 ```powershell
@@ -107,7 +108,7 @@ Load the **sample places** so the map and the interfaces have something to show.
 - **Three stories**, each with a suitable place and a popular one that has a serious barrier: a wheelchair user looking for a restaurant (Basilic, Olivier), an autistic child who needs a calm café (Amande, Jasmin), a deaf person looking for staff who sign (Mosaïque, Populaires).
 - Loading again puts the sample places back as at the start. Reviews written in the app stay.
 - After loading, fill the search of the assistant, so that the first question does not wait: `.\.venv\Scripts\python -m app.ai.search`.
-- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (`Tunis`, `Ariana` or `Ben Arous`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
+- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (one of `CITY_CENTRES` in `app/sample/load.py`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
 - Phone numbers are not allowed. The command checks the file before it writes anything.
 
 **Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), the API refuses to start unless `JWT_SECRET` is a random value of 32 characters or more, `CORS_ORIGINS` is set without `*`, and `DATABASE_URL` has a password other than the local one.

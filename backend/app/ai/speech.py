@@ -16,7 +16,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from app.ai.cities import CITIES
+from app.ai.cities import AREAS, CITIES
 from app.ai.client import AiUnavailable, Reason, failure_reason, gemini_sdk
 from app.ai.guidance import SPOKEN_TUNISIAN, VOICE_STYLES
 from app.ai.languages import is_tunisian
@@ -69,7 +69,7 @@ def transcribe(
     audio: bytes, content_type: str, language: str | None, names: Iterable[str] = (), sdk: Any = None
 ) -> tuple[str, Language]:
     """`names` are the places of the map: Gemini then writes them as we do."""
-    cities = [name for city, (_, _, arabic, _) in CITIES.items() for name in (city, arabic)]
+    cities = [name for city, (_, _, arabic, _) in (CITIES | AREAS).items() for name in (city, arabic)]
     words = list(dict.fromkeys([*SPOKEN_TUNISIAN, *cities, *names]))[:MAX_WORDS]
     model = settings.gemini_listening_model
     client = sdk or gemini_sdk()
