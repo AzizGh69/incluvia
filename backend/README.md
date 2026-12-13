@@ -149,11 +149,13 @@ It reads the current files, not the Git history. A key that was pushed must be r
 
 ## The audit and the AI
 
-Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. `Groq2` and `Groq3` can hold more Groq keys. Without any, the AI routes answer 503 and a visit can be finished by hand.
+Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. `Groq2` and `Groq3` can hold more Groq keys, and `dauph5` and `dauph6` more Gemini keys for the voice. Without any, the AI routes answer 503 and a visit can be finished by hand.
 
 **When a provider cannot answer** (D-36), the next one in `AI_PROVIDERS` is asked: after a quota error, a refused key, two invalid answers, a timeout or an outage. A provider with no quota left is then skipped for the time it asks for, or 5 minutes. If none answers, the route answers 503. The log names the provider, the model and the kind of error, never a key or a message.
 
 **Several Groq keys:** the next one is asked only after a quota error or a refused key, not after a timeout, so the longest wait stays the same. Each key has its own pause. Groq counts its limits per organization, so keys of the same organization add nothing.
+
+**Several Gemini keys:** only for listening and reading aloud. The next key is asked for the same model and the same voice, never a cheaper model (D-53). Google counts its limits per project: 10 readings a day for free on 2026-12-13.
 
 **Longest wait:** about 72 seconds for one answer with the default settings, when the three models fail in the slowest way (21 for each Groq model, 30 for Gemini). The assistant asks twice. In practice an answer takes 1 to 3 seconds.
 
@@ -175,8 +177,8 @@ Steps of a visit, for an admin:
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |
 | `GROQ_SECOND_MODEL` | Asked when the first Groq model has no quota left. Each model has its own limit, with the same keys. Default: `qwen/qwen3.8-27b` |
 | `GEMINI_LISTENING_MODEL` | Speech to text. Default: `gemini-transcribe-1` |
-| `GEMINI_SPEAKING_MODEL`, `GEMINI_SECOND_SPEAKING_MODEL` | Text to speech. The second one is asked when the first cannot answer |
-| `GEMINI_VOICE` | Name of the voice. Default: `Kore` |
+| `GEMINI_SPEAKING_MODEL` | Text to speech. Default: `gemini-3.8-flash-tts` |
+| `GEMINI_VOICE` | Name of the voice. Default: `Leda`, a young woman |
 | `SPEECH_FOLDER`, `SPEECH_FILES_KEPT` | Where the audio of the answers is kept, and how many files. Default: `data/speech`, 500 |
 | `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
 | `GROQ_TIMEOUT_SECONDS`, `GROQ_ATTEMPTS` | 10 seconds for one attempt, 2 attempts |
