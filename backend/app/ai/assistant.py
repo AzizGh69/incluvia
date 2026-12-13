@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from app.ai import guidance
 from app.ai.audit import DATA_RULE, LANGUAGE_NAMES
-from app.ai.cities import CITIES, nearest_city
+from app.ai.cities import AREAS, CITIES, covered, nearest_city, wider
 from app.ai.client import AiClient
 from app.ai.languages import settle
 from app.ai.search import Text
@@ -77,7 +77,7 @@ class Wish(BaseModel):
     category: Literal[
         "cafe", "restaurant", "hotel", "shop", "museum", "pharmacy", "health", "culture", "administration"
     ] | None
-    city: Literal[*CITIES] | None = Field(description="City or governorate asked for, or null.")  # type: ignore[valid-type]
+    city: Literal[*CITIES, *AREAS] | None = Field(description="City, governorate or area asked for, the most precise one, or null.")  # type: ignore[valid-type]
     near_me: bool = Field(description="They want something close to where they are.")
     place: int | None = Field(description="Number of the place for about_place, and for read_texts when they name one. Otherwise null.")
 
@@ -111,11 +111,13 @@ No steps or a ramp = wheelchair_ramps. Calm = ambiance. Guide or assistance dog 
 Use conversation only to understand user_message, for example "and in Ariana?" keeps the earlier need and category.
 A need the person gave earlier stays in needs for each later request, unless they say that it changed: someone who said
 that they have a walking difficulty still has it when they only write "café". Never add a need that nobody gave.
-"handicapé" or "handicap" without more detail = mobility. A message that only tells where they live or are, after they
+"handicapé" or "handicap" without more detail = mobility. The same for a place that is only said to be "accessible",
+"adapted", or to have special or specialised equipment: needs is mobility, and criteria stays empty. A message that only tells where they live or are, after they
 asked for a place, continues that request: find_place, with the earlier category. The city they gave earlier stays too,
 unless they name another one.
 
-Cities: {"; ".join(f"{name}: {', '.join((item[2], *item[3]))}" for name, item in CITIES.items())}
+Cities: {"; ".join(f"{name}: {', '.join((item[2], *item[3]))}" for name, item in (CITIES | AREAS).items())}
+Sidi Bou Said (near Tunis) and Sidi Bouzid (far south) are two different cities.
 Tunisian: {guidance.TUNISIAN_PLACE_WORDS}
 """
 
@@ -145,6 +147,7 @@ Examples:
 
 SITUATIONS = {
     "found": "These places suit the request. Present them.",
+    "found_around": "The first places are in the area asked for. The others suit too, and are close by: say in which city they are.",
     "alternatives": "Nothing suits exactly, in this city or for this type of place. Say it, then present these other places, which do suit the need.",
     "nothing": "No audited place suits the request. Say it honestly, and offer to look in another city or for another type.",
     "about": "They ask about this place. Answer from its facts. Its page is opening.",
@@ -186,7 +189,7 @@ def choose(places: list[Place], wish: Wish, has_position: bool) -> list[Place]:
         place
         for place in places
         if (not wish.category or place.category == wish.category)
-        and (not wish.city or place.city == wish.city)
+        and (not wish.city or place.city in covered(wish.city))
         and _suits(place, wish)
     ]
     if not (wish.near_me and has_position):
@@ -341,8 +344,14 @@ def answer(
         else:
             chosen = choose(places, wish, has_position)
             situation = "found" if chosen else "nothing"
-            # Another type of place, then another city. The needs and the criteria are never given up.
-            for change in ({"category": None}, {"city": None}, {"category": None, "city": None}):
+            # A small area has few places: the ones that suit close by complete the answer.
+            if chosen and len(chosen) < MAX_RECOMMENDED and wider(wish.city):
+                around = choose(places, wish.model_copy(update={"city": wider(wish.city)}), has_position)
+                if added := [place for place in around if place not in chosen]:
+                    chosen, situation = [*chosen, *added][:MAX_RECOMMENDED], "found_around"
+            # The areas around, another type of place, then another city. The needs and the criteria are never given up.
+            nearby = [{"city": wider(wish.city)}] if wider(wish.city) else []
+            for change in (*nearby, {"category": None}, {"city": None}, {"category": None, "city": None}):
                 if not chosen and any(getattr(wish, name) for name in change):
                     chosen = choose(places, wish.model_copy(update=change), has_position)
                     situation = "alternatives" if chosen else "nothing"
@@ -353,7 +362,7 @@ def answer(
                 ]
     elif wish.kind == "see_city":
         if wish.city:
-            longitude, latitude, arabic, _ = CITIES[wish.city]
+            longitude, latitude, arabic, _ = (CITIES | AREAS)[wish.city]
             label = arabic if _COLUMN[spoken] == 2 else wish.city
             center = {"longitude": longitude, "latitude": latitude}
             situation, facts = "city", [label]

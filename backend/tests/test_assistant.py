@@ -133,6 +133,19 @@ def test_another_type_then_another_city_but_never_another_need():
     assert chosen(ask(listed[:1], needs=["sensory"], category="cafe", city="Tunis")[0]) == []
 
 
+def test_an_area_is_searched_then_the_areas_around_it():
+    listed = [place(1, city="Tunis"), place(2, city="Gammarth"), place(3, city="Radès"), place(4, city="Ben Arous")]
+    assert chosen(ask(listed, city="Gammarth")[0]) == ["2"]
+    assert chosen(ask(listed, city="Tunis")[0]) == ["1", "2"]
+    assert chosen(ask(listed, city="Banlieue sud")[0]) == ["3", "4"]
+    result, ai = ask([*listed, place(6, {"overall": 4}, city="La Marsa")], city="La Marsa")
+    assert chosen(result) == ["6", "2"] and "close by" in ai.sent[1]  # The area asked for stays first.
+    result, ai = ask([*listed, place(5, city="La Marsa", category="shop")], city="La Marsa", category="cafe")
+    assert chosen(result) == ["2"] and "Nothing suits exactly" in ai.sent[1]
+    moved, _ = ask([], kind="see_city", city="La Marsa")
+    assert moved.actions[0]["label"] == "La Marsa"
+
+
 def test_arabizi_has_no_arabic_letters():
     with pytest.raises(AiUnavailable):
         ask([], kind="greeting", language="aeb-Latn", reply="Aslema, chnowa t7eb تلقى el youm?")
@@ -179,7 +192,7 @@ def test_the_route_recommends_published_places_only(sample):
     assert reply.status_code == 200, reply.text
     body = reply.json()
     assert body["places"][0]["establishment"]["id"] == body["actions"][1]["establishment_ids"][0]
-    assert "Café Exemple Myrte" not in ai.sent[0] and len(json.loads(ai.sent[0])["places"]) == 14
+    assert "Café Exemple Myrte" not in ai.sent[0] and len(json.loads(ai.sent[0])["places"]) == 39
 
 
 def test_the_position_is_not_sent_to_the_ai(sample):
