@@ -119,8 +119,8 @@ main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bub
   inset-inline-start: 12px; inset-inline-end: calc(12px + max(0px, var(--chat-inline, 0px) - 8px));
   transition: inset-inline 0.22s ease;
 }
+.assistant-dock .assistant-talk { max-height: max(8rem, min(36dvh, calc(100dvh - var(--bar-bottom, 72px) - 20rem))); }
 .assistant-talk {
-  max-height: max(8rem, min(36dvh, calc(100dvh - var(--bar-bottom, 72px) - 20rem)));
   mask-image: linear-gradient(to bottom, transparent, #000 44px);
   scrollbar-width: thin; scrollbar-color: var(--color-brand-300) transparent;
 }
@@ -137,6 +137,26 @@ main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bub
   backdrop-filter: blur(7px);
   mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--glass-fade) * 0.35), rgb(0 0 0 / 0.85) calc(var(--glass-fade) * 0.75), #000 var(--glass-fade));
 }
+/* On the side, the map melts into it from the side of the map, and a little from the top. */
+.assistant-side::before {
+  inset-block: -28px -12px; inset-inline: -64px -12px;
+  --glass-side: to right;
+  mask-image:
+    linear-gradient(var(--glass-side), transparent, rgb(0 0 0 / 0.35) 28px, rgb(0 0 0 / 0.85) 64px, #000 96px),
+    linear-gradient(to bottom, transparent, #000 56px);
+  mask-composite: intersect;
+}
+[dir="rtl"] .assistant-side::before { --glass-side: to left; }
+.assistant-side .assistant-talk { mask-image: linear-gradient(to bottom, transparent, #000 16px calc(100% - 16px), transparent); }
+.assistant-side > header { border-radius: 18px; background: color-mix(in srgb, var(--color-surface) 86%, transparent); }
+/* The small texts of the assistant are never under 14 px. */
+.assistant-glass, .chat-panel { --text-xs: 0.875rem; }
+/* In the narrow panel an answer takes the whole width, and its author, already in the title, is only said. */
+.chat-panel [role="log"] > ol > li.items-start { max-width: 100%; width: 100%; }
+.chat-panel [role="log"] > ol > li.items-start > div { width: 100%; }
+.chat-panel [role="log"] > ol > li.items-start > span:first-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* The ready questions fade at both ends: there are more. */
+.chat-panel .prompt-row { mask-image: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent); }
 [data-theme="dark"] .assistant-glass {
   --glass-top: rgb(30 24 42 / 0.3); --glass-middle: rgb(42 33 58 / 0.52); --glass-bottom: rgb(74 54 114 / 0.86); --color-ink-muted: #d3c9e4;
 }
@@ -144,7 +164,7 @@ main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bub
 [data-calm="true"] .assistant-glass { --glass-top: rgb(255 252 244 / 0.35); --glass-middle: rgb(250 244 250 / 0.6); --glass-bottom: #dccdf7; }
 [data-calm="true"][data-theme="dark"] .assistant-glass { --glass-top: rgb(24 18 34 / 0.45); --glass-middle: rgb(30 23 44 / 0.7); --glass-bottom: #3f2d66; }
 /* The texts outside the bubbles have their own background, so that they can be read above any map. */
-.assistant-talk > :is(p, details), .assistant-talk li > span:first-child:not(.sr-only) {
+.assistant-talk > :is(p, details), .assistant-talk [role="log"] > ol > li > span:first-child:not(.sr-only) {
   width: fit-content; padding: 2px 10px; border-radius: 14px; background: color-mix(in srgb, var(--color-surface) 86%, transparent);
 }
 /* For people who ask their device for it: the same soft start, but nothing shows behind. */

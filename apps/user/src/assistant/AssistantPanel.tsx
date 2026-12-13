@@ -73,7 +73,7 @@ function useCover(box: RefObject<HTMLElement | null>, active: boolean, kind: 'pa
       // With the soft start of the glass above it, which must not cover the credits of the map.
       if (kind === 'dock') root.style.setProperty('--dock-cover', `${parseInt(height) + 40}px`);
       if (kind === 'panel') root.style.setProperty('--chat-cover', height);
-      if (kind === 'panel') root.style.setProperty('--chat-inline', `${Math.ceil(fromEnd + 8)}px`);
+      if (kind === 'panel') root.style.setProperty('--chat-inline', `${Math.ceil(fromEnd + (element.classList.contains('assistant-side') ? 44 : 8))}px`);
     };
     update();
     if (kind === 'panel') root.dataset.chatOpen = '';
@@ -291,7 +291,7 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
       className={`${button} px-2 text-sm hover:bg-canvas aria-checked:bg-accent-soft aria-checked:text-accent-ink`}
     >
       <Volume2 aria-hidden className="size-5 shrink-0" />
-      <span className={docked ? 'sr-only' : 'max-[480px]:short:sr-only'}>{t('assistant.voice.readAloud')}</span>
+      <span className="sr-only">{t('assistant.voice.readAloud')}</span>
       {/* The state is said by the switch itself, and shown here by a mark, not by colour alone. */}
       <span aria-hidden className="grid size-5 place-items-center rounded border border-line text-xs">{voice.enabled ? '✓' : ''}</span>
     </button>
@@ -482,10 +482,14 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
   return (
     <section
       ref={panel} id={id} aria-labelledby={titleId} hidden={!open || covered} onKeyDown={onKeyDown}
-      style={{ height: 'min(var(--chat-sheet-max), calc(100dvh - 84px - var(--bar-bottom, 0px) - 12px))' }}
-      className="chat-panel slide-up pointer-events-auto absolute inset-x-2 bottom-[84px] z-3 flex flex-col overflow-hidden rounded-3xl bg-surface text-ink shadow-float [--chat-sheet-max:74dvh] sm:inset-x-auto sm:end-3 sm:w-[min(420px,calc(100%-36px))] sm:[--chat-sheet-max:44rem] short:inset-2! short:z-4 short:h-auto! short:w-auto! short:scroll-pt-16 short:overflow-y-auto"
+      style={{ height: 'min(var(--chat-sheet-max), calc(100dvh - var(--bar-bottom, 0px) - 24px))' }}
+      className={cx(
+        // Beside the map: the same glass as the bar. On a phone it covers the map, so it stays a plain sheet.
+        canDock ? 'assistant-glass assistant-side' : 'overflow-hidden bg-surface shadow-float',
+        'chat-panel slide-up pointer-events-auto absolute inset-x-2 bottom-2 sm:bottom-3 z-3 flex flex-col rounded-3xl text-ink [--chat-sheet-max:80dvh] sm:inset-x-auto sm:end-3 sm:w-[min(27rem,calc(100%-36px))] lg:w-[clamp(27rem,40vw,38rem)] sm:[--chat-sheet-max:100dvh] short:inset-2! short:z-4 short:h-auto! short:w-auto! short:scroll-pt-16 short:overflow-y-auto',
+      )}
     >
-      <header className="flex items-center justify-between gap-2 border-b border-line-subtle px-3 py-1.5 short:sticky short:top-0 short:z-1 short:bg-surface">
+      <header className={cx('flex items-center justify-between gap-2 px-3 py-1.5 short:sticky short:top-0 short:z-1 short:bg-surface', !canDock && 'border-b border-line-subtle')}>
         <h2 id={titleId} className="flex items-center gap-2 text-base font-bold"><AssistantFace className="size-9" />{t('assistant.title')}</h2>
         <div className="flex items-center">
           {readAloud}
@@ -497,10 +501,10 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
       </header>
 
       {/* Takes the focus, so that the arrow keys can scroll it. */}
-      <div ref={scroller} role="group" aria-label={t('assistant.title')} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-3 py-3 focus-visible:-outline-offset-3 short:flex-none short:overflow-visible">
+      <div ref={scroller} role="group" aria-label={t('assistant.title')} tabIndex={0} className={cx('min-h-0 flex-1 overflow-y-auto px-3 py-3 focus-visible:-outline-offset-3 short:flex-none short:overflow-visible', canDock && 'assistant-talk')}>
         {conversation}
       </div>
-      <div className="border-t border-line-subtle px-3 pt-2 pb-3">{write}</div>
+      <div className={cx('px-3 pt-2 pb-3', !canDock && 'border-t border-line-subtle')}>{write}</div>
     </section>
   );
 }

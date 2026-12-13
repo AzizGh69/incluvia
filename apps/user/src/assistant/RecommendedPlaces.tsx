@@ -55,8 +55,8 @@ export function PlaceCards({ items, headingId, titled = true }: { items: Item[];
                   </Link>
                 </h4>
                 <p className="text-sm text-ink-muted" dir="auto">{categoryLabel(t, place.category)} · {place.city}</p>
-                <VerifiedTag verified={place.verified} />
-                <NeedLevels place={place} />
+                {/* On one line where there is room. */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><VerifiedTag verified={place.verified} /><NeedLevels place={place} /></div>
               </div>
             </div>
             {barriers.length > 0 && (

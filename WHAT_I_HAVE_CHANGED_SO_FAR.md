@@ -27,7 +27,7 @@ Docker Desktop must be started. The script applies the new migrations. To also l
 
 ## Assistant
 
-- It is a bar at the bottom of the map and can be moved to the side. It has no box: the blurred map shows behind the messages and fades into lavender at the bottom.
+- It is a bar at the bottom of the map and can be moved to the side. It has no box: the blurred map shows behind the messages and fades into lavender at the bottom. The side version has the same look and uses the full height: its round button hides while it is open.
 - The places it recommends are shown on the left (on the right in Arabic).
 - It answers everyday questions even when the AI service is not available: greetings, what "Vérifié" means, how to write a review, the address or toilets of a place, how many restaurants in a town.
 - Writing a message needs an account. The ready questions do not.

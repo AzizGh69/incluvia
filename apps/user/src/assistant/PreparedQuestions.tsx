@@ -34,7 +34,7 @@ function Prompt({ onPress, children }: { onPress: () => void; children: ReactNod
   );
 }
 
-const row = '-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:thin] short:flex-wrap';
+const row = 'prompt-row -mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:thin] short:flex-wrap';
 const line = 'flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]';
 
 function ToFind({ onAskLocal, compact }: Props) {
