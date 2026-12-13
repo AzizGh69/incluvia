@@ -45,7 +45,7 @@ STORE = "incluvia-link"
 WRANGLER = "wrangler@4.173.1"
 # Holds the keys of the AI providers (online_ai.js). The names are those of .env.
 RELAY = "incluvia-ai"
-AI_KEYS = ("GeminiApiKEy", "Groq")
+AI_KEYS = ("GeminiApiKEy", "Groq", "Groq2", "Groq3")
 CHECK_EVERY = 10  # Seconds.
 SITES_LEARN = 150  # Seconds before the sites surely use a new address: they keep the old one for a while.
 

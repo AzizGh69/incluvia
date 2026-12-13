@@ -148,9 +148,11 @@ It reads the current files, not the Git history. A key that was pushed must be r
 
 ## The audit and the AI
 
-Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. Without any, the AI routes answer 503 and a visit can be finished by hand.
+Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. `Groq2` and `Groq3` can hold more Groq keys. Without any, the AI routes answer 503 and a visit can be finished by hand.
 
 **When a provider cannot answer** (D-36), the next one in `AI_PROVIDERS` is asked: after a quota error, a refused key, two invalid answers, a timeout or an outage. A provider with no quota left is then skipped for the time it asks for, or 5 minutes. If none answers, the route answers 503. The log names the provider, the model and the kind of error, never a key or a message.
+
+**Several Groq keys:** the next one is asked only after a quota error or a refused key, not after a timeout, so the longest wait stays the same. Each key has its own pause. Groq counts its limits per organization, so keys of the same organization add nothing.
 
 **Longest wait:** about 72 seconds for one answer with the default settings, when the three models fail in the slowest way (21 for each Groq model, 30 for Gemini). The assistant asks twice. In practice an answer takes 1 to 3 seconds.
 
@@ -170,7 +172,7 @@ Steps of a visit, for an admin:
 | `AI_SECONDS_PER_PROVIDER` | 30 seconds for all attempts at one provider |
 | `AI_QUOTA_PAUSE_SECONDS` | 300 seconds without asking a provider again after a quota error, when it does not say how long |
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |
-| `GROQ_SECOND_MODEL` | Asked when the first Groq model has no quota left. Each model has its own limit, with the same key. Default: `qwen/qwen3.8-27b` |
+| `GROQ_SECOND_MODEL` | Asked when the first Groq model has no quota left. Each model has its own limit, with the same keys. Default: `qwen/qwen3.8-27b` |
 | `GEMINI_LISTENING_MODEL` | Speech to text. Default: `gemini-transcribe-1` |
 | `GEMINI_SPEAKING_MODEL`, `GEMINI_SECOND_SPEAKING_MODEL` | Text to speech. The second one is asked when the first cannot answer |
 | `GEMINI_VOICE` | Name of the voice. Default: `Kore` |
