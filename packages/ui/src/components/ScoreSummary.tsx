@@ -10,7 +10,7 @@ export interface ScoreSummaryProps {
 }
 
 /**
- * The overall score always shown with the four need scores (CONTEXT.md 5.3),
+ * The overall score always shown with the three need scores (CONTEXT.md 5.3),
  * because an average can hide a serious barrier for one group.
  */
 export function ScoreSummary({ overall, needs, className }: ScoreSummaryProps) {

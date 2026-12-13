@@ -17,6 +17,7 @@ from app.models import (
 )
 from app.ontology.content import CRITERIA
 from app.ontology.load import load_ontology
+from tests.test_map import names, place
 
 
 @pytest.fixture
@@ -68,8 +69,8 @@ def test_ontology_links(session):
         "written_communication": {"hearing": True},
         "visual_alerts": {"hearing": True},
         "braille_menu": {"vision": False},
-        "ambiance": {"sensory": False},
-        "animal_friendly": {"vision": False, "sensory": False},
+        "ambiance": {},
+        "animal_friendly": {"vision": False},
     }
     for criterion in criteria:
         assert "not_applicable" in {result.result_code for result in criterion.results}
@@ -77,7 +78,7 @@ def test_ontology_links(session):
 
 def test_ontology_names(session):
     for table, key, count in (
-        ("need_names", "need_code", 4),
+        ("need_names", "need_code", 3),
         ("criterion_names", "criterion_code", 10),
         ("result_names", "result_code", 4),
     ):
@@ -105,10 +106,10 @@ def test_new_places_are_hidden(session, audit):
 
 
 def test_scores_keep_both_values_for_each_need_and_overall(session, audit):
-    for need in (None, "mobility", "sensory", "vision", "hearing"):
+    for need in (None, "mobility", "vision", "hearing"):
         session.add(Score(audit_id=audit.id, need_code=need, suggested_value=6.5, confirmed_value=7))
     session.flush()
-    assert session.scalar(select(func.count()).select_from(Score)) == 5
+    assert session.scalar(select(func.count()).select_from(Score)) == 4
 
 
 @pytest.mark.parametrize(
@@ -162,3 +163,29 @@ def test_migrations_can_be_undone_and_run_again(database, alembic_config, sessio
     assert "accounts" not in inspect(engine).get_table_names()
     command.upgrade(alembic_config, "head")
     load_ontology(session)
+
+
+def test_places_published_with_the_old_sensory_score_stay_on_the_map(client, people, alembic_config):
+    """Migration 0004 (D-52). A place is shown only with one score for each area, so a leftover one would hide it."""
+    place(client, people, "Café", 10.18, 36.80, criteria=(("ambiance", "met"), ("animal_friendly", "met")))
+    before = client.get("/api/establishments").json()[0]["scores"]
+    engine.dispose()
+    command.downgrade(alembic_config, "0003")
+    with engine.begin() as connection:
+        for statement in (
+            "INSERT INTO needs (code, position) VALUES ('sensory', 2)",
+            "INSERT INTO need_names (need_code, language, name) VALUES ('sensory', 'fr', 'Sensoriel')",
+            "INSERT INTO criterion_needs (criterion_code, need_code) VALUES ('ambiance', 'sensory'), ('animal_friendly', 'sensory')",
+            "INSERT INTO scores (id, audit_id, need_code, suggested_value, confirmed_value)"
+            " SELECT gen_random_uuid(), id, 'sensory', 6.5, 6.5 FROM audits",
+        ):
+            connection.execute(text(statement))
+    assert names(client.get("/api/establishments")) == []  # What would happen without the migration.
+
+    engine.dispose()
+    command.upgrade(alembic_config, "head")
+
+    (shown,) = client.get("/api/establishments").json()
+    assert shown["scores"] == before and set(before) == {"overall", "mobility", "vision", "hearing"}
+    criteria = client.get(f"/api/establishments/{shown['id']}").json()["criteria"]
+    assert {c["criterion"]: c["needs"] for c in criteria} == {"ambiance": [], "animal_friendly": ["vision"]}

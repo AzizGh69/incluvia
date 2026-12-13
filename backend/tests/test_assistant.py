@@ -26,7 +26,7 @@ class TwoStepAi:
 
     def __init__(self, reply="Voici.", **wish):
         self.wish = {"language": "fr", "kind": "find_place", "needs": [], "criteria": [], "category": None, "city": None,
-                     "near_me": False, "place": None} | wish
+                     "near_me": False, "place": None, "other_condition": False} | wish
         self.reply = reply
         self.sent = []
 
@@ -43,7 +43,7 @@ class TwoStepAi:
 def place(number, scores=None, city="Tunis", category="cafe", **criteria):
     return Place(
         str(number), f"Lieu {number}", category, city,
-        {"overall": 5, "mobility": 5, "sensory": 5, "vision": 5, "hearing": 5} | (scores or {}),
+        {"overall": 5, "mobility": 5, "vision": 5, "hearing": 5} | (scores or {}),
         {code: (result, f"Note {code}.") for code, result in criteria.items()},
     )
 
@@ -57,11 +57,42 @@ def chosen(result):
     return [item.place.id for item in result.recommendations]
 
 
-def test_a_noisy_place_is_never_recommended_to_an_autistic_person():
-    noisy = place(1, {"sensory": 3, "overall": 9}, ambiance="not_met")
-    result, ai = ask([noisy], needs=["sensory"])
+def test_a_noisy_place_is_never_recommended_to_someone_who_wants_a_calm_one():
+    noisy = place(1, {"overall": 9}, ambiance="not_met")
+    result, ai = ask([noisy], criteria=["ambiance"])
     assert chosen(result) == [] and result.actions == []
     assert "No audited place suits" in ai.sent[1] and "Lieu 1" not in ai.sent[1]
+
+
+def test_calm_is_a_criterion_next_to_a_need_and_is_explained():
+    """The ambiance counts towards no need (D-52), and is still given when someone asks for it."""
+    listed = [place(1, {"mobility": 9}, ambiance="not_met"), place(2, {"mobility": 6}, ambiance="met", braille_menu="met")]
+    result, ai = ask(listed, needs=["mobility"], criteria=["ambiance"])
+    (item,) = result.recommendations
+    assert item.place.id == "2" and result.actions[0]["needs"] == ["mobility"]
+    assert item.reasons[1:] == ["Ambiance (Adapté) : Note ambiance."]
+    assert "Note ambiance." in ai.sent[1]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Je cherche un café calme à La Marsa", "a quiet café", "أبحث عن مقهى هادئ", "نحب قهوة هادية", "n7eb 9ahwa hedya",
+     "un lieu avec peu de bruit"],
+)
+def test_calm_is_respected_even_when_the_ai_forgets_it(text):
+    listed = [place(1, {"overall": 9}, ambiance="partly_met"), place(2, {"overall": 6}, ambiance="met")]
+    assert chosen(ask(listed, text=text, language="fr")[0]) == ["2"]
+
+
+def test_a_condition_the_map_does_not_check_is_said_and_never_becomes_a_need():
+    result, ai = ask([place(1, ambiance="met")], other_condition=True)
+    assert "does not check" in ai.sent[1] and result.actions[0]["needs"] == []
+    assert "does not check" not in ask([place(1)])[1].sent[1]
+
+
+def test_calm_is_not_added_when_nobody_asked():
+    listed = [place(1, {"overall": 9}, ambiance="partly_met"), place(2, {"overall": 6}, ambiance="met")]
+    assert chosen(ask(listed, text="هادي قهوة باهية في تونس؟", language="fr")[0]) == ["1", "2"]
 
 
 def test_every_need_must_be_served_and_the_weakest_counts():
@@ -92,12 +123,12 @@ def test_at_most_three_places_the_nearest_first_with_a_position():
 
 
 def test_a_barrier_is_always_given_even_when_the_ai_does_not_say_it():
-    listed = [place(1, {"sensory": 6.5}, ambiance="met", animal_friendly="not_met", braille_menu="not_met")]
-    result, ai = ask(listed, needs=["sensory"], reply="Parfait pour vous.")
+    listed = [place(1, {"vision": 6.5}, spacing="met", animal_friendly="not_met", sign_language="not_met")]
+    result, ai = ask(listed, needs=["vision"], reply="Parfait pour vous.")
     (item,) = result.recommendations
-    assert item.reasons == ["Autisme / sensoriel : 6,5 sur 10", "Ambiance (Adapté) : Note ambiance."]
+    assert item.reasons == ["Cécité / malvoyance : 6,5 sur 10", "Espace de circulation (Adapté) : Note spacing."]
     assert item.barriers == ["Animaux acceptés (Non adapté) : Note animal_friendly."]
-    assert "Note animal_friendly." in ai.sent[1] and "Note braille_menu." not in ai.sent[1]
+    assert "Note animal_friendly." in ai.sent[1] and "Note sign_language." not in ai.sent[1]
 
 
 @pytest.mark.parametrize(
@@ -125,12 +156,12 @@ def test_a_name_inside_a_longer_name_is_not_another_place():
 
 
 def test_another_type_then_another_city_but_never_another_need():
-    listed = [place(1, {"sensory": 3}), place(2, {"sensory": 8}, category="shop"),
-              place(3, {"sensory": 9}, city="Ariana")]
-    result, ai = ask(listed, needs=["sensory"], category="cafe", city="Tunis")
+    listed = [place(1, {"hearing": 3}), place(2, {"hearing": 8}, category="shop"),
+              place(3, {"hearing": 9}, city="Ariana")]
+    result, ai = ask(listed, needs=["hearing"], category="cafe", city="Tunis")
     assert chosen(result) == ["2"] and "Nothing suits exactly" in ai.sent[1]
-    assert chosen(ask(listed[:1] + listed[2:], needs=["sensory"], category="cafe", city="Tunis")[0]) == ["3"]
-    assert chosen(ask(listed[:1], needs=["sensory"], category="cafe", city="Tunis")[0]) == []
+    assert chosen(ask(listed[:1] + listed[2:], needs=["hearing"], category="cafe", city="Tunis")[0]) == ["3"]
+    assert chosen(ask(listed[:1], needs=["hearing"], category="cafe", city="Tunis")[0]) == []
 
 
 def test_an_area_is_searched_then_the_areas_around_it():

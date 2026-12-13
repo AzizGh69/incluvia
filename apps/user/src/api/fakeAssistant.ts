@@ -108,11 +108,12 @@ const CATEGORIES: Record<string, string[]> = {
 };
 
 const NEED_WORDS: Record<NeedCode, string[]> = {
-  sensory: ['calme', 'calm', 'quiet', 'autis', 'sensori', 'bruit', 'noise', 'هادئ', 'هادي', 'هادية', 'توحد', 'التوحد', 'hedya', 'hedia', 'hadya', 'hedi'],
   mobility: ['fauteuil', 'wheelchair', 'rampe', 'ramp', 'mobilit', 'كرسي', 'متحرك', 'korsi', 'kórsi'],
   vision: ['aveugle', 'malvoyant', 'blind', 'braille', 'vision', 'كفيف', 'بصر', 'مكفوف', 'ma3ma', 'aveugl'],
   hearing: ['sourd', 'deaf', 'signes', 'sign language', 'malentendant', 'أصم', 'صم', 'سمع', 'loughat el ichara'],
 };
+/** A quiet place is not a need: these words ask for a suitable "ambiance", one of the criteria of the audit (D-52). */
+const QUIET = ['calme', 'calm', 'quiet', 'bruit', 'noise', 'هادئ', 'هادي', 'هادية', 'hedya', 'hedia', 'hadya', 'hedi'];
 
 // ---------------------------------------------------------------------------------------------------
 // Reply sentences, per language. The Tunisian ones are in packages/i18n/REVIEW.md.
@@ -141,7 +142,7 @@ interface Phrases {
 const PHRASES: Record<Language, Phrases> = {
   fr: {
     locale: 'fr-TN',
-    needs: { mobility: 'mobilité', sensory: 'autisme et sensoriel', vision: 'vue', hearing: 'audition' },
+    needs: { mobility: 'mobilité', vision: 'vue', hearing: 'audition' },
     overall: 'global',
     cities: { Tunis: 'Tunis', Sousse: 'Sousse', Sfax: 'Sfax' },
     in: (city) => ` à ${city}`,
@@ -160,7 +161,7 @@ const PHRASES: Record<Language, Phrases> = {
   },
   en: {
     locale: 'en',
-    needs: { mobility: 'mobility', sensory: 'autism and sensory', vision: 'vision', hearing: 'hearing' },
+    needs: { mobility: 'mobility', vision: 'vision', hearing: 'hearing' },
     overall: 'overall',
     cities: { Tunis: 'Tunis', Sousse: 'Sousse', Sfax: 'Sfax' },
     in: (city) => ` in ${city}`,
@@ -179,7 +180,7 @@ const PHRASES: Record<Language, Phrases> = {
   },
   ar: {
     locale: 'ar-TN',
-    needs: { mobility: 'الحركة', sensory: 'التوحد والحواس', vision: 'البصر', hearing: 'السمع' },
+    needs: { mobility: 'الحركة', vision: 'البصر', hearing: 'السمع' },
     overall: 'العام',
     cities: { Tunis: 'تونس', Sousse: 'سوسة', Sfax: 'صفاقس' },
     in: (city) => ` في ${city}`,
@@ -198,7 +199,7 @@ const PHRASES: Record<Language, Phrases> = {
   },
   'aeb-Arab': {
     locale: 'ar-TN',
-    needs: { mobility: 'الحركة', sensory: 'التوحد والحواس', vision: 'البصر', hearing: 'السمع' },
+    needs: { mobility: 'الحركة', vision: 'البصر', hearing: 'السمع' },
     overall: 'العام',
     cities: { Tunis: 'تونس', Sousse: 'سوسة', Sfax: 'صفاقس' },
     in: (city) => ` في ${city}`,
@@ -217,7 +218,7 @@ const PHRASES: Record<Language, Phrases> = {
   },
   'aeb-Latn': {
     locale: 'fr-TN',
-    needs: { mobility: 'el 7araka', sensory: 'el autisme w el 7awas', vision: 'el nadhar', hearing: 'el sma3' },
+    needs: { mobility: 'el 7araka', vision: 'el nadhar', hearing: 'el sma3' },
     overall: 'el 3am',
     cities: { Tunis: 'Tounes', Sousse: 'Soussa', Sfax: 'Sfax' },
     in: (city) => ` fi ${city}`,
@@ -263,13 +264,13 @@ export function createFakeAssistant({ places, labels, fallbackLanguage = () => '
   };
 
   /** Reasons and barriers, from the place's scores and the criteria recorded during its audit. */
-  const recommend = (place: EstablishmentDetails, need: NeedCode | null, language: Language): RecommendedPlace => {
+  const recommend = (place: EstablishmentDetails, need: NeedCode | null, language: Language, quiet = false): RecommendedPlace => {
     const say = PHRASES[language];
     const words = labels(labelLanguage(language));
     const number = new Intl.NumberFormat(say.locale, { maximumFractionDigits: 1 });
     const finding = (c: EstablishmentDetails['criteria'][number]) =>
       say.finding(words.criteria[c.criterion] ?? c.criterion, words.results[c.result] ?? c.result, c.note ?? '');
-    const relevant = place.criteria.filter((c) => need === null || c.needs.includes(need));
+    const relevant = place.criteria.filter((c) => need === null || c.needs.includes(need) || (quiet && c.criterion === 'ambiance'));
     const reasons = [
       say.score(need ? say.needs[need] : say.overall, number.format(need ? place.scores[need] : place.scores.overall)),
       ...relevant.filter((c) => c.result === 'met' && c.note).map(finding),
@@ -312,7 +313,9 @@ export function createFakeAssistant({ places, labels, fallbackLanguage = () => '
     const category = Object.keys(CATEGORIES).find((c) => hasAny(text, CATEGORIES[c]!)) ?? null;
     const need = (Object.keys(NEED_WORDS) as NeedCode[]).find((n) => hasAny(text, NEED_WORDS[n])) ?? null;
 
-    if (!category && !need) {
+    const quiet = hasAny(text, QUIET);
+
+    if (!category && !need && !quiet) {
       if (city) {
         const label = say.cities[city.name] ?? city.name;
         return reply(language, say.moved(label), [{ type: 'move_map', label, center: city.center, zoom: 12 }]);
@@ -330,12 +333,13 @@ export function createFakeAssistant({ places, labels, fallbackLanguage = () => '
     const where = cityLabel ? (near ? say.near(cityLabel) : say.in(cityLabel)) : '';
     const found = places
       .filter((p) => (!city || p.city === city.name) && (!category || p.category === category))
+      .filter((p) => !quiet || p.criteria.some((c) => c.criterion === 'ambiance' && c.result === 'met'))
       // Sorted by the score of the need, as audited: no other ranking (D-31).
       .sort((a, b) => (need ? b.scores[need] - a.scores[need] : b.scores.overall - a.scores.overall))
       .slice(0, 3);
     if (found.length === 0) return reply(language, say.none(where));
 
-    const recommended = found.map((p) => recommend(p, need, language));
+    const recommended = found.map((p) => recommend(p, need, language, quiet));
     const sentences = [say.found(where, found.map((p) => p.name).join(', '))];
     if (need) sentences.push(say.sortedBy(say.needs[need]));
     if (recommended.some((r) => r.barriers.length > 0)) sentences.push(say.barriers);

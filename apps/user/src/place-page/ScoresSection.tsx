@@ -6,7 +6,7 @@ import { NEEDS } from '../data/scores';
 import { usePlaces } from '../places/PlacesContext';
 
 /**
- * The five scores together (CONTEXT.md 5.3). The need chosen in "Mon besoin" is put first, and a need that
+ * The four scores together (CONTEXT.md 5.3). The need chosen in "Mon besoin" is put first, and a need that
  * scores low is spelled out, because the overall score can hide it.
  */
 export function ScoresSection({ scores }: { scores: ScoreSet }) {
@@ -43,7 +43,7 @@ export function ScoresSection({ scores }: { scores: ScoreSet }) {
         </p>
       )}
 
-      <ScoreSummary overall={scores.overall} needs={{ mobility: scores.mobility, sensory: scores.sensory, vision: scores.vision, hearing: scores.hearing }} />
+      <ScoreSummary overall={scores.overall} needs={{ mobility: scores.mobility, vision: scores.vision, hearing: scores.hearing }} />
     </section>
   );
 }

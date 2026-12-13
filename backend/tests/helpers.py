@@ -92,6 +92,6 @@ def chat_turn(*findings, language="fr", reply="C'est noté.", questions=(), uncl
     }
 
 
-def score_sheet(mobility=8, sensory=6.5, vision=5, hearing=7.5, overall=7, reason="Rampe large."):
-    values = {"mobility": mobility, "sensory": sensory, "vision": vision, "hearing": hearing, "overall": overall}
+def score_sheet(mobility=8, vision=5, hearing=7.5, overall=7, reason="Rampe large."):
+    values = {"mobility": mobility, "vision": vision, "hearing": hearing, "overall": overall}
     return {area: None if value is None else {"value": value, "reason": reason} for area, value in values.items()}

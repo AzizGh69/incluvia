@@ -1,4 +1,4 @@
-import { CircleCheck, CircleMinus, CircleX, Contrast, type LucideIcon } from 'lucide-react';
+import { CircleCheck, CircleMinus, CircleX, ClipboardList, Contrast, type LucideIcon } from 'lucide-react';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { NeedIcon, ScoreBadge, cx, levelStyles, useUi, type ScoreLevel } from '@dauphine-ey/ui';
 import type { CriterionFinding, ResultCode, ScoreSet } from '../api/types';
@@ -16,7 +16,8 @@ const RESULT_LOOK: Record<ResultCode, { icon: LucideIcon; level: ScoreLevel }> =
 /**
  * "Ce qui explique ces scores": the criteria recorded during the audit, grouped by need, with their result
  * and the note written about the place (5.3: every score traces back to the visit). A criterion that counts
- * for two needs shows under both. The chosen need comes first.
+ * for two needs shows under both. The chosen need comes first. A criterion without any need, such as the
+ * ambiance (D-52), comes last, as general information without a score.
  *
  * Only the fields of CriterionFinding are shown: never who audited nor when (D-06, section 8).
  */
@@ -25,6 +26,8 @@ export function CriteriaSection({ scores, findings }: { scores: ScoreSet; findin
   const { strings } = useUi();
   const { need } = usePlaces();
   const order = need === 'overall' ? NEEDS : [need, ...NEEDS.filter((n) => n !== need)];
+
+  const general = findings.filter((f) => f.needs.length === 0);
 
   return (
     <section aria-labelledby="criteria-title">
@@ -53,6 +56,17 @@ export function CriteriaSection({ scores, findings }: { scores: ScoreSet; findin
             </section>
           );
         })}
+        {general.length > 0 && (
+          <section aria-labelledby="criteria-general" className="rounded-2xl border border-line-subtle bg-surface p-4">
+            <h3 id="criteria-general" className="mb-3 flex items-center gap-2 text-lg font-semibold">
+              <ClipboardList aria-hidden className="size-5 shrink-0 text-brand-700" />
+              {t('criteriaSection.general')}
+            </h3>
+            <ul className="grid gap-3">
+              {general.map((finding) => <Finding key={finding.criterion} finding={finding} />)}
+            </ul>
+          </section>
+        )}
       </div>
     </section>
   );

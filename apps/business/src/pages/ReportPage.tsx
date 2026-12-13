@@ -87,7 +87,8 @@ function Report({ report }: { report: BusinessReport }) {
                     {finding.note}
                   </p>
                 )}
-                <NeedsConcerned needs={finding.needs} />
+                {/* General information, such as the ambiance, concerns no need in particular (D-52). */}
+                {finding.needs.length > 0 && <NeedsConcerned needs={finding.needs} />}
               </li>
             ))}
           </ul>
@@ -163,7 +164,7 @@ function NeedsConcerned({ needs }: { needs: BusinessReport['criteria'][number]['
   );
 }
 
-/** Overall score first, then the four needs in the usual order. */
+/** Overall score first, then the three needs in the usual order. */
 function sortScores(scores: ReportScore[]) {
   const order: ReportScore['area'][] = ['overall', ...NEEDS];
   return [...scores].sort((a, b) => order.indexOf(a.area) - order.indexOf(b.area));

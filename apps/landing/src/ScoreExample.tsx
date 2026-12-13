@@ -6,12 +6,12 @@ import { NEEDS, NeedIcon, ScoreBadge, cx, useUi, type NeedKey } from '@dauphine-
 /** "Restaurant Exemple 2" of the sample data (apps/user/src/data/sample-establishments.json). Fictional. */
 export const EXAMPLE: { overall: number; needs: Record<NeedKey, number> } = {
   overall: 8,
-  needs: { mobility: 2, sensory: 9, vision: 9, hearing: 8 },
+  needs: { mobility: 2, vision: 9, hearing: 8 },
 };
 
 /**
  * The point of the project in one card: a good overall score, and the need it hides. It opens on mobility, so the
- * gap shows without touching anything, and the five scores always stay together (CONTEXT.md 5.3).
+ * gap shows without touching anything, and the four scores always stay together (CONTEXT.md 5.3).
  */
 export function ScoreExample() {
   const { t } = useTranslation();
@@ -58,7 +58,7 @@ export function ScoreExample() {
         </div>
       </RadioGroup>
 
-      {/* The four texts share one cell, so the card keeps its height whatever the choice. */}
+      {/* The texts share one cell, so the card keeps its height whatever the choice. */}
       <div role="status" className="mt-4 grid">
         {NEEDS.map((key) => (
           <p key={key} className={cx('col-start-1 row-start-1', key !== need && 'invisible')}>

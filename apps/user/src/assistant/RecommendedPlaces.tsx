@@ -8,7 +8,7 @@ import { NEEDS } from '../data/scores';
 import { rememberOpener } from '../places/returnTo';
 
 /**
- * The places behind an answer: name, the overall score with the four need scores (CONTEXT.md 5.3),
+ * The places behind an answer: name, the overall score with the three need scores (CONTEXT.md 5.3),
  * the reasons and, always when there are any, the barriers (8.9). Each card opens the place's page,
  * so the same information is there without the map.
  */

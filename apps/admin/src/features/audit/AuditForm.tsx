@@ -1,14 +1,18 @@
+import { ClipboardList } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button, NeedIcon } from '@dauphine-ey/ui';
 import { linkButton } from '../../components/common';
 import type { Coverage } from '../../domain/coverage';
-import { AREA_LABELS, CRITERIA, CRITERION_CODES, NEED_CODES, type CriterionCode } from '../../domain/ontology';
+import { AREA_LABELS, CRITERIA, CRITERION_CODES, GENERAL_LABEL, NEED_CODES, type CriterionCode } from '../../domain/ontology';
 import type { UiInstruction } from '../../genui/schema';
 import { useAuditActions } from './AuditContext';
 import { CriterionSlot, showCriterion } from './CriterionSlot';
 
-/** Each criterion once, under the first need it counts towards. */
-const groups = NEED_CODES.map((need) => ({ need, codes: CRITERION_CODES.filter((code) => CRITERIA[code].needs[0] === need) }));
+/** Each criterion once, under the first need it counts towards, then those that count towards none (D-52). */
+const groups = [...NEED_CODES, undefined].map((need) => ({
+  need, id: need ?? 'general', label: need ? AREA_LABELS[need] : GENERAL_LABEL,
+  codes: CRITERION_CODES.filter((code) => CRITERIA[code].needs[0] === need),
+}));
 const inOrder = groups.flatMap((group) => group.codes);
 
 const isSettled = (coverage: Coverage, code: CriterionCode) =>
@@ -28,11 +32,11 @@ export function AuditForm({ instructions }: { instructions: Partial<Record<Crite
   return (
     <section aria-label="Formulaire de visite" className="flex flex-col gap-6">
       <Progress />
-      {groups.map(({ need, codes }) => (
-        <section key={need} aria-labelledby={`need-${need}`} className="rounded-2xl border border-line-subtle bg-surface">
+      {groups.map(({ need, id, label, codes }) => (
+        <section key={id} aria-labelledby={`need-${id}`} className="rounded-2xl border border-line-subtle bg-surface">
           <div className="flex items-center justify-between gap-4 border-b border-line-subtle px-5 py-3">
-            <h2 id={`need-${need}`} className="flex items-center gap-2 font-semibold text-brand-700">
-              <NeedIcon need={need} className="size-5 shrink-0" /> {AREA_LABELS[need]}
+            <h2 id={`need-${id}`} className="flex items-center gap-2 font-semibold text-brand-700">
+              {need ? <NeedIcon need={need} className="size-5 shrink-0" /> : <ClipboardList aria-hidden className="size-5 shrink-0" />} {label}
             </h2>
             <p className="text-sm text-ink-muted">{codes.filter((code) => isSettled(coverage, code)).length} sur {codes.length}</p>
           </div>

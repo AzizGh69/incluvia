@@ -63,14 +63,14 @@ describe('the assistant panel', () => {
     expect(document.activeElement).toBe(bubble);
   });
 
-  it('always shows the barriers of a recommended place, with its five scores', async () => {
+  it('always shows the barriers of a recommended place, with its four scores', async () => {
     renderChat();
     const answer = await ask('Je cherche un restaurant pour fauteuil roulant à Tunis');
     const card = within(answer).getByRole('link', { name: 'Restaurant Exemple 2' }).closest('li')!;
     const barriers = within(card).getByRole('heading', { name: 'Obstacles relevés pendant l’audit' });
     expect(barriers).toBeTruthy();
     expect(card.textContent).toContain("Marches à l'entrée, sans rampe.");
-    expect(within(card).getAllByText(/sur 10/).length).toBeGreaterThanOrEqual(5);
+    expect(within(card).getAllByText(/sur 10/).length).toBeGreaterThanOrEqual(4);
     // The map moved, and the text under the answer says how.
     expect(moves).toContain('fit');
     expect(answer.textContent).toMatch(/La carte montre \d lieux? à Tunis/);
@@ -89,11 +89,11 @@ describe('the assistant panel', () => {
 
   it('keeps the conversation out of localStorage and sessionStorage', async () => {
     renderChat();
-    await ask('Je cherche un café calme à Tunis');
+    await ask('Je cherche un café calme pour fauteuil roulant à Tunis');
     const saved = JSON.stringify({ ...localStorage, ...sessionStorage });
     expect(saved).not.toContain('calme');
     expect(saved).not.toContain('Café Exemple 1');
-    expect(saved).not.toContain('sensory');
+    expect(saved).not.toContain('mobility');
   });
 
   it('reads the answer aloud after a spoken question only', async () => {

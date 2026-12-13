@@ -15,8 +15,6 @@ const QUESTIONS = [
   { lang: 'ar', dir: 'rtl', text: 'أبحث عن مقهى هادئ في تونس' },
   { lang: 'aeb-Latn', dir: 'ltr', text: 'n7eb 9ahwa hedya fi tounes' },
 ] as const;
-/** Sensory score of "Café Exemple 1" in the sample data, quoted in the assistant's answer. */
-const CAFE_SCORE = 8;
 
 export function App() {
   const { t } = useTranslation();
@@ -91,7 +89,7 @@ export function App() {
               {QUESTIONS.map(({ lang, dir, text }) => (
                 <ChatMessage key={lang} from="me"><span lang={lang} dir={dir}>{text}</span></ChatMessage>
               ))}
-              <ChatMessage from="assistant">{t('assistant.answer', { score: formatNumber(CAFE_SCORE) })}</ChatMessage>
+              <ChatMessage from="assistant">{t('assistant.answer')}</ChatMessage>
             </ChatThread>
             <figcaption className="mt-4 text-sm text-ink-muted">{t('assistant.caption')}</figcaption>
           </figure>

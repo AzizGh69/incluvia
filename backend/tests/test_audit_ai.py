@@ -134,9 +134,9 @@ def by_area(suggestions):
     return {item.area: item for item in suggestions}
 
 
-def test_five_scores_rounded_to_half_points():
+def test_four_scores_rounded_to_half_points():
     scores = by_area(suggest_scores(FakeAi(score_sheet(mobility=8.3)), ALL, "fr"))
-    assert list(scores) == ["overall", "mobility", "sensory", "vision", "hearing"]
+    assert list(scores) == ["overall", "mobility", "vision", "hearing"]
     assert scores["mobility"].value == 8.5 and scores["mobility"].reason == "Rampe large."
 
 
@@ -156,6 +156,15 @@ def test_missing_evidence_is_stated_never_scored():
     assert scores["hearing"].value is None
     assert scores["hearing"].reason == "Non vérifié : Langue des signes, Communication écrite, Alertes visuelles."
     assert "Menu en braille" in scores["overall"].reason
+
+
+def test_the_ambiance_counts_only_towards_the_overall_score():
+    """It belongs to no need (D-52)."""
+    ai = FakeAi(score_sheet(mobility=None, vision=None, hearing=None))
+    scores = by_area(suggest_scores(ai, [Recorded("ambiance", "met", "Calme.")], "fr"))
+    assert ai.calls[0]["data"]["evidence"][0]["needs"] == []
+    assert scores["overall"].value == 7 and all(scores[need].value is None for need in ("mobility", "vision", "hearing"))
+    assert all("Ambiance" not in scores[need].reason for need in ("mobility", "vision", "hearing"))
 
 
 def test_a_need_where_nothing_applies_has_no_score():
@@ -182,7 +191,7 @@ def test_reasons_are_protected():
 
 def test_guidance_covers_everything():
     assert set(guidance.RESULTS) == set(CRITERIA)
-    assert set(guidance.SCORE_LEVELS) == {"overall", "mobility", "sensory", "vision", "hearing"}
+    assert set(guidance.SCORE_LEVELS) == {"overall", "mobility", "vision", "hearing"}
     for texts in (guidance.REPLY_EXAMPLES, guidance.SERVICE_DOG_QUESTION, guidance.SAY_AGAIN, guidance.NOTED,
                   guidance.LOOK_AT, guidance.NOTHING_LEFT, *guidance.IS_IT_USABLE.values()):
         assert set(texts) == set(Language)

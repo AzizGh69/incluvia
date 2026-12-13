@@ -4,7 +4,7 @@
 
 ---
 
-You are a native speaker of Tunisian Arabic (Derja). Please correct these sentences from a chatbot on a map that shows how accessible places in Tunisia are for disabled and autistic people. They were written by a non-native speaker. Be strict: say how people really speak and write online.
+You are a native speaker of Tunisian Arabic (Derja). Please correct these sentences from a chatbot on a map that shows how accessible places in Tunisia are for disabled people. They were written by a non-native speaker. Be strict: say how people really speak and write online.
 
 **Tone:** simple, warm, polite, short. It speaks to one person. Never pity.
 
@@ -73,7 +73,6 @@ For each one, what is the **most respectful** word that people really use? Which
 | No. | Meaning | Draft |
 | --- | --- | --- |
 | W01 | A disabled person | chakhs 3andou i3a9a / شخص عندو إعاقة |
-| W02 | An autistic person | chakhs 3andou tawa7od / شخص عندو توحد |
 | W03 | A deaf person | chakhs ma yesma3ch / شخص ما يسمعش |
 | W04 | A blind person | kafif / كفيف |
 | W05 | Wheelchair | korsi moutaharrek / كرسي متحرك |
@@ -86,7 +85,7 @@ For each one, what is the **most respectful** word that people really use? Which
 
 Please write these 12 messages exactly as you would type them on your phone. Do not translate word for word. Use arabizi for the first six and Arabic letters for the last six. They will be used to test the chatbot.
 
-1. You look for a calm café in Tunis for your autistic son.
+1. You look for a calm café in Tunis for your son.
 2. Your mother uses a wheelchair: which restaurant has no steps?
 3. You are deaf: is there a place where the staff sign or write?
 4. You ask if you can come with your guide dog.

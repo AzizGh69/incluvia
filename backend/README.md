@@ -105,10 +105,10 @@ Load the **sample places** so the map and the interfaces have something to show.
   | `owner-cafe-jasmin@sample.example` | Business | Three places: published, asking for a new visit, waiting |
   | `yasmine@sample.example`, `karim@…`, `salma@…`, `sami@…` | User | Accounts that wrote reviews |
 
-- **Three stories**, each with a suitable place and a popular one that has a serious barrier: a wheelchair user looking for a restaurant (Basilic, Olivier), an autistic child who needs a calm café (Amande, Jasmin), a deaf person looking for staff who sign (Mosaïque, Populaires).
+- **Three stories**, each with a suitable place and a popular one that has a serious barrier: a wheelchair user looking for a restaurant (Basilic, Olivier), someone who wants a calm café (Amande, Jasmin), a deaf person looking for staff who sign (Mosaïque, Populaires).
 - Loading again puts the sample places back as at the start. Reviews written in the app stay.
 - After loading, fill the search of the assistant, so that the first question does not wait: `.\.venv\Scripts\python -m app.ai.search`.
-- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (one of `CITY_CENTRES` in `app/sample/load.py`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
+- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (one of `CITY_CENTRES` in `app/sample/load.py`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
 - Phone numbers are not allowed. The command checks the file before it writes anything.
 
 **Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), the API refuses to start unless `JWT_SECRET` is a random value of 32 characters or more, `CORS_ORIGINS` is set without `*`, and `DATABASE_URL` has a password other than the local one.
@@ -162,7 +162,7 @@ Steps of a visit, for an admin:
 1. `POST /api/admin/requests/{id}/status` plans it, then `POST /api/admin/audits` starts it.
 2. `POST /api/admin/audits/{id}/messages` for the conversation, or `PUT .../evidence/{criterion}` by hand.
 3. `POST .../suggested-scores` ends the visit, even when the AI is unavailable.
-4. `POST .../confirm` publishes. It needs the ten criteria and the five scores. `reasons` is optional and replaces texts of the AI.
+4. `POST .../confirm` publishes. It needs the ten criteria and the four scores. `reasons` is optional and replaces texts of the AI.
 
 | Setting | Use |
 | --- | --- |

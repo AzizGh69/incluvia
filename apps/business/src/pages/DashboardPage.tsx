@@ -62,7 +62,7 @@ function Overview({ establishment }: { establishment: BusinessEstablishment }) {
           <div className="flex flex-col items-start gap-4">
             <ScoreSummary
               overall={scores.overall}
-              needs={{ mobility: scores.mobility, sensory: scores.sensory, vision: scores.vision, hearing: scores.hearing }}
+              needs={{ mobility: scores.mobility, vision: scores.vision, hearing: scores.hearing }}
               className="w-full"
             />
             <ButtonLink to="/rapport" variant="secondary">
