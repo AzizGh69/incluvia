@@ -10,6 +10,7 @@ export const evidenceId = make(7);
 export const messageId = make(8);
 export const conflictId = make(9);
 export const reviewId = make('a');
+export const alertId = make('b');
 
 /** Demo logins. */
 export const DEMO = {

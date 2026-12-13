@@ -1,4 +1,5 @@
-import type { NeedCode, Position } from '../api/types.ts';
+import type { Position } from '../api/types.ts';
+import { NEEDS, type Need } from '../data/scores.ts';
 
 /*
  * Runs the map actions of an assistant reply (CONTEXT.md 8.9, D-25), in order, with the map's own
@@ -12,7 +13,7 @@ export interface ActionTarget {
   /** Moves the map to the place and opens its page. */
   focusPlace(id: string): void;
   moveMap(center: Position, zoom: number): void;
-  setFilters(filters: { needs: NeedCode[]; minScore: number | null }): void;
+  setFilters(filters: { needs: Need[]; minScore: number | null }): void;
   clear(): void;
 }
 
@@ -21,10 +22,8 @@ export type DoneAction =
   | { type: 'show_places'; ids: string[] }
   | { type: 'focus_place'; id: string }
   | { type: 'move_map'; label: string }
-  | { type: 'set_filters'; needs: NeedCode[]; minScore: number | null }
+  | { type: 'set_filters'; needs: Need[]; minScore: number | null }
   | { type: 'clear' };
-
-const NEED_CODES: readonly NeedCode[] = ['mobility', 'sensory', 'vision', 'hearing'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -51,8 +50,10 @@ function check(action: unknown, knownIds: ReadonlySet<string>): DoneAction | nul
     }
     case 'set_filters': {
       const needs = Array.isArray(action.needs)
-        ? [...new Set(action.needs.filter((n): n is NeedCode => NEED_CODES.includes(n as NeedCode)))]
+        ? [...new Set(action.needs.filter((n): n is Need => NEEDS.includes(n as Need)))]
         : [];
+      // Only needs that this app does not show: without them the filter would mean something else.
+      if (Array.isArray(action.needs) && action.needs.length > 0 && needs.length === 0) return null;
       const minScore = isNumber(action.min_score) && action.min_score >= 0 && action.min_score <= 10 ? action.min_score : null;
       return { type: 'set_filters', needs, minScore };
     }

@@ -7,7 +7,7 @@ const app = installable({
   name: 'Incluvia : espace établissement',
   shortName: 'Incluvia Pro',
   description: 'Vos demandes, votre rapport et vos avis.',
-  color: '#124366',
+  color: '#3a1657',
   icon: 'business',
 });
 

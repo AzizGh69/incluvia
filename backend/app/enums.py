@@ -109,3 +109,64 @@ class ReviewFilter(StrEnum):
     REPORTED = "reported"
     HIDDEN = "hidden"
     ALL = "all"
+
+
+class VisitorNeed(StrEnum):
+    """The needs that a visitor can speak about in a review."""
+
+    MOBILITY = "mobility"
+    VISION = "vision"
+    HEARING = "hearing"
+
+
+class AccessAnswer(StrEnum):
+    YES = "yes"
+    PARTLY = "partly"
+    NO = "no"
+
+
+class IssueCode(StrEnum):
+    """What reviews complain about (app/monitoring). The last five are incidents: one review is enough."""
+
+    ENTRANCE = "entrance"
+    CIRCULATION = "circulation"
+    TOILETS = "toilets"
+    EQUIPMENT = "equipment"
+    COMMUNICATION = "communication"
+    INFORMATION = "information"
+    STAFF = "staff"
+    INJURY = "injury"
+    REFUSED_ENTRY = "refused_entry"
+    TRAPPED = "trapped"
+    DISCRIMINATION = "discrimination"
+    UNSAFE = "unsafe"
+
+
+class AlertKind(StrEnum):
+    INCIDENT = "incident"
+    RECURRING_ISSUE = "recurring_issue"
+    RATING_DROP = "rating_drop"
+
+
+class AlertPriority(StrEnum):
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+
+
+class AlertStatus(StrEnum):
+    NEW = "new"
+    INVESTIGATING = "investigating"
+    BUSINESS_CONTACTED = "business_contacted"
+    VISIT_REQUESTED = "visit_requested"
+    RESOLVED = "resolved"
+    DISMISSED = "dismissed"
+
+
+CLOSED_ALERTS = (AlertStatus.RESOLVED, AlertStatus.DISMISSED)
+
+
+class AlertFilter(StrEnum):
+    ACTIVE = "active"
+    CLOSED = "closed"
+    ALL = "all"

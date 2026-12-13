@@ -8,6 +8,7 @@ import { ApiError, ERROR_CODES, type Review } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { dropDraft, keepDraft, readDraft } from '../auth/drafts';
 import { authPath, WRITE_REVIEW_HASH } from '../auth/redirect';
+import { AccessQuestions } from './AccessQuestions';
 import { ErrorSummary, type FieldProblem } from '../components/form/ErrorSummary';
 import { FormAlert } from '../components/form/FormAlert';
 import { ImageField } from '../components/form/ImageField';
@@ -40,6 +41,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   useEffect(() => dropDraft(draftKey), [draftKey]);
   const [stars, setStars] = useState(draft?.stars ?? 0);
   const [comment, setComment] = useState(draft?.comment ?? '');
+  const [access, setAccess] = useState(draft?.access ?? {});
   const [image, setImage] = useState<File | null>(draft?.image ?? null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   // An image refused when it is chosen (or by the API, 413) is announced at once in the image field's own
@@ -128,7 +130,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
     if (stars < 1) found.stars = t('reviewForm.starsMissing');
     show(found);
     if (Object.keys(found).length > 0) return;
-    mutation.mutate({ stars, comment: comment.trim() || null, image });
+    mutation.mutate({ stars, comment: comment.trim() || null, image, access });
   };
 
   const problems: FieldProblem[] = (Object.keys(IDS) as Field[])
@@ -139,7 +141,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
   return (
     <form noValidate onSubmit={submit} aria-labelledby="review-form-title" className="grid gap-5 rounded-2xl border-2 border-brand-700 bg-surface p-4">
       <div>
-        <h3 id="review-form-title" ref={heading} tabIndex={-1} className="text-lg font-semibold">{t('reviewForm.title')}</h3>
+        <h4 id="review-form-title" ref={heading} tabIndex={-1} className="text-lg font-semibold">{t('reviewForm.title')}</h4>
         <p className="mt-1 text-sm text-ink-muted">{t('reviewForm.intro')}</p>
         {account && (
           <p className="mt-1 text-sm text-ink-muted">
@@ -155,7 +157,7 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
             {alert.logIn && (
               <Link
                 to={authPath('login', `/place/${placeId}${WRITE_REVIEW_HASH}`)}
-                onClick={() => { logOut(); keepDraft(draftKey, { stars, comment, image }); }}
+                onClick={() => { logOut(); keepDraft(draftKey, { stars, comment, image, access }); }}
                 className="underline underline-offset-4"
               >
                 {t('account.logIn')}
@@ -170,6 +172,8 @@ export function ReviewForm({ placeId, onPosted, onCancel }: Props) {
       <div id={IDS.stars}>
         <StarRatingInput label={t('reviewForm.stars')} value={stars} onChange={(n) => { setStars(n); if (errors.stars) setErrors({ ...errors, stars: undefined }); }} isRequired errorMessage={errors.stars} />
       </div>
+
+      <AccessQuestions value={access} onChange={setAccess} />
 
       <div>
         <TextField

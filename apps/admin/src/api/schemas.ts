@@ -118,6 +118,46 @@ export const adminReviewSchema = z.object({
 });
 export type AdminReview = z.infer<typeof adminReviewSchema>;
 
+// Monitoring of the reviews
+
+export const ALERT_KINDS = ['incident', 'recurring_issue', 'rating_drop'] as const;
+export const ALERT_PRIORITIES = ['critical', 'high', 'medium'] as const;
+export type AlertPriority = (typeof ALERT_PRIORITIES)[number];
+export const ALERT_STATUSES = ['new', 'investigating', 'business_contacted', 'visit_requested', 'resolved', 'dismissed'] as const;
+export type AlertStatus = (typeof ALERT_STATUSES)[number];
+export const ALERT_FILTERS = ['active', 'closed', 'all'] as const;
+export type AlertFilter = (typeof ALERT_FILTERS)[number];
+export const ISSUE_CODES = [
+  'entrance', 'circulation', 'toilets', 'equipment', 'communication', 'information', 'staff', 'injury', 'refused_entry', 'trapped',
+  'discrimination', 'unsafe',
+] as const;
+export type IssueCode = (typeof ISSUE_CODES)[number];
+
+export const alertSchema = z.object({
+  id,
+  establishment: establishmentNameSchema,
+  business: z.object({ id, display_name: z.string(), email: z.string() }),
+  kind: z.enum(ALERT_KINDS),
+  issue: z.enum(ISSUE_CODES).nullable(),
+  priority: z.enum(ALERT_PRIORITIES),
+  status: z.enum(ALERT_STATUSES),
+  facts: z.object({
+    people: z.number(), days: z.number(), contradicts: z.array(criterion), recent_average: z.number().nullable(),
+    previous_average: z.number().nullable(), previous_count: z.number().nullable(), chance: z.number().nullable(),
+  }),
+  reviews: z.array(z.object({
+    id, author_name: z.string(), stars: z.number(), comment: z.string().nullable(), excerpt: z.string().nullable(), created_at: date,
+    status: z.enum(REVIEW_STATUSES),
+  })),
+  note: z.string().nullable(),
+  created_at: date,
+  latest_review_at: date,
+  closed_at: date.nullable(),
+  request_id: id.nullable(),
+});
+export type Alert = z.infer<typeof alertSchema>;
+export const analysisSchema = z.object({ places: z.number(), new_alerts: z.number() });
+
 // Audit
 
 const findingSchema = z.object({

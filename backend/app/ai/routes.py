@@ -62,6 +62,7 @@ def _places(session: Session, position: Position | None) -> tuple[list[assistant
             city=row.Establishment.city,
             scores=shown[str(row.Establishment.id)]["scores"],
             criteria=found.get(row.audit_id, {}),
+            description=row.Establishment.description,
         )
         for row in rows
     ]
@@ -83,6 +84,7 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
         history=[{"author": item.author, "text": item.text[:500]} for item in body.history[-6:]],
         places=places,
         position=(body.position.longitude, body.position.latitude) if body.position else None,
+        open_place=str(body.establishment_id) if body.establishment_id else None,
         find_texts=lambda question, place_id: search.find(session, question, place_id),
     )
     return AssistantReply(

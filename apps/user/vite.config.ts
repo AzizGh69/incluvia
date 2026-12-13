@@ -8,7 +8,7 @@ const app = installable({
   name: 'Incluvia : carte des lieux accessibles',
   shortName: 'Incluvia',
   description: 'Trouvez en Tunisie des lieux adaptés à vos besoins.',
-  color: '#0d2f47',
+  color: '#efe8fc',
   icon: 'user',
 });
 

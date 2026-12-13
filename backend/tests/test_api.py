@@ -127,6 +127,7 @@ BUILT = {
     "list_own_establishments", "get_own_establishment", "start_audit", "get_audit", "list_audit_messages",
     "send_audit_message", "save_evidence", "suggest_scores", "confirm_scores", "get_report",
     "list_reviews", "post_review", "report_review", "get_review_image", "list_own_reviews", "list_admin_reviews",
+    "list_alerts", "analyse_reviews", "change_alert", "request_visit",
     "moderate_review", "get_admin_review_image", "ask_assistant", "transcribe", "speak", "list_promo_codes", "create_promo_code",
     "create_association_account", "renew_association_password", "list_own_visits", "start_own_visit",
     "get_audit_as_association", "list_audit_messages_as_association", "send_audit_message_as_association",

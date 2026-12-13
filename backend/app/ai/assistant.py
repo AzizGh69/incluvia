@@ -49,6 +49,7 @@ class Place:
     city: str
     scores: dict[str, float]
     criteria: dict[str, tuple[str, str | None]] = field(default_factory=dict)  # code: (result, note)
+    description: str | None = None  # Written by the business: never checked by a visit.
 
 
 @dataclass
@@ -99,6 +100,8 @@ kind:
   naming a place. Whether an assistance dog may come in is always find_place with animal_friendly, never other_subject.
 - about_place: they ask about one place by name, or about "this place" in the conversation, for example why its score is
   low. Give its number from places.
+  open_place, when it is there, is the number of the place open on their screen: "here", "it", "this place", or a
+  question such as "is it suitable for me?" that names no place, type or city then means it, with its number.
 - read_texts: they want what people say or think, a detail that customers may have written (the staff, a quiet hour), or
   how this map, its scores, visits or reviews work. Give the number of the place if they name one or mean "this place".
 - see_city: they only want to see a city on the map. reset_map: they want to clear the map.
@@ -150,7 +153,7 @@ SITUATIONS = {
     "found_around": "The first places are in the area asked for. The others suit too, and are close by: say in which city they are.",
     "alternatives": "Nothing suits exactly, in this city or for this type of place. Say it, then present these other places, which do suit the need.",
     "nothing": "No audited place suits the request. Say it honestly, and offer to look in another city or for another type.",
-    "about": "They ask about this place. Answer from its facts. Its page is opening.",
+    "about": "They ask about this place. Answer from its facts. suitable, partly_suitable and not_suitable were recorded during our visit. business_says was written by the business and nobody checked it: if you use it, say that the business says it. When the facts do not answer, or the subject is in not_checked, say that it was not checked, and never guess.",
     "texts": "They ask for information. facts are published texts: from our visit report, from one customer (an opinion: say that a customer writes it), or about this map. Answer only from the texts that answer the question. When none does, say that nothing published answers it yet.",
     "no_texts": "Nothing published answers this question. Say it honestly, and offer to help to find a place.",
     "greeting_located": "Greet them, and ask what they need. Never ask where they are: the app knows it.",
@@ -211,6 +214,21 @@ def _facts(place: Place, wish: Wish) -> dict[str, Any]:
         if key and code in asked:
             said[key].append(note or CRITERIA[code]["names"][1])
     return {"name": place.name, "city": place.city} | said
+
+
+def _about(place: Place, wish: Wish) -> dict[str, Any]:
+    """The facts to answer a question about one place, by origin, with what the visit does not say."""
+    asked = [code for code, item in CRITERIA.items() if code in wish.criteria or set(wish.needs) & set(item["needs"])]
+    facts = _facts(place, wish)
+    if missing := [
+        CRITERIA[code]["names"][1]
+        for code in asked
+        if place.criteria.get(code, (ResultCode.NOT_APPLICABLE, None))[0] == ResultCode.NOT_APPLICABLE
+    ]:
+        facts["not_checked"] = missing
+    if place.description:
+        facts["business_says"] = place.description[:MAX_TEXT]
+    return facts
 
 
 def _script(text: str) -> str | None:
@@ -279,13 +297,18 @@ def answer(
     history: list[dict[str, str]],
     places: list[Place],
     position: tuple[float, float] | None = None,
+    open_place: str | None = None,
     find_texts: Callable[[str, str | None], list[Text]] = lambda question, place_id: [],
 ) -> Answer:
-    """`position` is (longitude, latitude). `places` are then the nearest first. `find_texts` searches the published texts."""
+    """`position` is (longitude, latitude). `places` are then the nearest first. `open_place` is the id of the place on the
+    person's screen. `find_texts` searches the published texts."""
     has_position = position is not None
     listed = places[:MAX_LISTED]
+    opened = next((number for number, place in enumerate(listed, 1) if place.id == open_place), None)
 
     def check_wish(wish: Wish) -> None:
+        if wish.kind == "about_place" and wish.place is None:
+            wish.place = opened
         known = wish.place is not None and 1 <= wish.place <= len(listed)
         if (wish.kind == "about_place" and not known) or (wish.kind == "read_texts" and wish.place is not None and not known):
             raise ValueError("Unknown place")
@@ -298,7 +321,8 @@ def answer(
                 "conversation": history,
                 "user_message": text,
             }
-            | ({"near_city": nearest_city(*position)} if position else {}),
+            | ({"near_city": nearest_city(*position)} if position else {})
+            | ({"open_place": opened} if opened else {}),
             ensure_ascii=False,
         ),
         output=Wish,
@@ -395,7 +419,7 @@ def answer(
             {
                 "reply_language": LANGUAGE_NAMES[spoken],
                 "situation": SITUATIONS[situation],
-                "facts": facts or [_facts(place, wish) for place in chosen],
+                "facts": facts or [(_about if situation == "about" else _facts)(place, wish) for place in chosen],
                 "user_message": text,
             },
             ensure_ascii=False,

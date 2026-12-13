@@ -1177,7 +1177,33 @@
                     }
                   ],
                   "review_count": 1,
-                  "average_stars": 4
+                  "average_stars": 4,
+                  "verified_by": "association",
+                  "accessibility_feedback": {
+                    "scores": [
+                      {
+                        "need": "mobility",
+                        "score": 8.3,
+                        "people": 3
+                      },
+                      {
+                        "need": "vision",
+                        "score": null,
+                        "people": 1
+                      },
+                      {
+                        "need": "hearing",
+                        "score": null,
+                        "people": 0
+                      }
+                    ],
+                    "problems": [
+                      {
+                        "issue": "toilets",
+                        "people": 2
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -1319,7 +1345,7 @@
           "Reviews"
         ],
         "summary": "Post Review",
-        "description": "Sent as a form, because of the image. A review with bad words (`bad_words`) or a picture that does not belong\nin a public review (`image_refused`) is not saved. Otherwise it is visible at once. Every picture is looked at by\nan AI first: when it cannot answer, an image gets 503 `images_unavailable`, and a review without one still works.\n\nAn account can post 10 reviews in 24 hours. More answer 429.",
+        "description": "Sent as a form, because of the image. A review with bad words (`bad_words`) or a picture that does not belong\nin a public review (`image_refused`) is not saved. Otherwise it is visible at once. Every picture is looked at by\nan AI first: when it cannot answer, an image gets 503 `images_unavailable`, and a review without one still works.\n\nThe `access_` answers are optional. They only count in `accessibility_feedback` of the place, and are not shown with the\nreview.\n\nAn account can post 10 reviews in 24 hours. More answer 429.",
         "operationId": "post_review",
         "security": [
           {
@@ -7000,10 +7026,579 @@
           }
         }
       }
+    },
+    "/api/admin/alerts": {
+      "get": {
+        "tags": [
+          "Admin: monitoring"
+        ],
+        "summary": "List Alerts",
+        "description": "The most urgent first, then the ones with the newest review. By default, only those not closed yet.",
+        "operationId": "list_alerts",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "show",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AlertFilter",
+              "default": "active"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Alert_"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "71000000-0000-4000-8000-000000000001",
+                      "establishment": {
+                        "id": "20000000-0000-4000-8000-000000000001",
+                        "name": "Café Exemple",
+                        "category": "cafe",
+                        "city": "Tunis"
+                      },
+                      "business": {
+                        "id": "10000000-0000-4000-8000-000000000001",
+                        "display_name": "Café Exemple",
+                        "email": "cafe@example.com"
+                      },
+                      "kind": "recurring_issue",
+                      "issue": "toilets",
+                      "priority": "high",
+                      "status": "new",
+                      "facts": {
+                        "people": 2,
+                        "days": 90,
+                        "contradicts": [
+                          "toilet_passage"
+                        ],
+                        "recent_average": null,
+                        "previous_average": null,
+                        "previous_count": null,
+                        "chance": null
+                      },
+                      "reviews": [
+                        {
+                          "id": "70000000-0000-4000-8000-000000000001",
+                          "author_name": "Amal",
+                          "stars": 2,
+                          "comment": "Bon café. Les toilettes étaient fermées.",
+                          "excerpt": "Les toilettes étaient fermées",
+                          "created_at": "2026-12-11T14:30:00Z",
+                          "status": "visible"
+                        }
+                      ],
+                      "note": null,
+                      "created_at": "2026-12-11T14:30:01Z",
+                      "latest_review_at": "2026-12-11T14:30:00Z",
+                      "closed_at": null,
+                      "request_id": null
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/alerts/analyse": {
+      "post": {
+        "tags": [
+          "Admin: monitoring"
+        ],
+        "summary": "Analyse Reviews",
+        "description": "Reads the reviews of every place again. Each new review is already analysed when it is posted.",
+        "operationId": "analyse_reviews",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                },
+                "example": {
+                  "places": 45,
+                  "new_alerts": 2
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Login token": []
+          }
+        ]
+      }
+    },
+    "/api/admin/alerts/{alert_id}/status": {
+      "post": {
+        "tags": [
+          "Admin: monitoring"
+        ],
+        "summary": "Change Alert",
+        "description": "Follows the work on an alert. `resolved` and `dismissed` close it: only newer reviews can raise it again.\n\nA closed alert cannot change (409). Nothing here changes a score or a review, or tells the business.",
+        "operationId": "change_alert",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                },
+                "example": {
+                  "id": "71000000-0000-4000-8000-000000000001",
+                  "establishment": {
+                    "id": "20000000-0000-4000-8000-000000000001",
+                    "name": "Café Exemple",
+                    "category": "cafe",
+                    "city": "Tunis"
+                  },
+                  "business": {
+                    "id": "10000000-0000-4000-8000-000000000001",
+                    "display_name": "Café Exemple",
+                    "email": "cafe@example.com"
+                  },
+                  "kind": "recurring_issue",
+                  "issue": "toilets",
+                  "priority": "high",
+                  "status": "new",
+                  "facts": {
+                    "people": 2,
+                    "days": 90,
+                    "contradicts": [
+                      "toilet_passage"
+                    ],
+                    "recent_average": null,
+                    "previous_average": null,
+                    "previous_count": null,
+                    "chance": null
+                  },
+                  "reviews": [
+                    {
+                      "id": "70000000-0000-4000-8000-000000000001",
+                      "author_name": "Amal",
+                      "stars": 2,
+                      "comment": "Bon café. Les toilettes étaient fermées.",
+                      "excerpt": "Les toilettes étaient fermées",
+                      "created_at": "2026-12-11T14:30:00Z",
+                      "status": "visible"
+                    }
+                  ],
+                  "note": null,
+                  "created_at": "2026-12-11T14:30:01Z",
+                  "latest_review_at": "2026-12-11T14:30:00Z",
+                  "closed_at": null,
+                  "request_id": null
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/alerts/{alert_id}/visit": {
+      "post": {
+        "tags": [
+          "Admin: monitoring"
+        ],
+        "summary": "Request Visit",
+        "description": "Asks for a new visit of the place. It is then planned like any other, from the requests.\n\nThe business does not see this request: it would give the undercover visit away. When a request of the place is\nalready open, the alert is linked to it instead.",
+        "operationId": "request_visit",
+        "security": [
+          {
+            "Login token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                },
+                "example": {
+                  "id": "71000000-0000-4000-8000-000000000001",
+                  "establishment": {
+                    "id": "20000000-0000-4000-8000-000000000001",
+                    "name": "Café Exemple",
+                    "category": "cafe",
+                    "city": "Tunis"
+                  },
+                  "business": {
+                    "id": "10000000-0000-4000-8000-000000000001",
+                    "display_name": "Café Exemple",
+                    "email": "cafe@example.com"
+                  },
+                  "kind": "recurring_issue",
+                  "issue": "toilets",
+                  "priority": "high",
+                  "status": "new",
+                  "facts": {
+                    "people": 2,
+                    "days": 90,
+                    "contradicts": [
+                      "toilet_passage"
+                    ],
+                    "recent_average": null,
+                    "previous_average": null,
+                    "previous_count": null,
+                    "chance": null
+                  },
+                  "reviews": [
+                    {
+                      "id": "70000000-0000-4000-8000-000000000001",
+                      "author_name": "Amal",
+                      "stars": 2,
+                      "comment": "Bon café. Les toilettes étaient fermées.",
+                      "excerpt": "Les toilettes étaient fermées",
+                      "created_at": "2026-12-11T14:30:00Z",
+                      "status": "visible"
+                    }
+                  ],
+                  "note": null,
+                  "created_at": "2026-12-11T14:30:01Z",
+                  "latest_review_at": "2026-12-11T14:30:00Z",
+                  "closed_at": null,
+                  "request_id": null
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "invalid_input",
+                  "message": "Some fields are invalid.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_logged_in",
+                  "message": "Log in to use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "This account cannot use this route.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "not_found",
+                  "message": "No such item.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "conflict",
+                  "message": "The current status does not allow this.",
+                  "fields": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccessAnswer": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "partly",
+          "no"
+        ],
+        "title": "AccessAnswer"
+      },
       "AccountWithPassword": {
         "properties": {
           "account": {
@@ -7448,6 +8043,339 @@
         ],
         "title": "AdminReview"
       },
+      "Alert": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "establishment": {
+            "$ref": "#/components/schemas/EstablishmentName"
+          },
+          "business": {
+            "$ref": "#/components/schemas/RequestBusiness",
+            "description": "Whom to contact."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AlertKind"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty for `rating_drop`."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/AlertPriority"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AlertStatus"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/AlertFacts"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/AlertReview"
+            },
+            "type": "array",
+            "title": "Reviews",
+            "description": "The feedback behind the alert, newest first."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "latest_review_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Latest Review At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "The new visit asked for because of this alert."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "establishment",
+          "business",
+          "kind",
+          "issue",
+          "priority",
+          "status",
+          "facts",
+          "reviews",
+          "note",
+          "created_at",
+          "latest_review_at",
+          "closed_at",
+          "request_id"
+        ],
+        "title": "Alert"
+      },
+      "AlertChange": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AlertStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Replaces the note. Left out: the note stays."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "AlertChange",
+        "examples": [
+          {
+            "note": "Appel prévu demain.",
+            "status": "investigating"
+          }
+        ]
+      },
+      "AlertFacts": {
+        "properties": {
+          "people": {
+            "type": "integer",
+            "title": "People",
+            "description": "Different people behind it. For `rating_drop`: people who rated the place recently."
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "The period they were counted in, up to the last analysis."
+          },
+          "contradicts": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionCode"
+            },
+            "type": "array",
+            "title": "Contradicts",
+            "description": "Criteria recorded as met by the last visit, that these reviews deny.",
+            "default": []
+          },
+          "recent_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recent Average"
+          },
+          "previous_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Average"
+          },
+          "previous_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Count"
+          },
+          "chance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chance",
+            "description": "`rating_drop` only: probability, from 0 to 1, of a drop this large by chance alone."
+          }
+        },
+        "type": "object",
+        "required": [
+          "people",
+          "days"
+        ],
+        "title": "AlertFacts",
+        "description": "The numbers that explain the alert."
+      },
+      "AlertFilter": {
+        "type": "string",
+        "enum": [
+          "active",
+          "closed",
+          "all"
+        ],
+        "title": "AlertFilter"
+      },
+      "AlertKind": {
+        "type": "string",
+        "enum": [
+          "incident",
+          "recurring_issue",
+          "rating_drop"
+        ],
+        "title": "AlertKind"
+      },
+      "AlertPriority": {
+        "type": "string",
+        "enum": [
+          "critical",
+          "high",
+          "medium"
+        ],
+        "title": "AlertPriority"
+      },
+      "AlertReview": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "author_name": {
+            "type": "string",
+            "title": "Author Name"
+          },
+          "stars": {
+            "type": "integer",
+            "title": "Stars"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt",
+            "description": "The sentence that names the problem, in the language of the review."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "author_name",
+          "stars",
+          "comment",
+          "excerpt",
+          "created_at",
+          "status"
+        ],
+        "title": "AlertReview"
+      },
+      "AlertStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "investigating",
+          "business_contacted",
+          "visit_requested",
+          "resolved",
+          "dismissed"
+        ],
+        "title": "AlertStatus"
+      },
+      "AnalysisResult": {
+        "properties": {
+          "places": {
+            "type": "integer",
+            "title": "Places"
+          },
+          "new_alerts": {
+            "type": "integer",
+            "title": "New Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places",
+          "new_alerts"
+        ],
+        "title": "AnalysisResult"
+      },
       "AnswerSource": {
         "properties": {
           "type": {
@@ -7526,6 +8454,19 @@
               }
             ],
             "description": "Only if the user allowed it. Not saved."
+          },
+          "establishment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establishment Id",
+            "description": "The place open on the screen, which \"here\" and \"this place\" then mean."
           }
         },
         "type": "object",
@@ -7937,6 +8878,36 @@
               }
             ],
             "title": "Comment"
+          },
+          "access_mobility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access_vision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access_hearing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "image": {
             "anyOf": [
@@ -8529,6 +9500,25 @@
             ],
             "title": "Average Stars",
             "description": "Empty when there is no review. Separate from the scores."
+          },
+          "accessibility_feedback": {
+            "$ref": "#/components/schemas/VisitorFeedback"
+          },
+          "verified_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "association",
+                  "incluvia"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By",
+            "description": "Who checked the place on site: an authorised association or the Incluvia team. Never a name (D-06)."
           }
         },
         "type": "object",
@@ -8547,7 +9537,8 @@
           "phone",
           "criteria",
           "review_count",
-          "average_stars"
+          "average_stars",
+          "accessibility_feedback"
         ],
         "title": "EstablishmentDetails"
       },
@@ -8808,6 +9799,25 @@
           "text"
         ],
         "title": "HistoryMessage"
+      },
+      "IssueCode": {
+        "type": "string",
+        "enum": [
+          "entrance",
+          "circulation",
+          "toilets",
+          "equipment",
+          "communication",
+          "information",
+          "staff",
+          "injury",
+          "refused_entry",
+          "trapped",
+          "discrimination",
+          "unsafe"
+        ],
+        "title": "IssueCode",
+        "description": "What reviews complain about (app/monitoring). The last five are incidents: one review is enough."
       },
       "Language": {
         "type": "string",
@@ -9410,6 +10420,28 @@
         ],
         "title": "Page[AdminReview]"
       },
+      "Page_Alert_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of items on all pages."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[Alert]"
+      },
       "Page_BusinessRequest_": {
         "properties": {
           "items": {
@@ -9598,6 +10630,23 @@
           "reason"
         ],
         "title": "ReportScore"
+      },
+      "ReportedProblem": {
+        "properties": {
+          "issue": {
+            "$ref": "#/components/schemas/IssueCode"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issue",
+          "people"
+        ],
+        "title": "ReportedProblem"
       },
       "RequestBusiness": {
         "properties": {
@@ -10326,6 +11375,76 @@
             "services_added": "Menu en braille disponible depuis cette semaine."
           }
         ]
+      },
+      "VisitorFeedback": {
+        "properties": {
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/VisitorScore"
+            },
+            "type": "array",
+            "title": "Scores",
+            "description": "One for each need. They are never averaged together."
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ReportedProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Found in the comments of several people. Newest first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "scores",
+          "problems"
+        ],
+        "title": "VisitorFeedback",
+        "description": "What visitors say about the accessibility. Separate from the scores of the visit and from the stars."
+      },
+      "VisitorNeed": {
+        "type": "string",
+        "enum": [
+          "mobility",
+          "vision",
+          "hearing"
+        ],
+        "title": "VisitorNeed",
+        "description": "The needs that a visitor can speak about in a review."
+      },
+      "VisitorScore": {
+        "properties": {
+          "need": {
+            "$ref": "#/components/schemas/VisitorNeed"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "Empty until three people have answered."
+          },
+          "people": {
+            "type": "integer",
+            "title": "People",
+            "description": "How many different people answered in the last year."
+          }
+        },
+        "type": "object",
+        "required": [
+          "need",
+          "score",
+          "people"
+        ],
+        "title": "VisitorScore"
       }
     },
     "securitySchemes": {

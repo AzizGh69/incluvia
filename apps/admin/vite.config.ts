@@ -7,7 +7,7 @@ const app = installable({
   name: 'Incluvia : administration et visites',
   shortName: 'Incluvia Admin',
   description: 'Demandes, visites et avis.',
-  color: '#0d2f47',
+  color: '#3a1657',
   icon: 'admin',
 });
 

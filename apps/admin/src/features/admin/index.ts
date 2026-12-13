@@ -1,3 +1,4 @@
+export { Alerts } from './Alerts';
 export { Associations } from './Associations';
 export { BusinessDetails, Businesses } from './Businesses';
 export { Dashboard } from './Dashboard';

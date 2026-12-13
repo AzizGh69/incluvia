@@ -1,6 +1,8 @@
 import { placesApi, postedReviews } from '../api';
 import { ApiError, type EstablishmentDetails, type MapEstablishment, type Paging, type ReviewPage } from '../api/types';
+import type { Declared, Place, PlaceDetails } from './places';
 import samplePlaces from './sample-establishments.json';
+import sampleListed from './sample-listed.json';
 import sampleReviews from './sample-reviews.json';
 import { NO_STARS, addStars, averageStars } from './stars';
 
@@ -20,6 +22,31 @@ const notFound = () => new ApiError(404, { code: 'not_found', message: 'No such 
 function validToday(codes: EstablishmentDetails['promo_codes']) {
   const today = new Date().toISOString().slice(0, 10);
   return codes.filter((c) => (!c.valid_from || c.valid_from <= today) && (!c.valid_until || today <= c.valid_until));
+}
+
+/*
+ * Fictional places that a business listed and that nobody has visited. The API only sends visited places, so these show what the
+ * app does with the others. They are added only next to other sample places: a real map never gets them.
+ */
+const listed: PlaceDetails[] = sampleListed.map(({ declared, ...place }) => ({
+  ...place, declared: declared as Declared, scores: null, verified: false, verified_by: null, is_sample: true, distance_m: null,
+  promo_codes: [], phone: null, criteria: [], review_count: 0, average_stars: null, accessibility_feedback: { scores: [], problems: [] },
+}));
+
+/** Whether a place comes from the sample listings above, which the API does not know: it cannot receive a review. */
+export const isSampleListing = (id: string) => listed.some((p) => p.id === id);
+
+/** Every place of the map: those the API sends, which were all visited, and the sample listings in a demo. */
+export async function getPlaces(): Promise<Place[]> {
+  const visited = (await getEstablishments()).map((place) => ({ ...place, verified: true }));
+  return visited.some((p) => p.is_sample) ? [...visited, ...listed] : visited;
+}
+
+export async function getPlace(id: string): Promise<PlaceDetails> {
+  const own = listed.find((p) => p.id === id);
+  if (own) return own;
+  const place = await getEstablishment(id);
+  return { ...place, verified: true, verified_by: place.verified_by ?? null, declared: {} };
 }
 
 /** GET /api/establishments, without the search filters yet: every place, with what the map needs. */
@@ -54,6 +81,7 @@ function withPostedReviews({ id, review_count, average_stars }: EstablishmentDet
 
 /** GET /api/establishments/{id}/reviews: one page of reviews, newest first. */
 export async function getReviews(id: string, { limit, offset }: Paging): Promise<ReviewPage> {
+  if (isSampleListing(id)) return { items: [], total: 0 };
   if (placesApi) return placesApi.getReviews(id, { limit, offset });
   const sample = reviews[id];
   if (!sample) throw notFound();

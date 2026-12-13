@@ -11,11 +11,11 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className'> {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-700 text-white data-hovered:bg-brand-800 data-pressed:bg-brand-900',
+  primary: 'bg-fill text-on-fill data-hovered:bg-fill-strong data-pressed:bg-fill-strong',
   secondary:
     'border-2 border-brand-700 bg-surface text-brand-700 data-hovered:bg-brand-50 data-pressed:bg-brand-100',
   ghost: 'bg-transparent text-brand-700 data-hovered:bg-brand-50 data-pressed:bg-brand-100',
-  danger: 'bg-danger text-white data-hovered:brightness-90 data-pressed:brightness-75',
+  danger: 'bg-danger text-on-danger data-hovered:brightness-90 data-pressed:brightness-75',
 };
 
 // Both sizes are well above the 24 x 24 px minimum target of WCAG 2.2.

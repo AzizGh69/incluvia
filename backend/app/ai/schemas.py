@@ -87,6 +87,9 @@ class AssistantQuestion(BaseModel):
         default=[], max_length=20, description="The last messages. The server does not save the conversation."
     )
     position: Position | None = Field(default=None, description="Only if the user allowed it. Not saved.")
+    establishment_id: uuid.UUID | None = Field(
+        default=None, description="The place open on the screen, which \"here\" and \"this place\" then mean."
+    )
 
 
 class RecommendedPlace(BaseModel):

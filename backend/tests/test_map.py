@@ -44,6 +44,7 @@ def test_place_details(client, people):
     assert details["scores"]["overall"] == 7 and details["distance_m"] is None
     assert [c["criterion"] for c in details["criteria"]] == ["wheelchair_ramps", "ambiance"]
     assert details["criteria"][0]["needs"] == ["mobility"]
+    assert details["verified_by"] == "incluvia"  # The kind of auditor, never a name (D-06).
     assert details["review_count"] == 0 and details["average_stars"] is None and details["promo_codes"] == []
     assert client.get("/api/establishments/00000000-0000-4000-8000-000000000000").status_code == 404
     assert "audit" not in client.get(f"/api/establishments/{place_id}").text.lower()

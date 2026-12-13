@@ -86,7 +86,7 @@ def send_update_request(
     )
     if place is None:
         raise _not_found()
-    statuses = set(session.scalars(select(Request.status).where(Request.establishment_id == place.id)))
+    statuses = set(session.scalars(select(Request.status).where(Request.establishment_id == place.id, Request.from_monitoring.is_(False))))
     if statuses & set(OPEN_STATUSES):
         # Same words whether the request is pending, planned or visited (D-30).
         raise ApiError(409, "conflict", "Another request for this establishment is still pending.")
@@ -112,7 +112,7 @@ def list_own_requests(
     query = (
         select(Request, Establishment)
         .join(Establishment, Establishment.id == Request.establishment_id)
-        .where(Establishment.owner_id == account.id)
+        .where(Establishment.owner_id == account.id, Request.from_monitoring.is_(False))
     )
     if establishment_id:
         query = query.where(Establishment.id == establishment_id)
@@ -131,7 +131,7 @@ def get_own_request(request_id: uuid.UUID, account: Current, session: Db) -> Bus
     row = session.execute(
         select(Request, Establishment)
         .join(Establishment, Establishment.id == Request.establishment_id)
-        .where(Request.id == request_id, Establishment.owner_id == account.id)
+        .where(Request.id == request_id, Establishment.owner_id == account.id, Request.from_monitoring.is_(False))
     ).first()
     if row is None:
         raise _not_found()

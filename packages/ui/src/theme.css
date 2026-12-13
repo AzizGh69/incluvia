@@ -20,47 +20,52 @@
 @theme static {
   --font-sans: "Readex Pro Variable", "Segoe UI", system-ui, sans-serif;
 
-  /* Brand: built around #0d2f47, the navy of the map prototype. */
-  --color-brand-50: #eef5fa;
-  --color-brand-100: #d5e6f2;
-  --color-brand-200: #a9cbe3;
-  --color-brand-300: #74a9cf;
-  --color-brand-400: #3f82b3;
-  --color-brand-500: #236a9e;
-  --color-brand-600: #1a5a8a;
-  --color-brand-700: #124366;
-  --color-brand-800: #0f3954;
-  --color-brand-900: #0d2f47;
-  --color-brand-950: #081d2c;
+  /* Brand: lavender, a soft version of the purple of the logo (#3a1657). 600 and darker can be read on white. */
+  --color-brand-50: #f8f5fe;
+  --color-brand-100: #efe8fc;
+  --color-brand-200: #e0d4f8;
+  --color-brand-300: #c9b6f0;
+  --color-brand-400: #ab92e0;
+  --color-brand-500: #8f74c7;
+  --color-brand-600: #7d60b8;
+  --color-brand-700: #7050ae;
+  --color-brand-800: #5d4591;
+  --color-brand-900: #4f3a80;
+  --color-brand-950: #2f2050;
+  /* Text and icons on a filled brand colour: white, and dark in the dark theme, where the brand colours are light. */
+  --color-on-brand: #ffffff;
+  /* Filled buttons and bubbles: pastel, with dark text (8.9:1). */
+  --color-fill: #d6c7f5;
+  --color-fill-strong: #c6b3ef;
+  --color-on-fill: #33205c;
 
   /* Text and surfaces. */
-  --color-ink: #0f1e2b;
-  --color-ink-muted: #4b5a68;
+  --color-ink: #1f1530;
+  --color-ink-muted: #5a4f69;
   --color-surface: #ffffff;
-  --color-canvas: #f4f7fa;
+  --color-canvas: #f8f5fb;
   /* Borders of fields and controls (3:1 on white). */
-  --color-line: #7a8999;
+  --color-line: #85799a;
   /* Decorative separators only, never the only edge of a control. */
-  --color-line-subtle: #d6dee6;
-  --color-focus: #0b63ce;
+  --color-line-subtle: #e0d8ea;
+  --color-focus: #6f3fd0;
   --color-danger: #b3261e;
+  --color-on-danger: #ffffff;
   --color-star: #b45309;
 
   /*
-    Accessibility scores. Checked with simulations of protanopia, deuteranopia and
-    tritanopia: blue / yellow / red stays clearly distinguishable (no red-green pair).
-    High and low also differ in lightness, for people who see no colour at all.
-    The components always add the number, an icon and a label.
+    Accessibility scores: purple / yellow / red. High and low also differ in lightness, for people who see no
+    colour at all. The components always add the number, an icon or a label.
   */
-  --color-score-high: #1a4683;
+  --color-score-high: #6a4ca8;
   --color-score-high-ink: #ffffff;
   --color-score-mid: #f5c84c;
   --color-score-mid-ink: #2b2100;
   --color-score-mid-line: #8f6b00;
   --color-score-low: #c63d2f;
   --color-score-low-ink: #ffffff;
-  --color-score-none: #e3e8ee;
-  --color-score-none-ink: #3d4a57;
+  --color-score-none: #e9e4f0;
+  --color-score-none-ink: #4a3f5a;
 }
 
 /* Visible keyboard focus, used by every interactive component. */
@@ -68,6 +73,9 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* "dark:" applies a class only in the dark theme. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* "calm:" applies a class only in calm mode, for example calm:data-hovered:scale-100. */
 @custom-variant calm (&:where([data-calm="true"], [data-calm="true"] *));
@@ -95,22 +103,94 @@
     by applyComfortSettings: data-calm, data-text-size and data-spacing.
   */
 
-  /* Calm mode: softer colours and no movement, for people sensitive to visual stimulation. */
+  /*
+    Dark theme, on <html data-theme="dark">. Only the apps that offer the choice set it (the user app). The brand
+    colours become light, so whatever is written on them takes --color-on-brand.
+  */
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-brand-50: #2a1f3c;
+    --color-brand-100: #37294d;
+    --color-brand-200: #4b3868;
+    --color-brand-300: #6d5394;
+    --color-brand-400: #9a7bc9;
+    --color-brand-500: #b592e6;
+    --color-brand-600: #c3a2f2;
+    --color-brand-700: #cbaef7;
+    --color-brand-800: #dac5fb;
+    --color-brand-900: #eadcff;
+    --color-brand-950: #f5eeff;
+    --color-on-brand: #21093b;
+    --color-fill: #bfa8ea;
+    --color-fill-strong: #d0bdf4;
+    --color-on-fill: #21123b;
+    --color-ink: #f3eefa;
+    --color-ink-muted: #c4b8d5;
+    --color-surface: #1e162b;
+    --color-canvas: #140d1e;
+    --color-line: #9385a9;
+    --color-line-subtle: #3c304e;
+    --color-focus: #ffd45c;
+    --color-danger: #ff9b91;
+    --color-on-danger: #3b0a06;
+    --color-star: #fbbf4d;
+    --color-score-high: #cbaef7;
+    --color-score-high-ink: #21093b;
+    --color-score-mid-line: #f5c84c;
+    --color-score-low: #ff9b91;
+    --color-score-low-ink: #3b0a06;
+    --color-score-none: #3c304e;
+    --color-score-none-ink: #e4daf0;
+  }
+
+  /*
+    Calm mode, for people who see poorly or whose eyes tire: warm paper instead of glaring white, near-black text
+    (over 7:1), edges that can be seen, larger small text, underlined links, a thicker focus ring, and no movement.
+  */
   [data-calm="true"] {
-    --color-surface: #fbfaf7;
-    --color-canvas: #f1efe9;
-    --color-ink: #26313b;
-    --color-ink-muted: #505b65;
-    --color-line-subtle: #dcd9d0;
-    --color-star: #94612a;
-    --color-danger: #9e3a32;
-    --color-score-high: #2b4766;
-    --color-score-mid: #e8c97a;
-    --color-score-mid-ink: #3a2f0b;
-    --color-score-mid-line: #8a7542;
-    --color-score-low: #b34c41;
-    --color-score-none: #eef0f2;
-    --color-score-none-ink: #4a4f55;
+    --text-xs: 0.875rem;
+    --text-sm: 1rem;
+    --text-base: 1.0625rem;
+  }
+
+  [data-calm="true"]:not([data-theme="dark"]) {
+    --color-surface: #fffcf5;
+    --color-canvas: #f5efe3;
+    --color-ink: #170b24;
+    --color-ink-muted: #3d3149;
+    --color-line: #554768;
+    --color-line-subtle: #8f839f;
+    --color-brand-700: #4b3480;
+    --color-brand-800: #38246a;
+    --color-star: #7a3a00;
+    /* Strong edges matter more than softness here. */
+    --color-fill: #4b3480;
+    --color-fill-strong: #38246a;
+    --color-on-fill: #ffffff;
+    --color-danger: #8c1d13;
+    --color-focus: #5a10c4;
+    --color-score-high: #341470;
+    --color-score-mid-line: #5c4400;
+    --color-score-low: #8c1d13;
+    --color-score-none-ink: #2c2238;
+  }
+
+  [data-calm="true"][data-theme="dark"] {
+    --color-ink: #ffffff;
+    --color-ink-muted: #e6ddf0;
+    --color-line: #cbbfdb;
+    --color-line-subtle: #7d6f92;
+    --color-brand-700: #dfcbff;
+    --color-brand-800: #ece0ff;
+  }
+
+  [data-calm="true"] :is(p, li, dd) a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  [data-calm="true"] :focus-visible {
+    outline-width: 4px;
   }
 
   [data-calm="true"] *,

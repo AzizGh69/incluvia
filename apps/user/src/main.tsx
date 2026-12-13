@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './index.css';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthContext';
+import { ComfortProvider } from './comfort';
 import { queryClient } from './data/queries';
 import { i18n } from './i18n';
 
@@ -15,11 +16,13 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       {/* Also gives its language to the shared components of packages/ui. */}
       <LanguageProvider i18n={i18n}>
-        <AuthProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </AuthProvider>
+        <ComfortProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </AuthProvider>
+        </ComfortProvider>
       </LanguageProvider>
     </QueryClientProvider>
   </StrictMode>,

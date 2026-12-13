@@ -1,5 +1,6 @@
 // Shared components of Dauphine-Ey. Import the theme as well: @dauphine-ey/ui/theme.css
 export { cx } from './cx';
+export { Logo } from './components/Logo';
 export {
   LOCALE_TAGS,
   NEEDS,

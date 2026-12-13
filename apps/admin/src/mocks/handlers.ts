@@ -6,7 +6,7 @@ import { MISSION_LABELS, nextStatus, type MissionAction } from '../domain/workfl
 import { reviewImage } from './reviewImage';
 import { answer } from './scriptedAi';
 import { demoScores } from './scores';
-import { readState, writeState, type State, type StoredAccount, type StoredAudit, type StoredMission, type StoredRequest, type StoredReview } from './store';
+import { readState, writeState, type State, type StoredAccount, type StoredAlert, type StoredAudit, type StoredMission, type StoredRequest, type StoredReview } from './store';
 
 /*
  * The fictional server of the demo and of the tests. Same routes, shapes and refusals as backend/app. The routes
@@ -72,6 +72,16 @@ function page<T>(items: T[], query: URLSearchParams) {
 
 const newest = <T extends { created_at: string }>(items: T[]) =>
   [...items].sort((a, b) => b.created_at.localeCompare(a.created_at));
+const alertOut = (state: State, { establishment_id, ...alert }: StoredAlert) => {
+  const place = find(state.establishments, establishment_id);
+  const { id, display_name, email } = find(state.accounts, place.owner_id);
+  return { ...alert, establishment: nameOf(place), business: { id, display_name, email } };
+};
+const openAlert = (state: State, id: string) => {
+  const alert = find(state.alerts, id);
+  if (alert.closed_at) throw conflict('closed');
+  return alert;
+};
 const reviewOut = (state: State, { establishment_id, has_image, ...review }: StoredReview) => ({
   ...review, establishment: nameOf(find(state.establishments, establishment_id)),
   image_url: has_image ? `/api/admin/reviews/${review.id}/image` : null,
@@ -409,6 +419,35 @@ export const handlers = [
   route('get', '/admin/reviews/:id/image', 'admin', ({ state, params }) => {
     if (!find(state.reviews, params.id).has_image) throw notFound();
     return new HttpResponse(reviewImage(), { headers: { 'Content-Type': 'image/jpeg' } });
+  }),
+
+  route('get', '/admin/alerts', 'admin', ({ state, query }) => {
+    const show = query.get('show') ?? 'active';
+    const order = ['critical', 'high', 'medium'];
+    const wanted = state.alerts.filter((item) => show === 'all' || (show === 'closed') === (item.closed_at !== null))
+      .sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority) || b.latest_review_at.localeCompare(a.latest_review_at));
+    return page(wanted.map((item) => alertOut(state, item)), query);
+  }),
+  // The real analysis is in backend/app/monitoring.
+  route('post', '/admin/alerts/analyse', 'admin', ({ state }) => ({ places: new Set(state.reviews.map((item) => item.establishment_id)).size, new_alerts: 0 })),
+  route('post', '/admin/alerts/:id/status', 'admin', ({ state, params, body }) => {
+    const alert = openAlert(state, params.id);
+    alert.status = body.status;
+    alert.note = body.note?.trim() || null;
+    if (['resolved', 'dismissed'].includes(body.status)) alert.closed_at = now();
+    return alertOut(state, alert);
+  }),
+  route('post', '/admin/alerts/:id/visit', 'admin', ({ state, params }) => {
+    const alert = openAlert(state, params.id);
+    if (alert.request_id) throw conflict('requested');
+    const request: StoredRequest = {
+      id: crypto.randomUUID(), establishment_id: alert.establishment_id, type: 'update', status: 'pending',
+      message: null, rejection_reason: null, published_at: null, created_at: now(), updated_at: now(),
+    };
+    state.requests.push(request);
+    alert.request_id = request.id;
+    alert.status = 'visit_requested';
+    return alertOut(state, alert);
   }),
 
   // PROPOSED

@@ -15,7 +15,7 @@ const MAP_FIELDS: Record<keyof MapEstablishment, true> = {
 };
 const DETAILS_FIELDS: Record<keyof EstablishmentDetails, true> = {
   ...MAP_FIELDS,
-  description: true, address: true, phone: true, criteria: true, review_count: true, average_stars: true,
+  description: true, address: true, phone: true, criteria: true, review_count: true, average_stars: true, accessibility_feedback: true, verified_by: true,
 };
 
 const places = JSON.parse(readFileSync(new URL('./sample-establishments.json', import.meta.url), 'utf8')) as Record<string, unknown>[];
