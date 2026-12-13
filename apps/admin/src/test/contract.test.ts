@@ -5,6 +5,7 @@ import {
   accountSchema, adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, adminReviewSchema, auditDetailsSchema,
   auditReplySchema, evidenceSchema, messageSchema, pageOf, publicEstablishmentSchema, REQUEST_STATUSES, REVIEW_FILTERS, REVIEW_STATUSES, scoreSchema, sessionSchema,
 } from '../api/schemas';
+import { ALERT_FILTERS, ALERT_KINDS, ALERT_PRIORITIES, ALERT_STATUSES, alertSchema, analysisSchema, CHAT_TOPICS, chatInsightsSchema, chatRecordSchema, ISSUE_CODES, VISITOR_NEEDS } from '../api/schemas';
 import { CRITERION_CODES, NEED_CODES, RESULT_CODES } from '../domain/ontology';
 import { cardsFor } from '../genui/schema';
 
@@ -20,6 +21,7 @@ describe('backend/openapi.json', () => {
   it.each([
     ['CriterionCode', CRITERION_CODES], ['NeedCode', NEED_CODES], ['ResultCode', RESULT_CODES], ['RequestStatus', REQUEST_STATUSES],
     ['ReviewStatus', REVIEW_STATUSES], ['ReviewFilter', REVIEW_FILTERS],
+    ['ChatTopic', CHAT_TOPICS], ['VisitorNeed', VISITOR_NEEDS], ['AlertFilter', ALERT_FILTERS], ['AlertKind', ALERT_KINDS], ['AlertPriority', ALERT_PRIORITIES], ['AlertStatus', ALERT_STATUSES], ['IssueCode', ISSUE_CODES],
   ])('has the same %s', (name, codes) => {
     expect((openapi.components.schemas as Record<string, any>)[name].enum).toEqual([...codes]);
   });
@@ -41,6 +43,12 @@ describe('backend/openapi.json', () => {
     ['post', '/api/admin/audits/{audit_id}/confirm', auditDetailsSchema],
     ['get', '/api/admin/reviews', pageOf(adminReviewSchema)],
     ['post', '/api/admin/reviews/{review_id}/status', adminReviewSchema],
+    ['get', '/api/admin/chats', pageOf(chatRecordSchema)],
+    ['get', '/api/admin/chats/insights', chatInsightsSchema],
+    ['get', '/api/admin/alerts', pageOf(alertSchema)],
+    ['post', '/api/admin/alerts/analyse', analysisSchema],
+    ['post', '/api/admin/alerts/{alert_id}/status', alertSchema],
+    ['post', '/api/admin/alerts/{alert_id}/visit', alertSchema],
     ['get', '/api/establishments/{establishment_id}', publicEstablishmentSchema],
   ])('%s %s: our schema accepts its example', (method, path, schema) => {
     const value = example(method, path);

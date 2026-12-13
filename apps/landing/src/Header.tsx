@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { Globe, SlidersHorizontal } from 'lucide-react';
 import { LANGUAGES, LANGUAGE_NAMES, isUiLocale, useLanguage, useTranslation } from '@dauphine-ey/i18n';
-import { Button, ComfortPanel, useComfortSettings } from '@dauphine-ey/ui';
+import { Button, ComfortPanel, Logo, useComfortSettings } from '@dauphine-ey/ui';
 import { LOG_IN_URL, SITE_NAME } from './site';
 
 export function Header() {
@@ -16,7 +16,7 @@ export function Header() {
         {t('header.skip')}
       </a>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 max-sm:gap-x-2">
-        <p className="me-auto text-xl font-bold text-brand-900">{SITE_NAME}</p>
+        <p className="me-auto"><Logo alt={SITE_NAME} className="h-11" /></p>
         <a
           href={LOG_IN_URL}
           className="flex min-h-11 items-center rounded-xl px-3 font-medium text-brand-700 hover:bg-brand-50 focus-visible:focus-ring max-md:hidden"

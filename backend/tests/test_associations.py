@@ -56,6 +56,7 @@ def test_a_member_carries_out_the_visit_and_an_admin_publishes(client, people, g
     place = client.get(f"/api/establishments/{request['establishment']['id']}")
     assert place.json()["scores"]["mobility"] == 8
     assert people["association"][1]["display_name"] not in place.text
+    assert place.json()["verified_by"] == "association"
 
 
 def test_a_member_sees_only_their_own_visits(client, people, given_visit):

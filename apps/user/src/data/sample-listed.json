@@ -1,0 +1,121 @@
+[
+  {
+    "id": "26fffea3-458f-5bd6-b1ec-e79acbebbad9",
+    "name": "Restaurant Exemple Jasmin Bleu",
+    "category": "restaurant",
+    "city": "Sidi Bou Said",
+    "address": "Rue Exemple 80, Sidi Bou Said",
+    "position": {
+      "longitude": 10.3432,
+      "latitude": 36.8721
+    },
+    "description": "Restaurant fictif avec vue sur le golfe.",
+    "declared": {
+      "entrance": "Entrée de plain-pied, selon l’établissement.",
+      "restrooms": "Toilettes au rez-de-chaussée, selon l’établissement."
+    }
+  },
+  {
+    "id": "e4bb68e3-05b1-5835-938b-96ed54538cdc",
+    "name": "Café Exemple Alfa",
+    "category": "cafe",
+    "city": "Kasserine",
+    "address": "Rue Exemple 81, Kasserine",
+    "position": {
+      "longitude": 8.8372,
+      "latitude": 35.1689
+    },
+    "description": "Café fictif au centre de Kasserine.",
+    "declared": {
+      "entrance": "Une marche à l’entrée."
+    }
+  },
+  {
+    "id": "fbcd7b4a-0509-5f4b-8b51-ce1ee1eb3817",
+    "name": "Boutique Exemple Margoum",
+    "category": "shop",
+    "city": "Gafsa",
+    "address": "Rue Exemple 82, Gafsa",
+    "position": {
+      "longitude": 8.7861,
+      "latitude": 34.4263
+    },
+    "description": "Boutique fictive de tapis tissés à la main.",
+    "declared": {}
+  },
+  {
+    "id": "0a12c9b1-d587-5ea0-aca0-d452f94258d3",
+    "name": "Hôtel Exemple Corail Rouge",
+    "category": "hotel",
+    "city": "Tabarka",
+    "address": "Rue Exemple 83, Tabarka",
+    "position": {
+      "longitude": 8.7561,
+      "latitude": 36.9561
+    },
+    "description": "Hôtel fictif entre mer et forêt.",
+    "declared": {
+      "parking": "Deux places réservées près de l’entrée.",
+      "entrance": "Rampe permanente à l’entrée."
+    }
+  },
+  {
+    "id": "9a6e14fd-0856-5e1c-b7e2-7083db1d53b2",
+    "name": "Restaurant Exemple Oasis",
+    "category": "restaurant",
+    "city": "Gabès",
+    "address": "Rue Exemple 84, Gabès",
+    "position": {
+      "longitude": 10.1002,
+      "latitude": 33.8831
+    },
+    "description": "Restaurant fictif près de l’oasis.",
+    "declared": {
+      "written": "Carte écrite avec photos des plats."
+    }
+  },
+  {
+    "id": "0dfed42e-141d-54ef-b3e6-687060eba7cc",
+    "name": "Café Exemple Table de Jugurtha",
+    "category": "cafe",
+    "city": "Le Kef",
+    "address": "Rue Exemple 85, Le Kef",
+    "position": {
+      "longitude": 8.7062,
+      "latitude": 36.1751
+    },
+    "description": "Café fictif dans la vieille ville du Kef.",
+    "declared": {}
+  },
+  {
+    "id": "0386a500-22c7-55d3-948f-9730c27d79fe",
+    "name": "Boutique Exemple Babouche",
+    "category": "shop",
+    "city": "Tunis",
+    "address": "Rue Exemple 86, Tunis",
+    "position": {
+      "longitude": 10.1721,
+      "latitude": 36.7981
+    },
+    "description": "Boutique fictive de babouches et de cuir.",
+    "declared": {
+      "circulation": "Boutique étroite, une personne à la fois."
+    }
+  },
+  {
+    "id": "b57ad710-5bf0-550a-8bda-b64a4b9add2a",
+    "name": "Hôtel Exemple Sahel",
+    "category": "hotel",
+    "city": "Sousse",
+    "address": "Rue Exemple 87, Sousse",
+    "position": {
+      "longitude": 10.6301,
+      "latitude": 35.8342
+    },
+    "description": "Hôtel fictif à dix minutes de la plage.",
+    "declared": {
+      "restrooms": "Trois chambres avec salle d’eau adaptée.",
+      "captions": "Télévisions avec sous-titres."
+    }
+  }
+]

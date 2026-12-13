@@ -11,7 +11,7 @@ export function PromoSection({ codes }: { codes: PromoCode[] }) {
 
   return (
     <section aria-labelledby="promo-title">
-      <h2 id="promo-title" className="mb-3 text-xl font-semibold">{t('promoSection.title')}</h2>
+      <h4 id="promo-title" className="mb-3 text-lg font-semibold">{t('promoSection.title')}</h4>
       <ul className="grid gap-3">
         {codes.map((promo) => (
           <li key={promo.id} className="flex items-start gap-3 rounded-2xl border-2 border-dashed border-brand-700 bg-surface p-4">

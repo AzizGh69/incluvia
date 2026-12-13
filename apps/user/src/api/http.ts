@@ -49,12 +49,13 @@ export function createHttpApi(baseUrl: string, fetchFn: typeof fetch = globalThi
     signUp: (body) => request<Session>('/auth/signup', json(body)),
     logIn: (body) => request<Session>('/auth/login', json(body)),
     getMe: (token) => request<CurrentAccount>('/auth/me', { token }),
-    async postReview(token, placeId, { stars, comment, image }) {
+    async postReview(token, placeId, { stars, comment, image, access = {} }) {
       // Sent as a form, because of the image (Body_post_review).
       const form = new FormData();
       form.set('stars', String(stars));
       if (comment?.trim()) form.set('comment', comment.trim());
       if (image) form.set('image', image);
+      for (const [need, answer] of Object.entries(access)) form.set(`access_${need}`, answer);
       return withImageAddress(await request<Review>(`${placePath(placeId)}/reviews`, { method: 'POST', body: form, token }));
     },
     async reportReview(token, placeId, reviewId, reason) {

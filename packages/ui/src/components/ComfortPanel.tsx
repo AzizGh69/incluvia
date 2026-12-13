@@ -102,7 +102,7 @@ function SwitchRow({
         >
           <span
             className={cx(
-              'size-5 rounded-full bg-ink-muted transition-transform group-data-selected:bg-white',
+              'size-5 rounded-full bg-ink-muted transition-transform group-data-selected:bg-on-brand',
               'ltr:group-data-selected:translate-x-5 rtl:group-data-selected:-translate-x-5',
             )}
           />

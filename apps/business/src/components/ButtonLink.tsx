@@ -2,7 +2,7 @@ import { Link, type LinkProps } from 'react-router';
 import { cx } from '@dauphine-ey/ui';
 
 const variants = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800',
+  primary: 'bg-fill text-on-fill hover:bg-fill-strong',
   secondary: 'border-2 border-brand-700 bg-surface text-brand-700 hover:bg-brand-50',
 };
 

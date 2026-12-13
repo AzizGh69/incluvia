@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { LanguageProvider } from '@dauphine-ey/i18n';
 import { signUp } from '../api';
+import { ComfortProvider } from '../comfort';
 import { i18n } from '../i18n';
 import { AuthProvider } from './AuthContext';
 import { LoginPage } from './LoginPage';
@@ -16,11 +17,13 @@ const WRONG = {
 function renderLogin() {
   render(
     <LanguageProvider i18n={i18n}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={['/login']}>
-          <LoginPage />
-        </MemoryRouter>
-      </AuthProvider>
+      <ComfortProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/login']}>
+            <LoginPage />
+          </MemoryRouter>
+        </AuthProvider>
+      </ComfortProvider>
     </LanguageProvider>,
   );
 }

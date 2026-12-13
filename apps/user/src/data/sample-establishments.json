@@ -122,7 +122,12 @@
         "valid_from": "2026-12-01",
         "valid_until": "2027-01-31"
       }
-    ]
+    ],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000002",
@@ -239,7 +244,12 @@
     ],
     "review_count": 3,
     "average_stars": 3.7,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000003",
@@ -356,7 +366,12 @@
     ],
     "review_count": 2,
     "average_stars": 5.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000004",
@@ -473,7 +488,12 @@
     ],
     "review_count": 2,
     "average_stars": 3.5,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000005",
@@ -605,7 +625,12 @@
         "valid_from": "2026-06-01",
         "valid_until": "2026-09-30"
       }
-    ]
+    ],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000006",
@@ -722,7 +747,12 @@
     ],
     "review_count": 2,
     "average_stars": 2.5,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000007",
@@ -839,7 +869,12 @@
     ],
     "review_count": 2,
     "average_stars": 4.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000008",
@@ -956,7 +991,12 @@
     ],
     "review_count": 1,
     "average_stars": 5.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000009",
@@ -1073,7 +1113,12 @@
     ],
     "review_count": 2,
     "average_stars": 2.5,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000010",
@@ -1190,7 +1235,12 @@
     ],
     "review_count": 1,
     "average_stars": 1.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000011",
@@ -1307,7 +1357,12 @@
     ],
     "review_count": 0,
     "average_stars": null,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000012",
@@ -1432,6 +1487,11 @@
         "valid_from": null,
         "valid_until": null
       }
-    ]
+    ],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   }
 ]

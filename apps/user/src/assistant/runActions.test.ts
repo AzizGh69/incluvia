@@ -26,12 +26,12 @@ describe('running the map actions', () => {
     const { calls, target } = recorder();
     const done = runActions([
       { type: 'clear' },
-      { type: 'set_filters', needs: ['vision'], criteria: [], min_score: 6 },
+      { type: 'set_filters', needs: ['hearing'], criteria: [], min_score: 6 },
       { type: 'move_map', label: 'Tunis', center: { longitude: 10.1815, latitude: 36.8065 }, zoom: 12 },
       { type: 'show_places', establishment_ids: [A, B] },
       { type: 'focus_place', establishment_id: A },
     ], target, known);
-    assert.deepEqual(calls, ['clear', 'filters vision 6', 'move 10.1815,36.8065 12', `show ${A},${B}`, `focus ${A}`]);
+    assert.deepEqual(calls, ['clear', 'filters hearing 6', 'move 10.1815,36.8065 12', `show ${A},${B}`, `focus ${A}`]);
     assert.deepEqual(done.map((d) => d.type), ['clear', 'set_filters', 'move_map', 'show_places', 'focus_place']);
   });
 
@@ -46,10 +46,10 @@ describe('running the map actions', () => {
       { type: 'show_places', establishment_ids: ['not-a-place'] },
       { type: 'move_map', label: 'Nowhere', center: { longitude: 'east', latitude: 1 }, zoom: 3 },
       { type: 'move_map', label: 'Space', center: { longitude: 10, latitude: 36 }, zoom: 99 },
-      { type: 'set_filters', needs: ['vision', 'flying'], criteria: [], min_score: 42 },
+      { type: 'set_filters', needs: ['hearing', 'flying'], criteria: [], min_score: 42 },
       { type: 'focus_place', establishment_id: B },
     ], target, known);
-    assert.deepEqual(calls, [`show ${A}`, 'filters vision null', `focus ${B}`]);
+    assert.deepEqual(calls, [`show ${A}`, 'filters hearing null', `focus ${B}`]);
     assert.equal(done.length, 3);
   });
 

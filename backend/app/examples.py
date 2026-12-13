@@ -122,7 +122,17 @@ CAFE_PLACE = {"address": "1 rue de l'Exemple", "phone": None, "description": "Ca
 CAFE_DETAILS = (
     CAFE_ON_MAP
     | CAFE_PLACE
-    | {"criteria": FINDINGS, "review_count": 1, "average_stars": 4}
+    | {"criteria": FINDINGS, "review_count": 1, "average_stars": 4, "verified_by": "association"}
+    | {
+        "accessibility_feedback": {
+            "scores": [
+                {"need": "mobility", "score": 8.3, "people": 3},
+                {"need": "vision", "score": None, "people": 1},
+                {"need": "hearing", "score": None, "people": 0},
+            ],
+            "problems": [{"issue": "toilets", "people": 2}],
+        }
+    }
 )
 REVIEW = {
     "id": "70000000-0000-4000-8000-000000000001",
@@ -139,6 +149,31 @@ ADMIN_REVIEW = REVIEW | {
     "reports": [
         {"reason": "Ce commentaire donne le nom d'un employé.", "created_at": "2026-12-12T09:00:00Z", "handled": False}
     ],
+}
+
+ALERT = {
+    "id": "71000000-0000-4000-8000-000000000001",
+    "establishment": CAFE_NAME,
+    "business": {"id": BUSINESS_ID, "display_name": "Café Exemple", "email": "cafe@example.com"},
+    "kind": "recurring_issue",
+    "issue": "toilets",
+    "priority": "high",
+    "status": "new",
+    "facts": {
+        "people": 2, "days": 90, "contradicts": ["toilet_passage"], "recent_average": None, "previous_average": None,
+        "previous_count": None, "chance": None,
+    },
+    "reviews": [
+        {
+            "id": REVIEW["id"], "author_name": "Amal", "stars": 2, "comment": "Bon café. Les toilettes étaient fermées.",
+            "excerpt": "Les toilettes étaient fermées", "created_at": "2026-12-11T14:30:00Z", "status": "visible",
+        }
+    ],
+    "note": None,
+    "created_at": "2026-12-11T14:30:01Z",
+    "latest_review_at": "2026-12-11T14:30:00Z",
+    "closed_at": None,
+    "request_id": None,
 }
 
 # Business
@@ -332,3 +367,21 @@ TRANSCRIPTION = {"text": "Je cherche un café calme à Tunis", "language": "fr"}
 # Health
 HEALTH = {"status": "ok", "database": "ok", "ai_configured": False}
 HEALTH_DOWN = {"status": "error", "database": "unavailable", "ai_configured": False}
+
+CHAT_INSIGHTS = {
+    "days": 30, "messages": 42, "conversations": 17, "unanswered": 3,
+    "needs": [{"name": "mobility", "count": 21}, {"name": "hearing", "count": 6}],
+    "topics": [{"name": "search", "count": 30}, {"name": "practical", "count": 12}],
+    "categories": [{"name": "cafe", "count": 14}],
+    "cities": [{"name": "Tunis", "count": 11}],
+    "languages": [{"name": "fr", "count": 25}, {"name": "aeb-Latn", "count": 17}],
+    "per_day": [{"day": "2026-12-12", "count": 42}],
+}
+CHAT_RECORD = {
+    "id": "72000000-0000-4000-8000-000000000001",
+    "conversation_id": "73000000-0000-4000-8000-000000000001",
+    "question": "Un café accessible en fauteuil à Tunis ?",
+    "answer": "Le Café Exemple convient : l'entrée est de plain-pied.",
+    "language": "fr", "needs": ["mobility"], "category": "cafe", "city": "Tunis", "topic": "search",
+    "created_at": "2026-12-12T14:30:00Z",
+}

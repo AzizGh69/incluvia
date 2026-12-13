@@ -92,7 +92,7 @@ def client(database):
         connection.execute(
             text(
                 "TRUNCATE accounts, establishments, requests, audits, audit_messages, evidence, scores,"
-                " reviews, promo_codes CASCADE"
+                " reviews, promo_codes, chat_records CASCADE"
             )
         )
 

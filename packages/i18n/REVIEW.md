@@ -12,7 +12,19 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Avis (reviews) | رأي، آراء الزوار | Chosen so that reviews never use the word for scores (CONTEXT.md 7). Is مراجعة more natural? |
 | Audit, audité | تدقيق، مكان تم تدقيقه | Is "تدقيق" understood as an accessibility check, or does it sound like accounting? |
 | Accessibilité | إمكانية الوصول | Common term; check it reads well in titles. |
-| Mon besoin | احتياجي | Short label of the need selector. |
+| Préférences, vos meilleurs choix | التفضيلات، أفضل الخيارات لك | `preferences`, `match` and `welcome`: the questions of the first visit. Nothing may suggest that a need is an illness. |
+| Vérifié / Référencé | تم التحقق / مُدرج | "Référencé": added by the business, checked by nobody. It must not sound like a guarantee, nor like a warning. |
+| Adapté, en partie, obstacle, non évalué | مهيّأ، جزئيًا، عائق، غير مقيّم | `access`: status of each item. "غير مقيّم" must not sound negative. Is مهيّأ or ملائم better everywhere? |
+| Prepared questions of the assistant (`local`) | مطاعم دون درج عند المدخل… | The words are also recognised by `localAnswer.ts`: change both together. |
+| Everyday answers of the assistant (`local.say`) | مرحبًا! قل لي عمّ تبحث… | Fixed sentences. "تم التحقق" and "مُدرج" must stay the words of the badges. Is the tone friendly enough? |
+| Selon l’établissement | من المؤسسة | Title of the text written by the business. It must be clearly different from our assessment. |
+| Menu (short screens) | خيارات | "Options". Chosen over قائمة, which is already the list view. |
+| Vérifié sur place | تم التحقق في الموقع | Says that our team or an association checked on site. It must sound stronger than the next two, without promising a certification. |
+| Selon les visiteurs | من الزوار | Opinions, not checked. |
+| Obstacles / Partiellement adapté / Adapté | عوائق / ملائم جزئيًا / ملائم | Headings of the findings of a place. |
+| Questions about a place (`assistant.about`) | هل هو ملائم لـ…؟ | Wording about people with disabilities: "كفيف", "أصم", "متوحد". It must be respectful. |
+| Map styles (`look`) | عادي / قمر صناعي / تباين عالٍ | Names of the three map styles. |
+| Voir toute la fiche | عرض البطاقة الكاملة | "بطاقة" is used for the profile of a place. |
 | Légende | دليل الخريطة | Or مفتاح الخريطة? |
 | Plan (view) | مخطط | Or خريطة مسطحة? |
 | Codes promo | رموز التخفيض | In Tunisia, "كود" or "قسيمة تخفيض" may be more usual. |

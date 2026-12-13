@@ -154,7 +154,7 @@ function Heading({ children }: { children: ReactNode }) {
 }
 
 const tones = {
-  solid: 'bg-brand-700 text-white hover:bg-brand-800',
+  solid: 'bg-fill text-on-fill hover:bg-fill-strong',
   outline: 'border-2 border-brand-700 bg-surface text-brand-700 hover:bg-brand-50',
   light: 'bg-white text-brand-900 hover:bg-brand-100',
 };

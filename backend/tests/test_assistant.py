@@ -190,6 +190,27 @@ def test_about_a_place_even_unsuitable():
     assert len(result.recommendations[0].barriers) == 1 and "Note ambiance." in ai.sent[1]
 
 
+def test_the_open_place_is_the_subject_without_its_name():
+    cafe = place(2, wheelchair_ramps="not_met", table_height="not_applicable")
+    cafe.description = "Tout est accessible."
+    ai = TwoStepAi(kind="about_place", needs=["mobility"])
+    result = answer(ai, text="C'est adapté en fauteuil ?", language="fr", history=[], places=[place(1), cafe], open_place="2")
+    assert json.loads(ai.sent[0])["open_place"] == 2
+    assert chosen(result) == ["2"] and result.recommendations[0].barriers
+    facts = json.loads(ai.sent[1])["facts"][0]
+    # What the business says stays apart from what the visit found, and what was not recorded is named.
+    assert facts["not_suitable"] == ["Note wheelchair_ramps."] and facts["business_says"] == "Tout est accessible."
+    assert len(facts["not_checked"]) == 3 and "Tout est accessible." not in facts["suitable"]
+
+
+def test_an_unknown_open_place_is_ignored():
+    ai = TwoStepAi(kind="greeting")
+    answer(ai, text="Bonjour", language="fr", history=[], places=[place(1)], open_place="9")
+    assert "open_place" not in json.loads(ai.sent[0])
+    with pytest.raises(AiUnavailable):
+        answer(TwoStepAi(kind="about_place"), text="Et ici ?", language="fr", history=[], places=[place(1)], open_place="9")
+
+
 def test_map_actions():
     moved, _ = ask([], kind="see_city", city="Sousse", language="aeb-Arab", reply="هاني نوريك سوسة.")
     assert moved.actions[0]["label"] == "سوسة" and moved.actions[0]["zoom"] == 12
@@ -224,7 +245,7 @@ def test_the_route_recommends_published_places_only(sample):
     assert reply.status_code == 200, reply.text
     body = reply.json()
     assert body["places"][0]["establishment"]["id"] == body["actions"][1]["establishment_ids"][0]
-    assert "Café Exemple Myrte" not in ai.sent[0] and len(json.loads(ai.sent[0])["places"]) == 39
+    assert "Café Exemple Myrte" not in ai.sent[0] and len(json.loads(ai.sent[0])["places"]) == 51
 
 
 def test_the_position_is_not_sent_to_the_ai(sample):

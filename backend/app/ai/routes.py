@@ -18,6 +18,7 @@ from app.enums import Language
 from app.errors import ApiError, documented, error_doc
 from app.establishments.models import Establishment
 from app.establishments.routes import map_places, published_places
+from app.insights.service import record_answer, record_question
 from app.rate_limit import AttemptLimiter
 from app.schemas import Position
 
@@ -62,6 +63,7 @@ def _places(session: Session, position: Position | None) -> tuple[list[assistant
             city=row.Establishment.city,
             scores=shown[str(row.Establishment.id)]["scores"],
             criteria=found.get(row.audit_id, {}),
+            description=row.Establishment.description,
         )
         for row in rows
     ]
@@ -70,8 +72,12 @@ def _places(session: Session, position: Position | None) -> tuple[list[assistant
 
 @router.post("/messages", responses=documented(examples.ASSISTANT_REPLY, 429, 503, built=True))
 def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address) -> AssistantReply:
-    """Answers with text and, when useful, actions for the map. Open to everyone. Nothing is saved."""
+    """Answers with text and, when useful, actions for the map. Open to everyone.
+
+    Saved only with a `conversation_id`, for the analysis of the admins, and never with who wrote it.
+    """
     _check_limit(assistant_messages, address)
+    saved = record_question(session, body.conversation_id, body.text, body.language) if body.conversation_id else None
     places, shown = _places(session, body.position)
     # The database connection is given back before the wait for the AI.
     session.rollback()
@@ -83,8 +89,11 @@ def ask_assistant(body: AssistantQuestion, session: Db, ai: Ai, address: Address
         history=[{"author": item.author, "text": item.text[:500]} for item in body.history[-6:]],
         places=places,
         position=(body.position.longitude, body.position.latitude) if body.position else None,
+        open_place=str(body.establishment_id) if body.establishment_id else None,
         find_texts=lambda question, place_id: search.find(session, question, place_id),
     )
+    if saved:
+        record_answer(session, saved, result.text, result.language, bool(result.recommendations))
     return AssistantReply(
         message={
             "id": uuid.uuid4(),

@@ -6,7 +6,7 @@ import { MISSION_LABELS, nextStatus, type MissionAction } from '../domain/workfl
 import { reviewImage } from './reviewImage';
 import { answer } from './scriptedAi';
 import { demoScores } from './scores';
-import { readState, writeState, type State, type StoredAccount, type StoredAudit, type StoredMission, type StoredRequest, type StoredReview } from './store';
+import { readState, writeState, type State, type StoredAccount, type StoredAlert, type StoredAudit, type StoredMission, type StoredRequest, type StoredReview } from './store';
 
 /*
  * The fictional server of the demo and of the tests. Same routes, shapes and refusals as backend/app. The routes
@@ -72,6 +72,25 @@ function page<T>(items: T[], query: URLSearchParams) {
 
 const newest = <T extends { created_at: string }>(items: T[]) =>
   [...items].sort((a, b) => b.created_at.localeCompare(a.created_at));
+const chat = (n: number, question: string, needs: string[], category: string | null, city: string | null, topic: string, answer: string | null) => ({
+  id: `72000000-0000-4000-8000-00000000000${n}`, conversation_id: `73000000-0000-4000-8000-00000000000${n > 2 ? 2 : 1}`, question, answer,
+  language: n === 2 ? 'en' : 'fr', needs, category, city, topic, created_at: `2026-12-12T1${n}:00:00Z`,
+});
+const DEMO_CHATS = [
+  chat(3, 'Les toilettes sont-elles ouvertes ?', ['mobility'], null, null, 'practical', null),
+  chat(2, 'Hotel for a deaf person in Sousse', ['hearing'], 'hotel', 'Sousse', 'search', 'Hôtel Exemple shows its alerts on a screen.'),
+  chat(1, 'Un café accessible en fauteuil à Sfax ?', ['mobility'], 'cafe', 'Sfax', 'search', 'Le Café Exemple a une entrée de plain-pied.'),
+];
+const alertOut = (state: State, { establishment_id, ...alert }: StoredAlert) => {
+  const place = find(state.establishments, establishment_id);
+  const { id, display_name, email } = find(state.accounts, place.owner_id);
+  return { ...alert, establishment: nameOf(place), business: { id, display_name, email } };
+};
+const openAlert = (state: State, id: string) => {
+  const alert = find(state.alerts, id);
+  if (alert.closed_at) throw conflict('closed');
+  return alert;
+};
 const reviewOut = (state: State, { establishment_id, has_image, ...review }: StoredReview) => ({
   ...review, establishment: nameOf(find(state.establishments, establishment_id)),
   image_url: has_image ? `/api/admin/reviews/${review.id}/image` : null,
@@ -409,6 +428,43 @@ export const handlers = [
   route('get', '/admin/reviews/:id/image', 'admin', ({ state, params }) => {
     if (!find(state.reviews, params.id).has_image) throw notFound();
     return new HttpResponse(reviewImage(), { headers: { 'Content-Type': 'image/jpeg' } });
+  }),
+
+  route('get', '/admin/alerts', 'admin', ({ state, query }) => {
+    const show = query.get('show') ?? 'active';
+    const order = ['critical', 'high', 'medium'];
+    const wanted = state.alerts.filter((item) => show === 'all' || (show === 'closed') === (item.closed_at !== null))
+      .sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority) || b.latest_review_at.localeCompare(a.latest_review_at));
+    return page(wanted.map((item) => alertOut(state, item)), query);
+  }),
+  // Fictional totals: the demo has no visitors. The real ones are in backend/app/insights.
+  route('get', '/admin/chats/insights', 'admin', ({ query }) => ({
+    days: Number(query.get('days') ?? 30), messages: DEMO_CHATS.length, conversations: 2, unanswered: 1,
+    needs: [{ name: 'mobility', count: 2 }, { name: 'hearing', count: 1 }], topics: [{ name: 'search', count: 2 }, { name: 'practical', count: 1 }],
+    categories: [{ name: 'cafe', count: 1 }, { name: 'hotel', count: 1 }], cities: [{ name: 'Sfax', count: 1 }, { name: 'Sousse', count: 1 }],
+    languages: [{ name: 'fr', count: 2 }, { name: 'en', count: 1 }], per_day: [{ day: '2026-12-12', count: 3 }],
+  })),
+  route('get', '/admin/chats', 'admin', ({ query }) => page(DEMO_CHATS.filter((item) => !query.get('need') || item.needs.includes(query.get('need')!)), query)),
+  // The real analysis is in backend/app/monitoring.
+  route('post', '/admin/alerts/analyse', 'admin', ({ state }) => ({ places: new Set(state.reviews.map((item) => item.establishment_id)).size, new_alerts: 0 })),
+  route('post', '/admin/alerts/:id/status', 'admin', ({ state, params, body }) => {
+    const alert = openAlert(state, params.id);
+    alert.status = body.status;
+    alert.note = body.note?.trim() || null;
+    if (['resolved', 'dismissed'].includes(body.status)) alert.closed_at = now();
+    return alertOut(state, alert);
+  }),
+  route('post', '/admin/alerts/:id/visit', 'admin', ({ state, params }) => {
+    const alert = openAlert(state, params.id);
+    if (alert.request_id) throw conflict('requested');
+    const request: StoredRequest = {
+      id: crypto.randomUUID(), establishment_id: alert.establishment_id, type: 'update', status: 'pending',
+      message: null, rejection_reason: null, published_at: null, created_at: now(), updated_at: now(),
+    };
+    state.requests.push(request);
+    alert.request_id = request.id;
+    alert.status = 'visit_requested';
+    return alertOut(state, alert);
   }),
 
   // PROPOSED

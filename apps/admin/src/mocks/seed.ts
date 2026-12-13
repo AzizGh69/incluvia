@@ -1,6 +1,6 @@
 import type { AuditMessage, Evidence } from '../api/schemas';
 import { CRITERIA, CRITERION_CODES, type Area, type CriterionCode, type ResultCode, type Source } from '../domain/ontology';
-import { accountId, associationId, auditId, conflictId, DEMO, establishmentId, evidenceId, messageId, missionId, requestId, reviewId } from './ids';
+import { alertId, accountId, associationId, auditId, conflictId, DEMO, establishmentId, evidenceId, messageId, missionId, requestId, reviewId } from './ids';
 import { demoScores } from './scores';
 import { makeConflict } from './scriptedAi';
 import type { State, StoredAudit, StoredMission, StoredRequest, StoredReview } from './store';
@@ -262,6 +262,26 @@ export function seed(): State {
       review(4, 4, 'Exemple Visiteur D', 1, day(6), 'Publicité : achetez sur le site Exemple.', {
         status: 'hidden', reports: [{ reason: 'Publicité.', created_at: day(7), handled: true }],
       }),
+    ],
+    alerts: [
+      {
+        id: alertId(1), establishment_id: establishmentId(6), kind: 'recurring_issue', issue: 'toilets', priority: 'high', status: 'new',
+        facts: { people: 3, days: 90, contradicts: ['toilet_passage'], recent_average: null, previous_average: null, previous_count: null, chance: null },
+        reviews: [
+          { id: reviewId(21), author_name: 'Exemple Visiteur E', stars: 2, comment: 'Bon café. Les toilettes étaient fermées à clé.', excerpt: 'Les toilettes étaient fermées à clé', created_at: day(11), status: 'visible' },
+          { id: reviewId(22), author_name: 'Exemple Visiteur F', stars: 2, comment: 'المرحاض مغلق', excerpt: 'المرحاض مغلق', created_at: day(10), status: 'visible' },
+          { id: reviewId(23), author_name: 'Exemple Visiteur G', stars: 3, comment: 'el twalet msakra', excerpt: 'el twalet msakra', created_at: day(8), status: 'visible' },
+        ],
+        note: null, created_at: day(11), latest_review_at: day(11), closed_at: null, request_id: null,
+      },
+      {
+        id: alertId(2), establishment_id: establishmentId(4), kind: 'incident', issue: 'injury', priority: 'critical', status: 'new',
+        facts: { people: 1, days: 90, contradicts: [], recent_average: null, previous_average: null, previous_count: null, chance: null },
+        reviews: [
+          { id: reviewId(24), author_name: 'Exemple Visiteur H', stars: 1, comment: 'I fell on the ramp, it was slippery.', excerpt: 'I fell on the ramp', created_at: day(9), status: 'visible' },
+        ],
+        note: null, created_at: day(9), latest_review_at: day(9), closed_at: null, request_id: null,
+      },
     ],
   };
 }

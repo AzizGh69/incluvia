@@ -3,7 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { CircleCheck, PenLine } from 'lucide-react';
 import { useDateFormat, useTranslation } from '@dauphine-ey/i18n';
-import { Button, StarRating, useUi } from '@dauphine-ey/ui';
+import { Button, StarRating, cx, useUi } from '@dauphine-ey/ui';
 import { useAuth } from '../auth/AuthContext';
 import { authPath, WRITE_REVIEW_HASH } from '../auth/redirect';
 import { reviewsQuery } from '../data/queries';
@@ -14,6 +14,8 @@ interface Props {
   placeId: string;
   reviewCount: number;
   averageStars: number | null;
+  /** In the summary: two reviews, and the others on request. */
+  short?: boolean;
 }
 
 /**
@@ -21,12 +23,14 @@ interface Props {
  * time; "see more" loads the next page and moves the focus to the first new review.
  * Everything is readable without an account; writing a review needs one (D-11).
  */
-export function ReviewsSection({ placeId, reviewCount, averageStars }: Props) {
+export function ReviewsSection({ placeId, reviewCount, averageStars, short = false }: Props) {
   const { t } = useTranslation();
   const { formatNumber } = useUi();
   const query = useInfiniteQuery(reviewsQuery(placeId));
   const reviews = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
   const formatDate = useDateFormat({ dateStyle: 'long' });
+  const [all, setAll] = useState(!short);
+  const shown = all ? reviews : reviews.slice(0, 2);
 
   // After "see more", put the focus on the first review that was added.
   const items = useRef<(HTMLLIElement | null)[]>([]);
@@ -38,16 +42,18 @@ export function ReviewsSection({ placeId, reviewCount, averageStars }: Props) {
     }
   }, [reviews.length]);
   const loadMore = () => {
+    if (!all) {
+      setAll(true);
+      requestAnimationFrame(() => items.current[2]?.focus());
+      return;
+    }
     firstNew.current = reviews.length;
     void query.fetchNextPage();
   };
 
   return (
-    <section aria-labelledby="reviews-title">
-      <h2 id="reviews-title" className="mb-1 text-xl font-semibold">{t('reviewsSection.title')}</h2>
-      <p className="mb-4 text-sm text-ink-muted">{t('reviewsSection.starsNote')}</p>
-
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-line-subtle bg-surface p-4">
+    <div>
+      {!short && <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-line-subtle bg-surface p-4">
         {averageStars !== null && (
           <>
             <span className="sr-only">{t('reviewsSection.average')}</span>
@@ -55,18 +61,18 @@ export function ReviewsSection({ placeId, reviewCount, averageStars }: Props) {
           </>
         )}
         <span className={averageStars === null ? '' : 'text-ink-muted'}>{t('reviewsSection.count', { count: reviewCount, n: formatNumber(reviewCount) })}</span>
-      </div>
+      </div>}
 
-      <WriteReview placeId={placeId} />
+      {!short && <WriteReview placeId={placeId} />}
 
       {query.isError && <p className="text-ink-muted">{t('reviewsSection.error')}</p>}
 
-      {reviews.length > 0 && (
+      {shown.length > 0 && (
         <ul className="grid gap-3">
-          {reviews.map((review, index) => (
+          {shown.map((review, index) => (
             <li
               key={review.id} ref={(el) => { items.current[index] = el; }} tabIndex={-1}
-              className="rounded-2xl border border-line-subtle bg-surface p-4"
+              className={cx('rounded-2xl border border-line-subtle bg-surface', short ? 'p-3 text-sm' : 'p-4', short && index > 1 && 'reveal')}
             >
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <bdi className="font-semibold">{review.author_name}</bdi>
@@ -87,12 +93,13 @@ export function ReviewsSection({ placeId, reviewCount, averageStars }: Props) {
         </ul>
       )}
 
-      {query.hasNextPage && (
+      {(query.hasNextPage || shown.length < reviews.length) && (
         <Button variant="secondary" className="mt-4" isPending={query.isFetchingNextPage} onPress={loadMore}>
           {query.isFetchingNextPage ? t('reviewsSection.loadingMore') : t('reviewsSection.more')}
         </Button>
       )}
-    </section>
+      {short && <div className="mt-4 *:mb-0"><WriteReview placeId={placeId} /></div>}
+    </div>
   );
 }
 
@@ -125,7 +132,7 @@ function WriteReview({ placeId }: { placeId: string }) {
       <div className="mb-4 grid justify-items-start gap-2">
         <Link
           to={authPath('login', `/place/${placeId}${WRITE_REVIEW_HASH}`)} aria-describedby="review-account-note"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-700 px-4 font-medium text-white hover:bg-brand-800 focus-visible:focus-ring"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-fill px-4 font-medium text-on-fill hover:bg-fill-strong focus-visible:focus-ring"
         >
           <PenLine aria-hidden className="size-5 shrink-0" />
           {t('reviewForm.write')}

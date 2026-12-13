@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Map } from 'maplibre-gl';
+import type { Basemap } from './basemap';
 
 /**
  * Plan (flat) or 3D (tilted, with relief).
@@ -8,12 +9,20 @@ import type { Map } from 'maplibre-gl';
  */
 export type Mode = 'plan' | '3d';
 
+/** How the map looks: its style, and whether it writes the names of cities and streets. */
+export interface Look {
+  basemap: Basemap;
+  names: boolean;
+}
+
 export interface MapState {
   /** The MapLibre map, or null until its style has loaded. */
   map: Map | null;
   mode: Mode;
   /** Switches the mode. With `move: false` the camera stays where it is. */
   setMode: (mode: Mode, move?: boolean) => void;
+  look?: Look;
+  setLook?: (look: Look) => void;
 }
 
 export const MapContext = createContext<MapState | null>(null);

@@ -1,6 +1,7 @@
 import { Map as MapIcon } from 'lucide-react';
 import { useListFormat, useTranslation } from '@dauphine-ey/i18n';
 import { useUi } from '@dauphine-ey/ui';
+import { NEEDS } from '../data/scores';
 import { usePlaces } from '../places/PlacesContext';
 import type { DoneAction } from './runActions';
 
@@ -28,7 +29,7 @@ export function useDescribeActions() {
       case 'set_filters': {
         const needs = list(action.needs.map((n) => strings.needs[n]));
         if (action.minScore !== null) {
-          return t('assistant.map.filteredMin', { needs: needs || strings.overall, min: formatNumber(action.minScore) });
+          return t('assistant.map.filteredMin', { needs: needs || list(NEEDS.map((n) => strings.needs[n])), min: formatNumber(action.minScore) });
         }
         return action.needs.length > 0 ? t('assistant.map.filtered', { needs }) : t('assistant.map.unfiltered');
       }

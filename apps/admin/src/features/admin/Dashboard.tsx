@@ -5,21 +5,24 @@ import { queries } from '../../api/queries';
 import { Empty, ErrorNotice, formatDate, formatDateTime, Loading, PageTitle, textLink } from '../../components/common';
 import { MissionLabel, REQUEST_TYPE_LABELS } from '../../components/labels';
 import { config } from '../../config';
+import { alertTitle } from '../../domain/alerts';
 import { byUrgency, dashboardStats } from '../../domain/dashboard';
+import { AlertPriorityPill } from './Alerts';
 
 export function Dashboard() {
   const accounts = useQuery(queries.accounts());
   const requests = useQuery(queries.requests());
   const reviews = useQuery(queries.reviews('reported'));
+  const alerts = useQuery(queries.alerts('active'));
   const associations = useQuery({ ...queries.associations(), enabled: config.associationApi });
   const missions = useQuery({ ...queries.missions('admin'), enabled: config.associationApi });
-  const all = [accounts, requests, reviews, associations, missions];
+  const all = [accounts, requests, reviews, alerts, associations, missions];
   const error = all.find((query) => query.error)?.error;
   const retry = () => all.forEach((query) => query.error && void query.refetch());
 
   const title = <PageTitle title="Tableau de bord">Les demandes, les rapports et les avis qui attendent une décision.</PageTitle>;
   if (error) return <>{title}<ErrorNotice error={error} onRetry={retry} /></>;
-  if (!accounts.data || !requests.data || !reviews.data || (config.associationApi && (!associations.data || !missions.data))) {
+  if (!accounts.data || !requests.data || !reviews.data || !alerts.data || (config.associationApi && (!associations.data || !missions.data))) {
     return <>{title}<Loading /></>;
   }
 
@@ -27,6 +30,7 @@ export function Dashboard() {
   // Without missions on the server, a finished visit is the report to examine.
   const visited = config.associationApi ? [] : requests.data.filter((item) => item.status === 'visited');
   const tiles: [string, number | undefined, string][] = [
+    ['Alertes qualité', alerts.data.length, '/admin/alerts'],
     ['Demandes en attente', stats.pendingRequests, '/admin/requests?status=pending'],
     // With associations, the missions say more.
     ['Visites prévues', config.associationApi ? undefined : requests.data.filter((item) => item.status === 'visit_planned').length, '/admin/requests?status=visit_planned'],
@@ -60,8 +64,14 @@ export function Dashboard() {
       </ul>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card as="section" headingLevel={2} title="À traiter">
-          {waitingRequests.length + waitingReports.length + visited.length + reviews.data.length === 0 && <Empty>Rien n’attend de décision.</Empty>}
+          {waitingRequests.length + waitingReports.length + visited.length + reviews.data.length + alerts.data.length === 0 && <Empty>Rien n’attend de décision.</Empty>}
           <ul className="flex flex-col divide-y divide-line-subtle">
+            {alerts.data.slice(0, 5).map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <span><Link to="/admin/alerts" className={textLink}>{item.establishment.name}</Link> : {alertTitle(item)}</span>
+                <AlertPriorityPill priority={item.priority} />
+              </li>
+            ))}
             {visited.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <Link to={`/admin/requests/${item.id}`} className={textLink}>Rapport : {item.establishment.name}</Link>

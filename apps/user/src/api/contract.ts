@@ -10,7 +10,11 @@ import type {
  */
 
 /** The review form, before it is sent as multipart/form-data (Body_post_review). */
+/** Was the place accessible for each need? Optional. */
+export type AccessAnswers = Partial<Record<'mobility' | 'vision' | 'hearing', 'yes' | 'partly' | 'no'>>;
+
 export interface ReviewInput {
+  access?: AccessAnswers;
   stars: number;
   comment: string | null;
   image: File | null;

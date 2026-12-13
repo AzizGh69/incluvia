@@ -32,10 +32,11 @@ from app.audits.models import Audit, Evidence, Score
 from app.config import settings
 from app.create_admin import MIN_PASSWORD_LENGTH
 from app.database import SessionLocal
-from app.enums import AuditStatus, CriterionCode, RequestStatus, RequestType, ResultCode, Role
+from app.enums import AccessAnswer, AuditStatus, CriterionCode, RequestStatus, RequestType, ResultCode, Role, VisitorNeed
 from app.errors import ApiError
 from app.establishments.models import Establishment
 from app.moderation import ensure_comment_allowed
+from app.monitoring.service import watch_every_place
 from app.ontology.models import CriterionResult
 from app.requests.models import Request
 from app.reviews.models import Review, ReviewReport
@@ -57,6 +58,18 @@ CITY_CENTRES = {
     "La Marsa": (10.3247, 36.8782), "Gammarth": (10.2890, 36.9130), "Sidi Bou Said": (10.3410, 36.8700),
     "Hammam Lif": (10.3385, 36.7270), "Ezzahra": (10.3050, 36.7430), "Radès": (10.2740, 36.7670),
     "Mégrine": (10.2340, 36.7690),
+    "Sousse": (10.6369, 35.8256),
+    "Sfax": (10.7603, 34.7406),
+    "Hammamet": (10.6167, 36.4),
+    "Nabeul": (10.7357, 36.4513),
+    "Bizerte": (9.8739, 37.2744),
+    "Kairouan": (10.0963, 35.6781),
+    "Houmt Souk": (10.8575, 33.8758),
+    "Tozeur": (8.1335, 33.9197),
+    "Monastir": (10.8262, 35.7643),
+    "Mahdia": (11.0622, 35.5047),
+    "Tabarka": (8.758, 36.9544),
+    "Gabès": (10.0982, 33.8815),
 }
 MAX_DISTANCE_KM = 6
 # Longitude and latitude of Tunisia, roughly.
@@ -219,6 +232,9 @@ def _check_reviews(place: Place, authors: set[str]) -> None:
             _fail(place.key, f"a review uses an unknown person: {people - authors}.")
         if review.get("stars") not in range(1, 6) or not isinstance(review.get("days_ago"), int):
             _fail(place.key, "a review needs 'stars' from 1 to 5 and 'days_ago'.")
+        for need, answer in review.get("access", {}).items():
+            if need not in VisitorNeed or answer not in AccessAnswer:
+                _fail(place.key, f"a review has an unknown 'access' answer: {need}, {answer}.")
         try:
             ensure_comment_allowed(review.get("comment") or "")
         except ApiError:
@@ -434,6 +450,7 @@ def _write_reviews(
                 account_id=people[item["author"]].id,
                 stars=item["stars"],
                 comment=item.get("comment"),
+                access=item.get("access", {}),
                 created_at=now - timedelta(days=item["days_ago"]),
             )
         )
@@ -606,6 +623,8 @@ def main(argv: list[str] | None = None) -> int:
                     f"Sample data loaded: {counts['places']} places ({counts['published']} published), "
                     f"{counts['accounts']} accounts."
                 )
+                _, alerts = watch_every_place(session)
+                print(f"Reviews analysed: {alerts} new alert(s) for the admins.")
                 if arguments.easy_logins:
                     set_easy_logins(session, allow_non_local=arguments.allow_non_local)
     except SampleDataError as error:

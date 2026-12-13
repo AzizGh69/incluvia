@@ -26,10 +26,12 @@ export interface ChatMessageProps {
   time?: Date;
   /** Replaces "Vous" or "Assistant". */
   authorName?: string;
+  /** Replaces the robot beside the assistant's name. */
+  avatar?: ReactNode;
 }
 
 /** One message, placed at the end for "me" and at the start for the assistant (flips in Arabic). */
-export function ChatMessage({ from, children, time, authorName }: ChatMessageProps) {
+export function ChatMessage({ from, children, time, authorName, avatar }: ChatMessageProps) {
   const { strings, formatTime } = useUi();
   const mine = from === 'me';
   const author = authorName ?? strings.chatAuthors[from];
@@ -37,13 +39,13 @@ export function ChatMessage({ from, children, time, authorName }: ChatMessagePro
   return (
     <li className={cx('flex max-w-[85%] flex-col gap-1', mine ? 'items-end self-end' : 'items-start self-start')}>
       <span className={cx('flex items-center gap-1.5 px-1 text-sm font-medium text-ink-muted', mine && 'sr-only')}>
-        {!mine && <Bot aria-hidden className="size-4" />}
+        {!mine && (avatar ?? <Bot aria-hidden className="size-4" />)}
         {author}
       </span>
       <div
         className={cx(
           'whitespace-pre-line rounded-2xl px-4 py-2.5 text-base leading-relaxed',
-          mine ? 'rounded-ee-sm bg-brand-700 text-white' : 'rounded-es-sm border border-line-subtle bg-surface text-ink',
+          mine ? 'rounded-ee-sm bg-fill text-on-fill' : 'rounded-es-sm border border-line-subtle bg-surface text-ink',
         )}
       >
         {children}

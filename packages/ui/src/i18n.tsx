@@ -66,7 +66,7 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
     comfort: {
       title: 'Confort de lecture',
       calm: 'Mode calme',
-      calmHelp: 'Couleurs plus douces et aucune animation.',
+      calmHelp: 'Pour les yeux fatigués ou la basse vision : textes et bords plus nets, sans éblouissement ni mouvement.',
       textSize: 'Taille du texte',
       sizes: { normal: 'Normale', large: 'Grande', larger: 'Très grande' },
       spacing: 'Texte plus espacé',
@@ -94,7 +94,7 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
     comfort: {
       title: 'راحة القراءة',
       calm: 'الوضع الهادئ',
-      calmHelp: 'ألوان أهدأ وبدون حركة.',
+      calmHelp: 'للعيون المتعبة أو ضعف البصر: نصوص وحدود أوضح، دون وهج ولا حركة.',
       textSize: 'حجم النص',
       sizes: { normal: 'عادي', large: 'كبير', larger: 'كبير جدًا' },
       spacing: 'نص أكثر تباعدًا',
@@ -122,7 +122,7 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
     comfort: {
       title: 'Reading comfort',
       calm: 'Calm mode',
-      calmHelp: 'Softer colours and no animation.',
+      calmHelp: 'For tired eyes or low vision: clearer text and edges, no glare and no movement.',
       textSize: 'Text size',
       sizes: { normal: 'Normal', large: 'Large', larger: 'Extra large' },
       spacing: 'Wider text spacing',

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { Building2, ClipboardCheck, ClipboardList, Handshake, LayoutDashboard, LogOut, Menu, MessageSquareWarning, type LucideIcon } from 'lucide-react';
-import { Button, ComfortPanel, cx, useComfortSettings } from '@dauphine-ey/ui';
+import { Building2, ClipboardCheck, ClipboardList, Handshake, LayoutDashboard, LogOut, Menu, MessagesSquare, MessageSquareWarning, ShieldAlert, type LucideIcon } from 'lucide-react';
+import { Button, ComfortPanel, Logo, cx, useComfortSettings } from '@dauphine-ey/ui';
 import type { SessionRole } from '../api/schemas';
 import { config } from '../config';
 import { simulateOffline, useSimulatedOffline } from '../offline/connectivity';
@@ -12,6 +12,8 @@ const menus: Record<SessionRole, { to: string; label: string; Icon: LucideIcon }
     { to: '/admin', label: 'Tableau de bord', Icon: LayoutDashboard },
     { to: '/admin/requests', label: 'Demandes', Icon: ClipboardList },
     { to: '/admin/reports', label: 'Rapports', Icon: ClipboardCheck },
+    { to: '/admin/alerts', label: 'Alertes qualité', Icon: ShieldAlert },
+    { to: '/admin/chats', label: 'Besoins exprimés', Icon: MessagesSquare },
     { to: '/admin/reviews', label: 'Avis', Icon: MessageSquareWarning },
     { to: '/admin/businesses', label: 'Entreprises', Icon: Building2 },
     { to: '/admin/associations', label: 'Associations', Icon: Handshake },
@@ -43,7 +45,7 @@ export function AppShell({ role }: { role: SessionRole }) {
       <header className="flex flex-col gap-4 bg-brand-900 p-4 text-white">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <Link to={role === 'admin' ? '/admin' : '/association'} className="text-lg font-semibold">Incluvia</Link>
+            <Link to={role === 'admin' ? '/admin' : '/association'} className="inline-flex min-h-11 items-center"><Logo onDark alt="Incluvia" className="h-10" /></Link>
             <p className="text-sm text-brand-100">{account?.display_name}</p>
           </div>
           <Button

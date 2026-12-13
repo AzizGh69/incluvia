@@ -31,9 +31,9 @@ from app.sample.load import (
 )
 
 PASSWORD = "a-test-password-1"
-PLACES, PUBLISHED, REVIEWS = 43, 39, 46
-# 41 businesses (one has three places), 2 association members, 4 users and 1 admin.
-ACCOUNTS = 48
+PLACES, PUBLISHED, REVIEWS = 55, 51, 72
+# 53 businesses (one has three places), 2 association members, 4 users and 1 admin.
+ACCOUNTS = 60
 
 
 def count(session, model):

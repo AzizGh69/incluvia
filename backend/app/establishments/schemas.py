@@ -1,9 +1,11 @@
 import uuid
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 from app.enums import CriterionCode, NeedCode
 from app.promo_codes.schemas import PromoCode
+from app.reviews.schemas import VisitorFeedback
 from app.schemas import CriterionFinding, EstablishmentName, Position, ScoreSet, ScoreValue
 
 
@@ -57,6 +59,11 @@ class EstablishmentDetails(MapEstablishment):
     criteria: list[CriterionFinding]
     review_count: int
     average_stars: float | None = Field(description="Empty when there is no review. Separate from the scores.")
+    accessibility_feedback: VisitorFeedback
+    verified_by: Literal["association", "incluvia"] | None = Field(
+        default=None,
+        description="Who checked the place on site: an authorised association or the Incluvia team. Never a name (D-06).",
+    )
 
 
 class BusinessEstablishment(EstablishmentName):

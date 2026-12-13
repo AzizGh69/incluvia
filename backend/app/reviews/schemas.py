@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.enums import ReviewFilter, ReviewStatus
+from app.enums import IssueCode, ReviewFilter, ReviewStatus, VisitorNeed
 from app.schemas import EstablishmentName, Paging
 
 
@@ -21,6 +21,24 @@ class Review(BaseModel):
     comment: str | None
     image_url: str | None = Field(description="Path to add to the address of the API. Always a JPEG.")
     created_at: datetime
+
+
+class VisitorScore(BaseModel):
+    need: VisitorNeed
+    score: float | None = Field(ge=0, le=10, description="Empty until three people have answered.")
+    people: int = Field(description="How many different people answered in the last year.")
+
+
+class ReportedProblem(BaseModel):
+    issue: IssueCode
+    people: int
+
+
+class VisitorFeedback(BaseModel):
+    """What visitors say about the accessibility. Separate from the scores of the visit and from the stars."""
+
+    scores: list[VisitorScore] = Field(description="One for each need. They are never averaged together.")
+    problems: list[ReportedProblem] = Field(description="Found in the comments of several people. Newest first.")
 
 
 class NewReviewReport(BaseModel):

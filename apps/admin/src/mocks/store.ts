@@ -1,5 +1,5 @@
 import type {
-  Account, AccountStatus, AdminReview, Association, AuditDetails, AuditMessage, Conflict, Evidence, Finding, Mission, RequestStatus, RequestType, Score, ScoreSet,
+  Account, AccountStatus, AdminReview, Alert, Association, AuditDetails, AuditMessage, Conflict, Evidence, Finding, Mission, RequestStatus, RequestType, Score, ScoreSet,
 } from '../api/schemas';
 import { seed } from './seed';
 
@@ -54,6 +54,7 @@ export interface StoredAudit {
   messages: AuditMessage[];
 }
 export type StoredReview = Omit<AdminReview, 'establishment' | 'image_url'> & { establishment_id: string; has_image: boolean };
+export type StoredAlert = Omit<Alert, 'establishment' | 'business'> & { establishment_id: string };
 export interface State {
   accounts: StoredAccount[];
   establishments: StoredEstablishment[];
@@ -62,6 +63,7 @@ export interface State {
   missions: StoredMission[];
   audits: StoredAudit[];
   reviews: StoredReview[];
+  alerts: StoredAlert[];
 }
 
 const KEY = 'dauphine-admin:demo-v3';
