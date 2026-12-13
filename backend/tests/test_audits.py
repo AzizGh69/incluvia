@@ -10,7 +10,7 @@ from app.main import app
 from tests.helpers import FakeAi, chat_turn, make_admin, score_sheet
 from tests.test_requests import business_view, open_request, plan_visit
 
-SCORES = {"overall": 6, "mobility": 8, "sensory": 6.5, "vision": 4, "hearing": 7.5}
+SCORES = {"overall": 6, "mobility": 8, "vision": 4, "hearing": 7.5}
 MISSING_ID = "00000000-0000-4000-8000-000000000000"
 SECRET_TEXT = "Le patron Samir m'a parlé d'une rampe large"
 
@@ -123,7 +123,7 @@ def test_the_whole_flow(client, visit, use_ai):
     suggested = visit.suggest()
     assert suggested.status_code == 200, suggested.text
     assert [(s["area"], s["suggested_value"], s["confirmed_value"]) for s in suggested.json()] == [
-        ("overall", 7, None), ("mobility", 8, None), ("sensory", 6.5, None), ("vision", 5, None), ("hearing", 7.5, None),
+        ("overall", 7, None), ("mobility", 8, None), ("vision", 5, None), ("hearing", 7.5, None),
     ]
     assert visit.request_status() == "visited"
     assert client.get("/api/establishments").json() == []
@@ -280,7 +280,7 @@ def test_a_visit_can_be_finished_by_hand_without_a_key(client, visit):
     confirmed = visit.confirm(reasons={"mobility": "Écrit à la main."}).json()
     assert {s["suggested_value"] for s in confirmed["scores"]} == {None}
     reasons = {s["area"]: s["reason"] for s in visit.report().json()["scores"]}
-    assert reasons == {"overall": None, "mobility": "Écrit à la main.", "sensory": None, "vision": None, "hearing": None}
+    assert reasons == {"overall": None, "mobility": "Écrit à la main.", "vision": None, "hearing": None}
 
 
 def test_messages_left_without_an_answer_are_read_again(visit, use_ai):
@@ -314,7 +314,7 @@ def test_a_message_can_correct_evidence(visit, use_ai):
 
 def test_the_ai_gets_no_personal_data(client, people, visit, use_ai):
     visit.started()
-    ai = use_ai(chat_turn(), score_sheet(hearing=None, sensory=None, vision=None))
+    ai = use_ai(chat_turn(), score_sheet(hearing=None, vision=None))
     visit.say("Bonjour")
     visit.record("wheelchair_ramps")
     assert visit.suggest().status_code == 200
@@ -332,7 +332,7 @@ def test_correcting_evidence_removes_only_the_reasons_it_makes_wrong(visit, use_
     visit.record("wheelchair_ramps", "not_met", "Trois marches.")
     scores = {s["area"]: (s["suggested_value"], s["reason"]) for s in visit.details()["scores"]}
     assert scores["mobility"] == (8, None) and scores["overall"] == (7, None)
-    assert scores["sensory"] == (6.5, "Rampe large.")
+    assert scores["hearing"] == (7.5, "Rampe large.")
     again = visit.suggest().json()[1]
     assert again["suggested_value"] == 3 and again["reason"] == "Rampe large."
 
@@ -350,7 +350,7 @@ def test_service_dog_answer_by_hand(visit):
     visit.started()
     saved = visit.record("animal_friendly", "partly_met", "Chiens d'assistance seulement.", {"service_dogs_accepted": True})
     assert saved.json()["details"] == {"service_dogs_accepted": True}
-    assert saved.json()["needs"] == ["sensory", "vision"] and saved.json()["source_message_id"] is None
+    assert saved.json()["needs"] == ["vision"] and saved.json()["source_message_id"] is None
 
 
 # Statuses and permissions
@@ -436,7 +436,7 @@ def test_confirmation_needs_the_end_of_the_visit_and_every_criterion(client, vis
     assert visit.confirm().status_code == 409
     use_ai(score_sheet(), score_sheet())
     scores = visit.suggest().json()
-    assert "Non vérifié" in scores[0]["reason"] and scores[4]["suggested_value"] is None
+    assert "Non vérifié" in scores[0]["reason"] and scores[3]["suggested_value"] is None
     refused = visit.confirm()
     assert refused.status_code == 409 and "braille_menu" in refused.json()["message"]
     assert client.get("/api/establishments").json() == [] and visit.request_status() == "visited"

@@ -56,10 +56,10 @@ describe('the reply language and script (D-35)', () => {
 });
 
 describe('the scripted replies', () => {
-  it('shows quiet cafés in Tunis, filtered for autism and sensory needs', () => {
+  it('shows quiet cafés in Tunis from the ambiance of the audit, without a need', () => {
     const reply = ask('Je cherche un café calme à Tunis');
     assert.deepEqual(reply.actions.map((a) => a.type), ['set_filters', 'show_places']);
-    assert.deepEqual(reply.actions[0], { type: 'set_filters', needs: ['sensory'], criteria: [], min_score: null });
+    assert.deepEqual(reply.actions[0], { type: 'set_filters', needs: [], criteria: [], min_score: null });
     const cafe = byName('Café Exemple 1');
     assert.deepEqual(reply.actions[1], { type: 'show_places', establishment_ids: [cafe.id] });
     assert.deepEqual(reply.places.map((p) => p.establishment.id), [cafe.id]);
@@ -78,11 +78,23 @@ describe('the scripted replies', () => {
   });
 
   it('quotes scores as they are in the data, sorted by the need asked for', () => {
-    const reply = ask('Un lieu calme à Sousse');
-    const scores = reply.places.map((p) => p.establishment.scores.sensory);
+    const reply = ask('Un lieu pour fauteuil roulant à Sousse');
+    const scores = reply.places.map((p) => p.establishment.scores.mobility);
     assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
     for (const place of reply.places) {
-      assert.ok(place.reasons[0]!.includes(String(place.establishment.scores.sensory).replace('.', ',')));
+      assert.ok(place.reasons[0]!.includes(String(place.establishment.scores.mobility).replace('.', ',')));
+    }
+  });
+
+  it('never shows a noisy place to someone who asks for a quiet one', () => {
+    for (const text of ['Un lieu calme', 'Un lieu calme à Sousse', 'Un lieu calme pour fauteuil roulant']) {
+      const reply = ask(text);
+      assert.ok(reply.places.length > 0, text);
+      for (const { establishment, reasons } of reply.places) {
+        const ambiance = places.find((p) => p.id === establishment.id)!.criteria.find((c) => c.criterion === 'ambiance')!;
+        assert.equal(ambiance.result, 'met');
+        assert.ok(reasons.some((reason) => reason.includes(ambiance.note!)));
+      }
     }
   });
 

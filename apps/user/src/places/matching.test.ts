@@ -5,7 +5,7 @@ import { matchPlace, topMatches } from './matching.ts';
 
 const place = (id: string, city: string, scores: [number, number, number] | null, category = 'cafe') => ({
   id, name: id, category, city, position: { longitude: 10.18, latitude: 36.8 }, verified: scores !== null,
-  scores: scores && { overall: 9, sensory: 9, mobility: scores[0], vision: scores[1], hearing: scores[2] },
+  scores: scores && { overall: 9, mobility: scores[0], vision: scores[1], hearing: scores[2] },
 }) as unknown as Place;
 
 const places = [

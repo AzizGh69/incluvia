@@ -2,7 +2,7 @@ from tests.helpers import OPENING
 from tests.test_requests import open_request, publish
 
 
-def place(client, people, name, lon, lat, category="cafe", scores=(7, 8, 6.5, 5, 7.5), criteria=(("wheelchair_ramps", "met"),)):
+def place(client, people, name, lon, lat, category="cafe", scores=(7, 8, 5, 7.5), criteria=(("wheelchair_ramps", "met"),)):
     body = {"establishment": OPENING["establishment"] | {"name": name, "category": category, "position": {"longitude": lon, "latitude": lat}}}
     sent = client.post("/api/business/opening-requests", json=body, headers=people["business"][0]).json()
     publish(sent["id"], people["admin"][1]["id"], scores, criteria)
@@ -15,7 +15,7 @@ def names(answer):
 
 def test_map_search(client, people):
     place(client, people, "Tunis", 10.18, 36.80)
-    place(client, people, "Sousse", 10.64, 35.82, "restaurant", (5, 3, 7, 6, 6), (("braille_menu", "met"),))
+    place(client, people, "Sousse", 10.64, 35.82, "restaurant", (5, 3, 6, 6), (("braille_menu", "met"),))
     hidden = open_request(client, people["business"][0], "Caché")
     assert names(client.get("/api/establishments")) == ["Sousse", "Tunis"]
     area = client.get("/api/establishments?west=10&south=36&east=11&north=37")

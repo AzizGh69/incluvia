@@ -5,7 +5,7 @@ import { needFacts } from './profileFacts.ts';
 
 const finding = (criterion: string, needs: string[], result: string) => ({ criterion, needs, result, note: null, details: {} });
 const place = {
-  scores: { overall: 8, mobility: 4, sensory: 9, vision: 6, hearing: 7 },
+  scores: { overall: 8, mobility: 4, vision: 6, hearing: 7 },
   criteria: [
     finding('wheelchair_ramps', ['mobility'], 'not_met'), finding('spacing', ['mobility', 'vision'], 'met'),
     finding('table_height', ['mobility'], 'not_applicable'), finding('braille_menu', ['vision'], 'partly_met'),

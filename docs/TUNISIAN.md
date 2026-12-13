@@ -90,7 +90,7 @@ Measured on 2026-12-12 with `openai/gpt-oss-120b` on Groq. Script: `backend/scri
 | Run | As expected | What was wrong |
 | --- | --- | --- |
 | First | 11 of 12 | One check was too loose: the right count was 10. Asked for a city instead of helping, promised that dogs are accepted everywhere, said "noted" when nothing was recorded |
-| After new instructions | 10 of 12 | **Offered a noisy café as calm for an autistic child** |
+| After new instructions | 10 of 12 | **Offered a noisy café as calm to someone who needed a calm one** |
 | Code chooses the places | 11 of 12 | One answer came in the wrong format |
 | Final design, full run | 12 of 12 | The answer about the guide dog was vague, and visit replies were in standard Arabic |
 

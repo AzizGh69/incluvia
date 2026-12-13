@@ -33,8 +33,8 @@ NO_STEPS = {
 
 # (message, conversation before it, what must be true of the answer)
 ASSISTANT = {
-    1: ("نوج على بلاصة هادئة لولدي الي عندو التوحد", [],
-        {"needs sensory": lambda a: filters(a) == ["sensory"],
+    1: ("نوج على بلاصة هادئة لولدي", [],
+        {"calm is not a need": lambda a: filters(a) == [],
          "only calm places": lambda a: bool(names(a)) and not names(a) & {JASMIN, FLEUR}}),
     2: ("امي تستعمل كرسي متحرك , اناهي القهوة لي ما فيهاش دروج", [],
         {"only cafés without steps": lambda a: bool(names(a)) and names(a) <= NO_STEPS, "needs mobility": lambda a: filters(a) == ["mobility"]}),

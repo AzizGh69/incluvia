@@ -55,15 +55,14 @@ Docker Desktop must be started. The script applies the new migrations. To also l
 
 ## Backend
 
-- Migrations `0004` (alerts), `0005` (accessibility answers in the reviews) and `0006` (messages to the assistant).
+- Migrations `0005` (alerts), `0006` (accessibility answers in the reviews) and `0007` (messages to the assistant).
 - New routes under `/api/admin/alerts` and `/api/admin/chats`. `GET /api/establishments/{id}` adds `verified_by` and `accessibility_feedback`.
 
 ## Not done yet
 
 - **Google Maps rating:** not shown. It needs a Google Places key and the Google identifier of each real place.
 - **"Accessibility Excellence":** left out for now, as decided.
-- The answers of the real AI were not tested on this branch, because no AI key is set on my computer.
 
-## Before merging into main
+## Joined with main
 
-`main` now has its own migration `0004` (`0004_three_needs`). Mine must be renumbered after it (`0005` to `0007`), and about 30 files were changed on both sides.
+The migrations were renumbered after `0004_three_needs` of `main`. A database made by the branch `user/accessibility-quick-fixes` has the old numbers: delete it once (`docker compose down -v`, which erases the local data), then run `py run.py`.

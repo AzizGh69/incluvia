@@ -99,16 +99,12 @@
       },
       "scores": {
         "overall": {
-          "value": 5,
-          "reason": "Un obstacle important pour le besoin sensoriel. Les autres besoins sont mieux couverts."
+          "value": 6,
+          "reason": "Bon accès en fauteuil roulant, mais un lieu bruyant et très fréquenté."
         },
         "mobility": {
           "value": 8,
           "reason": "Entrée sans marche, tables et passage adaptés. Toilettes à améliorer."
-        },
-        "sensory": {
-          "value": 3,
-          "reason": "Bruit et foule, sans espace plus calme."
         },
         "vision": {
           "value": 5,
@@ -141,7 +137,7 @@
         {
           "author": "yasmine",
           "stars": 2,
-          "comment": "Nous sommes repartis après dix minutes : trop de bruit et de lumière pour mon fils autiste.",
+          "comment": "Nous sommes repartis après dix minutes : trop de bruit et de lumière pour nous.",
           "days_ago": 3,
           "access": {
             "mobility": "yes"
@@ -213,10 +209,6 @@
         "mobility": {
           "value": 2.5,
           "reason": "Marches sans rampe et toilettes accessibles seulement par escalier."
-        },
-        "sensory": {
-          "value": 6,
-          "reason": "Bruit modéré et éclairage correct."
         },
         "vision": {
           "value": 4,
@@ -327,10 +319,6 @@
           "value": 8,
           "reason": "Entrée et allées adaptées. Pas de table ni de toilettes à évaluer."
         },
-        "sensory": {
-          "value": 8,
-          "reason": "Calme, et chien accepté."
-        },
         "vision": {
           "value": 7,
           "reason": "Allées dégagées et chien accepté. Pas de braille à évaluer."
@@ -413,10 +401,6 @@
         "mobility": {
           "value": 6,
           "reason": "Rampe raide et toilettes avec aide, mais salles larges."
-        },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Calme et lumière douce, mais les chiens d'assistance sont refusés."
         },
         "vision": {
           "value": 2.5,
@@ -501,10 +485,6 @@
           "value": 7.5,
           "reason": "Entrée sans marche et passage libre. Quelques tables seulement."
         },
-        "sensory": {
-          "value": 6,
-          "reason": "Ambiance modérée, et chien accepté."
-        },
         "vision": {
           "value": 5,
           "reason": "Passage libre et chien accepté, mais pas de braille."
@@ -587,10 +567,6 @@
         "mobility": {
           "value": 2,
           "reason": "Marches sans rampe et toilettes à l'étage."
-        },
-        "sensory": {
-          "value": 2,
-          "reason": "Bruit, lumière vive et foule, sans endroit plus calme."
         },
         "vision": {
           "value": 3,
@@ -679,15 +655,11 @@
       "scores": {
         "overall": {
           "value": 6,
-          "reason": "Bon pour la vision et le besoin sensoriel, mais l'audition reste limitée."
+          "reason": "Bon pour la vision, et un lieu calme. L'audition reste limitée."
         },
         "mobility": {
           "value": 6.5,
           "reason": "Légère pente à l'entrée, allées dégagées."
-        },
-        "sensory": {
-          "value": 8,
-          "reason": "Calme, et chien accepté."
         },
         "vision": {
           "value": 8,
@@ -763,10 +735,6 @@
         "mobility": {
           "value": 8.5,
           "reason": "Entrée sans marche, salles larges et toilettes accessibles."
-        },
-        "sensory": {
-          "value": 8,
-          "reason": "Calme et lumière douce, chien accepté."
         },
         "vision": {
           "value": 7,
@@ -856,10 +824,6 @@
         "mobility": {
           "value": 6,
           "reason": "Rampe un peu raide et toilettes accessibles avec effort."
-        },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Bruit modéré, chien accepté."
         },
         "vision": {
           "value": 5,
@@ -986,10 +950,6 @@
           "value": 9.5,
           "reason": "Entrée, tables, allées et toilettes adaptées, au même niveau."
         },
-        "sensory": {
-          "value": 6,
-          "reason": "Salle animée, avec une terrasse plus calme."
-        },
         "vision": {
           "value": 5,
           "reason": "Passage libre et chien accepté, mais aucun menu adapté."
@@ -1092,16 +1052,12 @@
       },
       "scores": {
         "overall": {
-          "value": 7,
+          "value": 6,
           "reason": "Un lieu calme et prévisible. La marche à l’entrée demande de l’aide."
         },
         "mobility": {
           "value": 6,
           "reason": "Rampe mobile sur demande, et porte des toilettes étroite."
-        },
-        "sensory": {
-          "value": 9.5,
-          "reason": "Pas de musique, lumière douce et salle calme à l’écart."
         },
         "vision": {
           "value": 5,
@@ -1116,7 +1072,7 @@
         {
           "author": "yasmine",
           "stars": 5,
-          "comment": "Mon fils est autiste et il est resté une heure sans stress. Il y a une petite salle au calme, et personne ne nous a pressés.",
+          "comment": "Nous sommes restés une heure avec mon fils. Il y a une petite salle au calme, et personne ne nous a pressés.",
           "days_ago": 17,
           "access": {
             "mobility": "yes"
@@ -1207,10 +1163,6 @@
           "value": 8.5,
           "reason": "Entrée sans marche, ascenseur et toilettes adaptées. Comptoir haut."
         },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Calme en général, mais bruyant pendant les spectacles."
-        },
         "vision": {
           "value": 6.5,
           "reason": "Grands espaces et gros caractères, mais pas de braille."
@@ -1300,10 +1252,6 @@
           "value": 8,
           "reason": "Rampe fixe, porte automatique et allées larges."
         },
-        "sensory": {
-          "value": 8,
-          "reason": "Peu de bruit, et un ordre de passage clair."
-        },
         "vision": {
           "value": 6.5,
           "reason": "Braille sur les boîtes, mais affiches en petits caractères."
@@ -1386,10 +1334,6 @@
         "mobility": {
           "value": 8,
           "reason": "Rampe et deux chambres adaptées au rez-de-chaussée."
-        },
-        "sensory": {
-          "value": 6,
-          "reason": "Chambres calmes, mais hall bruyant."
         },
         "vision": {
           "value": 4,
@@ -1480,10 +1424,6 @@
           "value": 6,
           "reason": "Rampe et tables adaptées, mais toilettes inaccessibles en fauteuil."
         },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Salle calme, musique en terrasse."
-        },
         "vision": {
           "value": 5,
           "reason": "Passage libre, mais pas de menu en braille."
@@ -1558,10 +1498,6 @@
         "mobility": {
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 7,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 9,
@@ -1652,10 +1588,6 @@
           "value": 8,
           "reason": "Adapté : entrée, tables, circulation. À améliorer : toilettes."
         },
-        "sensory": {
-          "value": 9.5,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 5.5,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. Obstacle : menu en braille."
@@ -1738,10 +1670,6 @@
         "mobility": {
           "value": 6.5,
           "reason": "Adapté : tables, circulation. À améliorer : entrée, toilettes."
-        },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 5,
@@ -1826,10 +1754,6 @@
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
         },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
-        },
         "vision": {
           "value": 7,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. À améliorer : menu en braille."
@@ -1913,10 +1837,6 @@
           "value": 9,
           "reason": "Adapté : entrée, tables, circulation."
         },
-        "sensory": {
-          "value": 8.5,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 8,
           "reason": "Adapté : circulation, accueil des chiens d'assistance."
@@ -1991,10 +1911,6 @@
         "mobility": {
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 5.5,
@@ -2079,10 +1995,6 @@
           "value": 8,
           "reason": "Adapté : entrée, tables, toilettes. À améliorer : circulation."
         },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 7.5,
           "reason": "Adapté : menu en braille, accueil des chiens d'assistance. À améliorer : circulation."
@@ -2165,10 +2077,6 @@
         "mobility": {
           "value": 1.5,
           "reason": "À améliorer : tables. Obstacle : entrée, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 2,
-          "reason": "À améliorer : accueil des chiens d'assistance. Obstacle : ambiance."
         },
         "vision": {
           "value": 2.5,
@@ -2259,10 +2167,6 @@
           "value": 8.5,
           "reason": "Adapté : entrée, tables, circulation. À améliorer : toilettes."
         },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
-        },
         "vision": {
           "value": 7,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. À améliorer : menu en braille."
@@ -2337,10 +2241,6 @@
         "mobility": {
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
         },
         "vision": {
           "value": 8,
@@ -2425,10 +2325,6 @@
           "value": 8,
           "reason": "Adapté : entrée, tables, circulation. À améliorer : toilettes."
         },
-        "sensory": {
-          "value": 8.5,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 7,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. À améliorer : menu en braille."
@@ -2512,10 +2408,6 @@
           "value": 5.5,
           "reason": "À améliorer : entrée, tables, circulation. Obstacle : toilettes."
         },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
-        },
         "vision": {
           "value": 7.5,
           "reason": "Adapté : menu en braille, accueil des chiens d'assistance. À améliorer : circulation."
@@ -2598,10 +2490,6 @@
         "mobility": {
           "value": 2,
           "reason": "À améliorer : tables, circulation. Obstacle : entrée, toilettes."
-        },
-        "sensory": {
-          "value": 5.5,
-          "reason": "À améliorer : ambiance, accueil des chiens d'assistance."
         },
         "vision": {
           "value": 4,
@@ -2692,10 +2580,6 @@
           "value": 8.5,
           "reason": "Adapté : entrée, circulation, toilettes. À améliorer : tables."
         },
-        "sensory": {
-          "value": 8.5,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 5.5,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. Obstacle : menu en braille."
@@ -2771,10 +2655,6 @@
           "value": 6.5,
           "reason": "Adapté : circulation. À améliorer : entrée, toilettes."
         },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 9.5,
           "reason": "Adapté : circulation, menu en braille, accueil des chiens d'assistance."
@@ -2849,10 +2729,6 @@
         "mobility": {
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 9,
@@ -2930,16 +2806,12 @@
       },
       "scores": {
         "overall": {
-          "value": 7,
+          "value": 6.5,
           "reason": "Points forts : tables, circulation, échanges écrits, ambiance. Obstacles : langue des signes, menu en braille."
         },
         "mobility": {
           "value": 6.5,
           "reason": "Adapté : tables, circulation. À améliorer : entrée, toilettes."
-        },
-        "sensory": {
-          "value": 9.5,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
         },
         "vision": {
           "value": 5.5,
@@ -3024,10 +2896,6 @@
           "value": 8,
           "reason": "Adapté : entrée, tables, toilettes. À améliorer : circulation."
         },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
-        },
         "vision": {
           "value": 5,
           "reason": "Adapté : accueil des chiens d'assistance. À améliorer : circulation. Obstacle : menu en braille."
@@ -3102,10 +2970,6 @@
         "mobility": {
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
         },
         "vision": {
           "value": 9.5,
@@ -3190,10 +3054,6 @@
           "value": 9,
           "reason": "Adapté : entrée, circulation."
         },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 8,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. À améliorer : menu en braille."
@@ -3268,10 +3128,6 @@
         "mobility": {
           "value": 8,
           "reason": "Adapté : entrée, tables, toilettes. À améliorer : circulation."
-        },
-        "sensory": {
-          "value": 6.5,
-          "reason": "Adapté : accueil des chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 5,
@@ -3355,10 +3211,6 @@
         "mobility": {
           "value": 6.5,
           "reason": "Adapté : entrée. À améliorer : tables, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 2.5,
-          "reason": "Adapté : accueil des chiens d'assistance. Obstacle : ambiance."
         },
         "vision": {
           "value": 4,
@@ -3449,10 +3301,6 @@
           "value": 9.5,
           "reason": "Adapté : entrée, tables, circulation, toilettes."
         },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 8,
           "reason": "Adapté : circulation, accueil des chiens d'assistance. À améliorer : menu en braille."
@@ -3527,10 +3375,6 @@
         "mobility": {
           "value": 8,
           "reason": "Adapté : entrée, tables, circulation. À améliorer : toilettes."
-        },
-        "sensory": {
-          "value": 9,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
         },
         "vision": {
           "value": 5.5,
@@ -3615,10 +3459,6 @@
           "value": 8.5,
           "reason": "Adapté : entrée, circulation."
         },
-        "sensory": {
-          "value": 8.5,
-          "reason": "Adapté : ambiance, accueil des chiens d'assistance."
-        },
         "vision": {
           "value": 8,
           "reason": "Adapté : circulation, accueil des chiens d'assistance."
@@ -3687,16 +3527,12 @@
       },
       "scores": {
         "overall": {
-          "value": 7.5,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 8.0,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 10.0,
           "reason": "Adapté : entrée, mobilier, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 6.0,
-          "reason": "À améliorer : ambiance, chiens d'assistance."
         },
         "vision": {
           "value": 7.5,
@@ -3780,16 +3616,12 @@
       },
       "scores": {
         "overall": {
-          "value": 4.5,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 4.0,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 4.0,
           "reason": "À améliorer : mobilier, toilettes. Obstacle : entrée, circulation."
-        },
-        "sensory": {
-          "value": 6.0,
-          "reason": "À améliorer : ambiance, chiens d'assistance."
         },
         "vision": {
           "value": 3.0,
@@ -3867,16 +3699,12 @@
       },
       "scores": {
         "overall": {
-          "value": 8.5,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 8.0,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 9.0,
           "reason": "Adapté : entrée, mobilier, circulation. À améliorer : toilettes."
-        },
-        "sensory": {
-          "value": 10.0,
-          "reason": "Adapté : ambiance, chiens d'assistance."
         },
         "vision": {
           "value": 8.5,
@@ -3960,16 +3788,12 @@
       },
       "scores": {
         "overall": {
-          "value": 6.0,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 5.0,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 6.5,
           "reason": "Adapté : entrée, circulation. À améliorer : mobilier. Obstacle : toilettes."
-        },
-        "sensory": {
-          "value": 8.0,
-          "reason": "Adapté : ambiance. À améliorer : chiens d'assistance."
         },
         "vision": {
           "value": 6.0,
@@ -4059,16 +3883,12 @@
       },
       "scores": {
         "overall": {
-          "value": 9.0,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 9.5,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 10.0,
           "reason": "Adapté : entrée, mobilier, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 8.0,
-          "reason": "Adapté : ambiance. À améliorer : chiens d'assistance."
         },
         "vision": {
           "value": 8.5,
@@ -4146,16 +3966,12 @@
       },
       "scores": {
         "overall": {
-          "value": 7.5,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 6.5,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 7.0,
           "reason": "Adapté : mobilier. À améliorer : entrée, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 10.0,
-          "reason": "Adapté : ambiance, chiens d'assistance."
         },
         "vision": {
           "value": 8.5,
@@ -4240,15 +4056,11 @@
       "scores": {
         "overall": {
           "value": 8.0,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 9.0,
           "reason": "Adapté : entrée, mobilier, toilettes. À améliorer : circulation."
-        },
-        "sensory": {
-          "value": 8.0,
-          "reason": "Adapté : ambiance. À améliorer : chiens d'assistance."
         },
         "vision": {
           "value": 6.0,
@@ -4383,16 +4195,12 @@
       },
       "scores": {
         "overall": {
-          "value": 7.0,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 6.5,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 8.0,
           "reason": "Adapté : mobilier, circulation. À améliorer : entrée, toilettes."
-        },
-        "sensory": {
-          "value": 10.0,
-          "reason": "Adapté : ambiance, chiens d'assistance."
         },
         "vision": {
           "value": 6.5,
@@ -4470,16 +4278,12 @@
       },
       "scores": {
         "overall": {
-          "value": 8.5,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "value": 8.0,
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 10.0,
           "reason": "Adapté : entrée, mobilier, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 10.0,
-          "reason": "Adapté : ambiance, chiens d'assistance."
         },
         "vision": {
           "value": 6.5,
@@ -4564,15 +4368,11 @@
       "scores": {
         "overall": {
           "value": 7.5,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 8.0,
           "reason": "Adapté : circulation, toilettes. À améliorer : entrée, mobilier."
-        },
-        "sensory": {
-          "value": 8.0,
-          "reason": "Adapté : chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 10.0,
@@ -4657,15 +4457,11 @@
       "scores": {
         "overall": {
           "value": 8.0,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 8.0,
           "reason": "Adapté : entrée, mobilier. À améliorer : circulation, toilettes."
-        },
-        "sensory": {
-          "value": 8.0,
-          "reason": "Adapté : chiens d'assistance. À améliorer : ambiance."
         },
         "vision": {
           "value": 7.5,
@@ -4744,15 +4540,11 @@
       "scores": {
         "overall": {
           "value": 3.0,
-          "reason": "Résumé des quatre besoins, relevés pendant la visite."
+          "reason": "Résumé des trois besoins, relevés pendant la visite."
         },
         "mobility": {
           "value": 2.5,
           "reason": "À améliorer : mobilier. Obstacle : entrée, circulation, toilettes."
-        },
-        "sensory": {
-          "value": 4.0,
-          "reason": "À améliorer : chiens d'assistance. Obstacle : ambiance."
         },
         "vision": {
           "value": 3.0,

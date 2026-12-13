@@ -8,7 +8,7 @@ from app.main import app
 from tests.helpers import FakeAi, chat_turn, make_association, score_sheet
 from tests.test_requests import business_view, open_request
 
-SCORES = {"overall": 6, "mobility": 8, "sensory": 6.5, "vision": 4, "hearing": 7.5}
+SCORES = {"overall": 6, "mobility": 8, "vision": 4, "hearing": 7.5}
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def test_a_member_carries_out_the_visit_and_an_admin_publishes(client, people, g
         for criterion in CriterionCode:
             body = {"result": "met", "note": "Bien.", "details": {}}
             assert client.put(f"{url}/evidence/{criterion}", json=body, headers=member).status_code == 200
-        assert len(client.post(f"{url}/suggested-scores", headers=member).json()) == 5
+        assert len(client.post(f"{url}/suggested-scores", headers=member).json()) == 4
     finally:
         app.dependency_overrides.clear()
 

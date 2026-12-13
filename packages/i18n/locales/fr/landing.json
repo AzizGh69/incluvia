@@ -10,7 +10,7 @@
   },
   "hero": {
     "title": "Un {{score}} sur 10 peut cacher un escalier.",
-    "text": "{{name}} note les lieux de Tunisie pour la mobilité, l'autisme, la vue et l'audition, après une visite sur place. Vous savez à quoi vous attendre avant de partir.",
+    "text": "{{name}} note les lieux de Tunisie pour la mobilité, la vue et l'audition, après une visite sur place. Vous savez à quoi vous attendre avant de partir.",
     "openMap": "Ouvrir la carte",
     "noAccount": "Sans créer de compte."
   },
@@ -21,17 +21,15 @@
     "choose": "Et pour vous ? Choisissez un besoin.",
     "found": {
       "mobility": "Marches à l'entrée, sans rampe. Toilettes à l'étage, par un escalier étroit.",
-      "sensory": "Calme, lumière douce, peu de monde. Chiens d'assistance acceptés.",
       "vision": "Menu en braille disponible. Chiens d'assistance acceptés.",
       "hearing": "Une personne de l'équipe communique en langue des signes. L'alarme a aussi un signal lumineux."
     }
   },
   "needs": {
     "title": "Ce que nous vérifions pour chaque besoin",
-    "text": "La même liste à chaque visite. Le score global s'affiche toujours avec les quatre autres.",
+    "text": "La même liste à chaque visite. Le score global s'affiche toujours avec les trois autres. Nous notons aussi l'ambiance : le bruit, la lumière et l'affluence.",
     "checked": {
       "mobility": "Les rampes, la hauteur des tables, l'espace pour circuler et l'accès aux toilettes.",
-      "sensory": "Le bruit, la lumière, l'affluence et l'accueil des chiens d'assistance.",
       "vision": "Le menu en braille, les obstacles sur le passage et l'accueil des chiens d'assistance.",
       "hearing": "La langue des signes, la communication par écrit et les alertes lumineuses."
     }
@@ -60,7 +58,7 @@
     "text": "L'assistant de la carte comprend le français, l'arabe, le tunisien et l'anglais, à l'écrit ou à l'oral. Il montre les lieux qui vous conviennent, dit pourquoi, et signale les obstacles.",
     "chat": "Exemple de conversation",
     "caption": "Exemple avec un lieu fictif. La même question, dans trois langues.",
-    "answer": "Café Exemple 1, à Tunis : {{score}} sur 10 pour l'autisme et le sensoriel.\nAttention, le passage est étroit près du comptoir.",
+    "answer": "Café Exemple 1, à Tunis : calme, lumière douce et peu de monde.\nAttention, le passage est étroit près du comptoir.",
     "action": "Essayer sur la carte"
   },
   "business": {

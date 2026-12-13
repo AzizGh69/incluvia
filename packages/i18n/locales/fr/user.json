@@ -84,6 +84,7 @@
   },
   "criteriaSection": {
     "empty": "Aucun point vérifié pour ce besoin.",
+    "general": "Informations générales",
     "criteria": {
       "wheelchair_ramps": "Rampes pour fauteuil roulant",
       "table_height": "Hauteur des tables",

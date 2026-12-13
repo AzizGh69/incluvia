@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Armchair, Braces, Captions, CircleHelp, Dog, Hand, MessageSquareText, Move, ScanText, SquareParking, Store, Toilet, Type, DoorOpen, BellRing, type LucideIcon } from 'lucide-react';
+import { Armchair, Braces, Captions, CircleHelp, ClipboardList, Dog, Hand, MessageSquareText, Move, ScanText, SquareParking, Store, Toilet, Type, DoorOpen, BellRing, type LucideIcon } from 'lucide-react';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { NeedIcon, ScoreBadge, cx, useUi } from '@dauphine-ey/ui';
 import type { CriterionFinding } from '../api/types';
-import { itemFindings, needLevel, type ItemFinding } from '../data/dimensions';
+import { STATUS, itemFindings, needLevel, type ItemFinding } from '../data/dimensions';
 import type { Declared, Place } from '../data/places';
 import { NEEDS, type Need } from '../data/scores';
 import { MoreButton } from '../components/MoreButton';
@@ -34,7 +34,33 @@ export function AccessSection({ place, criteria, declared, full }: Props) {
         <Dimension key={need} need={need} place={place} full={full} items={itemFindings(need, criteria)} declared={declared} mine={needs.includes(need)} />
       ))}
     </div>
+    {full && <General criteria={criteria.filter((c) => c.needs.length === 0)} />}
     </div>
+  );
+}
+
+/** What the visit recorded without a score: no need is judged on it, such as the ambiance (D-52). */
+function General({ criteria }: { criteria: CriterionFinding[] }) {
+  const { t } = useTranslation();
+  if (criteria.length === 0) return null;
+  return (
+    <section className="rounded-2xl border border-line-subtle p-3">
+      <div className="flex items-center gap-x-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink"><ClipboardList aria-hidden className="size-5.5" /></span>
+        <h4 className="font-bold">{t('criteriaSection.general')}</h4>
+      </div>
+      <ul className="mt-2.5 grid gap-px border-t border-line-subtle pt-1">
+        {criteria.map(({ criterion, result, note }) => (
+          <li key={criterion} className="py-1.5">
+            <p className="flex items-center justify-between gap-x-2">
+              <span className="text-sm font-semibold">{t(`criteriaSection.criteria.${criterion}`)}</span>
+              <StatusIcon status={STATUS[result]} />
+            </p>
+            {note && <p dir="auto" className="text-sm text-ink-muted">{note}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

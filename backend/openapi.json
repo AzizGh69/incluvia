@@ -323,23 +323,6 @@
                       }
                     },
                     {
-                      "code": "sensory",
-                      "names": {
-                        "fr": {
-                          "text": "Autisme / sensoriel",
-                          "needs_review": false
-                        },
-                        "en": {
-                          "text": "Autism / sensory",
-                          "needs_review": false
-                        },
-                        "ar": {
-                          "text": "التوحد / الحساسية الحسية",
-                          "needs_review": true
-                        }
-                      }
-                    },
-                    {
                       "code": "vision",
                       "names": {
                         "fr": {
@@ -600,9 +583,7 @@
                           "needs_review": true
                         }
                       },
-                      "needs": [
-                        "sensory"
-                      ],
+                      "needs": [],
                       "results": [
                         "met",
                         "partly_met",
@@ -627,7 +608,6 @@
                         }
                       },
                       "needs": [
-                        "sensory",
                         "vision"
                       ],
                       "results": [
@@ -964,7 +944,6 @@
                     "scores": {
                       "overall": 7,
                       "mobility": 8,
-                      "sensory": 6.5,
                       "vision": 5,
                       "hearing": 7.5
                     },
@@ -992,7 +971,6 @@
                     "scores": {
                       "overall": 5.5,
                       "mobility": 3,
-                      "sensory": 7,
                       "vision": 6,
                       "hearing": 6
                     },
@@ -1062,7 +1040,6 @@
                   "scores": {
                     "overall": 7,
                     "mobility": 8,
-                    "sensory": 6.5,
                     "vision": 5,
                     "hearing": 7.5
                   },
@@ -1156,9 +1133,7 @@
                     },
                     {
                       "criterion": "ambiance",
-                      "needs": [
-                        "sensory"
-                      ],
+                      "needs": [],
                       "result": "partly_met",
                       "note": "Calme le matin, bruyant à midi.",
                       "details": {}
@@ -1166,7 +1141,6 @@
                     {
                       "criterion": "animal_friendly",
                       "needs": [
-                        "sensory",
                         "vision"
                       ],
                       "result": "met",
@@ -1753,7 +1727,7 @@
                     {
                       "type": "set_filters",
                       "needs": [
-                        "sensory"
+                        "mobility"
                       ],
                       "criteria": [],
                       "min_score": 6
@@ -1792,7 +1766,6 @@
                         "scores": {
                           "overall": 7,
                           "mobility": 8,
-                          "sensory": 6.5,
                           "vision": 5,
                           "hearing": 7.5
                         },
@@ -1809,8 +1782,8 @@
                         ]
                       },
                       "reasons": [
-                        "Score autisme / sensoriel : 6,5 sur 10",
-                        "Calme le matin"
+                        "Score mobilité : 8 sur 10",
+                        "Rampe à l'entrée"
                       ],
                       "barriers": [
                         "Bruyant à midi"
@@ -2088,7 +2061,6 @@
                     "scores": {
                       "overall": 7,
                       "mobility": 8,
-                      "sensory": 6.5,
                       "vision": 5,
                       "hearing": 7.5
                     }
@@ -2198,7 +2170,6 @@
                   "scores": {
                     "overall": 7,
                     "mobility": 8,
-                    "sensory": 6.5,
                     "vision": 5,
                     "hearing": 7.5
                   }
@@ -2822,11 +2793,6 @@
                       "reason": "Rampe et tables adaptées. Passage étroit au comptoir."
                     },
                     {
-                      "area": "sensory",
-                      "value": 6.5,
-                      "reason": "Calme le matin, bruyant à midi."
-                    },
-                    {
                       "area": "vision",
                       "value": 5,
                       "reason": "Pas de menu en braille."
@@ -2913,9 +2879,7 @@
                     },
                     {
                       "criterion": "ambiance",
-                      "needs": [
-                        "sensory"
-                      ],
+                      "needs": [],
                       "result": "partly_met",
                       "note": "Calme le matin, bruyant à midi.",
                       "details": {}
@@ -2923,7 +2887,6 @@
                     {
                       "criterion": "animal_friendly",
                       "needs": [
-                        "sensory",
                         "vision"
                       ],
                       "result": "met",
@@ -4126,7 +4089,6 @@
                 "example": {
                   "criterion": "animal_friendly",
                   "needs": [
-                    "sensory",
                     "vision"
                   ],
                   "result": "met",
@@ -4285,16 +4247,6 @@
                       "table_height",
                       "spacing",
                       "toilet_passage"
-                    ]
-                  },
-                  {
-                    "area": "sensory",
-                    "suggested_value": 6.5,
-                    "confirmed_value": null,
-                    "reason": "Calme le matin, bruyant à midi.",
-                    "criteria": [
-                      "ambiance",
-                      "animal_friendly"
                     ]
                   },
                   {
@@ -6022,7 +5974,6 @@
                 "example": {
                   "criterion": "animal_friendly",
                   "needs": [
-                    "sensory",
                     "vision"
                   ],
                   "result": "met",
@@ -6181,16 +6132,6 @@
                       "table_height",
                       "spacing",
                       "toilet_passage"
-                    ]
-                  },
-                  {
-                    "area": "sensory",
-                    "suggested_value": 6.5,
-                    "confirmed_value": null,
-                    "reason": "Calme le matin, bruyant à midi.",
-                    "criteria": [
-                      "ambiance",
-                      "animal_friendly"
                     ]
                   },
                   {
@@ -6473,9 +6414,7 @@
                     },
                     {
                       "criterion": "ambiance",
-                      "needs": [
-                        "sensory"
-                      ],
+                      "needs": [],
                       "result": "partly_met",
                       "note": "Calme le matin, bruyant à midi.",
                       "details": {},
@@ -6486,7 +6425,6 @@
                     {
                       "criterion": "animal_friendly",
                       "needs": [
-                        "sensory",
                         "vision"
                       ],
                       "result": "met",
@@ -6529,16 +6467,6 @@
                         "table_height",
                         "spacing",
                         "toilet_passage"
-                      ]
-                    },
-                    {
-                      "area": "sensory",
-                      "suggested_value": 6.5,
-                      "confirmed_value": 6.5,
-                      "reason": "Calme le matin, bruyant à midi.",
-                      "criteria": [
-                        "ambiance",
-                        "animal_friendly"
                       ]
                     },
                     {
@@ -9808,7 +9736,8 @@
               "$ref": "#/components/schemas/NeedCode"
             },
             "type": "array",
-            "title": "Needs"
+            "title": "Needs",
+            "description": "Empty for general information, such as the ambiance."
           },
           "result": {
             "$ref": "#/components/schemas/ResultCode"
@@ -10116,7 +10045,8 @@
               "$ref": "#/components/schemas/NeedCode"
             },
             "type": "array",
-            "title": "Needs"
+            "title": "Needs",
+            "description": "Empty for general information, such as the ambiance."
           },
           "result": {
             "$ref": "#/components/schemas/ResultCode"
@@ -10537,7 +10467,6 @@
         "type": "string",
         "enum": [
           "mobility",
-          "sensory",
           "vision",
           "hearing"
         ],
@@ -11431,14 +11360,13 @@
           "scores"
         ],
         "title": "ScoreConfirmation",
-        "description": "The five scores chosen by the auditor, changed or not. Confirming publishes the place.",
+        "description": "The four scores chosen by the auditor, changed or not. Confirming publishes the place.",
         "examples": [
           {
             "scores": {
               "hearing": 7.5,
               "mobility": 8,
               "overall": 7,
-              "sensory": 6.5,
               "vision": 5
             }
           }
@@ -11469,18 +11397,6 @@
               }
             ],
             "title": "Mobility"
-          },
-          "sensory": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sensory"
           },
           "vision": {
             "anyOf": [
@@ -11527,13 +11443,6 @@
             "title": "Mobility",
             "description": "Out of 10, higher is better."
           },
-          "sensory": {
-            "type": "number",
-            "maximum": 10.0,
-            "minimum": 0.0,
-            "title": "Sensory",
-            "description": "Out of 10, higher is better."
-          },
           "vision": {
             "type": "number",
             "maximum": 10.0,
@@ -11553,12 +11462,11 @@
         "required": [
           "overall",
           "mobility",
-          "sensory",
           "vision",
           "hearing"
         ],
         "title": "ScoreSet",
-        "description": "The five confirmed scores. Always show the overall score together with the four others."
+        "description": "The four confirmed scores. Always show the overall score together with the three others."
       },
       "Session": {
         "properties": {

@@ -135,18 +135,17 @@ class ScoreReasons(BaseModel):
 
     overall: ReasonText = None
     mobility: ReasonText = None
-    sensory: ReasonText = None
     vision: ReasonText = None
     hearing: ReasonText = None
 
 
 class ScoreConfirmation(BaseModel):
-    """The five scores chosen by the auditor, changed or not. Confirming publishes the place."""
+    """The four scores chosen by the auditor, changed or not. Confirming publishes the place."""
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"scores": {"overall": 7, "mobility": 8, "sensory": 6.5, "vision": 5, "hearing": 7.5}}
+                {"scores": {"overall": 7, "mobility": 8, "vision": 5, "hearing": 7.5}}
             ]
         }
     )

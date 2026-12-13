@@ -34,7 +34,7 @@ def set_status(request_id, status):
         session.commit()
 
 
-def publish(request_id, admin_id, scores=(7, 8, 6.5, 5, 7.5), criteria=(("wheelchair_ramps", "met"),)):
+def publish(request_id, admin_id, scores=(7, 8, 5, 7.5), criteria=(("wheelchair_ramps", "met"),)):
     """Inserts a confirmed audit with its scores, as the confirmation route will."""
     with SessionLocal() as session:
         request = session.get(Request, request_id)
@@ -45,7 +45,7 @@ def publish(request_id, admin_id, scores=(7, 8, 6.5, 5, 7.5), criteria=(("wheelc
         audit.status = "confirmed"
         audit.confirmed_at = datetime.now(UTC)
         session.flush()
-        for need, value in zip((None, "mobility", "sensory", "vision", "hearing"), scores, strict=True):
+        for need, value in zip((None, "mobility", "vision", "hearing"), scores, strict=True):
             session.add(Score(audit_id=audit.id, need_code=need, suggested_value=value, confirmed_value=value))
         for criterion, result in criteria:
             session.add(Evidence(audit_id=audit.id, criterion_code=criterion, result_code=result))

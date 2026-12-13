@@ -10,7 +10,6 @@ Edit this file, then run `python -m app.ontology.load` again.
 # code: (French, English, Arabic)
 NEEDS = {
     "mobility": ("Mobilité / fauteuil roulant", "Mobility / wheelchair", "الحركة / الكرسي المتحرك"),
-    "sensory": ("Autisme / sensoriel", "Autism / sensory", "التوحد / الحساسية الحسية"),
     "vision": ("Cécité / malvoyance", "Blind / low vision", "كف البصر / ضعف البصر"),
     "hearing": ("Surdité / malentendance", "Deaf / hard of hearing", "الصمم / ضعف السمع"),
 }
@@ -22,7 +21,8 @@ RESULTS = {
     "not_applicable": ("Non applicable", "Not applicable", "لا ينطبق"),
 }
 
-# "needs" gives each need and whether the link is confirmed by a decision.
+# "needs" gives each need and whether the link is confirmed by a decision. A criterion without any need is general
+# information: it counts only towards the overall score (D-52).
 CRITERIA = {
     "wheelchair_ramps": {
         "names": ("Rampes pour fauteuil roulant", "Wheelchair ramps", "منحدرات للكراسي المتحركة"),
@@ -66,12 +66,12 @@ CRITERIA = {
     },
     "ambiance": {
         "names": ("Ambiance", "Ambiance", "الأجواء"),
-        "needs": {"sensory": False},
+        "needs": {},
         "auditor_note": "What the atmosphere is like, such as noise, lighting and crowding.",
     },
     "animal_friendly": {
         "names": ("Animaux acceptés", "Animal friendly", "الترحيب بالحيوانات"),
-        "needs": {"sensory": False, "vision": False},
+        "needs": {"vision": False},
         "auditor_note": "Whether animals are welcome, with service dogs noted separately.",
     },
 }

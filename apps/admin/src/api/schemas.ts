@@ -328,7 +328,7 @@ export const associationSchema = z.object({
 export type Association = z.infer<typeof associationSchema>;
 
 const scoreSetSchema = z.object({
-  overall: scoreValue, mobility: scoreValue, sensory: scoreValue, vision: scoreValue, hearing: scoreValue,
+  overall: scoreValue, mobility: scoreValue, vision: scoreValue, hearing: scoreValue,
 });
 export type ScoreSet = z.infer<typeof scoreSetSchema>;
 

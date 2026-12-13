@@ -78,6 +78,7 @@
   },
   "criteriaSection": {
     "empty": "No points checked for this need.",
+    "general": "General information",
     "criteria": {
       "wheelchair_ramps": "Wheelchair ramps",
       "table_height": "Table height",

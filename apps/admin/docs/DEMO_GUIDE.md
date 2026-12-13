@@ -14,7 +14,7 @@ About 6 minutes. Everything shown is fictional: say so at the start. The assista
 | 6 | The report | Fill in the seven other criteria of the form. Open the summary, **Terminer la visite et demander les scores**, tick the box, **Envoyer à l’administration**, log out | Sending publishes nothing |
 | 7 | The review | Log in as **Administration**, open **Rapport : Café Exemple Médina** | The barrier is shown first, whatever the overall score. Each score lists its evidence |
 | 8 | The correction | Set the mobility score to 4, click **Confirmer et publier**: refused. Give a reason, publish | A correction needs a reason, and the suggested score is kept next to the confirmed one |
-| 9 | The publication | Open **Réponse de l’API publique** | The map receives the five scores and the criteria. No auditor, no message, no internal reason |
+| 9 | The publication | Open **Réponse de l’API publique** | The map receives the four scores and the criteria. No auditor, no message, no internal reason |
 
 Sentence for scene 4:
 

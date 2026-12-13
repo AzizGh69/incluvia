@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { AuditMessage, Evidence } from '../api/schemas';
-import { CRITERIA, CRITERION_CODES, RESULT_CODES, SOURCES, type CriterionCode } from '../domain/ontology';
+import { CRITERIA, CRITERION_CODES, RESULT_CODES, SOURCES, type CriterionCode, type NeedCode } from '../domain/ontology';
 
 /*
  * Schema-driven Generative UI. The AI never writes interface code: it names one of the cards below, with data
@@ -22,7 +22,7 @@ export const uiInstructionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('text'), props: z.object({ text: z.string().min(1).max(2000) }) }),
   assessment('confirmation'),
   assessment('mobility_assessment'),
-  assessment('sensory_assessment'),
+  assessment('ambiance_assessment'),
   assessment('communication_assessment'),
   assessment('vision_assessment'),
   z.object({
@@ -61,15 +61,17 @@ export function parseInstruction(raw: unknown): UiInstruction | UnusableInstruct
   };
 }
 
-const cardOf: Record<(typeof CRITERIA)[CriterionCode]['needs'][number], UiType> = {
+const cardOf: Record<NeedCode, AssessmentInstruction['type']> = {
   mobility: 'mobility_assessment',
-  sensory: 'sensory_assessment',
   vision: 'vision_assessment',
   hearing: 'communication_assessment',
 };
 
-/** The card for a criterion, from the first need it counts towards. */
-export const cardFor = (criterion: CriterionCode) => cardOf[CRITERIA[criterion].needs[0]] as AssessmentInstruction['type'];
+/** The card for a criterion, from the first need it counts towards. Only the ambiance counts towards none (D-52). */
+export const cardFor = (criterion: CriterionCode): AssessmentInstruction['type'] => {
+  const [need] = CRITERIA[criterion].needs;
+  return need ? cardOf[need] : 'ambiance_assessment';
+};
 
 /**
  * Cards to show under an answer of the assistant. If the AI sent instructions they are used. Otherwise they are

@@ -5,7 +5,7 @@ import { answerLocally, answerQuestion, readQuestion, understood } from './local
 
 const place = (id: string, category: string, city: string, mobility: number | null, ramps = 'met') => ({
   id, name: `Lieu ${id}`, category, city, position: { longitude: 10, latitude: id === 'b' ? 34.7 : 36.8 }, verified: mobility !== null,
-  scores: mobility === null ? null : { overall: 5, sensory: 5, mobility, vision: 5, hearing: 5 }, criteria: [{ criterion: 'wheelchair_ramps', result: ramps }],
+  scores: mobility === null ? null : { overall: 5, mobility, vision: 5, hearing: 5 }, criteria: [{ criterion: 'wheelchair_ramps', result: ramps }],
 }) as unknown as Place & PlaceDetails;
 const places = [place('a', 'restaurant', 'Tunis', 9, 'not_met'), place('b', 'restaurant', 'Sfax', 8), place('c', 'restaurant', 'Tunis', 6), place('d', 'cafe', 'Tunis', 9), place('e', 'restaurant', 'Tunis', null)];
 const around = {

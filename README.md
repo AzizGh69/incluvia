@@ -2,7 +2,7 @@
 
 `Dauphine-Ey` is the name of this repository and of its packages. People see the name Incluvia.
 
-An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
+An interactive map that helps people with disabilities find places that suit their needs, with accessibility scores based on real visits.
 
 **Status:** demo version, for a school / EY challenge, covering Tunisia. The three apps, the API, the AI and the sample data work together. Online for now: [landing page](https://incluvia.pages.dev), [map for users](https://incluvia-map.pages.dev), [admins and associations](https://incluvia-admin.pages.dev), [businesses](https://incluvia-business.pages.dev) ([how](docs/HOSTING.md)).
 
@@ -34,7 +34,7 @@ The first time takes a few minutes. It installs the packages, starts the databas
 3. The chatbot suggests scores, and the auditor confirms them.
 4. The place appears on the map, and the business receives a report explaining its score.
 
-Each place gets an overall score out of 10, plus one for each need: mobility, autism / sensory, vision and hearing.
+Each place gets an overall score out of 10, plus one for each need: mobility, vision and hearing.
 
 ## Who it is for
 

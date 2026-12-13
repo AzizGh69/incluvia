@@ -66,7 +66,7 @@ ONTOLOGY = {
 
 # Places
 CAFE_NAME = {"id": CAFE_ID, "name": "Café Exemple", "category": "cafe", "city": "Tunis"}
-CAFE_SCORES = {"overall": 7, "mobility": 8, "sensory": 6.5, "vision": 5, "hearing": 7.5}
+CAFE_SCORES = {"overall": 7, "mobility": 8, "vision": 5, "hearing": 7.5}
 PROMO_CODE = {
     "id": "60000000-0000-4000-8000-000000000001",
     "code": "BIENVENUE10",
@@ -87,7 +87,7 @@ RESTAURANT_ON_MAP = {
     "category": "restaurant",
     "city": "Sousse",
     "position": {"longitude": 10.6411, "latitude": 35.8256},
-    "scores": {"overall": 5.5, "mobility": 3, "sensory": 7, "vision": 6, "hearing": 6},
+    "scores": {"overall": 5.5, "mobility": 3, "vision": 6, "hearing": 6},
     "is_sample": True,
     "distance_m": None,
     "promo_codes": [],
@@ -209,7 +209,6 @@ REPORT = {
     "scores": [
         {"area": "overall", "value": 7, "reason": "Entrée facile, mais peu d'aide pour les personnes aveugles."},
         {"area": "mobility", "value": 8, "reason": "Rampe et tables adaptées. Passage étroit au comptoir."},
-        {"area": "sensory", "value": 6.5, "reason": "Calme le matin, bruyant à midi."},
         {"area": "vision", "value": 5, "reason": "Pas de menu en braille."},
         {"area": "hearing", "value": 7.5, "reason": "Communication écrite possible."},
     ],
@@ -337,7 +336,7 @@ ASSISTANT_REPLY = {
     # All five actions, to show their format. A real answer has fewer.
     "actions": [
         {"type": "clear"},
-        {"type": "set_filters", "needs": ["sensory"], "criteria": [], "min_score": 6},
+        {"type": "set_filters", "needs": ["mobility"], "criteria": [], "min_score": 6},
         {
             "type": "move_map",
             "label": "Tunis",
@@ -350,7 +349,7 @@ ASSISTANT_REPLY = {
     "places": [
         {
             "establishment": CAFE_ON_MAP,
-            "reasons": ["Score autisme / sensoriel : 6,5 sur 10", "Calme le matin"],
+            "reasons": ["Score mobilité : 8 sur 10", "Rampe à l'entrée"],
             "barriers": ["Bruyant à midi"],
         }
     ],

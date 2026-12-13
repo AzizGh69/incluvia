@@ -98,6 +98,7 @@
   },
   "criteriaSection": {
     "empty": "لا توجد نقاط تم التحقق منها لهذا الاحتياج.",
+    "general": "معلومات عامة",
     "criteria": {
       "wheelchair_ramps": "منحدرات للكراسي المتحركة",
       "table_height": "ارتفاع الطاولات",

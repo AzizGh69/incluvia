@@ -24,7 +24,7 @@ export const DIMENSIONS: Record<Need, readonly DimensionItem[]> = {
 
 /** Met, partly met or not met during the visit; `none`: there is nothing of the kind there; `unknown`: nobody checked. */
 export type ItemStatus = 'yes' | 'partly' | 'no' | 'none' | 'unknown';
-const STATUS: Record<CriterionFinding['result'], ItemStatus> = { met: 'yes', partly_met: 'partly', not_met: 'no', not_applicable: 'none' };
+export const STATUS: Record<CriterionFinding['result'], ItemStatus> = { met: 'yes', partly_met: 'partly', not_met: 'no', not_applicable: 'none' };
 
 export interface ItemFinding extends DimensionItem { status: ItemStatus; note: string | null }
 

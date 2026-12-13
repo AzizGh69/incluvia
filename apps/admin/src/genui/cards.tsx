@@ -202,7 +202,7 @@ export const componentRegistry: { [T in UiType]: (props: CardProps<T>) => ReactN
   text: TextCard,
   confirmation: AssessmentCard,
   mobility_assessment: AssessmentCard,
-  sensory_assessment: AssessmentCard,
+  ambiance_assessment: AssessmentCard,
   communication_assessment: AssessmentCard,
   vision_assessment: AssessmentCard,
   measurement: MeasurementCard,

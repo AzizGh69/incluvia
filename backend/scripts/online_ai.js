@@ -9,17 +9,22 @@ const groq = (secret) => ({
   sign: (headers, key) => headers.set('Authorization', `Bearer ${key}`),
 });
 
+const gemini = (secret) => ({
+  address: 'https://generativelanguage.googleapis.com',
+  path: /^\/v1[a-z0-9]*\/(interactions|models\/[\w.-]+:\w+)$/,
+  secret,
+  sign: (headers, key) => headers.set('x-goog-api-key', key),
+});
+
 const PROVIDERS = {
   groq: groq('Groq'),
   // Our API asks these when the key before has no quota left.
   groq2: groq('Groq2'),
   groq3: groq('Groq3'),
-  gemini: {
-    address: 'https://generativelanguage.googleapis.com',
-    path: /^\/v1[a-z0-9]*\/(interactions|models\/[\w.-]+:\w+)$/,
-    secret: 'GeminiApiKEy',
-    sign: (headers, key) => headers.set('x-goog-api-key', key),
-  },
+  gemini: gemini('GeminiApiKEy'),
+  // The voice asks these, with the same model and the same voice.
+  dauph5: gemini('dauph5'),
+  dauph6: gemini('dauph6'),
 };
 
 const refuse = (status, message) => Response.json({ error: { message } }, { status });

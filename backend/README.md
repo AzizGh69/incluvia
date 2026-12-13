@@ -105,10 +105,10 @@ Load the **sample places** so the map and the interfaces have something to show.
   | `owner-cafe-jasmin@sample.example` | Business | Three places: published, asking for a new visit, waiting |
   | `yasmine@sample.example`, `karim@…`, `salma@…`, `sami@…` | User | Accounts that wrote reviews |
 
-- **Three stories**, each with a suitable place and a popular one that has a serious barrier: a wheelchair user looking for a restaurant (Basilic, Olivier), an autistic child who needs a calm café (Amande, Jasmin), a deaf person looking for staff who sign (Mosaïque, Populaires).
+- **Three stories**, each with a suitable place and a popular one that has a serious barrier: a wheelchair user looking for a restaurant (Basilic, Olivier), someone who wants a calm café (Amande, Jasmin), a deaf person looking for staff who sign (Mosaïque, Populaires).
 - Loading again puts the sample places back as at the start. Reviews written in the app stay.
 - After loading, fill the search of the assistant, so that the first question does not wait: `.\.venv\Scripts\python -m app.ai.search`.
-- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (one of `CITY_CENTRES` in `app/sample/load.py`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `sensory`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
+- **Format:** `app/sample/places.json`. Each place has `key`, `name` (keep "Exemple"), `category`, `city` (one of `CITY_CENTRES` in `app/sample/load.py`), an invented `address`, `description`, `longitude` and `latitude` (within 6 km of the city), `status` (`published`, `visited`, `visit_planned`, `pending` or `rejected`) and `request_message`. A `rejected` place has a `rejection_reason`. A `published` or `visited` place also has `criteria` (all ten, each with `result`, `note` and optional `details`) and `scores` (`overall`, `mobility`, `vision` and `hearing`, each with `value` out of 10 and `reason`). The results and levels are described in `app/ai/guidance.py`. Notes and reasons describe the place only. A `published` place can also have `reviews` (`author`, `stars`, `comment`, `days_ago`), an `update_request`, a `promo_code` and an `owner` (key of the place whose account owns it).
 - Phone numbers are not allowed. The command checks the file before it writes anything.
 
 **Settings** are optional: everything above works without a `.env` file. To change one, copy `.env.example` to `.env`. Never commit `.env`. Outside local development (`ENVIRONMENT` is not `local`), the API refuses to start unless `JWT_SECRET` is a random value of 32 characters or more, `CORS_ORIGINS` is set without `*`, and `DATABASE_URL` has a password other than the local one.
@@ -149,11 +149,13 @@ It reads the current files, not the Git history. A key that was pushed must be r
 
 ## The audit and the AI
 
-Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. `Groq2` and `Groq3` can hold more Groq keys. Without any, the AI routes answer 503 and a visit can be finished by hand.
+Put the keys in `.env`: `GeminiApiKEy` for Gemini and `Groq` for Groq, written exactly like this. One is enough. `Groq2` and `Groq3` can hold more Groq keys, and `dauph5` and `dauph6` more Gemini keys for the voice. Without any, the AI routes answer 503 and a visit can be finished by hand.
 
 **When a provider cannot answer** (D-36), the next one in `AI_PROVIDERS` is asked: after a quota error, a refused key, two invalid answers, a timeout or an outage. A provider with no quota left is then skipped for the time it asks for, or 5 minutes. If none answers, the route answers 503. The log names the provider, the model and the kind of error, never a key or a message.
 
 **Several Groq keys:** the next one is asked only after a quota error or a refused key, not after a timeout, so the longest wait stays the same. Each key has its own pause. Groq counts its limits per organization, so keys of the same organization add nothing.
+
+**Several Gemini keys:** only for listening and reading aloud. The next key is asked for the same model and the same voice, never a cheaper model (D-53). Google counts its limits per project: 10 readings a day for free on 2026-12-13.
 
 **Longest wait:** about 72 seconds for one answer with the default settings, when the three models fail in the slowest way (21 for each Groq model, 30 for Gemini). The assistant asks twice. In practice an answer takes 1 to 3 seconds.
 
@@ -162,7 +164,7 @@ Steps of a visit, for an admin:
 1. `POST /api/admin/requests/{id}/status` plans it, then `POST /api/admin/audits` starts it.
 2. `POST /api/admin/audits/{id}/messages` for the conversation, or `PUT .../evidence/{criterion}` by hand.
 3. `POST .../suggested-scores` ends the visit, even when the AI is unavailable.
-4. `POST .../confirm` publishes. It needs the ten criteria and the five scores. `reasons` is optional and replaces texts of the AI.
+4. `POST .../confirm` publishes. It needs the ten criteria and the four scores. `reasons` is optional and replaces texts of the AI.
 
 | Setting | Use |
 | --- | --- |
@@ -175,8 +177,8 @@ Steps of a visit, for an admin:
 | `GEMINI_MODEL`, `GROQ_MODEL` | Model names. Defaults: `gemini-3.8-flash` and `openai/gpt-oss-120b` (proposed, Q-02) |
 | `GROQ_SECOND_MODEL` | Asked when the first Groq model has no quota left. Each model has its own limit, with the same keys. Default: `qwen/qwen3.8-27b` |
 | `GEMINI_LISTENING_MODEL` | Speech to text. Default: `gemini-transcribe-1` |
-| `GEMINI_SPEAKING_MODEL`, `GEMINI_SECOND_SPEAKING_MODEL` | Text to speech. The second one is asked when the first cannot answer |
-| `GEMINI_VOICE` | Name of the voice. Default: `Kore` |
+| `GEMINI_SPEAKING_MODEL` | Text to speech. Default: `gemini-3.8-flash-tts` |
+| `GEMINI_VOICE` | Name of the voice. Default: `Leda`, a young woman |
 | `SPEECH_FOLDER`, `SPEECH_FILES_KEPT` | Where the audio of the answers is kept, and how many files. Default: `data/speech`, 500 |
 | `GEMINI_TIMEOUT_SECONDS`, `GEMINI_ATTEMPTS` | 30 seconds for one attempt, 2 attempts |
 | `GROQ_TIMEOUT_SECONDS`, `GROQ_ATTEMPTS` | 10 seconds for one attempt, 2 attempts |

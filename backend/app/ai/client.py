@@ -65,7 +65,7 @@ def _error_code(error: Exception) -> str | None:
     return details.get("code") if isinstance(details, dict) else None
 
 
-def _retry_after(error: Exception) -> float | None:
+def seconds_to_wait(error: Exception) -> float | None:
     headers = getattr(getattr(error, "response", None), "headers", None) or getattr(error, "headers", None) or {}
     try:
         return float(headers.get("retry-after"))
@@ -140,7 +140,7 @@ class ProviderClient:
                 reason = "invalid_answer"
                 self._log_failure(attempt, reason, error)
             except Exception as error:
-                reason, retry_after = failure_reason(error), _retry_after(error)
+                reason, retry_after = failure_reason(error), seconds_to_wait(error)
                 self._log_failure(attempt, reason, error)
                 if reason in ("quota", "refused"):
                     break
@@ -170,7 +170,7 @@ class GeminiClient(ProviderClient):
             self._sdk = genai.Client(
                 api_key=self.api_key,
                 http_options=types.HttpOptions(
-                    base_url=settings.ai_address("gemini"),
+                    base_url=settings.ai_address(self.account or "gemini"),
                     api_version=self.api_version,
                     timeout=int(self.timeout_seconds * 1000),
                     # Attempts are counted in ProviderClient, in one place.
@@ -325,20 +325,21 @@ class FailoverClient:
         raise AiUnavailable(reason)
 
 
-@lru_cache(maxsize=1)
-def _speech_client(key: str) -> GeminiClient:
+@lru_cache
+def _speech_client(account: str, key: str) -> GeminiClient:
     client = GeminiClient(key, settings.gemini_listening_model, settings.gemini_timeout_seconds, 1)
+    client.account = account
     client.api_version = "v1beta"  # The voice models are not found elsewhere.
     return client
 
 
-def gemini_sdk() -> Any:
+def gemini_sdk(account: str = "gemini") -> Any:
     """For speech, which does not go through `generate`. The client is kept: the library closes one nobody holds."""
-    key = settings.ai_key("gemini")
+    key = settings.ai_key(account)
     if not key:
-        log.warning("Speech is not configured: GeminiApiKEy is empty")
+        log.warning("Speech is not configured: no Gemini key")
         raise AiUnavailable("not_configured")
-    return _speech_client(key)._connect()
+    return _speech_client(account, key)._connect()
 
 
 def provider_client(

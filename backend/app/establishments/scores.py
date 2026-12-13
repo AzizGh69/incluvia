@@ -28,7 +28,7 @@ def last_confirmed_audits():
 
 
 def confirmed_scores(audits):
-    """One row per establishment with the five confirmed values. A partly confirmed audit gives no row."""
+    """One row per establishment with the four confirmed values. A partly confirmed audit gives no row."""
     values = {
         area: func.max(
             case((Score.need_code.is_(None) if area == "overall" else Score.need_code == area, Score.confirmed_value))

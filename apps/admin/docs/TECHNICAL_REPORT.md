@@ -108,7 +108,7 @@ sequenceDiagram
   else Refused
     A->>A: The request can be assigned again
   else Confirmed
-    A->>M: Five scores and criteria
+    A->>M: Four scores and criteria
     A->>B: Report
   end
 ```
@@ -260,7 +260,7 @@ See the [README](../README.md). In short, from the root: `npm install`, `npm run
 
 **Can an association publish a good score for a friend?** No. It cannot publish, and the administrator sees the evidence, barriers and contradictions. The app does not detect dishonest observations.
 
-**Why can a good overall score be shown next to a barrier?** Because hiding either would mislead. The five scores and the barriers are always shown together.
+**Why can a good overall score be shown next to a barrier?** Because hiding either would mislead. The four scores and the barriers are always shown together.
 
 **Is this connected to the real server?** Not yet. The formats match its contract, and the missing routes are written down.
 
