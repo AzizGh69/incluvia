@@ -65,7 +65,8 @@ export function installable(app: App): Plugin {
 /** A new version waits until every tab is closed, so that an open page never loses the files it still needs. */
 const serviceWorker = (version: string, files: string[]) => `
 const CACHE = 'dauphine-ey-${version}';
-const FILES = ${JSON.stringify(files)};
+// The page is kept as "/": Cloudflare Pages redirects /index.html to it, and a browser refuses to open a redirected copy.
+const FILES = ${JSON.stringify(files.map((file) => (file === '/index.html' ? '/' : file)))};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
@@ -80,7 +81,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('/index.html')));
+    event.respondWith(fetch(event.request).catch(() => caches.match('/')));
   } else if (FILES.includes(url.pathname)) {
     event.respondWith(caches.match(url.pathname).then((kept) => kept ?? fetch(event.request)));
   }

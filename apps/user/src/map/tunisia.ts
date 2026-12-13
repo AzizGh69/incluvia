@@ -43,10 +43,12 @@ export function createTunisiaMap(container: HTMLElement, basemap: MapLook): mapl
 
   withoutMotionInCalmMode(map);
 
-  // Never folded into an "i" button (compact mode folds it as soon as the map is dragged): the credits have to
-  // stay visible (Q-02). Nothing over the map may cover them (index.css).
-  map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-left');
-  map.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: 'metric' }), 'bottom-left');
+  // The credits are a condition of the free map data (Q-02): written out at first, then folded into an "i" button after
+  // five seconds, as OpenStreetMap allows, or when the map is dragged. Nothing over the map may cover them (index.css).
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+  map.once('idle', () => window.setTimeout(() => {
+    map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  }, CREDITS_SHOWN_MS));
 
   map.on('move', () => {
     const { lng, lat } = map.getCenter();
@@ -56,6 +58,9 @@ export function createTunisiaMap(container: HTMLElement, basemap: MapLook): mapl
   });
   return map;
 }
+
+/** How long the credits stay written out: the least that OpenStreetMap asks for. */
+const CREDITS_SHOWN_MS = 5000;
 
 /** Calm mode (packages/ui) promises no movement: the map then jumps instead of gliding. Read at each move, as the person can change it. */
 function withoutMotionInCalmMode(map: maplibregl.Map): void {

@@ -11,6 +11,7 @@ export function usePanelInset(panel: RefObject<HTMLElement | null>, active: bool
     const root = document.documentElement;
     if (!active || !element) return;
     const update = () => {
+      // The sheet is measured by its height, not its place: it is still sliding in the first time.
       const box = element.getBoundingClientRect();
       if (box.width === 0) return;
       const wide = window.innerWidth >= 640;
@@ -18,7 +19,7 @@ export function usePanelInset(panel: RefObject<HTMLElement | null>, active: bool
       // A list that takes the whole width hides the map: there is nothing to keep clear of it.
       const beside = wide && window.innerWidth - fromStart > 160;
       root.style.setProperty('--panel-inline', beside ? `${Math.ceil(fromStart)}px` : '0px');
-      root.style.setProperty('--panel-cover', !wide && element.dataset.sheet !== undefined ? `${Math.ceil(window.innerHeight - box.top)}px` : '0px');
+      root.style.setProperty('--panel-cover', !wide && element.dataset.sheet !== undefined ? `${element.offsetHeight}px` : '0px');
     };
     update();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);

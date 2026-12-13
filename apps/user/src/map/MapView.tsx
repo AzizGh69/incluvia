@@ -50,7 +50,7 @@ export function MapView({ inert = false, hideLoading = false, children }: { iner
   useEffect(() => { if (map) applyBasemap(map, drawn, look.names); }, [map, drawn, look.names]);
   useEffect(() => { if (map) applyMapLanguage(map, i18n.language); }, [map, i18n.language]);
 
-  // The height of the scale and credits in the bottom corner, for the card and panels to stay above it.
+  // The height of the credits in the bottom corner, for the card and panels to stay above it.
   useEffect(() => {
     const corner = map?.getContainer().querySelector<HTMLElement>('.maplibregl-ctrl-bottom-left');
     if (!corner) return;
