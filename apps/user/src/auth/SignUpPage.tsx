@@ -82,7 +82,8 @@ export function SignUpPage() {
   return (
     <AuthPage
       title={t('auth.signUp.title')}
-      intro={<><p>{t('auth.signUp.intro')}</p><p>{t('auth.signUp.privacy')}</p></>}
+      intro={<><p>{t('auth.signUp.intro')}</p><p>{t('auth.signUp.privacy')}</p>
+        <p><Link to="/trust" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4 focus-visible:focus-ring">{t('trust.link')}</Link></p></>}
     >
       <form noValidate onSubmit={submit} className="grid gap-5">
         <FormAlert>

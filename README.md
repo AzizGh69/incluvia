@@ -114,6 +114,10 @@ Then open http://localhost:5181. The page shows the colours, typography and ever
 
 The contract is [backend/openapi.json](backend/openapi.json), with an example response for every route. [backend/README.md](backend/README.md) explains how to get a fake API from it, and how to run the real backend.
 
+## Trust and privacy
+
+How the AI is used, its risks, the personal data, and the standards used as references: [docs/trust](docs/trust/README.md). The project has no certification.
+
 ## Project context
 
 [CONTEXT.md](CONTEXT.md) is the reference for the whole project: features, audit criteria, decisions and open questions. Read it before starting work, and update it in every PR.

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { Link } from 'react-router';
 import { Check, ChevronUp, Info, LocateFixed, Mic, PanelBottom, PanelRight, Send, SlidersHorizontal, Square, Trash2, Volume2, X } from 'lucide-react';
 import { textDirection, useLanguage, useListFormat, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread, cx, useUi } from '@dauphine-ey/ui';
@@ -310,7 +311,7 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && open) { event.stopPropagation(); onClose(); } };
   const conversation = (
     <>
-        {chat.entries.length === 0 && <p className="mb-2 text-sm">{t('assistant.intro')} {share && t('assistant.shareNotice')}</p>}
+        {chat.entries.length === 0 && <p className="mb-2 text-sm">{t('assistant.intro')} {t('assistant.ai')} {share && t('assistant.shareNotice')}</p>}
         {usingFakeApi && (
           <p className="mb-2 flex items-start gap-1.5 rounded-lg bg-canvas p-2 text-xs text-ink-muted">
             <Info aria-hidden className="size-4 shrink-0" />
@@ -320,6 +321,7 @@ export function AssistantPanel({ id, open, covered, onClose }: Props) {
         <details className="mb-3 text-xs text-ink-muted">
           <summary className="min-h-6 w-fit cursor-pointer font-semibold underline underline-offset-2">{t('assistant.privacyTitle')}</summary>
           <p className="mt-1">{t('assistant.privacy')}</p>
+          <Link to="/trust" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4 focus-visible:focus-ring">{t('trust.link')}</Link>
           <label className="mt-1 flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
             <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="size-5 shrink-0 accent-accent" />{t('assistant.share')}
           </label>

@@ -155,7 +155,7 @@
     "signUp": {
       "title": "Create an account",
       "intro": "An account lets you write reviews and write to the assistant. The rest of the map needs no account.",
-      "privacy": "We do not ask you anything about a disability.",
+      "privacy": "We do not ask you anything about a disability. This version is a demo: do not use a password that you already have elsewhere.",
       "submit": "Create my account",
       "pending": "Creating your account…",
       "hasAccount": "Already have an account?",
@@ -227,8 +227,9 @@
     "close": "Close the assistant",
     "conversation": "Conversation with the assistant",
     "intro": "Ask about the audited places, for example: \"I'm looking for a accessible café in Tunis\". You can write in English, French, Arabic or Tunisian.",
+    "ai": "You are talking to an artificial intelligence (AI), which can make mistakes. Your messages are sent to Groq or Google. Do not write your name or any medical information.",
     "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
-    "privacy": "With an account, the conversation is kept on this device. You can erase it here. If you agree, the team also keeps your messages for a year, without your name, account or position, to learn what people need. Emails and numbers are hidden. The last twenty messages are sent to the assistant with your question. If you listen to an answer, Google reads it and we keep only that sound, with no link to you.",
+    "privacy": "With an account, the conversation is kept on this device. You can erase it here. Unless you refuse below, the team also keeps your messages for a year, without your name, account or position, to learn what people need. Emails and numbers are hidden. The last twenty messages are sent to the assistant with your question. If you listen to an answer, Google reads it and we keep only that sound, with no link to you.",
     "input": "Your message",
     "send": "Send",
     "thinking": "The assistant is answering…",
@@ -458,7 +459,7 @@
   },
   "access": {
     "mine": "In your preferences",
-    "note": "Each need is assessed on its own, without an average. “Not assessed” means that nobody has looked at it yet.",
+    "note": "Each need is assessed on its own, without an average. “Not assessed” means that nobody has looked at it yet. An AI helps to suggest the scores, and a person checks them before they are published.",
     "noteListed": "What the business states. Nothing has been checked on site yet.",
     "declared": "According to the business:",
     "status": {
@@ -563,6 +564,59 @@
       "equipment": "Equipment",
       "communication": "Communication",
       "information": "Information"
+    }
+  },
+  "trust": {
+    "title": "AI and privacy",
+    "link": "AI and privacy: find out more",
+    "intro": "This version is a demo, with fictional places. Here is how it uses artificial intelligence (AI) and your data.",
+    "ai": {
+      "title": "What the AI does",
+      "assistant": "It answers your questions. It can make mistakes: check anything important with the place before you go.",
+      "visits": "During a visit, it records what is observed and suggests scores, with its reasons.",
+      "voice": "It turns your voice into text and reads the answers aloud.",
+      "images": "It checks the photos of reviews before they are published."
+    },
+    "people": {
+      "title": "What people decide",
+      "scores": "A person checks the scores and can correct them. The AI cannot publish them.",
+      "places": "Our rules choose the suggested places, from the confirmed scores. The AI only writes the sentence that presents them.",
+      "reviews": "The team decides to keep or hide a reported review."
+    },
+    "data": {
+      "title": "Your data",
+      "chat": "Your messages and the latest exchanges are sent to Groq or Google, outside Tunisia, to get an answer.",
+      "saved": "We keep your messages and the answers for a year, without your name, account or location. Emails and numbers are hidden, but a personal detail can remain in the text. This is on at first: you can refuse in the assistant, under “Privacy and microphone”.",
+      "device": "With an account, the conversation also stays on your device. You can erase it in the same place.",
+      "free": "This demo uses Google’s free plan. Google can reuse what it receives to improve its products.",
+      "voice": "Your voice is sent to Google, and we do not keep it. We keep the sound of the answers read aloud, with no link to you.",
+      "position": "Your location is used only if you agree. The AI gets the name of the governorate, never the exact location.",
+      "need": "Your preferences (needs, types of places, region) stay on your device.",
+      "images": "We remove the location and device details from photos. Google receives a small copy to check it.",
+      "account": "An account holds your email, the name you show, your language, and a protected password that we cannot read."
+    },
+    "accessibility": {
+      "title": "Accessibility",
+      "target": "We aim for level AA of the WCAG 2.2 guidelines.",
+      "tests": "We ran automatic and keyboard checks. No screen reader user has tested the app yet."
+    },
+    "references": {
+      "title": "Texts that guide us",
+      "notCertified": "This project has no certification. These texts help us to work and to find what is missing.",
+      "iso42001": "ISO/IEC 42001: managing AI in an organisation",
+      "iso23894": "ISO/IEC 23894: managing the risks of AI",
+      "iso24368": "ISO/IEC TR 24368: ethical and social questions",
+      "iso12792": "ISO/IEC 12792: transparency of AI systems",
+      "privacy": "Tunisian law 2004-63 and GDPR: personal data",
+      "aiAct": "EU AI Act: informing people"
+    },
+    "missing": {
+      "title": "What is missing before opening to the public",
+      "consent": "Asking for clear consent before keeping messages, because they can mention a disability.",
+      "rights": "Being able to download and delete your data in the app. This is not possible yet.",
+      "contracts": "Paid AI plans, with a contract that protects the data.",
+      "authority": "The steps with the Tunisian authority (INPDP), in particular for sending data abroad.",
+      "people": "Tests of the app and of the scores by the people concerned."
     }
   }
 }

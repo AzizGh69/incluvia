@@ -36,7 +36,7 @@ export function AuthPage({ title, intro, children }: { title: string; intro: Rea
 }
 
 /** Back to the page the person came from: the history, after a move inside the app, otherwise a link to it. */
-function BackLink() {
+export function BackLink() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();

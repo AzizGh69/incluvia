@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
+import { Link } from 'react-router';
 import { X } from 'lucide-react';
 import { useTranslation } from '@dauphine-ey/i18n';
 import { Button, ComfortPanel } from '@dauphine-ey/ui';
@@ -40,6 +41,7 @@ export function PreferencesPanel() {
             <ThemeField name="preferences-theme" />
             <MapStyleField name="preferences-look" />
             <ComfortPanel value={comfort} onChange={setComfort} />
+            <Link to="/trust" onClick={() => setPreferencesOpen(false)} className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4 focus-visible:focus-ring">{t('trust.link')}</Link>
           </div>
           <div className="flex flex-wrap justify-between gap-2 border-t border-line-subtle p-3">
             <Button variant="ghost" onPress={() => change(NO_PREFERENCES)}>{t('preferences.clear')}</Button>

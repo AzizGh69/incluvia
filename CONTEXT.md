@@ -242,6 +242,7 @@ Use these terms consistently in code, interfaces and PRs.
 - **Accessibility** (*Proposed*)**:** the app itself must be usable by the people it serves, including with a screen reader. Target: WCAG 2.2 level AA.
 - **Auditor anonymity** (*Proposed*, follows from D-06)**:** no auditor identity in anything a business or user can see, including reports, notifications and image metadata.
 - **Sensitive data** (*Proposed*)**:** a person's disability is sensitive information. Collect it only if a feature needs it.
+- **Trust** (*Proposed*)**:** the AI uses, risks, personal data and the standards used as references are in [docs/trust](docs/trust/README.md), and in plain words on the page `/trust` of the user app. Update them when a model or the data sent changes. The project has no certification: never say "certified" or "compliant".
 - **Honest information** (*Proposed*)**:** chatbots must not present a guess about accessibility as a fact.
 
 ### 8.1 Team
@@ -594,7 +595,7 @@ The backend checks every action before sending it, for example that the place ex
 - Gemini listens and speaks, for the four languages (D-40). Tunisian is not in Google's list of supported languages: it works, but Google does not promise it. It still needs a test with real people on real phones.
 - We give Gemini a list of words (accessibility, cities, names of the places), so that it writes them as we do. The list is in `backend/app/ai/guidance.py`.
 - The sound of an answer is kept in a folder of the server, without its text, so that the same sentence plays at once. The last 500 are kept (*Proposed*).
-- **Privacy:** on Google's free plan, Google can use what we send to improve its products. This is accepted for the demo only. Before real users, move to a paid plan or another tool. The chat says that the voice goes to Google.
+- **Privacy:** on Google's free plan, Google can use what we send to improve its products. This is accepted for the demo only. Before real users, move to a paid plan or another tool: Google's terms forbid sending personal or sensitive information on the free plan, and require a paid plan for apps offered to users in the European Economic Area, Switzerland or the United Kingdom (read on 2026-12-12). The chat says that messages go to Groq or Google, and that the voice goes to Google.
 - With the fake API, the app reads answers with the browser's voices and returns a fixed transcription.
 
 ## 9. Decisions
@@ -753,3 +754,4 @@ If a PR changes nothing here, say so in its description.
 | 2026-12-13 | Branch `user/accessibility-quick-fixes` | Messages to the assistant kept without their author and analysed for the admins (migration `0007`, `/admin/chats`, section 4.2). The assistant's bar is a sheet of frosted glass (section 4.1) |
 | 2026-12-13 | Branch `claude/mariem-redesign` | Joined `user/accessibility-quick-fixes` with `main`: three needs everywhere (D-52), migrations renumbered `0005` to `0007`, and the ambiance back on the full profile under "Informations générales". No decision changed |
 | 2026-12-13 | Branch `claude/relay-second-address` | The API tries the other addresses of the AI relay when one cuts the connection: a network did this to one address of Cloudflare, and the assistant stopped (D-49). No decision changed |
+| 2026-12-13 | Branch `claude/trust-evidence` | Added the page `/trust` in the user app and the evidence in [docs/trust](docs/trust/README.md): AI uses, risks, personal data, standards used as references and what is missing. The chat now says that it is an AI and that messages go to Groq or Google, which was missing, and that messages are kept unless the person refuses. Updated for the redesign: three needs (D-52), messages kept for a year (section 4.2) and the new voice (D-53). The Arabic needs a native speaker's review. No decision changed |

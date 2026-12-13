@@ -43,6 +43,7 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Report a review | الإبلاغ عن رأي، بلاغ | Is إبلاغ clear and neutral, or does it sound like a complaint to the police? |
 | Administrators | المشرفون | Or المسؤولون? |
 | Shop (category) | متجر | Or محل, more usual in Tunisia? |
+| AI and privacy page (`trust.*`), note in the chat | الذكاء الاصطناعي والخصوصية، ليس لهذا المشروع أي شهادة مطابقة | Says what happens to personal data: every sentence must mean exactly the same as in French. Is شهادة مطابقة clear for a certification? |
 | Characters left | بقي حرف واحد، بقيت 3 أحرف… | Six plural forms, said near the 2000-character limit. |
 | Months | فيفري، أوت… | Dates use the ar-TN format, which gives the Tunisian month names. Keep them, or use فبراير, أغسطس? |
 

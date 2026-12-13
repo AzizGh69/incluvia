@@ -25,6 +25,7 @@ import { PlacesProvider, usePlaces } from './places/PlacesContext';
 import { governorateOf, GOVERNORATES } from './data/governorates';
 import { openerFor, placeMarkerButton } from './places/returnTo';
 import { useView } from './places/useView';
+import { TrustPage } from './trust/TrustPage';
 
 /**
  * The map is the page. Everything else floats over it: the search, the list, and the panel of a place (/place/:id).
@@ -35,10 +36,11 @@ export function App() {
   const [view] = useView();
   const wide = useMedia(WIDE);
   const placeOpen = useMatch('/place/:id') !== null;
-  // Only the login and sign-up pages cover the map. So does the list where there is no room for both.
+  // Only the login, sign-up and trust pages cover the map. So does the list where there is no room for both.
   const onLogin = useMatch('/login') !== null;
   const onSignUp = useMatch('/signup') !== null;
-  const covered = onLogin || onSignUp;
+  const onTrust = useMatch('/trust') !== null;
+  const covered = onLogin || onSignUp || onTrust;
   const answering = useShownAnswer() !== null;
 
   return (
@@ -54,6 +56,7 @@ export function App() {
               </Route>
               <Route path="login" element={<LoginPage />} />
               <Route path="signup" element={<SignUpPage />} />
+              <Route path="trust" element={<TrustPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             {/* The assistant waits under the login page: its conversation, and a message that was started, are there on return. */}
