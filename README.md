@@ -1,6 +1,6 @@
 # Incluvia
 
-`Dauphine-Ey` is the name of this repository and of its packages. People see the name Incluvia.
+This repository was called `Dauphine-Ey` until 2026-12-13. Its packages keep that name (`@dauphine-ey/...`).
 
 An interactive map that helps people with disabilities find places that suit their needs, with accessibility scores based on real visits.
 
