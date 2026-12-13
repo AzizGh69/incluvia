@@ -2,11 +2,13 @@
 
 import json
 import uuid
+from dataclasses import replace
 
 import pytest
 from sqlalchemy import func, select
 
 from app.accounts.models import Account
+from app.ai.cities import covered
 from app.audits.models import Audit, Evidence, Score
 from app.config import settings
 from app.enums import CriterionCode
@@ -29,9 +31,9 @@ from app.sample.load import (
 )
 
 PASSWORD = "a-test-password-1"
-PLACES, PUBLISHED, REVIEWS = 18, 14, 25
-# 16 businesses (one has three places), 2 association members, 4 users and 1 admin.
-ACCOUNTS = 23
+PLACES, PUBLISHED, REVIEWS = 43, 39, 46
+# 41 businesses (one has three places), 2 association members, 4 users and 1 admin.
+ACCOUNTS = 48
 
 
 def count(session, model):
@@ -86,6 +88,29 @@ def test_loading_twice_changes_nothing(client, session):
     load_sample(session)
 
     assert snapshot(session) == first
+
+
+def test_only_missing_adds_new_places_and_leaves_the_others(client, session):
+    data = read_sample_data()
+    old = replace(data, places=data.places[:3])
+    load_sample(session, old)
+    changed = session.scalar(select(Establishment).where(Establishment.name == "Café Exemple Jasmin"))
+    changed.description = "Changed during a demo"
+    session.commit()
+
+    load_sample(session, only_missing=True)
+
+    assert count(session, Establishment) == PLACES
+    session.refresh(changed)
+    assert changed.description == "Changed during a demo"
+
+
+@pytest.mark.parametrize("area", ["La Marsa", "Gammarth", "Sidi Bou Said", "Banlieue sud"])
+def test_each_area_has_several_cafes_for_each_frequent_need(area):
+    cafes = [p for p in read_sample_data().places if p.category == "cafe" and p.city in covered(area) and p.scores]
+    assert len(cafes) >= 3
+    for need in ("mobility", "sensory"):
+        assert sum(p.scores[need]["value"] >= 5 for p in cafes) >= 2, need
 
 
 def test_only_published_places_appear_on_the_map(client, session):
