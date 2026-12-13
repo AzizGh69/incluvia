@@ -26,7 +26,7 @@ class TwoStepAi:
 
     def __init__(self, reply="Voici.", **wish):
         self.wish = {"language": "fr", "kind": "find_place", "needs": [], "criteria": [], "category": None, "city": None,
-                     "near_me": False, "place": None} | wish
+                     "near_me": False, "place": None, "other_condition": False} | wish
         self.reply = reply
         self.sent = []
 
@@ -72,6 +72,27 @@ def test_calm_is_a_criterion_next_to_a_need_and_is_explained():
     assert item.place.id == "2" and result.actions[0]["needs"] == ["mobility"]
     assert item.reasons[1:] == ["Ambiance (Adapté) : Note ambiance."]
     assert "Note ambiance." in ai.sent[1]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Je cherche un café calme à La Marsa", "a quiet café", "أبحث عن مقهى هادئ", "نحب قهوة هادية", "n7eb 9ahwa hedya",
+     "un lieu avec peu de bruit"],
+)
+def test_calm_is_respected_even_when_the_ai_forgets_it(text):
+    listed = [place(1, {"overall": 9}, ambiance="partly_met"), place(2, {"overall": 6}, ambiance="met")]
+    assert chosen(ask(listed, text=text, language="fr")[0]) == ["2"]
+
+
+def test_a_condition_the_map_does_not_check_is_said_and_never_becomes_a_need():
+    result, ai = ask([place(1, ambiance="met")], other_condition=True)
+    assert "does not check" in ai.sent[1] and result.actions[0]["needs"] == []
+    assert "does not check" not in ask([place(1)])[1].sent[1]
+
+
+def test_calm_is_not_added_when_nobody_asked():
+    listed = [place(1, {"overall": 9}, ambiance="partly_met"), place(2, {"overall": 6}, ambiance="met")]
+    assert chosen(ask(listed, text="هادي قهوة باهية في تونس؟", language="fr")[0]) == ["1", "2"]
 
 
 def test_every_need_must_be_served_and_the_weakest_counts():

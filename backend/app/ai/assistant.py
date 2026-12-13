@@ -73,7 +73,10 @@ class Wish(BaseModel):
     language: Language = Field(description="Language and script of user_message.")
     kind: Literal["find_place", "about_place", "read_texts", "see_city", "reset_map", "greeting", "unclear", "other_subject"]
     needs: list[NeedCode] = Field(description="Needs the person states or clearly implies. Empty if none.")
-    criteria: list[CriterionCode] = Field(description="Only precise things they ask for. Empty if none.")
+    other_condition: bool = Field(
+        description="They mention a condition, illness or disability, theirs or of someone else, that is none of these needs."
+    )
+    criteria: list[CriterionCode] = Field(description="Only precise things they ask for, such as a calm place (ambiance). Empty if none.")
     category: Literal[
         "cafe", "restaurant", "hotel", "shop", "museum", "pharmacy", "health", "culture", "administration"
     ] | None
@@ -106,8 +109,8 @@ kind:
 
 needs: mobility = wheelchair or walking difficulty. vision = blind or
 low vision. hearing = deaf or hard of hearing. They can look for someone else, such as a child or a parent.
-These three are the only needs. Another condition is never turned into one of them: needs stays empty, and criteria has
-only the precise things they ask for.
+These three are the only needs. Another condition is never turned into one of them: other_condition is true, needs stays
+empty, and criteria has only the precise things they ask for.
 criteria: {"; ".join(f"{code} = {item['names'][1].lower()}" for code, item in CRITERIA.items())}.
 No steps or a ramp = wheelchair_ramps. Calm, quiet, little noise, soft light or few people = ambiance, which is not a need. Guide or assistance dog = animal_friendly.
 Use conversation only to understand user_message, for example "and in Ariana?" keeps the earlier need and category.
@@ -134,9 +137,6 @@ reply to user_message. The search is already done: situation says what was found
 - Say what suits the person, then the "not_suitable" facts, clearly. If there are more than three, give the three most
   serious: the app displays them all.
 - Speak of the place, never label people: no "the disabled", "the handicapped", المعاقين.
-- The map has scores only for mobility, vision and hearing. If the person mentions another condition, say that the map
-  does not score it, and say only what facts show about the precise thing they asked for, such as calm. Never say that a
-  place suits that condition.
 - Never say that a place has no problem, or no other problem: facts are only a part of what was checked.
 - Never promise anything about places in general. Never claim to have booked, called or asked someone.
 - Always return the JSON object, with the sentence in reply.
@@ -167,6 +167,13 @@ SITUATIONS = {
     "unclear": "Say that you did not understand, and ask what they need and in which city.",
     "other_subject": "Say that you only help to find suitable places, and ask what they need.",
 }
+
+# Added to the situation: the map must never let someone believe that it checked what it did not (D-52).
+NOT_SCORED = (
+    " The person mentions a condition that this map does not check. Your first sentence says exactly that: our visits do"
+    " not check it, so we cannot say whether a place suits it. Then only describe the places from the facts. Never write"
+    " that a place suits, is ideal, is adapted or is recommended for the person or for someone they mention."
+)
 
 
 TEXT_ORIGINS = {
@@ -253,6 +260,14 @@ def _recommend(place: Place, needs: list[str], asked: list[str], language: str) 
     return Recommendation(place, scores + lines(ResultCode.MET), lines(ResultCode.NOT_MET))
 
 
+# Asking for a calm place. The AI sometimes forgets it, then calls a noisy place calm: the code makes sure of it.
+# Not هادي alone: many Tunisians write it for "this".
+_CALM = re.compile(
+    r"\b(?:calmes?|tranquilles?|silencieu(?:x|se)|quiet(?:er)?|calm(?:er)?|peaceful|h[ea]d[iy]y?a|rayedh?a?)\b"
+    r"|\b(?:sans|peu de|moins de) bruit\b|\b(?:no|little|less|without) noise\b|هادئ|هادية|رايض",
+    re.IGNORECASE,
+)
+
 # The audit covers ten criteria: nobody can say that a place has no other problem. The AI is told so, and still writes it.
 _NO_PROBLEM = re.compile(
     r"\bma\s?f[ae]mm?a?(?:ch|mech|mch|ma)?\s+(?:(?:7at+a|hat+a|mouch|moch|ay)\s+)+(?:mo?u?[cs]h?k[ie]l|7aja|haja)"
@@ -309,6 +324,8 @@ def answer(
         output=Wish,
         check=check_wish,
     )
+    if wish.kind == "find_place" and CriterionCode.AMBIANCE not in wish.criteria and _CALM.search(text):
+        wish.criteria.append(CriterionCode.AMBIANCE)
     spoken = language or settle(
         str(wish.language), text, [item["text"] for item in history if item["author"] == "user"]
     )
@@ -399,7 +416,7 @@ def answer(
         data=json.dumps(
             {
                 "reply_language": LANGUAGE_NAMES[spoken],
-                "situation": SITUATIONS[situation],
+                "situation": SITUATIONS[situation] + (NOT_SCORED if wish.other_condition else ""),
                 "facts": facts or [_facts(place, wish) for place in chosen],
                 "user_message": text,
             },
