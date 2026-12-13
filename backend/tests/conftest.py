@@ -19,7 +19,7 @@ from app.config import BACKEND_DIR, settings
 server_url = settings.database_url
 test_name = f"dauphine_ey_test_{uuid.uuid4().hex[:8]}"
 settings.database_url = make_url(server_url).set(database=test_name).render_as_string(hide_password=False)
-settings.gemini_api_key = settings.groq_api_key = None
+settings.gemini_api_key = settings.groq_api_key = settings.groq_api_key_2 = settings.groq_api_key_3 = None
 settings.s3_bucket = ""
 settings.image_scan = False  # The tests of the scan give the routes a fake one.
 _images = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -34,6 +34,7 @@ from tests.helpers import make_admin, make_association, sign_up  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.accounts.routes import failed_logins_per_address, failed_logins_per_email, sign_ups_per_address  # noqa: E402
+from app.ai import speech  # noqa: E402
 from app.ai.routes import assistant_messages, readings, transcriptions  # noqa: E402
 from app.ontology.load import load_ontology  # noqa: E402
 from app.reviews.routes import report_attempts, review_attempts  # noqa: E402
@@ -45,6 +46,7 @@ def reset_limits():
         assistant_messages, transcriptions, readings,
     ):
         limiter.reset()
+    speech.paused_until.clear()
 
 
 
@@ -90,7 +92,7 @@ def client(database):
         connection.execute(
             text(
                 "TRUNCATE accounts, establishments, requests, audits, audit_messages, evidence, scores,"
-                " reviews, promo_codes CASCADE"
+                " reviews, promo_codes, chat_records CASCADE"
             )
         )
 

@@ -41,7 +41,7 @@ def test_quotes_ignore_case_accents_and_punctuation():
     outcome, _ = read(chat_turn(("wheelchair_ramps", "Une rampe large, a l’entree", "met", "Rampe large.")))
     assert len(outcome.findings) == 1
     outcome, _ = read(
-        chat_turn(("wheelchair_ramps", "فمة منحدر", "met", "Rampe."), language="aeb-Arab"), message="فمّة مُنحدر في الباب"
+        chat_turn(("wheelchair_ramps", "فمة منحدر", "met", "Rampe."), language="aeb-Arab"), message="فمّة مُنحدر واسع في الباب"
     )
     assert len(outcome.findings) == 1
 
@@ -134,9 +134,9 @@ def by_area(suggestions):
     return {item.area: item for item in suggestions}
 
 
-def test_five_scores_rounded_to_half_points():
+def test_four_scores_rounded_to_half_points():
     scores = by_area(suggest_scores(FakeAi(score_sheet(mobility=8.3)), ALL, "fr"))
-    assert list(scores) == ["overall", "mobility", "sensory", "vision", "hearing"]
+    assert list(scores) == ["overall", "mobility", "vision", "hearing"]
     assert scores["mobility"].value == 8.5 and scores["mobility"].reason == "Rampe large."
 
 
@@ -156,6 +156,15 @@ def test_missing_evidence_is_stated_never_scored():
     assert scores["hearing"].value is None
     assert scores["hearing"].reason == "Non vérifié : Langue des signes, Communication écrite, Alertes visuelles."
     assert "Menu en braille" in scores["overall"].reason
+
+
+def test_the_ambiance_counts_only_towards_the_overall_score():
+    """It belongs to no need (D-52)."""
+    ai = FakeAi(score_sheet(mobility=None, vision=None, hearing=None))
+    scores = by_area(suggest_scores(ai, [Recorded("ambiance", "met", "Calme.")], "fr"))
+    assert ai.calls[0]["data"]["evidence"][0]["needs"] == []
+    assert scores["overall"].value == 7 and all(scores[need].value is None for need in ("mobility", "vision", "hearing"))
+    assert all("Ambiance" not in scores[need].reason for need in ("mobility", "vision", "hearing"))
 
 
 def test_a_need_where_nothing_applies_has_no_score():
@@ -182,8 +191,9 @@ def test_reasons_are_protected():
 
 def test_guidance_covers_everything():
     assert set(guidance.RESULTS) == set(CRITERIA)
-    assert set(guidance.SCORE_LEVELS) == {"overall", "mobility", "sensory", "vision", "hearing"}
-    for texts in (guidance.REPLY_EXAMPLES, guidance.SERVICE_DOG_QUESTION, guidance.SAY_AGAIN):
+    assert set(guidance.SCORE_LEVELS) == {"overall", "mobility", "vision", "hearing"}
+    for texts in (guidance.REPLY_EXAMPLES, guidance.SERVICE_DOG_QUESTION, guidance.SAY_AGAIN, guidance.NOTED,
+                  guidance.LOOK_AT, guidance.NOTHING_LEFT, *guidance.IS_IT_USABLE.values()):
         assert set(texts) == set(Language)
     assert all(code in CHAT_INSTRUCTIONS for code in CRITERIA)
 
@@ -198,3 +208,70 @@ def test_a_reply_cannot_claim_a_record_when_nothing_is_recorded(reply, language)
     assert outcome.reply != reply and outcome.findings == []
     kept, _ = read(chat_turn(reply="Regardez l'entrée.", unclear=[]), message="bonjour")
     assert kept.reply == "Regardez l'entrée."
+
+
+# The mistakes seen with real answers on 2026-12-13
+
+
+@pytest.mark.parametrize(
+    ("message", "language", "criterion"),
+    [
+        ("i ya un ramp", "fr", "wheelchair_ramps"),
+        ("Il y a une rampe à l'entrée.", "fr", "wheelchair_ramps"),
+        ("oui il y a une rampe", "fr", "wheelchair_ramps"),
+        ("there is a ramp", "en", "wheelchair_ramps"),
+        ("fama rampe", "aeb-Latn", "wheelchair_ramps"),
+        ("فمّة منحدر", "aeb-Arab", "wheelchair_ramps"),
+        ("يوجد منحدر عند المدخل", "ar", "wheelchair_ramps"),
+        ("il y a des tables", "fr", "table_height"),
+        ("il y a des toilettes", "fr", "toilet_passage"),
+    ],
+)
+def test_a_thing_that_exists_is_not_yet_suitable(message, language, criterion):
+    outcome, _ = read(chat_turn((criterion, message, "met", "Présent."), language=language), message=message)
+    assert outcome.findings == [] and outcome.reply == guidance.IS_IT_USABLE[criterion][language]
+
+
+@pytest.mark.parametrize(
+    ("message", "result"),
+    [("la rampe est large", "met"), ("il n'y a pas de rampe", "not_met"), ("rampe trop raide", "partly_met"),
+     ("pas de marches", "met"), ("oui, la rampe", "met"), ("famma rampe wes3a", "met"), ("no ramp", "not_met")],
+)
+def test_what_says_more_than_existing_is_recorded(message, result):
+    outcome, _ = read(chat_turn(("wheelchair_ramps", message, result, "Rampe.")), message=message)
+    assert [item.result for item in outcome.findings] == [result]
+
+
+def test_a_braille_menu_only_has_to_exist():
+    outcome, _ = read(chat_turn(("braille_menu", "un menu en braille", "met", "Menu en braille.")), "Il y a un menu en braille")
+    assert len(outcome.findings) == 1
+
+
+def test_a_note_in_another_language_is_dropped_but_the_result_is_kept():
+    outcome, _ = read(
+        chat_turn(("toilet_passage", "toilettes trop petites", "partly_met", "The toilets are small."), reply="Noted for the toilets."),
+        message="Les toilettes trop petites pour un fauteuil",
+    )
+    assert outcome.findings[0].result == "partly_met" and outcome.findings[0].note is None
+    assert outcome.reply.startswith("C'est noté : Accès aux toilettes. Vous pouvez regarder maintenant : Rampes")
+
+
+@pytest.mark.parametrize(
+    ("message", "language"),
+    [("w mba3d , chnowa nchouf", "aeb-Latn"), ("Et ensuite ?", "fr"), ("what should I check", "en"), ("شنوة نشوف توا", "aeb-Arab")],
+)
+def test_a_question_gets_an_answer_even_when_the_ai_records_something(message, language):
+    turn = chat_turn(("wheelchair_ramps", "il y a une rampe", "met", "Rampe."), language=language)
+    outcome, _ = read(turn, message=message, recorded=[Recorded("table_height", "met")])
+    assert outcome.findings == []
+    assert outcome.reply.startswith(guidance.LOOK_AT[language].split("{")[0])
+
+
+def test_our_own_reply_says_when_nothing_is_left():
+    outcome, _ = read(chat_turn(reply=""), message="Et ensuite ?", recorded=ALL)
+    assert outcome.reply == guidance.NOTHING_LEFT["fr"]
+
+
+def test_our_own_reply_stays_on_what_the_auditor_spoke_about():
+    outcome, _ = read(chat_turn(reply="What about the tables and the toilets?"), message="les toilettes sont petites")
+    assert outcome.reply == guidance.IS_IT_USABLE["toilet_passage"]["fr"]

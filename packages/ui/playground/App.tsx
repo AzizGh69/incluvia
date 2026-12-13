@@ -80,7 +80,7 @@ export function App() {
       >
         <header className="flex flex-col gap-4 border-b border-line-subtle pb-6">
           <div>
-            <h1 className="text-3xl font-bold text-brand-900">Charte graphique Dauphine-Ey</h1>
+            <h1 className="text-3xl font-bold text-brand-900">Charte graphique Incluvia</h1>
             <p className="mt-1 text-ink-muted">
               Couleurs, typographie et composants partagés de <code>packages/ui</code>. Les textes et les scores sont des
               exemples.
@@ -157,7 +157,7 @@ export function App() {
             </Demo>
           </Section>
 
-          <Section title="Fiche d’établissement" note="Le score global est toujours affiché avec les quatre besoins.">
+          <Section title="Fiche d’établissement" note="Le score global est toujours affiché avec les trois besoins.">
             <Demo locale={locale}>
               <EstablishmentCard />
             </Demo>
@@ -191,7 +191,7 @@ export function App() {
             </Demo>
           </Section>
 
-          <Section title="Icônes des besoins" note="L’autisme utilise le symbole de l’infini, et non la pièce de puzzle que beaucoup de personnes autistes rejettent.">
+          <Section title="Icônes des besoins">
             <Demo locale={locale}>
               <NeedIcons />
             </Demo>
@@ -344,7 +344,6 @@ function Scores() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <ScoreBadge score={9.2} need="mobility" size="sm" />
-        <ScoreBadge score={6.5} need="sensory" size="sm" />
         <ScoreBadge score={3.1} need="vision" size="sm" />
         <ScoreBadge score={null} need="hearing" size="sm" />
       </div>
@@ -375,7 +374,7 @@ function EstablishmentCard() {
         <span className="text-ink-muted">{t.category}</span>
         <StarRating value={4.3} />
       </div>
-      <ScoreSummary overall={7.2} needs={{ mobility: 4.5, sensory: 8.5, vision: 6, hearing: null }} />
+      <ScoreSummary overall={7.2} needs={{ mobility: 4.5, vision: 6, hearing: null }} />
     </Card>
   );
 }

@@ -20,7 +20,7 @@ const cafe: BusinessEstablishment = {
   description: 'Café avec terrasse, près de l’avenue Habib-Bourguiba.',
   position: { longitude: 10.1815, latitude: 36.8065 },
   visible_on_map: true,
-  scores: { overall: 7, mobility: 8, sensory: 6.5, vision: 5, hearing: 7.5 },
+  scores: { overall: 7, mobility: 8, vision: 5, hearing: 7.5 },
 };
 
 const cafeName = { id: cafe.id, name: cafe.name, category: cafe.category, city: cafe.city };
@@ -77,7 +77,6 @@ export const fakeDb = {
       scores: [
         { area: 'overall', value: 7, reason: 'Entrée facile, mais peu d’aide pour les personnes aveugles.' },
         { area: 'mobility', value: 8, reason: 'Rampe et tables adaptées. Passage étroit au comptoir.' },
-        { area: 'sensory', value: 6.5, reason: 'Calme le matin, bruyant à midi.' },
         { area: 'vision', value: 5, reason: 'Pas de menu en braille.' },
         { area: 'hearing', value: 7.5, reason: 'Communication écrite possible.' },
       ],
@@ -90,10 +89,10 @@ export const fakeDb = {
         { criterion: 'written_communication', needs: ['hearing'], result: 'met', note: 'Le personnel répond par écrit sur demande.', details: {} },
         { criterion: 'visual_alerts', needs: ['hearing'], result: 'partly_met', note: 'Les commandes s’affichent sur un écran.', details: {} },
         { criterion: 'braille_menu', needs: ['vision'], result: 'not_met', note: 'Pas de menu en braille.', details: {} },
-        { criterion: 'ambiance', needs: ['sensory'], result: 'partly_met', note: 'Calme le matin, bruyant à midi.', details: {} },
+        { criterion: 'ambiance', needs: [], result: 'partly_met', note: 'Calme le matin, bruyant à midi.', details: {} },
         {
           criterion: 'animal_friendly',
-          needs: ['sensory', 'vision'],
+          needs: ['vision'],
           result: 'met',
           note: 'Chiens d’assistance acceptés.',
           details: { service_dogs_accepted: true },
@@ -109,7 +108,7 @@ export const fakeDb = {
         id: '70000000-0000-4000-8000-000000000003',
         author_name: 'Sarra (exemple)',
         stars: 3,
-        comment: 'Parfait le matin, mais très bruyant à midi pour mon fils autiste.',
+        comment: 'Parfait le matin, mais très bruyant à midi.',
         image_url: null,
         created_at: '2026-12-11T17:05:00Z',
       },

@@ -3,7 +3,7 @@
     python -m app.sample.load                    add or update the sample places
     python -m app.sample.load --set-password     same, and asks for a password for the sample accounts
     python -m app.sample.load --easy-logins      same, with the accounts user, business, association and admin
-    python -m app.sample.load --if-missing       does nothing when the sample places are already there
+    python -m app.sample.load --if-missing       adds only the sample places that are not there yet
     python -m app.sample.load --remove           removes the sample places only
     python -m app.sample.load --allow-non-local  needed when ENVIRONMENT is not "local"
 
@@ -11,6 +11,7 @@ Only rows marked as sample data are ever changed or removed. Data is read from p
 """
 
 import argparse
+import functools
 import getpass
 import json
 import math
@@ -31,10 +32,11 @@ from app.audits.models import Audit, Evidence, Score
 from app.config import settings
 from app.create_admin import MIN_PASSWORD_LENGTH
 from app.database import SessionLocal
-from app.enums import AuditStatus, CriterionCode, RequestStatus, RequestType, ResultCode, Role
+from app.enums import AccessAnswer, AuditStatus, CriterionCode, RequestStatus, RequestType, ResultCode, Role, VisitorNeed
 from app.errors import ApiError
 from app.establishments.models import Establishment
 from app.moderation import ensure_comment_allowed
+from app.monitoring.service import watch_every_place
 from app.ontology.models import CriterionResult
 from app.requests.models import Request
 from app.reviews.models import Review, ReviewReport
@@ -51,11 +53,28 @@ CATEGORIES = (
     "cafe", "restaurant", "hotel", "shop", "museum", "pharmacy", "health", "culture", "administration", "other",
 )
 # Centre of each city, and the largest distance allowed from it for a sample place.
-CITY_CENTRES = {"Tunis": (10.1815, 36.8065), "Ariana": (10.1647, 36.8625), "Ben Arous": (10.2189, 36.7533)}
+CITY_CENTRES = {
+    "Tunis": (10.1815, 36.8065), "Ariana": (10.1647, 36.8625), "Ben Arous": (10.2189, 36.7533),
+    "La Marsa": (10.3247, 36.8782), "Gammarth": (10.2890, 36.9130), "Sidi Bou Said": (10.3410, 36.8700),
+    "Hammam Lif": (10.3385, 36.7270), "Ezzahra": (10.3050, 36.7430), "Radès": (10.2740, 36.7670),
+    "Mégrine": (10.2340, 36.7690),
+    "Sousse": (10.6369, 35.8256),
+    "Sfax": (10.7603, 34.7406),
+    "Hammamet": (10.6167, 36.4),
+    "Nabeul": (10.7357, 36.4513),
+    "Bizerte": (9.8739, 37.2744),
+    "Kairouan": (10.0963, 35.6781),
+    "Houmt Souk": (10.8575, 33.8758),
+    "Tozeur": (8.1335, 33.9197),
+    "Monastir": (10.8262, 35.7643),
+    "Mahdia": (11.0622, 35.5047),
+    "Tabarka": (8.758, 36.9544),
+    "Gabès": (10.0982, 33.8815),
+}
 MAX_DISTANCE_KM = 6
 # Longitude and latitude of Tunisia, roughly.
 TUNISIA_BOX = (7.5, 30.2, 11.6, 37.6)
-NEEDS = ("mobility", "sensory", "vision", "hearing")
+NEEDS = ("mobility", "vision", "hearing")
 AREAS = ("overall", *NEEDS)
 STATUSES = ("published", "visited", "visit_planned", "pending", "rejected")
 PUBLISHED_STATUS = "published"
@@ -197,7 +216,7 @@ def _check_audit(place: Place) -> None:
         if "details" in item and not isinstance(item["details"], dict):
             _fail(place.key, f"criterion '{code}': 'details' must be an object.")
     if set(place.scores) != set(AREAS):
-        _fail(place.key, "the five scores are needed: overall, mobility, sensory, vision, hearing.")
+        _fail(place.key, "the four scores are needed: overall, mobility, vision, hearing.")
     for area, item in place.scores.items():
         value = item.get("value")
         if not isinstance(value, (int, float)) or not 0 <= value <= 10 or round(value, 1) != value:
@@ -213,6 +232,9 @@ def _check_reviews(place: Place, authors: set[str]) -> None:
             _fail(place.key, f"a review uses an unknown person: {people - authors}.")
         if review.get("stars") not in range(1, 6) or not isinstance(review.get("days_ago"), int):
             _fail(place.key, "a review needs 'stars' from 1 to 5 and 'days_ago'.")
+        for need, answer in review.get("access", {}).items():
+            if need not in VisitorNeed or answer not in AccessAnswer:
+                _fail(place.key, f"a review has an unknown 'access' answer: {need}, {answer}.")
         try:
             ensure_comment_allowed(review.get("comment") or "")
         except ApiError:
@@ -281,6 +303,7 @@ def _check_not_real(session: Session, kind: str, model, identifier: uuid.UUID, m
         raise SampleDataError(f"{kind}: {message}")
 
 
+@functools.cache  # Hashing is slow on purpose: the sample accounts share one password that nobody knows.
 def _random_password_hash() -> str:
     # Nobody knows this password: it is discarded. Use --set-password to log in to the sample accounts.
     return hash_password(secrets.token_urlsafe(32))
@@ -307,8 +330,11 @@ def _upsert_account(session: Session, email: str, role: Role, display_name: str,
 
 
 def load_sample(session: Session, data: SampleData | None = None, *, password: str | None = None,
-                allow_non_local: bool = False) -> dict[str, int]:
-    """Adds or updates the sample places, accounts, requests and audits. One transaction: commits only at the end."""
+                allow_non_local: bool = False, only_missing: bool = False) -> dict[str, int]:
+    """Adds or updates the sample places, accounts, requests and audits. One transaction: commits only at the end.
+
+    With `only_missing`, the sample places already there are left exactly as they are.
+    """
     check_environment(allow_non_local)
     data = data or read_sample_data()
     _check_ontology(session)
@@ -329,7 +355,10 @@ def load_sample(session: Session, data: SampleData | None = None, *, password: s
         session.flush()
         now = datetime.now(UTC)
         names = {place.key: place.name for place in data.places}
+        there = set(session.scalars(select(Establishment.id).where(Establishment.is_sample))) if only_missing else set()
         for number, place in enumerate(data.places):
+            if _id("establishment", place.key) in there:
+                continue
             owner = _upsert_account(
                 session, place.owner_email, Role.BUSINESS, names[place.owner or place.key], password_hash
             )
@@ -421,6 +450,7 @@ def _write_reviews(
                 account_id=people[item["author"]].id,
                 stars=item["stars"],
                 comment=item.get("comment"),
+                access=item.get("access", {}),
                 created_at=now - timedelta(days=item["days_ago"]),
             )
         )
@@ -565,7 +595,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Ask for a password (not displayed) and set it for all the sample accounts.",
     )
     parser.add_argument("--easy-logins", action="store_true", help="Accounts user, business, association and admin.")
-    parser.add_argument("--if-missing", action="store_true", help="Do nothing when the sample places are there.")
+    parser.add_argument("--if-missing", action="store_true", help="Add only the sample places that are not there yet.")
     parser.add_argument(
         "--allow-non-local", action="store_true", help='Allow when ENVIRONMENT is not "local".'
     )
@@ -582,18 +612,19 @@ def main(argv: list[str] | None = None) -> int:
             if arguments.remove:
                 counts = remove_sample(session, allow_non_local=arguments.allow_non_local)
                 print(f"Sample data removed: {counts['places']} places, {counts['accounts']} accounts.")
-            elif arguments.if_missing and session.scalar(select(exists().where(Establishment.is_sample))):
-                print("Sample data already there: nothing changed.")
             else:
                 counts = load_sample(
                     session,
                     password=password,
                     allow_non_local=arguments.allow_non_local,
+                    only_missing=arguments.if_missing,
                 )
                 print(
                     f"Sample data loaded: {counts['places']} places ({counts['published']} published), "
                     f"{counts['accounts']} accounts."
                 )
+                _, alerts = watch_every_place(session)
+                print(f"Reviews analysed: {alerts} new alert(s) for the admins.")
                 if arguments.easy_logins:
                     set_easy_logins(session, allow_non_local=arguments.allow_non_local)
     except SampleDataError as error:

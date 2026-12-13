@@ -299,7 +299,7 @@ function Assignment({ request, onAssigned }: { request: AdminRequestDetails; onA
                 ),
               }))}
             />
-            <p className="text-sm text-ink-muted">Un audit couvre les quatre besoins. Vérifiez que l’expertise convient à ce lieu.</p>
+            <p className="text-sm text-ink-muted">Un audit couvre les trois besoins. Vérifiez que l’expertise convient à ce lieu.</p>
             <ErrorNotice error={assign.error} />
             <Button className="self-start" isDisabled={!chosen || assign.isPending} onPress={() => chosen && assign.mutate(chosen)}>
               {assign.isPending ? 'Envoi…' : 'Confier la mission'}

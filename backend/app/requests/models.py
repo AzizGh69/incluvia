@@ -27,4 +27,6 @@ class Request(Timestamps, Base):
     # Written by the business. For an update request: the services added since the last visit.
     message: Mapped[str | None] = mapped_column(Text)
     rejection_reason: Mapped[str | None] = mapped_column(Text)
+    # Asked for by an admin after an alert. The business does not see it: it would give the undercover visit away (D-30).
+    from_monitoring: Mapped[bool] = mapped_column(server_default="false")
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

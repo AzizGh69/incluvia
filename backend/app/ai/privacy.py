@@ -25,7 +25,7 @@ _WORDS = [
     r"(?:و|ب|ف)?(?:ال)(?:اثنين|إثنين|ثلاثاء|أربعاء|خميس|جمعة|سبت|أحد)",
     r"جانفي|فيفري|مارس|أفريل|ماي|جوان|جويلية|أوت|سبتمبر|أكتوبر|نوفمبر|ديسمبر|يناير|فبراير|أبريل|مايو|يونيو|يوليو|أغسطس",
     # The auditor and the visit.
-    # Not "audit" followed by anything: "audition" and "auditif" are about hearing, one of the four needs.
+    # Not "audit" followed by anything: "audition" and "auditif" are about hearing, one of the needs.
     r"audits?|audit(?:eurs?|rices?|ors?|ed|ing|ée?s?|er)|inspect\w*|undercover|incognito|visite|visited?|visit|visité\w*|enquêt\w+",
     r"(?:و|ب|ل|ف)?(?:ال)?(?:مدقق|مفتش|زيارة|تدقيق|تفتيش)\w*|زرت|زرنا|(?:ez|e)?zy?iyara|zyara",
     r"j['’]\w+|je|m['’]a|nous|i['’](?:m|ve|d|ll)|my|we",

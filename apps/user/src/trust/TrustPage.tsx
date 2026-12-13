@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from '@dauphine-ey/i18n';
-import { BackToMap, useFocusOnMount } from '../place-page/PlacePage';
+import { BackLink } from '../auth/AuthPage';
 
 /**
  * /trust: what the AI does, what people decide, where the data goes, and what is missing (docs/trust/).
@@ -12,14 +13,14 @@ const SECTIONS = [
   {
     title: 'trust.data.title',
     items: [
-      'trust.data.chat', 'trust.data.free', 'trust.data.voice', 'trust.data.position', 'trust.data.need',
-      'trust.data.images', 'trust.data.account',
+      'trust.data.chat', 'trust.data.saved', 'trust.data.device', 'trust.data.free', 'trust.data.voice',
+      'trust.data.position', 'trust.data.need', 'trust.data.images', 'trust.data.account',
     ],
   },
   { title: 'trust.accessibility.title', items: ['trust.accessibility.target', 'trust.accessibility.tests'] },
   {
     title: 'trust.missing.title',
-    items: ['trust.missing.rights', 'trust.missing.contracts', 'trust.missing.authority', 'trust.missing.people'],
+    items: ['trust.missing.consent', 'trust.missing.rights', 'trust.missing.contracts', 'trust.missing.authority', 'trust.missing.people'],
   },
   {
     title: 'trust.references.title',
@@ -33,12 +34,18 @@ const SECTIONS = [
 
 export function TrustPage() {
   const { t } = useTranslation();
-  const heading = useFocusOnMount<HTMLHeadingElement>(t('trust.title'));
+  const heading = useRef<HTMLHeadingElement>(null);
+  const title = t('trust.title');
+  useEffect(() => {
+    heading.current?.focus();
+    document.title = t('page.documentTitle', { name: title });
+    return () => { document.title = t('app.title'); };
+  }, [t, title]);
   return (
     <div className="pointer-events-auto absolute inset-0 z-3 scroll-pb-chat-bubble overflow-y-auto bg-canvas text-ink">
       <div className="mx-auto max-w-3xl px-4 pt-3 pb-chat-bubble">
-        <BackToMap />
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold sm:text-3xl">{t('trust.title')}</h1>
+        <BackLink />
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold sm:text-3xl">{title}</h1>
         <p className="mt-2 text-ink-muted">{t('trust.intro')}</p>
         {SECTIONS.map((section) => (
           <section key={section.title} aria-labelledby={section.title} className="mt-8">

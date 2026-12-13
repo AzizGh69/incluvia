@@ -1,12 +1,12 @@
 # How we manage AI
 
-***Proposed*** on 2026-12-12: the team has not adopted it yet. Inspired by the public description of ISO/IEC 42001. It covers the AI used in Dauphine-Ey, and is not a certified management system.
+***Proposed*** on 2026-12-12: the team has not adopted it yet. Inspired by the public description of ISO/IEC 42001. It covers the AI used in Incluvia, and is not a certified management system.
 
 ## Our rules
 
 1. The AI suggests. A person decides what is published.
 2. No score or fact about a place without recorded evidence.
-3. We ask for the least data possible, and never for a disability.
+3. We ask for the least data possible. An account never asks for a disability, and preferences stay on the device.
 4. People know when they use an AI, what it can get wrong, and where their data goes.
 5. Everything essential works without AI.
 6. We write what we have not tested, and never claim a certification we do not have.

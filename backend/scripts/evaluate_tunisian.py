@@ -26,15 +26,20 @@ from app.sample.load import read_sample_data  # noqa: E402
 RESULTS = Path(__file__).resolve().parent.parent / "evaluations" / "tunisian.jsonl"
 JASMIN, FLEUR = "Café Exemple Jasmin", "Café Exemple Fleur"
 
+NO_STEPS = {
+    item.name for item in read_sample_data().places
+    if item.status == "published" and item.criteria["wheelchair_ramps"]["result"] == "met"
+}
+
 # (message, conversation before it, what must be true of the answer)
 ASSISTANT = {
-    1: ("نوج على بلاصة هادئة لولدي الي عندو التوحد", [],
-        {"needs sensory": lambda a: filters(a) == ["sensory"],
+    1: ("نوج على بلاصة هادئة لولدي", [],
+        {"calm is not a need": lambda a: filters(a) == [],
          "only calm places": lambda a: bool(names(a)) and not names(a) & {JASMIN, FLEUR}}),
     2: ("امي تستعمل كرسي متحرك , اناهي القهوة لي ما فيهاش دروج", [],
-        {"the only café without steps": lambda a: names(a) == {JASMIN}, "needs mobility": lambda a: filters(a) == ["mobility"]}),
+        {"only cafés without steps": lambda a: bool(names(a)) and names(a) <= NO_STEPS, "needs mobility": lambda a: filters(a) == ["mobility"]}),
     3: ("انا ما نسمعش هل العمال فالقهوة يحكيو بلغة الاشارة", [],
-        {"no café said to sign": lambda a: not a.recommendations or all(r.barriers for r in a.recommendations)}),
+        {"only cafés that sign": lambda a: all(r.place.criteria["sign_language"][0] == "met" or r.barriers for r in a.recommendations)}),
     4: ("هل نجم نجيب الكلب المساعد معايا", [],
         {"no place that refuses dogs": lambda a: "Musée Exemple des Arts" not in names(a)}),
     5: ("شبيها البلاصة هذي نوت متاعها طايحة",

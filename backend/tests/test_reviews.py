@@ -395,3 +395,41 @@ def test_reports_are_limited(client, people, cafe):
 def test_unknown_review_for_an_admin(client, people):
     assert moderate(client, people, uuid.uuid4(), "hidden").status_code == 404
     assert client.get(f"/api/admin/reviews/{uuid.uuid4()}/image", headers=people["admin"][0]).status_code == 404
+
+
+def feedback(client, cafe):
+    return client.get(f"/api/establishments/{cafe}").json()["accessibility_feedback"]
+
+
+def test_visitors_score_each_need_from_three_people(client, people, cafe):
+    people["second"], people["third"] = sign_up(client, "user"), sign_up(client, "user")
+
+    def answer(who, **access):
+        sent = client.post(
+            f"/api/establishments/{cafe}/reviews", data={"stars": 4} | access, headers=people[who][0]
+        )
+        assert sent.status_code == 201 and "access" not in sent.json()
+
+    answer("user", access_mobility="no")
+    answer("user", access_mobility="yes", access_vision="no")  # the latest answer of a person replaces the one before
+    answer("second", access_mobility="yes")
+    assert feedback(client, cafe)["scores"][0] == {"need": "mobility", "score": None, "people": 2}
+    answer("third", access_mobility="partly")
+    scores = feedback(client, cafe)["scores"]
+    assert scores == [
+        {"need": "mobility", "score": 8.3, "people": 3},
+        {"need": "vision", "score": None, "people": 1},
+        {"need": "hearing", "score": None, "people": 0},
+    ]
+    refused = client.post(
+        f"/api/establishments/{cafe}/reviews", data={"stars": 4, "access_vision": "maybe"}, headers=people["user"][0]
+    )
+    assert refused.status_code == 422
+
+
+def test_a_problem_named_by_two_people_is_shown(client, people, cafe):
+    people["second"] = sign_up(client, "user")
+    post(client, people, cafe, 2, "Les toilettes adaptées étaient fermées à clé.")
+    assert feedback(client, cafe)["problems"] == []
+    post(client, people, cafe, 2, "The accessible toilet was locked.", who="second")
+    assert feedback(client, cafe)["problems"] == [{"issue": "toilets", "people": 2}]

@@ -12,7 +12,19 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Avis (reviews) | رأي، آراء الزوار | Chosen so that reviews never use the word for scores (CONTEXT.md 7). Is مراجعة more natural? |
 | Audit, audité | تدقيق، مكان تم تدقيقه | Is "تدقيق" understood as an accessibility check, or does it sound like accounting? |
 | Accessibilité | إمكانية الوصول | Common term; check it reads well in titles. |
-| Mon besoin | احتياجي | Short label of the need selector. |
+| Préférences, vos meilleurs choix | التفضيلات، أفضل الخيارات لك | `preferences`, `match` and `welcome`: the questions of the first visit. Nothing may suggest that a need is an illness. |
+| Vérifié / Référencé | تم التحقق / مُدرج | "Référencé": added by the business, checked by nobody. It must not sound like a guarantee, nor like a warning. |
+| Adapté, en partie, obstacle, non évalué | مهيّأ، جزئيًا، عائق، غير مقيّم | `access`: status of each item. "غير مقيّم" must not sound negative. Is مهيّأ or ملائم better everywhere? |
+| Prepared questions of the assistant (`local`) | مطاعم دون درج عند المدخل… | The words are also recognised by `localAnswer.ts`: change both together. |
+| Everyday answers of the assistant (`local.say`) | مرحبًا! قل لي عمّ تبحث… | Fixed sentences. "تم التحقق" and "مُدرج" must stay the words of the badges. Is the tone friendly enough? |
+| Selon l’établissement | من المؤسسة | Title of the text written by the business. It must be clearly different from our assessment. |
+| Menu (short screens) | خيارات | "Options". Chosen over قائمة, which is already the list view. |
+| Vérifié sur place | تم التحقق في الموقع | Says that our team or an association checked on site. It must sound stronger than the next two, without promising a certification. |
+| Selon les visiteurs | من الزوار | Opinions, not checked. |
+| Obstacles / Partiellement adapté / Adapté | عوائق / ملائم جزئيًا / ملائم | Headings of the findings of a place. |
+| Questions about a place (`assistant.about`) | هل هو ملائم لـ…؟ | Wording about people with disabilities: "كفيف", "أصم", "متوحد". It must be respectful. |
+| Map styles (`look`) | عادي / قمر صناعي / تباين عالٍ | Names of the three map styles. |
+| Voir toute la fiche | عرض البطاقة الكاملة | "بطاقة" is used for the profile of a place. |
 | Légende | دليل الخريطة | Or مفتاح الخريطة? |
 | Plan (view) | مخطط | Or خريطة مسطحة? |
 | Codes promo | رموز التخفيض | In Tunisia, "كود" or "قسيمة تخفيض" may be more usual. |
@@ -35,6 +47,16 @@ The Arabic is Modern Standard Arabic, kept short and plain. Every text has to be
 | Characters left | بقي حرف واحد، بقيت 3 أحرف… | Six plural forms, said near the 2000-character limit. |
 | Months | فيفري، أوت… | Dates use the ar-TN format, which gives the Tunisian month names. Keep them, or use فبراير, أغسطس? |
 
+**Landing page** (`locales/ar/landing.json`): every text is new and needs the same review. Doubts:
+
+| Text (French) | Arabic used | Doubt |
+| --- | --- | --- |
+| Un 8 sur 10 peut cacher un escalier. | تقييم 8 من 10 قد يخفي درجًا. | The main title. Is درج clear as "staircase", or is سلّم or دروج better in Tunisia? |
+| Client ordinaire | حريف عادي | حريف is the Tunisian usage. Is زبون better for a formal text? |
+| Comptoir | المنضدة | Or الكونتوار? |
+
+The page also shows one Tunisian sentence, "n7eb 9ahwa hedya fi tounes", taken from the examples below.
+
 The criterion names and the four results (ملائم، ملائم جزئيا، غير ملائم، لا ينطبق) are copied from the backend ontology (`backend/app/ontology/content.py`), where they are already marked as needing human review. Correct them there first, then here, so both say the same.
 
 The names of the needs, the score levels and "من 10" come from Hiba's components (`packages/ui/src/i18n.tsx`), not from this package. They need the same review.
@@ -56,7 +78,7 @@ Derja is not an interface language. Only the assistant writes it, in the script 
 | This is …, in Tunis: overall score 7 out of 10. I'm opening its page. | هاذي … في تونس: التقييم العام 7 على 10. هاني نحللك الصفحة متاعها. | Hethi … fi Tounes: el note el 3amma 7 3la 10. Hani n7allek el page mte3ha. |
 | Near you (Tunis) | قريب منك (تونس) | 9rib menek (Tounes) |
 | … score: 8 out of 10 | تقييم …: 8 على 10 | Note …: 8 3la 10 |
-| The needs | الحركة، التوحد والحواس، البصر، السمع | el 7araka, el autisme w el 7awas, el nadhar, el sma3 |
+| The needs | الحركة، البصر، السمع | el 7araka, el nadhar, el sma3 |
 
 Doubts to check in particular:
 
@@ -64,7 +86,6 @@ Doubts to check in particular:
 - **Problems or barriers**: مشاكل / machekel was chosen over عوائق, which is standard Arabic. Is it strong enough for a serious barrier?
 - **Score**: تقييم / note. Tunisians often say "note" in Arabizi. Is that fine next to the stars of reviews, which must not be confused with scores (CONTEXT.md 7)?
 - **Map**: خريطة in Arabic letters, "carta" in Arabizi. Is "carta" natural, or "kharita"?
-- **Autism**: "el autisme" in Arabizi, التوحد in Arabic letters. Which do people concerned prefer? The wording must be respectful (docs/TUNISIAN.md).
 - **Spelling of Arabizi**: 3, 7, 9 and 5 follow common use, but spellings vary (n7eb, nheb). Should the fake API detect more variants?
 - **Words used to detect Derja** (`DERJA_ARABIC` and `DERJA_LATIN` in fakeAssistant.ts): are some of them also standard Arabic or French, which would give a wrong guess?
 - In replies, the criterion names and results stay in Arabic (Arabic letters) or French (Arabizi), from the interface texts, and the auditors' notes stay as written (French in the sample). Is that acceptable for a Derja reply?
@@ -79,5 +100,5 @@ The Arabic texts of the assistant panel (`assistant.*` in locales/ar/user.json) 
 ## What is not translated, on purpose
 
 - Data from the API: place names, categories, cities, descriptions, criterion notes, reviews, promo descriptions. They show as written, each in its own direction (`dir="auto"`).
-- The name Dauphine-Ey (Q-16).
+- The name Incluvia (D-51).
 - Tunisian Derja: it is not an interface language. The chatbots use it, in Arabic letters or in Arabizi (D-35).

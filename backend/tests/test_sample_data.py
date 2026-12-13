@@ -2,11 +2,13 @@
 
 import json
 import uuid
+from dataclasses import replace
 
 import pytest
 from sqlalchemy import func, select
 
 from app.accounts.models import Account
+from app.ai.cities import covered
 from app.audits.models import Audit, Evidence, Score
 from app.config import settings
 from app.enums import CriterionCode
@@ -29,9 +31,9 @@ from app.sample.load import (
 )
 
 PASSWORD = "a-test-password-1"
-PLACES, PUBLISHED, REVIEWS = 18, 14, 25
-# 16 businesses (one has three places), 2 association members, 4 users and 1 admin.
-ACCOUNTS = 23
+PLACES, PUBLISHED, REVIEWS = 55, 51, 72
+# 53 businesses (one has three places), 2 association members, 4 users and 1 admin.
+ACCOUNTS = 60
 
 
 def count(session, model):
@@ -75,7 +77,7 @@ def test_load_into_an_empty_database(client, session):
     assert statuses.count("rejected") == 1
     assert count(session, Audit) == PUBLISHED + 2  # one planned, and one waiting for the admin
     assert count(session, Evidence) == 10 * (PUBLISHED + 1)
-    assert count(session, Score) == 5 * (PUBLISHED + 1)
+    assert count(session, Score) == 4 * (PUBLISHED + 1)
     assert count(session, Review) == REVIEWS
 
 
@@ -86,6 +88,29 @@ def test_loading_twice_changes_nothing(client, session):
     load_sample(session)
 
     assert snapshot(session) == first
+
+
+def test_only_missing_adds_new_places_and_leaves_the_others(client, session):
+    data = read_sample_data()
+    old = replace(data, places=data.places[:3])
+    load_sample(session, old)
+    changed = session.scalar(select(Establishment).where(Establishment.name == "Café Exemple Jasmin"))
+    changed.description = "Changed during a demo"
+    session.commit()
+
+    load_sample(session, only_missing=True)
+
+    assert count(session, Establishment) == PLACES
+    session.refresh(changed)
+    assert changed.description == "Changed during a demo"
+
+
+@pytest.mark.parametrize("area", ["La Marsa", "Gammarth", "Sidi Bou Said", "Banlieue sud"])
+def test_each_area_has_several_cafes_for_a_wheelchair_user_and_a_calm_one(area):
+    cafes = [p for p in read_sample_data().places if p.category == "cafe" and p.city in covered(area) and p.scores]
+    assert len(cafes) >= 3
+    assert sum(p.scores["mobility"]["value"] >= 5 for p in cafes) >= 2
+    assert any(p.criteria["ambiance"]["result"] == "met" for p in cafes), "a calm one"
 
 
 def test_only_published_places_appear_on_the_map(client, session):
@@ -102,7 +127,7 @@ def test_only_published_places_appear_on_the_map(client, session):
         assert hidden not in answer.text
 
 
-def test_published_places_have_ten_criteria_and_five_scores(client, session):
+def test_published_places_have_ten_criteria_and_four_scores(client, session):
     load_sample(session)
 
     places = session.scalars(select(Establishment).where(Establishment.visible_on_map.is_(True))).all()
@@ -282,7 +307,6 @@ def test_without_the_option_nobody_knows_the_password(client, session):
     ("need", "good", "popular"),
     [
         ("mobility", "restaurant-basilic", "restaurant-olivier"),
-        ("sensory", "cafe-amande", "cafe-jasmin"),
         ("hearing", "culture-mosaique", "museum-populaires"),
     ],
 )
@@ -351,3 +375,9 @@ def test_easy_logins_can_be_set_again_after_the_data_is_loaded_again(client, ses
         for word, role in (("user", "user"), ("business", "business"), ("association", "association"), ("admin", "admin")):
             answer = client.post("/api/auth/login", json={"email": f"{word}@sample.example", "password": word})
             assert answer.status_code == 200 and answer.json()["account"]["role"] == role
+
+
+def test_someone_who_wants_a_calm_cafe_has_one_and_a_popular_one_is_noisy():
+    places = {place.key: place for place in read_sample_data().places}
+    assert places["cafe-amande"].criteria["ambiance"]["result"] == "met"
+    assert places["cafe-jasmin"].criteria["ambiance"]["result"] == "not_met"

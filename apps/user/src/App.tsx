@@ -1,122 +1,142 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { ResetMapButton } from './assistant/MapChanges';
-import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router';
+import { Navigate, Outlet, Route, Routes, useLocation, useMatch } from 'react-router';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { useShownAnswer } from './assistant/assistantLayout';
+import { ResetMapButton } from './assistant/MapChanges';
 import { LoginPage } from './auth/LoginPage';
 import { SignUpPage } from './auth/SignUpPage';
-import { AccountButton } from './components/AccountButton';
 import { ChatBubble } from './components/ChatBubble';
-import { LanguageSelect } from './components/LanguageSelect';
-import { Legend } from './components/Legend';
 import { MapControls } from './components/MapControls';
 import { PlacesError } from './components/PlacesError';
-import { ViewSwitch } from './components/ViewSwitch';
+import { Splash } from './components/LoadingScreen';
+import { Onboarding } from './components/Onboarding';
+import { PreferencesPanel } from './components/PreferencesPanel';
+import { CategoryChips, TopBar } from './components/TopBar';
+import { WIDE, useMedia } from './components/useMedia';
+import { useMap } from './map/MapContext';
 import { MapView } from './map/MapView';
-import { PlacePage } from './place-page/PlacePage';
-import { MyNeedSelect } from './places/MyNeedSelect';
-import { PlaceCard } from './places/PlaceCard';
+import { PlacePanel } from './place-page/PlacePanel';
 import { PlaceList } from './places/PlaceList';
 import { PlaceMarkers } from './places/PlaceMarkers';
+import { PlacePreview } from './places/PlacePreview';
+import { PreferencesProvider, usePreferences } from './places/preferences';
+import { PreviewProvider, usePreview } from './places/preview';
 import { PlacesProvider, usePlaces } from './places/PlacesContext';
-import { TrustPage } from './trust/TrustPage';
+import { governorateOf, GOVERNORATES } from './data/governorates';
 import { openerFor, placeMarkerButton } from './places/returnTo';
-import { loadMyNeed } from './places/useMyNeed';
 import { useView } from './places/useView';
+import { TrustPage } from './trust/TrustPage';
 
 /**
- * The map stays mounted on every route: the establishment page (/place/:id) opens over it. So going
- * back, with the page's link or the phone's back button, finds the map as it was: same place, zoom,
- * open place and chosen need.
+ * The map is the page. Everything else floats over it: the search, the list, and the panel of a place (/place/:id).
+ * The map stays mounted on every route, so opening and closing a place never loses the area, the zoom or the search.
  */
 export function App() {
   const root = useRef<HTMLElement>(null);
-  // The view is in the address (`/?view=list`), so going back from a place finds the list again.
   const [view] = useView();
-  // The establishment, login, sign-up and trust pages cover the map, which stays mounted underneath.
-  const onPlacePage = useMatch('/place/:id') !== null;
+  const wide = useMedia(WIDE);
+  const placeOpen = useMatch('/place/:id') !== null;
+  // Only the login, sign-up and trust pages cover the map. So does the list where there is no room for both.
   const onLogin = useMatch('/login') !== null;
   const onSignUp = useMatch('/signup') !== null;
   const onTrust = useMatch('/trust') !== null;
-  const covered = onPlacePage || onLogin || onSignUp || onTrust;
+  const covered = onLogin || onSignUp || onTrust;
+  const answering = useShownAnswer() !== null;
 
   return (
-    <main ref={root} className="relative h-dvh overflow-hidden bg-brand-night">
-      <MapView inert={view === 'list' || covered} hideLoading={covered}>
-        <PlacesProvider initialNeed={loadMyNeed}>
-          <PlaceMarkers />
-          <Routes>
-            <Route index element={<MapScreen root={root} />} />
-            <Route path="place/:id" element={<PlacePage />} />
-            <Route path="login" element={<LoginPage />} />
-            <Route path="signup" element={<SignUpPage />} />
-            <Route path="trust" element={<TrustPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          {/* The assistant is not offered while logging in: its bubble would cover the form on a phone. */}
-          {!onLogin && !onSignUp && <ChatBubble />}
+    <PreferencesProvider>
+    <main ref={root} className="relative h-dvh overflow-hidden bg-canvas">
+      <MapView inert={covered || (view === 'list' && !wide && !placeOpen && !answering)} hideLoading={covered}>
+        <PlacesProvider>
+          <PreviewProvider>
+            <Routes>
+              <Route element={<MapScreen root={root} />}>
+                <Route index element={null} />
+                <Route path="place/:id" element={<PlacePanel />} />
+              </Route>
+              <Route path="login" element={<LoginPage />} />
+              <Route path="signup" element={<SignUpPage />} />
+              <Route path="trust" element={<TrustPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            {/* The assistant waits under the login page: its conversation, and a message that was started, are there on return. */}
+            <ChatBubble covered={covered} />
+            <PlaceMarkers />
+            <FirstView direct={placeOpen} />
+            <PreferencesPanel />
+            {/* Not over a shared place or the login: the questions wait for the map. */}
+            <Splash>{!covered && !placeOpen && <Onboarding />}</Splash>
+          </PreviewProvider>
         </PlacesProvider>
       </MapView>
     </main>
+    </PreferencesProvider>
   );
 }
 
-/** Everything over the map at /: banner, controls and legend, or the list view, and the open place's card. */
+/** The search, the filters, the controls, the list, and the open place. */
 function MapScreen({ root }: { root: RefObject<HTMLElement | null> }) {
-  const { t } = useTranslation();
-  const [view, setView] = useView();
-  const { key } = useLocation();
+  const [view] = useView();
+  const location = useLocation();
+  const placeOpen = location.pathname.startsWith('/place/');
+  const { hideNow } = usePreview();
+  // The places of the assistant's answer are beside the map: the list, which would repeat them, gives its room.
+  const answering = useShownAnswer() !== null;
   const header = useRef<HTMLElement>(null);
-  useHeaderBottom(header);
+  const filters = useRef<HTMLDivElement>(null);
+  useTopEdges(header, filters);
 
-  // Back from a page opened from a marker: the focus returns to that marker (the list and the card
-  // handle their own links). Runs after the card's own effect, which leaves the focus alone then.
+  // Back from a place: the focus returns to the marker it was opened from (the list handles its own links).
   useEffect(() => {
-    const opener = openerFor(key);
-    if (opener?.from === 'marker') placeMarkerButton(opener.placeId)?.focus();
-  }, [key]);
+    if (placeOpen) return;
+    const closed = (location.state as { closedPlace?: string } | null)?.closedPlace;
+    const opener = openerFor(location.key);
+    const id = opener ? (opener.from === 'marker' ? opener.placeId : undefined) : closed;
+    if (!id) return;
+    placeMarkerButton(id)?.focus({ preventScroll: true });
+    hideNow(); // They have just seen this place.
+  }, [location, placeOpen, hideNow]);
 
   return (
     <>
+      <PlacePreview />
       {/* Clicks pass through the gaps, so the map can still be dragged. */}
-      {/* At the bottom, room for the bubble and the map credits, and on a phone for the open assistant sheet. */}
-      <div className="pointer-events-none absolute inset-0 z-2 flex flex-col gap-3 px-[14px] pt-[10px] pb-[max(96px,var(--spacing-map-credits))] max-sm:pb-[max(96px,var(--chat-cover,0px),var(--spacing-map-credits))]">
-        <header ref={header} className="pointer-events-auto rounded-[10px] border border-white/18 bg-linear-120 from-brand-night via-brand-deep via-48% to-brand-teal px-4 py-2.5 text-white shadow-control">
-          {/* On a phone, the language and the view switch go on their own line under the title, so neither is cut. */}
-          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <div>
-              <h1 className="text-[17px] font-bold">{t('app.title')}</h1>
-              <p className="mt-0.5 text-[13px] opacity-85 max-[760px]:hidden">{t('app.subtitle')}</p>
-            </div>
-            <div className="flex items-center gap-2 max-[480px]:w-full max-[359px]:flex-wrap max-[480px]:justify-between">
-              <LanguageSelect />
-              <AccountButton />
-              <ViewSwitch />
-            </div>
+      <div className="pointer-events-none absolute inset-0 z-3 flex flex-col p-3 short:p-2">
+        <TopBar ref={header} placeOpen={placeOpen} />
+        <div ref={filters} className="map-filters flex flex-col items-start gap-2">
+          {/* Scrolls sideways when the buttons do not fit. The room around keeps their shadows and focus outlines whole. */}
+          <div className="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto px-3 py-2.5 [scrollbar-width:none] max-sm:-mx-3 max-sm:max-w-screen short:hidden">
+            <CategoryChips />
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 max-[359px]:flex-wrap border-t border-white/18 pt-2">
-            <MyNeedSelect />
-            <button
-              type="button" aria-pressed={view === 'list'} onClick={() => setView(view === 'list' ? 'map' : 'list')}
-              className="h-11 shrink-0 cursor-pointer rounded-lg border border-white/40 px-4 font-semibold text-white hover:bg-white/14 aria-pressed:bg-white aria-pressed:text-brand-night"
-            >
-              {t('view.list')}
-            </button>
-          </div>
-        </header>
-        <PlacesError />
-        <AssistantNotice />
-        {view === 'map' ? (
-          <div className="flex items-start justify-between gap-3 max-sm:in-data-chat-open:hidden">
-            <MapControls fullscreenTarget={root} />
-            <Legend />
-          </div>
-        ) : (
-          <PlaceList />
-        )}
+          <PlacesError />
+          <AssistantNotice />
+        </div>
+        <div className="map-controls-slot max-sm:in-data-chat-open:hidden"><MapControls fullscreenTarget={root} /></div>
+        {view === 'list' && <PlaceList hidden={placeOpen || answering} />}
+        <Outlet />
       </div>
-      {view === 'map' && <PlaceCard />}
     </>
   );
+}
+
+/**
+ * Starts on the person's governorate, or on all the places. Then follows the governorate when it changes in the
+ * preferences. A shared link keeps its own place.
+ */
+function FirstView({ direct }: { direct: boolean }) {
+  const { map } = useMap();
+  const { places, fitPlaces, moveMap } = usePlaces();
+  const { governorate } = usePreferences().preferences;
+  const shown = useRef<string | null | undefined>(direct ? governorate : undefined);
+  useEffect(() => {
+    if (!map || places.length === 0 || shown.current === governorate) return;
+    const first = shown.current === undefined;
+    shown.current = governorate;
+    const here = places.filter((place) => governorate === null || governorateOf(place) === governorate);
+    if (here.length > 0) fitPlaces(here, !first);
+    else moveMap(GOVERNORATES.find((g) => g.name === governorate)!.center, 10);
+  }, [map, places, fitPlaces, moveMap, governorate]);
+  return null;
 }
 
 /** While the assistant's actions change the map or the list, says so, with the way back (CONTEXT.md 8.9). */
@@ -126,31 +146,32 @@ function AssistantNotice() {
   if (highlightedIds === null && filters === null) return null;
   return (
     // On a phone the open assistant sheet covers this place, and has the same button.
-    <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 self-start rounded-xl bg-surface px-3 py-1.5 text-sm text-ink shadow-control max-sm:in-data-chat-open:hidden">
+    <div className="pointer-events-auto ms-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-1.5 text-sm text-ink shadow-control max-sm:ms-0 max-sm:in-data-chat-open:hidden">
       <span>{t('assistant.map.changed')}</span>
       <ResetMapButton />
     </div>
   );
 }
 
-/**
- * Tells the assistant panel where the map screen's header ends (`--map-header-bottom`), so the panel
- * stops under it and never covers its fields (language, "Mon besoin").
- */
-function useHeaderBottom(header: RefObject<HTMLElement | null>) {
+/** Tells the panels where the bar ends (`--bar-bottom`), and the map where the filters end (`--map-top`). */
+function useTopEdges(header: RefObject<HTMLElement | null>, filters: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const element = header.current;
-    if (!element) return;
     const root = document.documentElement;
-    const update = () => root.style.setProperty('--map-header-bottom', `${Math.ceil(element.getBoundingClientRect().bottom)}px`);
+    const update = () => {
+      const bar = header.current?.getBoundingClientRect().bottom ?? 0;
+      root.style.setProperty('--bar-bottom', `${Math.ceil(bar)}px`);
+      root.style.setProperty('--map-top', `${Math.ceil(Math.max(bar, filters.current?.getBoundingClientRect().bottom ?? 0))}px`);
+    };
     update();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
-    observer?.observe(element);
+    if (header.current) observer?.observe(header.current);
+    if (filters.current) observer?.observe(filters.current);
     window.addEventListener('resize', update);
     return () => {
       observer?.disconnect();
       window.removeEventListener('resize', update);
-      root.style.removeProperty('--map-header-bottom');
+      root.style.removeProperty('--bar-bottom');
+      root.style.removeProperty('--map-top');
     };
-  }, [header]);
+  }, [header, filters]);
 }

@@ -10,7 +10,7 @@ import { GroupButton, type Item } from './PlaceMarkers';
 import { PlacesProvider } from './PlacesContext';
 
 const easeTo = vi.fn();
-const map = { getMaxZoom: () => 18, easeTo, getBounds: () => null, on: () => {}, off: () => {} } as unknown as Map;
+const map = { getContainer: () => document.createElement('div'), getMaxZoom: () => 18, easeTo, getBounds: () => null, on: () => {}, off: () => {} } as unknown as Map;
 const ids = ['20000000-0000-4000-8000-100000000001', '20000000-0000-4000-8000-100000000002', '20000000-0000-4000-8000-100000000003'];
 
 function renderGroup(expansionZoom: number) {
@@ -20,7 +20,7 @@ function renderGroup(expansionZoom: number) {
       <LanguageProvider i18n={i18n}>
         <MemoryRouter>
           <MapContext value={{ map, mode: 'plan', setMode: () => {} }}>
-            <PlacesProvider initialNeed={() => 'overall'}>
+            <PlacesProvider>
               <GroupButton map={map} group={group} />
             </PlacesProvider>
           </MapContext>
@@ -39,7 +39,7 @@ describe('group of nearby places', () => {
     const button = screen.getByRole('button', { name: '3 lieux, zoomer' });
     expect(button.textContent).toBe('3');
     fireEvent.click(button);
-    expect(easeTo).toHaveBeenCalledWith({ center: [10.18, 36.8], zoom: 15 });
+    expect(easeTo).toHaveBeenCalledWith({ center: [10.18, 36.8], zoom: 15, offset: [0, 0] });
   });
 
   it('lists its places when even the closest zoom cannot separate them', async () => {

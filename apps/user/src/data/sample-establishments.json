@@ -11,7 +11,6 @@
     "scores": {
       "overall": 7,
       "mobility": 6,
-      "sensory": 8,
       "vision": 6,
       "hearing": 7
     },
@@ -96,9 +95,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "met",
         "note": "Calme, lumière douce, peu de monde.",
         "details": {}
@@ -106,7 +103,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "partly_met",
@@ -126,7 +122,12 @@
         "valid_from": "2026-12-01",
         "valid_until": "2027-01-31"
       }
-    ]
+    ],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000002",
@@ -140,7 +141,6 @@
     "scores": {
       "overall": 8,
       "mobility": 2,
-      "sensory": 9,
       "vision": 9,
       "hearing": 8
     },
@@ -225,9 +225,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "met",
         "note": "Calme, lumière douce, peu de monde.",
         "details": {}
@@ -235,7 +233,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "met",
@@ -247,7 +244,12 @@
     ],
     "review_count": 3,
     "average_stars": 3.7,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000003",
@@ -261,7 +263,6 @@
     "scores": {
       "overall": 9,
       "mobility": 9,
-      "sensory": 8,
       "vision": 9,
       "hearing": 9
     },
@@ -346,9 +347,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "met",
         "note": "Calme, lumière douce, peu de monde.",
         "details": {}
@@ -356,7 +355,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "met",
@@ -368,7 +366,12 @@
     ],
     "review_count": 2,
     "average_stars": 5.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000004",
@@ -382,7 +385,6 @@
     "scores": {
       "overall": 6,
       "mobility": 7,
-      "sensory": 4,
       "vision": 5.5,
       "hearing": 7
     },
@@ -467,9 +469,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "not_met",
         "note": "Musique forte et lumière vive en permanence.",
         "details": {}
@@ -477,7 +477,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "not_met",
@@ -489,7 +488,12 @@
     ],
     "review_count": 2,
     "average_stars": 3.5,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000005",
@@ -503,7 +507,6 @@
     "scores": {
       "overall": 8,
       "mobility": 9,
-      "sensory": 7,
       "vision": 8,
       "hearing": 7
     },
@@ -588,9 +591,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "partly_met",
         "note": "Calme le matin, bruyant aux heures de pointe.",
         "details": {}
@@ -598,7 +599,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "partly_met",
@@ -625,7 +625,12 @@
         "valid_from": "2026-06-01",
         "valid_until": "2026-09-30"
       }
-    ]
+    ],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000006",
@@ -639,7 +644,6 @@
     "scores": {
       "overall": 4,
       "mobility": 3,
-      "sensory": 5,
       "vision": 4,
       "hearing": 5
     },
@@ -724,9 +728,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "partly_met",
         "note": "Calme le matin, bruyant aux heures de pointe.",
         "details": {}
@@ -734,7 +736,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "not_met",
@@ -746,7 +747,12 @@
     ],
     "review_count": 2,
     "average_stars": 2.5,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000007",
@@ -760,7 +766,6 @@
     "scores": {
       "overall": 7,
       "mobility": 8,
-      "sensory": 6,
       "vision": 7,
       "hearing": 6
     },
@@ -845,9 +850,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "partly_met",
         "note": "Calme le matin, bruyant aux heures de pointe.",
         "details": {}
@@ -855,7 +858,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "partly_met",
@@ -867,7 +869,12 @@
     ],
     "review_count": 2,
     "average_stars": 4.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000008",
@@ -881,7 +888,6 @@
     "scores": {
       "overall": 9,
       "mobility": 8,
-      "sensory": 10,
       "vision": 9,
       "hearing": 9
     },
@@ -966,9 +972,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "met",
         "note": "Calme, lumière douce, peu de monde.",
         "details": {}
@@ -976,7 +980,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "met",
@@ -988,7 +991,12 @@
     ],
     "review_count": 1,
     "average_stars": 5.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000009",
@@ -1002,7 +1010,6 @@
     "scores": {
       "overall": 5,
       "mobility": 7,
-      "sensory": 2,
       "vision": 5,
       "hearing": 6
     },
@@ -1087,9 +1094,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "not_met",
         "note": "Musique forte et lumière vive en permanence.",
         "details": {}
@@ -1097,7 +1102,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "not_met",
@@ -1109,7 +1113,12 @@
     ],
     "review_count": 2,
     "average_stars": 2.5,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000010",
@@ -1123,7 +1132,6 @@
     "scores": {
       "overall": 3,
       "mobility": 1,
-      "sensory": 4,
       "vision": 3,
       "hearing": 4
     },
@@ -1208,9 +1216,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "not_met",
         "note": "Musique forte et lumière vive en permanence.",
         "details": {}
@@ -1218,7 +1224,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "not_met",
@@ -1230,7 +1235,12 @@
     ],
     "review_count": 1,
     "average_stars": 1.0,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000011",
@@ -1244,7 +1254,6 @@
     "scores": {
       "overall": 10,
       "mobility": 10,
-      "sensory": 9,
       "vision": 10,
       "hearing": 10
     },
@@ -1329,9 +1338,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "met",
         "note": "Calme, lumière douce, peu de monde.",
         "details": {}
@@ -1339,7 +1346,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "met",
@@ -1351,7 +1357,12 @@
     ],
     "review_count": 0,
     "average_stars": null,
-    "promo_codes": []
+    "promo_codes": [],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   },
   {
     "id": "20000000-0000-4000-8000-100000000012",
@@ -1365,7 +1376,6 @@
     "scores": {
       "overall": 6,
       "mobility": 5,
-      "sensory": 6,
       "vision": 4,
       "hearing": 8
     },
@@ -1450,9 +1460,7 @@
       },
       {
         "criterion": "ambiance",
-        "needs": [
-          "sensory"
-        ],
+        "needs": [],
         "result": "partly_met",
         "note": "Calme le matin, bruyant aux heures de pointe.",
         "details": {}
@@ -1460,7 +1468,6 @@
       {
         "criterion": "animal_friendly",
         "needs": [
-          "sensory",
           "vision"
         ],
         "result": "not_met",
@@ -1480,6 +1487,11 @@
         "valid_from": null,
         "valid_until": null
       }
-    ]
+    ],
+    "verified_by": "association",
+    "accessibility_feedback": {
+      "scores": [],
+      "problems": []
+    }
   }
 ]

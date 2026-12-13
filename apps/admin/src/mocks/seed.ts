@@ -1,13 +1,13 @@
 import type { AuditMessage, Evidence } from '../api/schemas';
 import { CRITERIA, CRITERION_CODES, type Area, type CriterionCode, type ResultCode, type Source } from '../domain/ontology';
-import { accountId, associationId, auditId, conflictId, DEMO, establishmentId, evidenceId, messageId, missionId, requestId, reviewId } from './ids';
+import { alertId, accountId, associationId, auditId, conflictId, DEMO, establishmentId, evidenceId, messageId, missionId, requestId, reviewId } from './ids';
 import { demoScores } from './scores';
 import { makeConflict } from './scriptedAi';
 import type { State, StoredAudit, StoredMission, StoredRequest, StoredReview } from './store';
 
 /*
  * FICTIONAL sample data. Every name contains "Exemple", like backend/app/sample, and no real place or
- * association is used. Cities and categories follow D-32. Five sample audits: mobility, hearing, sensory, vision, and contradictory evidence.
+ * association is used. Cities and categories follow D-32. Five sample audits: mobility, hearing, ambiance, vision, and contradictory evidence.
  */
 
 const day = (n: number, hour = 9) => `2026-12-${String(n).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00Z`;
@@ -35,7 +35,7 @@ function talk(audit: number, at: string, ...lines: string[]): AuditMessage[] {
   }));
 }
 
-const audits: Record<'mobility' | 'hearing' | 'sensory' | 'vision' | 'contradiction', Lines> = {
+const audits: Record<'mobility' | 'hearing' | 'ambiance' | 'vision' | 'contradiction', Lines> = {
   mobility: {
     wheelchair_ramps: ['met', 'Rampe large et dégagée à l’entrée.', { ramp_present: true, ramp_blocked: false }],
     table_height: ['met', 'Plusieurs tables à hauteur adaptée au fauteuil roulant.'],
@@ -60,7 +60,7 @@ const audits: Record<'mobility' | 'hearing' | 'sensory' | 'vision' | 'contradict
     ambiance: ['partly_met', 'Un peu de bruit, éclairage correct.'],
     animal_friendly: ['met', 'Les chiens d’assistance sont acceptés.', { service_dogs_accepted: true }, 'staff_statement'],
   },
-  sensory: {
+  ambiance: {
     wheelchair_ramps: ['met', 'Entrée sans marche.'],
     table_height: ['met', 'Tables basses et tables hautes.'],
     spacing: ['met', 'Salle dégagée.'],
@@ -128,7 +128,7 @@ export function seed(): State {
       'La carte est écrite. Un serveur dit que le service en langue des signes existe seulement le samedi.',
       'J’ai noté la communication écrite et la langue des signes, avec sa limite. Le service du samedi est une déclaration de l’équipe, pas une observation.'),
   });
-  const calme = makeAudit(3, 3, audits.sensory, {
+  const calme = makeAudit(3, 3, audits.ambiance, {
     status: 'awaiting_confirmation', at: day(9),
     unverified: [{ criterion: 'ambiance', reason: 'Calme le matin, mais rien n’a été observé en soirée.' }],
     messages: talk(3, day(9),
@@ -211,8 +211,8 @@ export function seed(): State {
     ],
     establishments,
     associations: [
-      { id: associationId(1), name: 'Association Exemple Accès', email: 'tunis@demo.example', region: 'Tunis', expertise: ['mobility', 'vision', 'sensory'], status: 'active', is_sample: true },
-      { id: associationId(2), name: 'Association Exemple Signes', email: 'ariana@demo.example', region: 'Ariana', expertise: ['hearing', 'sensory'], status: 'active', is_sample: true },
+      { id: associationId(1), name: 'Association Exemple Accès', email: 'tunis@demo.example', region: 'Tunis', expertise: ['mobility', 'vision'], status: 'active', is_sample: true },
+      { id: associationId(2), name: 'Association Exemple Signes', email: 'ariana@demo.example', region: 'Ariana', expertise: ['hearing'], status: 'active', is_sample: true },
       { id: associationId(3), name: 'Association Exemple Horizons', email: 'horizons@demo.example', region: 'Tunis', expertise: ['vision'], status: 'pending', is_sample: true },
     ],
     requests: [
@@ -262,6 +262,26 @@ export function seed(): State {
       review(4, 4, 'Exemple Visiteur D', 1, day(6), 'Publicité : achetez sur le site Exemple.', {
         status: 'hidden', reports: [{ reason: 'Publicité.', created_at: day(7), handled: true }],
       }),
+    ],
+    alerts: [
+      {
+        id: alertId(1), establishment_id: establishmentId(6), kind: 'recurring_issue', issue: 'toilets', priority: 'high', status: 'new',
+        facts: { people: 3, days: 90, contradicts: ['toilet_passage'], recent_average: null, previous_average: null, previous_count: null, chance: null },
+        reviews: [
+          { id: reviewId(21), author_name: 'Exemple Visiteur E', stars: 2, comment: 'Bon café. Les toilettes étaient fermées à clé.', excerpt: 'Les toilettes étaient fermées à clé', created_at: day(11), status: 'visible' },
+          { id: reviewId(22), author_name: 'Exemple Visiteur F', stars: 2, comment: 'المرحاض مغلق', excerpt: 'المرحاض مغلق', created_at: day(10), status: 'visible' },
+          { id: reviewId(23), author_name: 'Exemple Visiteur G', stars: 3, comment: 'el twalet msakra', excerpt: 'el twalet msakra', created_at: day(8), status: 'visible' },
+        ],
+        note: null, created_at: day(11), latest_review_at: day(11), closed_at: null, request_id: null,
+      },
+      {
+        id: alertId(2), establishment_id: establishmentId(4), kind: 'incident', issue: 'injury', priority: 'critical', status: 'new',
+        facts: { people: 1, days: 90, contradicts: [], recent_average: null, previous_average: null, previous_count: null, chance: null },
+        reviews: [
+          { id: reviewId(24), author_name: 'Exemple Visiteur H', stars: 1, comment: 'I fell on the ramp, it was slippery.', excerpt: 'I fell on the ramp', created_at: day(9), status: 'visible' },
+        ],
+        note: null, created_at: day(9), latest_review_at: day(9), closed_at: null, request_id: null,
+      },
     ],
   };
 }

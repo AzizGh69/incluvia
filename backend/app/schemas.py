@@ -30,11 +30,10 @@ class Position(BaseModel):
 
 
 class ScoreSet(BaseModel):
-    """The five confirmed scores. Always show the overall score together with the four others."""
+    """The four confirmed scores. Always show the overall score together with the three others."""
 
     overall: ScoreValue
     mobility: ScoreValue
-    sensory: ScoreValue
     vision: ScoreValue
     hearing: ScoreValue
 
@@ -43,7 +42,7 @@ class CriterionFinding(BaseModel):
     """What was found for one criterion, as shown to users and businesses."""
 
     criterion: CriterionCode
-    needs: list[NeedCode]
+    needs: list[NeedCode] = Field(description="Empty for general information, such as the ambiance.")
     result: ResultCode
     note: str | None
     details: dict[str, bool | float | str] = Field(

@@ -2,57 +2,228 @@
 @import "@dauphine-ey/ui/theme.css";
 
 /*
- * Temporary colours, taken from the map prototype.
- * Hiba's charte graphique will replace them (CONTEXT.md 8.4); keep using these names until then.
+ * Little height: a page zoomed to 400 % (1280 x 1024 becomes 320 x 256, WCAG 1.4.10), or a phone on its side.
+ * The filters move into the menu, and an open place or assistant takes the whole screen.
  */
-@theme {
-  --color-brand-night: #0d2f47;
-  --color-brand-deep: #0b4a68;
-  --color-brand-teal: #007684;
-  --color-brand-ink: #2c4556;
-  --color-brand-slate: #40596b;
-  --color-brand-mist: #eef6f7;
-  --color-brand-off: #dde5ea;
-  --color-brand-focus: #ffb703;
-  --shadow-control: 0 2px 8px rgb(13 47 71 / 0.22);
-  /* Room the chat bubble takes at the bottom: 18 px from the edge, 60 px high, and a 12 px gap.
-     Pages over the map keep it free (padding and scroll-padding), so the bubble never covers a field or button. */
-  /* Room left under page content for the chat bubble, or for the open assistant panel (--chat-cover). */
+@custom-variant short (@media (max-height: 480px));
+
+/* The colours of this app, over those of the shared theme: a soft lavender from the purple of the logo, and the meaning colours of a place. */
+@theme static {
+  --color-accent: #7050ae;
+  --color-accent-dark: #5d4591;
+  --color-accent-soft: #f3eefc;
+  --color-accent-ink: #4b3480;
+  /* Suitable, partly, not suitable. Always with a shape, and with words for screen readers. */
+  --color-good: #1b6b3a; --color-good-soft: #dff3e6; --color-good-ink: #14532b;
+  --color-partly: #8a5a00; --color-partly-soft: #fdf0d2; --color-partly-ink: #6a4300;
+  --color-bad-soft: #fde6e3; --color-bad-ink: #8c1d13;
+  /* Who says it: the business in orange, the visitors in the teal of the logo. */
+  --color-listed-soft: #fdefd9; --color-listed-ink: #5f3704;
+  --color-visitors-soft: #daf2f1; --color-visitors-ink: #0b4f54;
+  --shadow-control: 0 1px 2px rgb(45 16 72 / 0.16), 0 2px 10px rgb(45 16 72 / 0.16);
+  --shadow-float: 0 1px 3px rgb(45 16 72 / 0.14), 0 10px 34px rgb(45 16 72 / 0.2);
+  /* Room left under page content for the assistant's button, or for its open panel (--chat-cover). */
   --spacing-chat-bubble: max(90px, var(--chat-cover, 0px));
-  /* Room kept above the map's scale and credits ("© Esri…", Q-02), measured by MapView. Nothing over
-     the map (card, list, panels, chat) may cover them, in any language or width. */
+  /* Room kept above the map's scale and credits (Q-02), measured by MapView. Nothing over the map may cover them. */
   --spacing-map-credits: calc(var(--map-credits-height, 64px) + 8px);
 }
 
 @layer base {
-  html, body { height: 100%; overflow: hidden; background: var(--color-brand-night); }
+  [data-theme="dark"] {
+    --color-accent: #cbaef7; --color-accent-dark: #dac5fb; --color-accent-soft: #35264d; --color-accent-ink: #e9dcff;
+    --color-good: #7fdba0; --color-good-soft: #173a26; --color-good-ink: #b5f0c9;
+    --color-partly: #f5c84c; --color-partly-soft: #41310a; --color-partly-ink: #ffe29a;
+    --color-bad-soft: #4d1a16; --color-bad-ink: #ffc9c3;
+    --color-listed-soft: #43300f; --color-listed-ink: #ffdca6;
+    --color-visitors-soft: #103b3d; --color-visitors-ink: #b0ecea;
+    --shadow-control: 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 10px rgb(0 0 0 / 0.5);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.1), 0 10px 34px rgb(0 0 0 / 0.6);
+  }
+  [data-calm="true"]:not([data-theme="dark"]) {
+    --color-accent: #4b3480; --color-accent-dark: #38246a; --color-accent-ink: #2c0d5c;
+    --color-good: #0f4d27; --color-good-ink: #0b3b1e; --color-partly: #5c3b00; --color-partly-ink: #452c00; --color-bad-ink: #6d130b;
+    --shadow-control: 0 0 0 1.5px #554768; --shadow-float: 0 0 0 1.5px #554768, 0 6px 20px rgb(45 16 72 / 0.18);
+  }
+  html, body { height: 100%; overflow: hidden; background: var(--color-canvas); }
 }
 
 /* Outside any layer, so it also beats MapLibre's `outline: none` on its own buttons, such as the attribution one. */
-:focus-visible { outline: 3px solid var(--color-brand-focus); outline-offset: 2px; }
-/* Yellow is for the dark map. On light pages and panels it is too pale to see (WCAG 1.4.11). */
-:is(.bg-canvas, .bg-surface) :focus-visible { outline-color: var(--color-focus); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
+/* A card's link covers the card, whose outline shows the focus. */
+.card-link:focus-visible { outline: none; }
+
+/* A title that takes the focus to be read first is not a control: no outline. */
+:is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
+
+/* The markers: a shadow that lifts them from any map. With the focus, white on both sides of the blue outline, so it is
+   visible on the light map, on imagery and in high contrast (WCAG 1.4.11). */
+.place-pin { filter: drop-shadow(0 1px 1px rgb(45 16 72 / 0.35)) drop-shadow(0 3px 6px rgb(45 16 72 / 0.28)); }
+.place-pin:focus-visible { box-shadow: 0 0 0 7px #fff; background: #fff; }
+.place-name { color: #14212b; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff; }
+[data-basemap="satellite"] .place-name, [data-basemap="contrast"] .place-name, [data-basemap="dark"] .place-name {
+  color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000, 0 0 5px #000, 0 0 5px #000;
+}
+/* MapLibre sets its own font on the whole map. */
+.maplibregl-marker { font-family: var(--font-sans); }
 /* A marker or group under the pointer or with the focus is drawn above its neighbours, so its score
    and its focus outline are never covered. The open place's marker is raised too (PlaceMarkers). */
 .maplibregl-marker:focus-within, .maplibregl-marker:hover { z-index: 3; }
 
+/*
+ * The panels over the map. From 640 px, beside it: the list, or the open place, in the same room on the start side.
+ * On a phone, the list takes the screen under the bar, and a place is a sheet at the bottom, with the map above it.
+ */
+.side-panel {
+  position: absolute; z-index: 2; inset-inline-start: 12px; top: calc(var(--bar-bottom, 72px) + 12px);
+  width: 25rem; max-height: calc(100dvh - var(--bar-bottom, 72px) - 24px);
+  transition: width 0.22s ease, height 0.22s ease;
+}
+.side-list { bottom: 12px; }
+.side-place[data-full] { inset-inline-end: calc(12px + max(0px, var(--chat-inline, 0px) - 4px)); bottom: 12px; width: auto; }
+/* The full profile takes the screen under the bar: what floats over the map waits behind it. */
+main:has(.side-place[data-full]) :is(.map-filters, .map-controls-slot, .chat-bubble, .assistant-dock, .assistant-places) { visibility: hidden; }
+@media (max-width: 1023px), (max-height: 480px) {
+  /* Under the filters, which also sort the list. */
+  .side-list { inset-inline-end: 12px; top: calc(var(--map-top, 124px) + 2px); bottom: calc(var(--dock-cover, 8px) + 4px); width: auto; max-height: none; padding-bottom: 84px; }
+  main:has(.assistant-dock) .side-list { padding-bottom: 12px; }
+  .side-place:not([data-full]) { max-height: calc(100dvh - var(--bar-bottom, 72px) - 16px - var(--dock-cover, 8px)); }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .side-place:not([data-full]) { width: 22.5rem; } }
+@media (max-width: 639px) {
+  .side-place, .side-place[data-full] {
+    z-index: 4; inset-inline: 0; top: auto; bottom: 0; width: auto; height: min(58dvh, 34rem); max-height: none;
+    border-radius: 24px 24px 0 0;
+  }
+  .side-place[data-full] { height: calc(100dvh - 10px); }
+  /* The place has its own button for the assistant. */
+  main:has(.side-place) .chat-bubble { display: none; }
+}
+@media (max-height: 480px) {
+  .side-panel { inset-inline-start: 8px; top: calc(var(--bar-bottom, 60px) + 8px); bottom: 8px; max-height: none; }
+  /* Scrolls in one piece: a fixed part would leave no room for the text. */
+  .side-place { overflow-y: auto; }
+}
+@media (max-height: 480px) and (max-width: 639px) {
+  .side-place, .side-place[data-full] { inset: 8px; height: auto; border-radius: 20px; }
+}
+@media (max-height: 480px) { .chat-panel { max-height: none !important; } }
+@media (prefers-reduced-motion: reduce) { .side-panel { transition: none; } }
+
+/*
+ * The assistant along the bottom of the map: beside the list or the open place on a large screen, under them on a tablet.
+ * It is one sheet of frosted glass: milky at the top, a light lavender at the bottom, with the map faintly visible
+ * through it. The places it recommends take the start side, in the room of the list.
+ */
+.assistant-dock {
+  inset-inline-start: 12px; inset-inline-end: calc(12px + max(0px, var(--chat-inline, 0px) - 8px));
+  transition: inset-inline 0.22s ease;
+}
+.assistant-dock .assistant-talk { max-height: max(8rem, min(36dvh, calc(100dvh - var(--bar-bottom, 72px) - 20rem))); }
+.assistant-talk {
+  mask-image: linear-gradient(to bottom, transparent, #000 44px);
+  scrollbar-width: thin; scrollbar-color: var(--color-brand-300) transparent;
+}
+.assistant-glass {
+  --glass-top: rgb(255 255 255 / 0.16); --glass-middle: rgb(243 237 255 / 0.36); --glass-bottom: rgb(205 184 244 / 0.82);
+  --glass-fade: 120px;
+  /* Small grey texts are on the glass itself, above any colour of the map: darker than elsewhere. */
+  --color-ink-muted: #2f2740;
+}
+/* No box and no edge: the glass goes to the sides of the map, and the map melts into it above the conversation. */
+.assistant-glass::before {
+  content: ""; position: absolute; z-index: -1; inset: -48px -12px -12px; pointer-events: none;
+  background: linear-gradient(to bottom, var(--glass-top), var(--glass-middle) 55%, var(--glass-bottom));
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--glass-fade) * 0.35), rgb(0 0 0 / 0.85) calc(var(--glass-fade) * 0.75), #000 var(--glass-fade));
+}
+/* On the side, the map melts into it from the side of the map, and a little from the top. */
+.assistant-side::before {
+  inset-block: -28px -12px; inset-inline: -64px -12px;
+  --glass-side: to right;
+  mask-image:
+    linear-gradient(var(--glass-side), transparent, rgb(0 0 0 / 0.35) 28px, rgb(0 0 0 / 0.85) 64px, #000 96px),
+    linear-gradient(to bottom, transparent, #000 56px);
+  mask-composite: intersect;
+}
+[dir="rtl"] .assistant-side::before { --glass-side: to left; }
+.assistant-side .assistant-talk { mask-image: linear-gradient(to bottom, transparent, #000 16px calc(100% - 16px), transparent); }
+.assistant-side > header { border-radius: 18px; background: color-mix(in srgb, var(--color-surface) 86%, transparent); }
+/* The small texts of the assistant are never under 14 px. */
+.assistant-glass, .chat-panel { --text-xs: 0.875rem; }
+/* In the narrow panel an answer takes the whole width, and its author, already in the title, is only said. */
+.chat-panel [role="log"] > ol > li.items-start { max-width: 100%; width: 100%; }
+.chat-panel [role="log"] > ol > li.items-start > div { width: 100%; }
+.chat-panel [role="log"] > ol > li.items-start > span:first-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* The ready questions fade at both ends: there are more. */
+.chat-panel .prompt-row { mask-image: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent); }
+[data-theme="dark"] .assistant-glass {
+  --glass-top: rgb(30 24 42 / 0.3); --glass-middle: rgb(42 33 58 / 0.52); --glass-bottom: rgb(74 54 114 / 0.86); --color-ink-muted: #d3c9e4;
+}
+/* Calm mode shows less of the map. The texts are never on the map itself: see below. */
+[data-calm="true"] .assistant-glass { --glass-top: rgb(255 252 244 / 0.35); --glass-middle: rgb(250 244 250 / 0.6); --glass-bottom: #dccdf7; }
+[data-calm="true"][data-theme="dark"] .assistant-glass { --glass-top: rgb(24 18 34 / 0.45); --glass-middle: rgb(30 23 44 / 0.7); --glass-bottom: #3f2d66; }
+/* The texts outside the bubbles have their own background, so that they can be read above any map. */
+.assistant-talk > :is(p, details), .assistant-talk [role="log"] > ol > li > span:first-child:not(.sr-only) {
+  width: fit-content; padding: 2px 10px; border-radius: 14px; background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+}
+/* For people who ask their device for it: the same soft start, but nothing shows behind. */
+@media (prefers-reduced-transparency: reduce) {
+  .assistant-glass { --glass-top: var(--color-surface); --glass-middle: var(--color-surface); --glass-bottom: var(--color-surface); --glass-fade: 64px; }
+}
+.assistant-places { inset-inline-start: 12px; top: calc(var(--bar-bottom, 72px) + 12px); bottom: calc(var(--dock-cover, 8px) + 4px); width: 22rem; }
+@media (min-width: 1024px) {
+  .assistant-dock { inset-inline-start: calc(var(--panel-inline, 0px) + 12px); }
+  .assistant-places { bottom: 12px; }
+}
+
+/* Small movements, so that what opens is seen to come from somewhere. None with reduced motion or in calm mode (theme.css). */
+@keyframes reveal { from { opacity: 0; translate: 0 -6px; } }
+@keyframes slide-up { from { opacity: 0; translate: 0 24px; } }
+@keyframes slide-in { from { opacity: 0; translate: -24px 0; } }
+.reveal { animation: reveal 0.2s ease-out; }
+.slide-up, .side-place { animation: slide-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.slide-in { animation: slide-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[dir="rtl"] .slide-in { animation-name: slide-in-rtl; }
+@keyframes slide-in-rtl { from { opacity: 0; translate: 24px 0; } }
+:is(button, a, label) { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+
+/* The filters and the controls keep clear of the panels, whose size is measured (usePanelInset, AssistantPanel). */
+.map-filters { margin-inline-start: max(0px, calc(var(--panel-inline, 0px) - 12px)); margin-inline-end: calc(60px + max(0px, var(--chat-inline, 0px) - 6px)); }
+.map-controls-slot {
+  position: absolute; inset-inline-end: calc(12px + max(0px, var(--chat-inline, 0px) - 6px)); top: calc(var(--bar-bottom, 72px) + 12px);
+}
+@media (max-width: 639px) {
+  .map-filters { margin-inline: 0; }
+  .map-controls-slot { inset-inline-end: 12px; top: calc(var(--map-top, 124px) + 4px); }
+}
+/* A tablet has no room between an open place and the assistant: the controls stay in their corner, above the assistant. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .map-filters { margin-inline-end: 60px; }
+  .map-controls-slot { inset-inline-end: 12px; }
+  .chat-panel { max-height: max(320px, calc(100dvh - var(--bar-bottom, 72px) - 356px)); }
+}
+@media (max-height: 480px) { .map-controls-slot { inset-inline-end: 8px; top: calc(var(--bar-bottom, 60px) + 8px); } }
+
+/* Where the list covers the map, its controls would only show half behind it. */
+@media (max-width: 1023px), (max-height: 480px) { main:has(.side-list:not(.invisible)) .map-controls-slot { visibility: hidden; } }
+
 /* MapLibre draws these controls itself, outside React, so they keep plain CSS. */
-.maplibregl-ctrl-scale {
-  color: #fff; background: none; border-color: #fff; font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000;
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale {
+  color: #14212b; background: rgb(255 255 255 / 0.85); border-color: #14212b; font-weight: 600; text-align: center;
 }
-@media (max-width: 760px) {
-  .maplibregl-ctrl-attrib { max-width: calc(100vw - 110px); }
+/* Readable on any map: MapLibre's own background is half transparent. */
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib {
+  color: #1f2937; background: rgb(255 255 255 / 0.92); border-radius: 6px;
+  max-width: calc(100vw - var(--panel-inline, 0px) - 170px);
 }
-/* Readable on any imagery: MapLibre's own background is half transparent. */
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib { background: rgb(255 255 255 / 0.92); color: #1f2937; border-radius: 6px; }
 .maplibregl-ctrl-attrib a { color: inherit; }
 
 /*
- * The scale and the credits sit on the start side, like the map controls, so in Arabic they move to the
- * right and stay clear of the chat bubble on the end side. The map itself is never mirrored: north stays up.
+ * The scale and the credits sit on the start side, beside the open panel or above the sheet, so in Arabic they move to
+ * the right and stay clear of the assistant on the end side. The map itself is never mirrored: north stays up.
  */
-.maplibregl-ctrl-bottom-left { left: auto; inset-inline-start: 0; }
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl { float: inline-start; margin: 0 0 10px; margin-inline-start: 10px; }
+.maplibregl-ctrl-bottom-left { left: auto; inset-inline-start: var(--panel-inline, 0px); bottom: max(var(--panel-cover, 0px), var(--dock-cover, 0px)); }
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl { float: inline-start; margin: 0 0 8px; margin-inline-start: 10px; }
 /* "100 km" and the credits are Latin text with numbers: they keep their order in Arabic. */
 .maplibregl-ctrl-scale, .maplibregl-ctrl-attrib-inner { direction: ltr; }

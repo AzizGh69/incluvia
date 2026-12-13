@@ -20,7 +20,7 @@ LANGUAGES = (Language.FRENCH, Language.ENGLISH, Language.ARABIC)
 
 
 def load_ontology(session: Session) -> None:
-    """Adds or updates every item. It does not remove items deleted from content.py."""
+    """Adds or updates every item. It does not remove items deleted from content.py: that takes a migration, such as 0004."""
 
     def save_names(model, names, **key) -> None:
         for language, name in zip(LANGUAGES, names, strict=True):

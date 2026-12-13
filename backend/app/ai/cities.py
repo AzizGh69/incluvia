@@ -1,4 +1,4 @@
-"""The 24 governorates: where the map goes, and how people write their names online.
+"""The 24 governorates and some areas of Greater Tunis: where the map goes, and how people write their names online.
 
 The spellings were checked by Aziz, a Tunisian speaker (docs/TUNISIAN.md). Positions are approximate city centres.
 """
@@ -32,6 +32,35 @@ CITIES: dict[str, tuple[float, float, str, tuple[str, ...]]] = {
     "Tozeur": (8.1335, 33.9197, "توزر", ("touzeur",)),
     "Kébili": (8.9690, 33.7044, "قبلي", ("kebili", "9bili", "kbeli")),
 }
+
+# Areas of Greater Tunis that people name instead of the governorate. Same fields. These spellings were not checked yet.
+AREAS: dict[str, tuple[float, float, str, tuple[str, ...]]] = {
+    "La Marsa": (10.3247, 36.8782, "المرسى", ("marsa", "el marsa", "lmarsa")),
+    "Gammarth": (10.2890, 36.9130, "قمرت", ("gamarth", "gammart", "9amart")),
+    "Sidi Bou Said": (10.3410, 36.8700, "سيدي بوسعيد", ("sidi bou", "sidi bousaid", "sidi bou saïd", "sidi bou s3id")),
+    "Hammam Lif": (10.3385, 36.7270, "حمام الأنف", ("hammam-lif", "hamam lif", "7amem lif")),
+    "Ezzahra": (10.3050, 36.7430, "الزهراء", ("zahra", "ez-zahra")),
+    "Radès": (10.2740, 36.7670, "رادس", ("rades",)),
+    "Mégrine": (10.2340, 36.7690, "مقرين", ("megrine", "magrine")),
+    "Banlieue nord": (10.3180, 36.8870, "الضاحية الشمالية", ("northern suburbs", "dha7ya chamaliya")),
+    "Banlieue sud": (10.2850, 36.7500, "الضاحية الجنوبية", ("southern suburbs", "dha7ya janoubiya")),
+}
+# What each name covers besides itself. A place keeps the most precise name.
+_NORTH = ("La Marsa", "Gammarth", "Sidi Bou Said")
+_SOUTH = ("Hammam Lif", "Ezzahra", "Radès", "Mégrine")
+_COVERS = {
+    "Tunis": _NORTH, "Banlieue nord": _NORTH, "Ben Arous": _SOUTH, "Banlieue sud": ("Ben Arous", *_SOUTH),
+}
+
+
+def covered(name: str) -> tuple[str, ...]:
+    """The cities of the places to look at when someone asks for this city or area."""
+    return (name, *_COVERS.get(name, ()))
+
+
+def wider(name: str | None) -> str | None:
+    """The suburb around an area, to look close by before looking everywhere."""
+    return "Banlieue nord" if name in _NORTH else "Banlieue sud" if name in _SOUTH else None
 
 
 def nearest_city(longitude: float, latitude: float) -> str:

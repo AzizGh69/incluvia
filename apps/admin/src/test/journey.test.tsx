@@ -57,6 +57,7 @@ describe('whole journey', () => {
     // 5-8. The assistant answers with cards, the auditor confirms, the coverage follows.
     await app.user.type(await observation(), 'L’entrée a une rampe, mais une partie est bloquée. Le café est calme.');
     await app.user.click(await button('Envoyer'));
+    await screen.findAllByText(/L’assistant a compris/);
     const ramp = await card('Rampes pour fauteuil roulant');
     expect(within(ramp).getByRole('radio', { name: 'Partiellement adapté' })).toBeChecked();
     expect(screen.getByText('0 critère vérifié sur 10')).toBeInTheDocument();
@@ -292,7 +293,7 @@ describe('audit', () => {
     expect(within(conflict).getByText(/bloquée par des cartons/)).toBeInTheDocument();
     await user.click(within(conflict).getByRole('radio', { name: 'Rampe présente, mais bloquée' }));
     await user.click(within(conflict).getByRole('button', { name: 'Clarifier' }));
-    expect(await within(conflict).findByText('Clarifiée :')).toBeInTheDocument();
+    expect(await screen.findByText(/Contradiction clarifiée/)).toHaveTextContent(/Il y a une rampe.*bloquée par des cartons/);
     const audit = readState().audits.find((item) => item.id === auditId(5))!;
     expect(audit.conflicts[0].observations).toHaveLength(2);
     expect(audit.evidence.find((item) => item.criterion === 'wheelchair_ramps')!.result).toBe('not_met');
@@ -389,7 +390,7 @@ describe('audit', () => {
 
     simulateOffline(false);
     await app.user.dblClick(await button('Envoyer maintenant'));
-    expect(await card('Rampes pour fauteuil roulant')).toBeInTheDocument();
+    expect(await screen.findByText(/L’assistant a compris/)).toBeInTheDocument();
     await waitFor(async () => expect(await db.outbox.count()).toBe(0));
     const audit = readState().audits.at(-1)!;
     expect(audit.messages.filter((item) => item.author === 'auditor')).toHaveLength(1);

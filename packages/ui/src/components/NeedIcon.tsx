@@ -1,14 +1,10 @@
-import { Accessibility, Ear, Eye, Gauge, Infinity as InfinityIcon, type LucideIcon, type LucideProps } from 'lucide-react';
+import { Accessibility, Ear, Eye, Gauge, type LucideIcon, type LucideProps } from 'lucide-react';
 import type { NeedKey } from '../i18n';
 
-/**
- * One icon per need. Autism / sensory uses the infinity symbol rather than the
- * puzzle piece, which many autistic people reject.
- */
+/** One icon per need. */
 export const needIcons: Record<NeedKey | 'overall', LucideIcon> = {
   overall: Gauge,
   mobility: Accessibility,
-  sensory: InfinityIcon,
   vision: Eye,
   hearing: Ear,
 };

@@ -1,25 +1,20 @@
 {
   "app": {
-    "title": "Dauphine-Ey",
-    "subtitle": "Carte interactive de la Tunisie",
-    "loading": "Chargement de la carte de la Tunisie…"
+    "title": "Incluvia",
+    "loading": "Chargement de la carte de la Tunisie…",
+    "tagline": "Trouvez des lieux qui vous conviennent, partout en Tunisie."
   },
   "language": {
     "label": "Langue"
   },
   "map": {
     "label": "Carte interactive de la Tunisie",
-    "modes": {
-      "group": "Mode d’affichage",
-      "plan": "Plan",
-      "3d": "3D"
-    },
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
     "labels": "Noms des lieux",
-    "reset": "Voir toute la Tunisie",
+    "reset": "Voir tous les lieux",
     "attribution": "Crédits de la carte",
     "group": {
       "zoom_one": "{{n}} lieu, zoomer",
@@ -33,17 +28,16 @@
   },
   "legend": {
     "button": "Légende",
-    "border": "Frontière de la Tunisie",
-    "outside": "Hors de la Tunisie",
-    "marker": "Lieu audité, avec le score choisi dans « Mon besoin »",
-    "group": "Groupe de lieux proches : choisissez-le pour zoomer"
+    "group": "Plusieurs lieux proches",
+    "verified": "Vérifié sur place",
+    "listed": "Ajouté par l’établissement, pas encore vérifié",
+    "match": "Un de vos meilleurs choix"
   },
-  "chat": {
-    "title": "Assistant"
+  "display": {
+    "button": "Affichage"
   },
-  "myNeed": {
-    "label": "Mon besoin",
-    "help": "Le score affiché sur la carte. Ce choix reste sur cet appareil."
+  "menu": {
+    "button": "Menu"
   },
   "view": {
     "list": "Liste"
@@ -58,17 +52,24 @@
     "shown_many": "{{n}} lieux montrés par l’assistant",
     "shown_other": "{{n}} lieux montrés par l’assistant",
     "empty": "Déplacez la carte ou dézoomez pour voir d’autres lieux.",
-    "error": "Les lieux n’ont pas pu être chargés."
+    "error": "Les lieux n’ont pas pu être chargés.",
+    "found_zero": "Aucun lieu trouvé",
+    "found_one": "{{n}} lieu trouvé",
+    "found_many": "{{n}} lieux trouvés",
+    "found_other": "{{n}} lieux trouvés",
+    "noMatch": "Aucun lieu ne correspond à cette recherche.",
+    "others_zero": "Aucun autre lieu dans la zone affichée",
+    "others_one": "{{n}} autre lieu dans la zone affichée",
+    "others_many": "{{n}} autres lieux dans la zone affichée",
+    "others_other": "{{n}} autres lieux dans la zone affichée"
   },
   "place": {
     "close": "Fermer",
     "sample": "Lieu fictif : donnée d’exemple",
-    "openPage": "Voir la page du lieu",
     "label": "{{name}}, {{category}}"
   },
   "page": {
-    "back": "Retour à la carte",
-    "documentTitle": "{{name}} · Dauphine-Ey",
+    "documentTitle": "{{name}} · Incluvia",
     "loading": "Chargement du lieu…",
     "notFound": {
       "title": "Lieu introuvable",
@@ -79,25 +80,11 @@
       "text": "La connexion a peut-être été coupée.",
       "retry": "Réessayer"
     },
-    "sampleBadge": "Donnée d’exemple",
-    "sampleNote": "Ce lieu est fictif : il sert à la démonstration."
-  },
-  "scoresSection": {
-    "title": "Scores d’accessibilité",
-    "intro": "Sur 10, après une visite d’audit. Le score global est toujours montré avec les quatre besoins. Une IA aide à proposer les scores, et une personne les vérifie avant leur publication.",
-    "myNeed": "Votre besoin : {{need}}",
-    "myNeedHelp": "Le besoin choisi dans « Mon besoin » sur la carte.",
-    "weakPoints_one": "Point faible : {{list}}.",
-    "weakPoints_many": "Points faibles : {{list}}.",
-    "weakPoints_other": "Points faibles : {{list}}.",
-    "weakPoint": "{{need}} ({{score}} {{outOf10}})",
-    "hiddenByOverall": "Le score global ne le montre pas."
+    "sampleBadge": "Donnée d’exemple"
   },
   "criteriaSection": {
-    "title": "Ce qui explique ces scores",
-    "intro": "Les points vérifiés pendant l’audit, pour chaque besoin.",
-    "note": "Observation :",
     "empty": "Aucun point vérifié pour ce besoin.",
+    "general": "Informations générales",
     "criteria": {
       "wheelchair_ramps": "Rampes pour fauteuil roulant",
       "table_height": "Hauteur des tables",
@@ -119,8 +106,10 @@
     "serviceDogsAccepted": "Chiens d’assistance acceptés.",
     "serviceDogsRefused": "Chiens d’assistance refusés."
   },
+  "businessSection": {
+    "note": "Texte écrit par l’établissement. Il ne fait pas partie de notre évaluation."
+  },
   "infoSection": {
-    "title": "Infos pratiques",
     "address": "Adresse",
     "phone": "Téléphone",
     "noPhone": "Pas de numéro renseigné."
@@ -137,7 +126,9 @@
     "more": "Voir plus d’avis",
     "loadingMore": "Chargement des avis…",
     "error": "Les avis n’ont pas pu être chargés.",
-    "imageAlt": "Image jointe à l’avis de {{name}}"
+    "imageAlt": "Image jointe à l’avis de {{name}}",
+    "noneShort": "Pas encore d’avis",
+    "sampleListing": "Aucun avis. Ce lieu n’existe que pour la démonstration : on ne peut pas y publier d’avis."
   },
   "promoSection": {
     "title": "Codes promo",
@@ -148,8 +139,9 @@
     "logIn": "Se connecter",
     "logOut": "Se déconnecter",
     "loggedOut": "Déconnexion effectuée.",
-    "logInShort": "Connexion",
-    "logOutShort": "Déconnexion"
+    "menu": "Compte de {{name}}",
+    "title": "Mon compte",
+    "canReview": "Vous pouvez noter les lieux et publier des avis."
   },
   "auth": {
     "back": "Retour",
@@ -161,7 +153,7 @@
     "displayNameHelp": "Il apparaîtra à côté de vos avis. Un prénom ou un pseudonyme suffit.",
     "logIn": {
       "title": "Se connecter",
-      "intro": "Un compte sert seulement à écrire des avis. Tout le reste de la carte est accessible sans compte.",
+      "intro": "Un compte sert à écrire des avis et à écrire à l’assistant. Le reste de la carte est accessible sans compte.",
       "submit": "Se connecter",
       "pending": "Connexion…",
       "noAccount": "Pas encore de compte ?",
@@ -169,7 +161,7 @@
     },
     "signUp": {
       "title": "Créer un compte",
-      "intro": "Un compte sert seulement à écrire des avis. Tout le reste de la carte est accessible sans compte.",
+      "intro": "Un compte sert à écrire des avis et à écrire à l’assistant. Le reste de la carte est accessible sans compte.",
       "privacy": "Nous ne vous demandons rien sur un handicap. Cette version est une démo : n’utilisez pas un mot de passe que vous avez déjà ailleurs.",
       "submit": "Créer mon compte",
       "pending": "Création du compte…",
@@ -242,9 +234,10 @@
     "open": "Ouvrir l’assistant",
     "close": "Fermer l’assistant",
     "conversation": "Conversation avec l’assistant",
-    "intro": "Posez une question sur les lieux audités, par exemple : « Je cherche un café calme à Tunis ». Vous pouvez écrire en français, en arabe, en anglais ou en tunisien.",
+    "intro": "Posez une question sur les lieux audités, par exemple : « Je cherche un café accessible à Tunis ». Vous pouvez écrire en français, en arabe, en anglais ou en tunisien.",
+    "ai": "Vous parlez à une intelligence artificielle (IA), qui peut se tromper. Vos messages sont envoyés à Groq ou à Google. N’écrivez ni votre nom, ni d’information médicale.",
     "demo": "Démo : les réponses viennent d’une fausse API, à partir des lieux d’exemple. Elles ne sont pas celles du vrai assistant.",
-    "privacy": "Vous parlez à une intelligence artificielle (IA), qui peut se tromper. Vos messages sont envoyés à Groq ou à Google pour obtenir une réponse. N’écrivez ni votre nom, ni d’information médicale. Nous n’enregistrons pas la conversation.",
+    "privacy": "Avec un compte, la conversation est gardée sur cet appareil. Vous pouvez l’effacer ici. Sauf si vous refusez ci-dessous, l’équipe garde aussi vos messages pendant un an, sans votre nom, votre compte ni votre position, pour savoir ce dont les gens ont besoin. Les e-mails et les numéros sont masqués. Les vingt derniers messages sont envoyés à l’assistant avec votre question. Si vous écoutez une réponse, Google la lit et nous gardons seulement ce son, sans lien avec vous.",
     "input": "Votre message",
     "send": "Envoyer",
     "thinking": "L’assistant répond…",
@@ -291,7 +284,9 @@
       "title": "Lieux proposés",
       "reasons": "Points relevés",
       "barriers": "Obstacles relevés pendant l’audit",
-      "open": "Ouvrir la page de {{name}}"
+      "open": "Ouvrir la page de {{name}}",
+      "aside": "Les lieux proposés sont affichés à côté de la carte.",
+      "close": "Fermer les lieux proposés"
     },
     "map": {
       "changed": "La carte est modifiée par l’assistant.",
@@ -302,7 +297,7 @@
       "shownIn_one": "La carte montre {{n}} lieu à {{city}}.",
       "shownIn_many": "La carte montre {{n}} lieux à {{city}}.",
       "shownIn_other": "La carte montre {{n}} lieux à {{city}}.",
-      "focused": "La page de {{name}} est ouverte.",
+      "focused": "La fiche de {{name}} est ouverte.",
       "moved": "La carte est déplacée : {{label}}.",
       "filtered": "Score affiché : {{needs}}.",
       "filteredMin": "Seuls les lieux avec un score {{needs}} d’au moins {{min}} sur 10 sont affichés.",
@@ -314,7 +309,34 @@
       "unavailable": "L’assistant n’est pas disponible pour le moment. Vous pouvez toujours chercher sur la carte ou dans la liste.",
       "fileTooLarge": "L’enregistrement est trop long. Parlez moins longtemps, ou écrivez votre message.",
       "invalid": "Ce message ne peut pas être envoyé. Raccourcissez-le, puis réessayez."
-    }
+    },
+    "about": {
+      "title": "À propos de {{name}}",
+      "mobility": "Est-ce adapté en fauteuil roulant ?",
+      "vision": "Est-ce adapté à une personne aveugle ou malvoyante ?",
+      "hearing": "Est-ce adapté à une personne sourde ou malentendante ?",
+      "visitors": "Que disent les visiteurs ?"
+    },
+    "profile": {
+      "lead": "Voici ce que la fiche de {{name}} dit pour : {{need}}.",
+      "notApplicable": "Sans objet ici",
+      "limits": "La fiche ne dit rien de plus. Pour un détail important, demandez à l’établissement avant d’y aller.",
+      "visitors": "Voici ce que des visiteurs écrivent sur {{name}}. Ce sont des opinions, que nous n’avons pas vérifiées.",
+      "noVisitors": "Personne n’a encore écrit d’avis sur {{name}}."
+    },
+    "privacyTitle": "Confidentialité et microphone",
+    "toSide": "Placer l’assistant sur le côté",
+    "toBottom": "Placer l’assistant en bas de la carte",
+    "fold": "Réduire la conversation",
+    "unfold": "Afficher la conversation",
+    "placeholder": "Un café accessible à Sfax ?",
+    "login": {
+      "title": "Connectez-vous pour écrire à l’assistant.",
+      "text": "Votre message reste ici. Les questions proposées restent libres, sans compte."
+    },
+    "erase": "Effacer la conversation",
+    "share": "Aider l’équipe avec mes messages, sans mon nom",
+    "shareNotice": "Vos messages aident l’équipe à connaître les besoins, sans votre nom. Vous pouvez refuser ci-dessous."
   },
   "report": {
     "open": "Signaler",
@@ -342,6 +364,220 @@
     "administration": "Administration",
     "other": "Autre"
   },
+  "look": {
+    "button": "Style de la carte et légende",
+    "title": "Style de la carte",
+    "standard": "Standard",
+    "satellite": "Satellite",
+    "contrast": "Contrasté",
+    "relief": "Vue inclinée en relief"
+  },
+  "search": {
+    "label": "Chercher un lieu",
+    "placeholder": "Nom, type ou ville",
+    "clear": "Effacer la recherche",
+    "categories": "Types de lieux",
+    "all": "Tous les types"
+  },
+  "source": {
+    "verified": "Vérifié sur place",
+    "business": "Selon l’établissement",
+    "visitors": "Selon les visiteurs"
+  },
+  "photos": {
+    "by": "Photo de {{name}}, visiteur",
+    "none": "Illustration : pas encore de photo",
+    "title": "Photos des visiteurs",
+    "illustration": "Photo d’illustration, pas ce lieu"
+  },
+  "panel": {
+    "more": "Voir toute la fiche",
+    "less": "Réduire la fiche",
+    "ask": "Poser une question",
+    "sections": "Parties de la fiche",
+    "section": {
+      "access": "Accessibilité",
+      "business": "L’établissement",
+      "visitors": "Avis"
+    }
+  },
+  "glance": {
+    "barriers": "Obstacles",
+    "partly": "Partiellement adapté",
+    "good": "Adapté"
+  },
+  "status": {
+    "verified": "Vérifié",
+    "listed": "Référencé",
+    "by": {
+      "association": "Visité sur place par une association autorisée.",
+      "incluvia": "Visité sur place par l’équipe Incluvia."
+    },
+    "byTeam": "Visité sur place par l’équipe Incluvia ou une association autorisée.",
+    "listedNote": "Ajouté par l’établissement. Personne ne l’a encore vérifié : cela ne veut pas dire qu’il est inaccessible."
+  },
+  "match": {
+    "title": "Vos meilleurs choix",
+    "badge": "correspond à vos préférences",
+    "why": "Par rapport à vos préférences",
+    "category": "Type choisi : {{category}}",
+    "here": "Dans votre région : {{name}}",
+    "elsewhere": "Ailleurs : {{name}}",
+    "none": "Aucun lieu vérifié ne correspond à toutes vos préférences.",
+    "invite": "Dites-nous ce qui compte pour vous : les lieux adaptés passeront en premier."
+  },
+  "preferences": {
+    "button": "Préférences",
+    "edit": "Modifier",
+    "title": "Mes préférences",
+    "private": "Vos choix restent sur cet appareil. Ils ne sont pas envoyés et ne cachent aucun lieu.",
+    "governorate": "Gouvernorat",
+    "anywhere": "Toute la Tunisie",
+    "notFound": "Position introuvable. Choisissez un gouvernorat dans la liste.",
+    "clear": "Tout effacer",
+    "needs": {
+      "mobility": "Entrée sans marche, circulation, toilettes",
+      "vision": "Braille, chiens d’assistance, repères",
+      "hearing": "Écrit, alertes visuelles, langue des signes"
+    }
+  },
+  "welcome": {
+    "step": "Étape {{step}} sur {{count}}, facultative",
+    "needs": {
+      "title": "De quelle accessibilité avez-vous besoin ?",
+      "text": "Les lieux adaptés passeront en premier. Vous verrez toujours les autres."
+    },
+    "categories": {
+      "title": "Quels lieux cherchez-vous ?",
+      "text": "Choisissez-en un ou plusieurs."
+    },
+    "place": {
+      "title": "Où cherchez-vous ?",
+      "text": "La carte s’ouvrira sur ce gouvernorat."
+    },
+    "skip": "Passer",
+    "back": "Retour",
+    "next": "Continuer",
+    "done": "Voir les lieux"
+  },
+  "kinds": {
+    "restaurant": "Restaurants",
+    "cafe": "Cafés",
+    "shop": "Boutiques",
+    "hotel": "Hôtels",
+    "others": "Autres"
+  },
+  "access": {
+    "mine": "Dans vos préférences",
+    "note": "Chaque besoin est évalué à part, sans moyenne. « Non évalué » veut dire que personne n’a encore regardé ce point. Une IA aide à proposer les scores, et une personne les vérifie avant leur publication.",
+    "noteListed": "Ce que l’établissement déclare. Rien n’a encore été vérifié sur place.",
+    "declared": "Selon l’établissement :",
+    "status": {
+      "yes": "Adapté",
+      "partly": "En partie",
+      "no": "Obstacle",
+      "none": "Sans objet",
+      "unknown": "Non évalué"
+    },
+    "items": {
+      "entrance": "Entrée sans marche",
+      "circulation": "Circulation en fauteuil",
+      "seating": "Tables et places assises",
+      "restrooms": "Toilettes accessibles",
+      "parking": "Stationnement",
+      "braille": "Documents en braille",
+      "assistanceDogs": "Chiens d’assistance",
+      "tactile": "Repères tactiles ou audio",
+      "screenReader": "Infos lisibles par lecteur d’écran",
+      "written": "Échanges par écrit",
+      "visualAlerts": "Alertes visuelles",
+      "signLanguage": "Langue des signes",
+      "captions": "Sous-titres"
+    }
+  },
+  "business": {
+    "question": "Vous avez un établissement ?",
+    "newTab": "(nouvel onglet)"
+  },
+  "local": {
+    "nothing": "Aucun lieu ne correspond à toute la demande. Essayez une autre région ou moins de critères.",
+    "found": "Voici les lieux qui correspondent. Ils sont aussi sur la carte.",
+    "compare": "Comparaison des lieux",
+    "used": "Critères utilisés : {{list}}.",
+    "noAi": "Réponse tirée directement des fiches, sans intelligence artificielle.",
+    "status": "Vérification",
+    "prompts": "Questions proposées",
+    "ask": {
+      "best": "Quels lieux me conviennent le mieux ?",
+      "stepFree": "Restaurants avec entrée sans marche",
+      "hearing": "Cafés adaptés aux personnes sourdes",
+      "hotel": "Hôtels accessibles en fauteuil roulant",
+      "compare": "Comparer des lieux",
+      "compareThis": "Comparer avec des lieux du même type"
+    },
+    "withPreferences": "Mes préférences",
+    "preferences": "Mes préférences : {{list}}",
+    "elsewhere": "Rien de tel à {{place}} pour le moment. Voici les lieux les plus proches ailleurs.",
+    "say": {
+      "greeting": "Bonjour ! Dites-moi ce que vous cherchez : un type de lieu, une ville, un besoin. Par exemple « un café accessible en fauteuil à Sfax ».",
+      "thanks": "Avec plaisir. Autre chose ?",
+      "help": "Je cherche des lieux selon leur type, leur ville et vos besoins, je compare des lieux, et je réponds sur la fiche ouverte : accessibilité, adresse, téléphone, avis. Essayez « restaurant sans marche à Tunis ».",
+      "verified": "« Vérifié » veut dire qu’Incluvia ou une association autorisée a visité le lieu. « Référencé » veut dire que seul l’établissement l’a décrit : personne ne l’a encore contrôlé, ce qui ne veut pas dire qu’il est inaccessible.",
+      "levels": "Chaque besoin a son signe : une coche pour adapté, un rond à moitié plein pour en partie, une croix pour un obstacle, un point d’interrogation pour non évalué. Il n’y a pas de note globale.",
+      "review": "Ouvrez la fiche du lieu, puis « Écrire un avis ». Il faut un compte. Votre avis est public tout de suite.",
+      "business": "Vous gérez un établissement ? Créez un compte professionnel pour l’ajouter et demander une vérification.",
+      "account": "Le bouton « Se connecter » est en haut de l’écran. Un compte sert à écrire des avis et à m’écrire. La carte, les fiches et les questions proposées sont libres.",
+      "preferences": "Vos besoins, vos types de lieux et votre région se changent dans les préférences. Ils restent sur cet appareil.",
+      "privacy": "Vos préférences restent sur cet appareil, et votre conversation aussi. L’équipe garde une copie de vos messages sans votre nom, sauf si vous refusez dans « Confidentialité et microphone ».",
+      "languages": "Vous pouvez écrire en français, en arabe, en anglais ou en tunisien. L’application existe en français, en arabe et en anglais.",
+      "count_one": "{{n}} lieu correspond.",
+      "count_many": "{{n}} lieux correspondent.",
+      "count_other": "{{n}} lieux correspondent.",
+      "address": "L’adresse de {{name}} :",
+      "phone": "Le téléphone de {{name}} :",
+      "notInProfile": "La fiche de {{name}} ne donne pas cette information. Demandez directement à l’établissement.",
+      "openPlace": "De quel lieu parlez-vous ? Ouvrez sa fiche ou écrivez son nom, puis reposez la question.",
+      "open": "Voir la fiche",
+      "unknown": "Je n’ai pas compris cette question. Je peux chercher un restaurant, un café, un hôtel ou une boutique dans une ville, selon un besoin. Par exemple « hôtel accessible à Sousse »."
+    }
+  },
+  "more": {
+    "more": "Voir plus",
+    "less": "Voir moins"
+  },
+  "theme": {
+    "title": "Apparence",
+    "light": "Clair",
+    "dark": "Sombre",
+    "auto": "Comme l’appareil",
+    "toDark": "Passer au mode sombre",
+    "toLight": "Passer au mode clair"
+  },
+  "feedback": {
+    "title": "Accessibilité selon les visiteurs",
+    "people_one": "{{n}} personne",
+    "people_many": "{{n}} personnes",
+    "people_other": "{{n}} personnes",
+    "notEnough": "Pas encore de score : il faut les réponses de trois personnes pour un même besoin.",
+    "problems": "Problèmes signalés dans les avis",
+    "note": "Calculé avec les réponses laissées dans les avis depuis un an. Séparé de notre évaluation sur place et des étoiles.",
+    "ask": "Le lieu était-il accessible ? (facultatif)",
+    "askHelp": "Répondez seulement pour ce que vous avez pu constater. Vos réponses ne sont pas affichées avec votre avis : seul le total est public.",
+    "answers": {
+      "yes": "Oui",
+      "partly": "En partie",
+      "no": "Non",
+      "none": "Je ne sais pas"
+    },
+    "issues": {
+      "entrance": "Entrée",
+      "circulation": "Circulation",
+      "toilets": "Toilettes",
+      "equipment": "Équipement",
+      "communication": "Communication",
+      "information": "Informations"
+    }
+  },
   "trust": {
     "title": "IA et vie privée",
     "link": "IA et vie privée : en savoir plus",
@@ -361,11 +597,13 @@
     },
     "data": {
       "title": "Vos données",
-      "chat": "Vos messages et les derniers échanges sont envoyés à Groq ou à Google, hors de Tunisie. Nous ne les enregistrons pas.",
+      "chat": "Vos messages et les derniers échanges sont envoyés à Groq ou à Google, hors de Tunisie, pour obtenir une réponse.",
+      "saved": "Nous gardons vos messages et les réponses pendant un an, sans votre nom, votre compte ni votre position. Les e-mails et les numéros sont masqués, mais un détail personnel peut rester dans le texte. C’est activé au départ : vous pouvez refuser dans l’assistant, sous « Confidentialité et microphone ».",
+      "device": "Avec un compte, la conversation reste aussi sur votre appareil. Vous pouvez l’effacer au même endroit.",
       "free": "Cette démo utilise l’offre gratuite de Google. Google peut réutiliser ce qu’il reçoit pour améliorer ses produits.",
       "voice": "Votre voix est envoyée à Google, et nous ne la gardons pas. Nous gardons le son des réponses lues, sans lien avec vous.",
       "position": "Votre position est utilisée seulement si vous l’acceptez. L’IA reçoit le nom du gouvernorat, jamais la position exacte.",
-      "need": "Le choix fait dans « Mon besoin » reste sur votre appareil.",
+      "need": "Vos préférences (besoins, types de lieux, région) restent sur votre appareil.",
       "images": "Nous retirons des photos leur lieu et les informations sur l’appareil. Google reçoit une petite copie pour la vérifier.",
       "account": "Un compte contient votre email, votre nom affiché, votre langue et un mot de passe protégé, que nous ne pouvons pas lire."
     },
@@ -386,6 +624,7 @@
     },
     "missing": {
       "title": "Ce qui manque avant une ouverture au public",
+      "consent": "Demander un accord clair avant de garder les messages, car ils peuvent parler d’un handicap.",
       "rights": "Pouvoir télécharger et supprimer ses données dans l’application. Ce n’est pas encore possible.",
       "contracts": "Des offres d’IA payantes, avec un contrat qui protège les données.",
       "authority": "Les démarches auprès de l’autorité tunisienne (INPDP), en particulier pour l’envoi de données à l’étranger.",

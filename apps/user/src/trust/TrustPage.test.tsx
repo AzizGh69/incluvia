@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { LanguageProvider } from '@dauphine-ey/i18n';
-import { Legend } from '../components/Legend';
 import { i18n } from '../i18n';
 import { TrustPage } from './TrustPage';
 
@@ -17,7 +16,6 @@ function renderAt(path: string) {
     <LanguageProvider i18n={i18n}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route index element={<Legend />} />
           <Route path="trust" element={<TrustPage />} />
         </Routes>
       </MemoryRouter>
@@ -39,12 +37,11 @@ describe('trust page', () => {
     });
   }
 
-  it('opens from the legend, and going back returns to the same link', async () => {
+  it('says that messages are kept for a year, and how to refuse', async () => {
     await i18n.changeLanguage('fr');
-    renderAt('/');
-    fireEvent.click(screen.getByRole('button', { name: 'Légende' }));
-    fireEvent.click(screen.getByRole('link', { name: 'IA et vie privée' }));
-    fireEvent.click(screen.getByRole('link', { name: 'Retour à la carte' }));
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'IA et vie privée' }));
+    renderAt('/trust');
+    expect(screen.getByText(/pendant un an.*vous pouvez refuser/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/autis|quatre besoins/i);
+    expect(screen.getByRole('link', { name: 'Retour' }).getAttribute('href')).toBe('/');
   });
 });

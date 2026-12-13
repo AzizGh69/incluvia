@@ -121,12 +121,13 @@ def sample_input(operation: dict) -> dict:
 
 
 BUILT = {
-    "get_health", "get_ontology", "sign_up", "log_in", "get_current_account", "list_accounts", "get_account",
+    "get_chat_insights", "list_chat_records", "get_health", "get_ontology", "sign_up", "log_in", "get_current_account", "list_accounts", "get_account",
     "send_opening_request", "send_update_request", "list_own_requests", "get_own_request", "list_requests",
     "get_request", "change_request_status", "search_establishments", "get_establishment",
     "list_own_establishments", "get_own_establishment", "start_audit", "get_audit", "list_audit_messages",
     "send_audit_message", "save_evidence", "suggest_scores", "confirm_scores", "get_report",
     "list_reviews", "post_review", "report_review", "get_review_image", "list_own_reviews", "list_admin_reviews",
+    "list_alerts", "analyse_reviews", "change_alert", "request_visit",
     "moderate_review", "get_admin_review_image", "ask_assistant", "transcribe", "speak", "list_promo_codes", "create_promo_code",
     "create_association_account", "renew_association_password", "list_own_visits", "start_own_visit",
     "get_audit_as_association", "list_audit_messages_as_association", "send_audit_message_as_association",

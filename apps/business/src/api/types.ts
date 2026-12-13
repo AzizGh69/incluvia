@@ -37,13 +37,12 @@ export interface Position {
   latitude: number;
 }
 
-export type NeedCode = 'mobility' | 'sensory' | 'vision' | 'hearing';
+export type NeedCode = 'mobility' | 'vision' | 'hearing';
 
 /** The five confirmed scores, out of 10. Always show the overall score with the four others. */
 export interface ScoreSet {
   overall: number;
   mobility: number;
-  sensory: number;
   vision: number;
   hearing: number;
 }

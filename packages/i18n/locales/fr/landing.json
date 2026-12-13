@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "title": "{{name}} : des lieux adaptés à vos besoins en Tunisie"
+  },
+  "header": {
+    "skip": "Aller au contenu",
+    "language": "Langue",
+    "display": "Affichage",
+    "business": "Espace établissement"
+  },
+  "hero": {
+    "title": "Un {{score}} sur 10 peut cacher un escalier.",
+    "text": "{{name}} note les lieux de Tunisie pour la mobilité, la vue et l'audition, après une visite sur place. Vous savez à quoi vous attendre avant de partir.",
+    "openMap": "Ouvrir la carte",
+    "noAccount": "Sans créer de compte."
+  },
+  "example": {
+    "label": "Exemple de lieu noté",
+    "badge": "Exemple fictif",
+    "place": "Restaurant Exemple 2, Tunis",
+    "choose": "Et pour vous ? Choisissez un besoin.",
+    "found": {
+      "mobility": "Marches à l'entrée, sans rampe. Toilettes à l'étage, par un escalier étroit.",
+      "vision": "Menu en braille disponible. Chiens d'assistance acceptés.",
+      "hearing": "Une personne de l'équipe communique en langue des signes. L'alarme a aussi un signal lumineux."
+    }
+  },
+  "needs": {
+    "title": "Ce que nous vérifions pour chaque besoin",
+    "text": "La même liste à chaque visite. Le score global s'affiche toujours avec les trois autres. Nous notons aussi l'ambiance : le bruit, la lumière et l'affluence.",
+    "checked": {
+      "mobility": "Les rampes, la hauteur des tables, l'espace pour circuler et l'accès aux toilettes.",
+      "vision": "Le menu en braille, les obstacles sur le passage et l'accueil des chiens d'assistance.",
+      "hearing": "La langue des signes, la communication par écrit et les alertes lumineuses."
+    }
+  },
+  "steps": {
+    "title": "Comment un lieu obtient son score",
+    "request": {
+      "title": "L'établissement demande une visite",
+      "text": "Il crée un compte et décrit son lieu."
+    },
+    "visit": {
+      "title": "Nous venons sans prévenir",
+      "text": "Un auditeur ou un membre d'une association visite le lieu comme un client ordinaire. L'établissement ne connaît ni le jour ni la personne."
+    },
+    "confirm": {
+      "title": "Une personne confirme les scores",
+      "text": "L'IA aide à noter les détails et suggère des scores. Aucun n'est publié sans la vérification d'une personne."
+    },
+    "publish": {
+      "title": "Le lieu apparaît sur la carte",
+      "text": "Vous voyez ses scores et les détails qui les expliquent. Avec un compte, vous pouvez aussi donner votre avis."
+    }
+  },
+  "assistant": {
+    "title": "Demandez comme vous parlez",
+    "text": "L'assistant de la carte comprend le français, l'arabe, le tunisien et l'anglais, à l'écrit ou à l'oral. Il montre les lieux qui vous conviennent, dit pourquoi, et signale les obstacles.",
+    "chat": "Exemple de conversation",
+    "caption": "Exemple avec un lieu fictif. La même question, dans trois langues.",
+    "answer": "Café Exemple 1, à Tunis : calme, lumière douce et peu de monde.\nAttention, le passage est étroit près du comptoir.",
+    "action": "Essayer sur la carte"
+  },
+  "business": {
+    "title": "Vous gérez un établissement ?",
+    "text": "Demandez une visite pour apparaître sur la carte et savoir quoi améliorer.",
+    "report": "Un rapport qui explique chaque score",
+    "reviews": "Les avis de vos visiteurs au même endroit",
+    "promo": "Vos codes promo affichés sur la page de votre lieu",
+    "again": "Une nouvelle visite quand vous avez fait des améliorations",
+    "action": "Demander une visite",
+    "login": "J'ai déjà un compte"
+  },
+  "footer": {
+    "demo": "Version de démonstration, pour la Tunisie. Les lieux affichés sont fictifs.",
+    "links": "Les espaces de {{name}}",
+    "map": "Carte",
+    "business": "Espace établissement",
+    "admin": "Équipe et associations"
+  }
+}

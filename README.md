@@ -1,8 +1,10 @@
-# Dauphine-Ey
+# Incluvia
 
-An interactive map that helps people with disabilities and autistic people find places that suit their needs, with accessibility scores based on real visits.
+`Dauphine-Ey` is the name of this repository and of its packages. People see the name Incluvia.
 
-**Status:** demo version, for a school / EY challenge, covering Tunisia. The three apps, the API, the AI and the sample data work together. Online for now: [users](https://incluvia.pages.dev), [admins and associations](https://incluvia-admin.pages.dev), [businesses](https://incluvia-business.pages.dev) ([how](docs/HOSTING.md)).
+An interactive map that helps people with disabilities find places that suit their needs, with accessibility scores based on real visits.
+
+**Status:** demo version, for a school / EY challenge, covering Tunisia. The three apps, the API, the AI and the sample data work together. Online for now: [landing page](https://incluvia.pages.dev), [map for users](https://incluvia-map.pages.dev), [admins and associations](https://incluvia-admin.pages.dev), [businesses](https://incluvia-business.pages.dev) ([how](docs/HOSTING.md)).
 
 ## Run the same version on your computer
 
@@ -16,6 +18,7 @@ The first time takes a few minutes. It installs the packages, starts the databas
 
 | App | Address | Login and password |
 | --- | --- | --- |
+| Landing page | http://localhost:5183 | none |
 | User | http://localhost:5180 | `user` |
 | Admin | http://localhost:5174 | `admin`, or `association` |
 | Business | http://localhost:5182 | `business` |
@@ -31,7 +34,7 @@ The first time takes a few minutes. It installs the packages, starts the databas
 3. The chatbot suggests scores, and the auditor confirms them.
 4. The place appears on the map, and the business receives a report explaining its score.
 
-Each place gets an overall score out of 10, plus one for each need: mobility, autism / sensory, vision and hearing.
+Each place gets an overall score out of 10, plus one for each need: mobility, vision and hearing.
 
 ## Who it is for
 
@@ -88,6 +91,15 @@ npm run demo:admin
 ```
 
 Then open http://localhost:5174 and choose a role. This mode uses fictional data and a scripted assistant in the browser, without the backend. To use the real backend instead, see [apps/admin/README.md](apps/admin/README.md).
+
+### Landing page
+
+```
+npm install
+npm run dev:landing
+```
+
+Then open http://localhost:5183. It presents the project to visitors, then to businesses, in French, Arabic and English, and calls no API. Its links lead to the apps on this computer, or to the addresses of `apps/landing/.env.example`.
 
 ## Preview the theme and shared components
 

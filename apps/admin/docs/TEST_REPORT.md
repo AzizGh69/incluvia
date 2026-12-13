@@ -27,7 +27,7 @@ Done on 2026-12-12 with the API, PostgreSQL and the sample data, in Chromium. No
 | Refuse a request, on a desktop size | Works. The business reads the reason |
 | Request changed by someone else in the meantime (409) | Clear message |
 | AI unavailable (503) | The message is kept after a refresh, and not duplicated |
-| Ten criteria and five scores by hand, then publication | The place is public only after the confirmation |
+| Ten criteria and four scores by hand, then publication | The place is public only after the confirmation |
 | Reported reviews: image, hide, keep, show again | Works. The public list, and the public image when hidden, follow the decision |
 | Expired session | Explained on the login page, then back to the same page |
 

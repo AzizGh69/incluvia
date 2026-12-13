@@ -15,7 +15,8 @@ import { computeCoverage, publicationBlockers } from '../../domain/coverage';
 import { barriers, isCorrected, parseScore, scoreLineSchema, type ScoreLine } from '../../domain/scores';
 import { AREA_LABELS, AREAS, CRITERIA, CRITERION_CODES, type Area } from '../../domain/ontology';
 import { canDo } from '../../domain/workflow';
-import { CoverageSummary, EvidenceText } from '../audit/CoveragePanel';
+import { CoverageSummary } from '../audit/CoveragePanel';
+import { EvidenceText } from '../audit/EvidenceText';
 import { ScoreExplanation, ScoreHeading } from '../audit/ScoreExplanation';
 
 /** The human decision: an administrator checks the evidence, corrects the scores with a reason, then publishes. */
@@ -151,13 +152,13 @@ function ReportActions({ audit, onDone }: { audit: AuditDetails; onDone: () => u
 }
 
 const formSchema = z.object({
-  overall: scoreLineSchema, mobility: scoreLineSchema, sensory: scoreLineSchema, vision: scoreLineSchema, hearing: scoreLineSchema,
+  overall: scoreLineSchema, mobility: scoreLineSchema, vision: scoreLineSchema, hearing: scoreLineSchema,
 });
 type ScoreFormValues = z.infer<typeof formSchema>;
 
 const perArea = <T,>(make: (area: Area) => T) => Object.fromEntries(AREAS.map((area) => [area, make(area)])) as Record<Area, T>;
 
-/** What is sent: the five scores, and only the texts that changed. */
+/** What is sent: the four scores, and only the texts that changed. */
 export function toConfirmation(values: Record<Area, ScoreLine>, reasons: Record<Area, string>): Confirmation {
   const texts = (keep: (line: ScoreLine, area: Area) => boolean, field: 'published' | 'correction') =>
     Object.fromEntries(AREAS.filter((area) => keep(values[area], area)).map((area) => [area, values[area][field].trim()]));
@@ -190,7 +191,7 @@ function ScoreForm({ audit, onDone }: { audit: AuditDetails; onDone: () => unkno
       <Card as="section" headingLevel={2} title="Scores">
         <p className="mb-4 text-ink-muted">
           {config.demo && 'Démonstration : ces suggestions viennent d’une moyenne illustrative, pas d’une règle du projet. '}
-          Le score global est toujours publié avec les quatre autres.
+          Le score global est toujours publié avec les trois autres.
         </p>
         <div className="flex flex-col gap-6">
           {AREAS.map((area) => (

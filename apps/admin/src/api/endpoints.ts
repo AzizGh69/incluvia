@@ -4,9 +4,10 @@ import type { MissionAction } from '../domain/workflow';
 import { request, requestImage, type RequestOptions } from './client';
 import {
   accountWithPasswordSchema, adminAccountDetailsSchema, adminAccountSchema, adminRequestDetailsSchema, adminRequestSchema, adminReviewSchema,
+  alertSchema, analysisSchema, chatInsightsSchema, chatRecordSchema,
   associationSchema, auditDetailsSchema, auditReplySchema, evidenceSchema, messageSchema, missionSchema, ownVisitSchema, pageOf,
   publicEstablishmentSchema, scoreSchema, sessionSchema,
-  type AccountStatus, type EvidenceChange, type ReviewFilter, type ReviewStatus, type ScoreSet, type SessionRole,
+  type AccountStatus, type AlertFilter, type AlertStatus, type EvidenceChange, type ReviewFilter, type ReviewStatus, type ScoreSet, type SessionRole,
 } from './schemas';
 
 const post = (body?: unknown): RequestOptions => ({ method: 'POST', body });
@@ -56,6 +57,13 @@ export const api = {
   reviews: (show: ReviewFilter) => all('/admin/reviews', adminReviewSchema, { show }),
   moderateReview: (id: string, status: ReviewStatus) => request(`/admin/reviews/${id}/status`, adminReviewSchema, post({ status })),
   reviewImage: (id: string) => requestImage(`/admin/reviews/${id}/image`),
+  alerts: (show: AlertFilter) => all('/admin/alerts', alertSchema, { show }),
+  chatInsights: (days: number) => request('/admin/chats/insights', chatInsightsSchema, { query: { days } }),
+  /** The newest only: the totals are in the insights. */
+  chats: (days: number, need?: string) => request('/admin/chats', pageOf(chatRecordSchema), { query: { days, need, limit: 50 } }),
+  analyseReviews: () => request('/admin/alerts/analyse', analysisSchema, post()),
+  changeAlert: (id: string, status: AlertStatus, note: string) => request(`/admin/alerts/${id}/status`, alertSchema, post({ status, note })),
+  requestVisitForAlert: (id: string) => request(`/admin/alerts/${id}/visit`, alertSchema, post()),
   publicEstablishment: (id: string) => request(`/establishments/${id}`, publicEstablishmentSchema),
 
   // For both roles

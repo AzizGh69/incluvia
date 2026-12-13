@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, Inbox, LayoutDashboard, LogOut, MessageSquareText, Ticket, type LucideIcon } from 'lucide-react';
-import { Button, cx } from '@dauphine-ey/ui';
+import { Button, Logo, cx } from '@dauphine-ey/ui';
 import { IS_FAKE_API } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useEstablishment } from '../establishment/EstablishmentContext';
@@ -45,7 +45,7 @@ export function AppLayout() {
       <header className="border-b border-line-subtle bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3">
           <div className="me-auto">
-            <p className="text-sm font-medium text-brand-700">Dauphine-Ey</p>
+            <Logo alt="Incluvia" className="mb-1 h-9" />
             <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-ink">
               {t('app.name')}
               {IS_FAKE_API && (

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app import examples
 from app.accounts.models import Account
 from app.database import get_session
-from app.enums import ReviewFilter, ReviewStatus
+from app.enums import AccessAnswer, ReviewFilter, ReviewStatus, VisitorNeed
 from app.errors import ApiError, documented, error_doc
 from app.establishments.models import Establishment
 from app.images.clean import MAX_BYTES, InvalidImage, clean_image
@@ -19,6 +19,7 @@ from app.ai.client import AiUnavailable
 from app.images.scan import ImageScanner, get_image_scanner
 from app.images.storage import ImageStore, StorageError, get_image_store, images_unavailable
 from app.moderation import ensure_comment_allowed
+from app.monitoring.service import watch_after_review
 from app.rate_limit import AttemptLimiter
 from app.reviews import schemas
 from app.reviews.models import Review, ReviewReport
@@ -160,6 +161,9 @@ def post_review(
     scan: Scanner,
     stars: Annotated[int, Form(ge=1, le=5)],
     comment: Annotated[str | None, Form(max_length=2000)] = None,
+    access_mobility: Annotated[AccessAnswer | None, Form()] = None,
+    access_vision: Annotated[AccessAnswer | None, Form()] = None,
+    access_hearing: Annotated[AccessAnswer | None, Form()] = None,
     image: Annotated[
         UploadFile | None, File(description="JPEG, PNG or WebP, 10 MB at most. Location and device details are removed.")
     ] = None,
@@ -167,6 +171,9 @@ def post_review(
     """Sent as a form, because of the image. A review with bad words (`bad_words`) or a picture that does not belong
     in a public review (`image_refused`) is not saved. Otherwise it is visible at once. Every picture is looked at by
     an AI first: when it cannot answer, an image gets 503 `images_unavailable`, and a review without one still works.
+
+    The `access_` answers are optional. They only count in `accessibility_feedback` of the place, and are not shown with the
+    review.
 
     An account can post 10 reviews in 24 hours. More answer 429.
     """
@@ -191,8 +198,12 @@ def post_review(
         raise ApiError(429, "too_many_requests", "Too many reviews in 24 hours. Wait before posting another one.")
 
     key = f"{uuid.uuid4().hex}.jpg" if picture else None
+    answers = {
+        VisitorNeed.MOBILITY: access_mobility, VisitorNeed.VISION: access_vision, VisitorNeed.HEARING: access_hearing
+    }
     review = Review(
-        establishment_id=establishment_id, account_id=account.id, stars=stars, comment=comment, image_key=key
+        establishment_id=establishment_id, account_id=account.id, stars=stars, comment=comment, image_key=key,
+        access={need.value: answer.value for need, answer in answers.items() if answer},
     )
     if picture:
         try:
@@ -210,7 +221,9 @@ def post_review(
             except StorageError:
                 logger.exception("An unused image could not be removed")
         raise
-    return schemas.Review(**_fields(review, account.display_name))
+    answer = schemas.Review(**_fields(review, account.display_name))
+    watch_after_review(session, establishment_id)
+    return answer
 
 
 @router.post(

@@ -2,14 +2,31 @@
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <title>Dauphine-Ey</title>
+  <title>Incluvia</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d2f47">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#efe8fc">
+  <link rel="icon" href="/incluvia-mark.webp" type="image/webp">
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+  <style>
+    html { --opening: #fff; } html[data-theme="dark"] { --opening: #1e162b; }
+    html:not([data-theme="dark"]) #root .dark, html[data-theme="dark"] #root .light { display: none; }
+  </style>
+  <script>
+    // The theme chosen on this device (src/comfort.tsx), before anything is drawn: no white flash in the dark.
+    try {
+      var theme = localStorage.getItem('dauphine-ey.theme');
+      if (theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
 </head>
 <body>
-  <div id="root"></div>
+  <!-- The opening screen before the app starts, the same as Splash (src/components/LoadingScreen.tsx). Its logo is a copy of packages/ui/src/assets, in public/. -->
+  <div id="root">
+    <div style="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--opening);color:#3a1657;font-family:system-ui,sans-serif">
+      <img class="light" src="/incluvia-logo.webp" alt="Incluvia" style="height:112px;max-width:80vw;object-fit:contain">
+      <img class="dark" src="/incluvia-logo-dark.webp" alt="Incluvia" style="height:112px;max-width:80vw;object-fit:contain">
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

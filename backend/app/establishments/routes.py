@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 
 from app import examples
 from app.accounts.models import Account
+from app.audits.models import Audit
 from app.database import get_session
+from app.enums import Role
 from app.errors import ApiError, documented
 from app.establishments.models import Establishment
 from app.establishments.schemas import (
@@ -27,6 +29,7 @@ from app.establishments.scores import (
 )
 from app.promo_codes.models import PromoCode
 from app.promo_codes.schemas import PromoCode as PromoCodeOut
+from app.reviews.feedback import accessibility_feedback
 from app.reviews.models import Review
 from app.security import business_only, current_account
 
@@ -140,7 +143,15 @@ def get_establishment(establishment_id: uuid.UUID, session: Db) -> Establishment
         criteria=criterion_findings(session, row.audit_id),
         review_count=count,
         average_stars=round(float(average), 1) if average is not None else None,
+        accessibility_feedback=accessibility_feedback(session, place.id),
+        verified_by=_verified_by(session, row.audit_id),
     )
+
+
+def _verified_by(session: Session, audit_id: uuid.UUID) -> str:
+    """The kind of auditor of the last confirmed visit. An account can hold a person's name, so it is never sent (D-06)."""
+    role = session.scalar(select(Account.role).join(Audit, Audit.auditor_id == Account.id).where(Audit.id == audit_id))
+    return "association" if role == Role.ASSOCIATION else "incluvia"
 
 
 def _business_place(row) -> BusinessEstablishment:

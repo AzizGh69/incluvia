@@ -4,10 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { installable } from '../../tools/pwa/plugin';
 
 const app = installable({
-  name: 'Dauphine-Ey : administration et visites',
-  shortName: 'Dauphine-Ey Admin',
+  name: 'Incluvia : administration et visites',
+  shortName: 'Incluvia Admin',
   description: 'Demandes, visites et avis.',
-  color: '#0d2f47',
+  color: '#3a1657',
   icon: 'admin',
 });
 

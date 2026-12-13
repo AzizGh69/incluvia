@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
@@ -42,7 +42,7 @@ function renderAt(entry: string) {
       <LanguageProvider i18n={i18n}>
         <MemoryRouter initialEntries={[entry]}>
           <MapContext value={{ map, mode: 'plan', setMode: () => {} }}>
-            <PlacesProvider initialNeed={() => 'overall'}>
+            <PlacesProvider>
               <Address />
               <Routes>
                 <Route index element={<Home />} />
@@ -57,7 +57,7 @@ function renderAt(entry: string) {
 }
 
 describe('list view in the address', () => {
-  afterEach(cleanup);
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
   it('opens the list from a direct link to /?view=list', async () => {
     renderAt('/?view=list');
@@ -65,7 +65,18 @@ describe('list view in the address', () => {
     expect(screen.getByRole('button', { name: 'Liste' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('keeps the switch and the address in step', async () => {
+  it('is open beside the map on a large screen, and closing it is kept in the address', async () => {
+    renderAt('/');
+    expect(await screen.findByRole('link', { name: 'Café Exemple 1' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    expect(location).toBe('/?view=map');
+    expect(screen.getByText('Carte')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    expect(location).toBe('/');
+  });
+
+  it('starts on the map on a small screen, and keeps the switch and the address in step', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList);
     renderAt('/');
     expect(screen.getByText('Carte')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Liste' }));

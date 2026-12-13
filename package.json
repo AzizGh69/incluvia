@@ -15,6 +15,8 @@
     "demo:admin": "npm run dev:demo -w @dauphine-ey/admin",
     "build:admin": "npm run build -w @dauphine-ey/admin",
     "test:admin": "npm run test -w @dauphine-ey/admin",
+    "dev:landing": "npm run dev -w @dauphine-ey/landing",
+    "build:landing": "npm run build -w @dauphine-ey/landing",
     "ui": "npm run dev -w @dauphine-ey/ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"

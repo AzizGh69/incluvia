@@ -6,12 +6,13 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
 
+import httpx
 import pytest
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 from app.ai import client as client_module
 from app.ai.audit import ChatTurn, ScoreSheet
-from app.ai.client import AiUnavailable, FailoverClient, GeminiClient, GroqClient, get_ai, strict_schema
+from app.ai.client import AiUnavailable, EveryAddress, FailoverClient, GeminiClient, GroqClient, get_ai, strict_schema
 from app.config import Settings, settings
 from app.main import app
 from tests.helpers import chat_turn
@@ -246,6 +247,43 @@ def test_the_pause_follows_what_the_provider_says(clock, told, pause):
     assert ask(ai).value == 1
 
 
+def groq_key(account, *answers):
+    ai, calls = groq(*answers)
+    ai.account = account
+    return ai, calls
+
+
+@pytest.mark.parametrize("failure", [ProviderError(429), ProviderError(401)], ids=["quota", "refused key"])
+def test_the_next_key_is_asked_after_a_quota_error_or_a_refused_key(failure, caplog):
+    first, _ = groq_key("groq", failure)
+    second, _ = groq_key("groq2", GOOD)
+    last, last_calls = gemini(GOOD)
+    with caplog.at_level(logging.INFO):
+        assert ask(FailoverClient([first, second, last], 300)).value == 3
+    assert last_calls == [] and "groq with groq2" in caplog.text and GROQ_KEY not in caplog.text
+
+
+def test_each_key_has_its_own_pause(clock):
+    first, first_calls = groq_key("groq", ProviderError(429, headers={"retry-after": "10"}), GOOD)
+    second, second_calls = groq_key("groq2", GOOD, ProviderError(429, headers={"retry-after": "100"}))
+    last, last_calls = gemini(GOOD)
+    ai = FailoverClient([first, second, last], 300)
+    ask(ai)
+    ask(ai)
+    assert (len(first_calls), len(second_calls), len(last_calls)) == (1, 2, 1)
+    clock.now += 11
+    ask(ai)
+    assert (len(first_calls), len(second_calls), len(last_calls)) == (2, 2, 1)
+
+
+@pytest.mark.parametrize("failure", [ProviderError(503), ReadTimeout(), "not json"], ids=["outage", "timeout", "invalid"])
+def test_another_key_is_not_asked_when_it_would_not_help(failure):
+    first, _ = groq_key("groq", failure, failure)
+    second, second_calls = groq_key("groq2", GOOD)
+    last, _ = gemini('{"value": 9}')
+    assert ask(FailoverClient([first, second, last], 300)).value == 9 and second_calls == []
+
+
 def test_only_a_quota_error_skips_the_provider_next_time():
     first, calls = gemini(ProviderError(503), ProviderError(503), '{"value": 1}')
     second, _ = groq(GOOD)
@@ -315,7 +353,7 @@ def from_settings(**values):
 
 
 def test_settings(monkeypatch):
-    for name in ("Groq", "GeminiApiKEy", "AI_PROVIDERS"):
+    for name in ("Groq", "Groq2", "Groq3", "GeminiApiKEy", "AI_PROVIDERS"):
         monkeypatch.delenv(name, raising=False)
     assert from_settings().provider_order == ["groq", "gemini-lite", "groq-second", "gemini"] and not from_settings().ai_configured
     assert from_settings(ai_providers=" Groq, gemini,groq ").provider_order == ["groq", "gemini"]
@@ -337,6 +375,22 @@ def test_the_routes_get_the_providers_of_the_settings(monkeypatch):
     try:
         assert [(p.name, p.model) for p in get_ai().providers] == [
             ("groq", settings.groq_model), ("gemini", settings.gemini_model),
+        ]
+    finally:
+        get_ai.cache_clear()
+
+
+def test_the_routes_get_every_groq_key(monkeypatch):
+    for number, setting in enumerate(("groq_api_key", "groq_api_key_2", "groq_api_key_3"), 1):
+        monkeypatch.setattr(settings, setting, SecretStr(f"key-{number}"))
+    monkeypatch.setattr(settings, "gemini_api_key", SecretStr(GEMINI_KEY))
+    monkeypatch.setattr(settings, "ai_providers", "groq,gemini,groq-second")
+    get_ai.cache_clear()
+    try:
+        assert [(p.name, p.account, p.api_key) for p in get_ai().providers] == [
+            ("groq", "groq", "key-1"), ("groq", "groq2", "key-2"), ("groq", "groq3", "key-3"),
+            ("gemini", "", GEMINI_KEY),
+            ("groq-second", "groq", "key-1"), ("groq-second", "groq2", "key-2"), ("groq-second", "groq3", "key-3"),
         ]
     finally:
         get_ai.cache_clear()
@@ -406,7 +460,7 @@ def test_the_real_groq_library(local_groq, caplog):
 def test_a_visit_continues_with_groq_when_gemini_has_no_quota_left(client, people):
     from tests.test_audits import Visit
 
-    turn = json.dumps(chat_turn(("wheelchair_ramps", "une rampe", "met", "Rampe à l'entrée.")))
+    turn = json.dumps(chat_turn(("wheelchair_ramps", "la rampe est large", "met", "Rampe à l'entrée.")))
     first, _ = gemini(ProviderError(429))
     second, _ = groq(turn)
     app.dependency_overrides[get_ai] = lambda: ai
@@ -414,7 +468,7 @@ def test_a_visit_continues_with_groq_when_gemini_has_no_quota_left(client, peopl
     try:
         visit = Visit(client, people)
         visit.started()
-        answer = visit.say("Il y a une rampe")
+        answer = visit.say("La rampe est large")
         assert answer.status_code == 200
         assert [e["criterion"] for e in answer.json()["recorded_evidence"]] == ["wheelchair_ramps"]
     finally:
@@ -427,3 +481,36 @@ def test_the_relay_replaces_the_keys():
     relay = from_settings(Groq="own-groq", ai_relay_url="https://relay.example/", ai_relay_key="access")
     assert relay.ai_key("gemini") == relay.ai_key("groq") == "access" and relay.ai_configured
     assert relay.ai_address("gemini") == "https://relay.example/ai/gemini"
+    assert relay.ai_address("groq2") == "https://relay.example/ai/groq2" and relay.ai_key("groq2") == "access"
+    assert relay.ai_address("dauph5") == "https://relay.example/ai/dauph5"
+    assert from_settings(GeminiApiKEy="one", dauph6="three").gemini_accounts == ["gemini", "dauph6"]
+    assert from_settings(Groq2="spare").groq_accounts == ["groq2"] and from_settings(Groq2="spare").ai_configured
+
+
+def test_the_other_address_of_the_relay_is_tried_when_one_cuts_the_connection(monkeypatch):
+    tried = []
+
+    def connect(self, request):
+        tried.append((request.url.host, request.headers["host"], request.extensions.get("sni_hostname")))
+        if request.url.host != "192.0.2.2":
+            raise httpx.ConnectError("cut")
+        return httpx.Response(200)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", connect)
+    monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(0, 0, 0, "", (ip, 443)) for ip in ("192.0.2.1", "192.0.2.2")])
+    http = httpx.Client(transport=EveryAddress())
+    assert http.post("https://relay.example/ai/groq").status_code == 200
+    name = "relay.example"  # Still the name that the certificate is checked against.
+    assert tried == [(name, name, None), ("192.0.2.1", name, name), ("192.0.2.2", name, name)]
+    http.post("https://relay.example/ai/groq")
+    assert tried[3:] == [("192.0.2.2", name, name)]  # The address that works is used at once.
+
+
+def test_no_address_of_the_relay_works(monkeypatch):
+    def cut(self, request):
+        raise httpx.ConnectError("cut")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", cut)
+    monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("192.0.2.1", 443))])
+    with pytest.raises(httpx.ConnectError):
+        httpx.Client(transport=EveryAddress()).get("https://relay.example/")

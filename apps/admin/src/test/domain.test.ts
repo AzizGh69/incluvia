@@ -124,11 +124,11 @@ describe('scores', () => {
   it('sends the corrections and only the texts that changed', () => {
     const same = { suggested: 7, value: '7', correction: '', published: 'Texte' };
     const body = toConfirmation(
-      { overall: same, mobility: { ...same, value: '4,5', correction: ' Rampe bloquée ' }, sensory: same, vision: { ...same, published: 'Nouveau' }, hearing: same },
-      { overall: 'Texte', mobility: 'Texte', sensory: 'Texte', vision: 'Texte', hearing: 'Texte' },
+      { overall: same, mobility: { ...same, value: '4,5', correction: ' Rampe bloquée ' }, vision: { ...same, published: 'Nouveau' }, hearing: same },
+      { overall: 'Texte', mobility: 'Texte', vision: 'Texte', hearing: 'Texte' },
     );
     expect(body).toEqual({
-      scores: { overall: 7, mobility: 4.5, sensory: 7, vision: 7, hearing: 7 },
+      scores: { overall: 7, mobility: 4.5, vision: 7, hearing: 7 },
       reasons: { vision: 'Nouveau' }, correction_reasons: { mobility: 'Rampe bloquée' },
     });
   });

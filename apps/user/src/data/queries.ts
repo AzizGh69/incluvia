@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, QueryClient, queryOptions } from '@tanstack/react-query';
 import { isNotFound } from '../api/types';
-import { getEstablishment, getEstablishments, getReviews } from './establishments';
+import { getPlace, getPlaces, getReviews } from './establishments';
 
 /** Reviews loaded at a time on the establishment page ("Voir plus" loads the next ones). */
 export const REVIEWS_PAGE_SIZE = 5;
@@ -19,10 +19,10 @@ export const queryClient = new QueryClient({
 });
 
 export const establishmentsQuery = () =>
-  queryOptions({ queryKey: ['establishments'], queryFn: getEstablishments });
+  queryOptions({ queryKey: ['establishments'], queryFn: getPlaces });
 
 export const establishmentQuery = (id: string) =>
-  queryOptions({ queryKey: ['establishments', id], queryFn: () => getEstablishment(id) });
+  queryOptions({ queryKey: ['establishments', id], queryFn: () => getPlace(id) });
 
 export const reviewsQuery = (id: string) =>
   infiniteQueryOptions({

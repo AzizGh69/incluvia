@@ -16,8 +16,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from app.ai.cities import CITIES
-from app.ai.client import AiUnavailable, Reason, failure_reason, gemini_sdk
+from app.ai.cities import AREAS, CITIES
+from app.ai.client import AiUnavailable, Reason, failure_reason, gemini_sdk, seconds_to_wait
 from app.ai.guidance import SPOKEN_TUNISIAN, VOICE_STYLES
 from app.ai.languages import is_tunisian
 from app.config import settings
@@ -43,15 +43,31 @@ MAX_WORDS = 1000
 _SAME_LETTERS = str.maketrans({"ہ": "ه", "ھ": "ه", "ی": "ي", "ک": "ك"})
 
 
+# Until when a key is not asked again for a model, after a quota error.
+paused_until: dict[tuple[str, str], float] = {}
+
+
 class NothingHeard(Exception):
     pass
 
 
-def _fail(model: str, error: Exception) -> Reason:
+def _fail(model: str, account: str, error: Exception) -> Reason:
     """The text of the error is never logged: it could repeat what was said."""
     reason = failure_reason(error)
-    log.warning("gemini (%s): %s (%s)", model, reason, type(error).__name__)
+    log.warning("%s (%s): %s (%s)", account, model, reason, type(error).__name__)
+    if reason == "quota":
+        pause = seconds_to_wait(error)
+        paused_until[model, account] = time.monotonic() + (settings.ai_quota_pause_seconds if pause is None else max(pause, 1))
     return reason
+
+
+def _accounts(model: str) -> list[str]:
+    """The keys to ask for this model, in order, without those that have no quota left."""
+    found = settings.gemini_accounts or ["gemini"]
+    ready = [account for account in found if time.monotonic() >= paused_until.get((model, account), 0)]
+    if not ready:
+        raise AiUnavailable("quota")
+    return ready
 
 
 def _is_english(answer: Any) -> bool:
@@ -69,26 +85,30 @@ def transcribe(
     audio: bytes, content_type: str, language: str | None, names: Iterable[str] = (), sdk: Any = None
 ) -> tuple[str, Language]:
     """`names` are the places of the map: Gemini then writes them as we do."""
-    cities = [name for city, (_, _, arabic, _) in CITIES.items() for name in (city, arabic)]
+    cities = [name for city, (_, _, arabic, _) in (CITIES | AREAS).items() for name in (city, arabic)]
     words = list(dict.fromkeys([*SPOKEN_TUNISIAN, *cities, *names]))[:MAX_WORDS]
     model = settings.gemini_listening_model
-    client = sdk or gemini_sdk()
+    audio_part = {"type": "audio", "data": base64.b64encode(audio).decode(), "mime_type": TYPES[content_type]}
     started = time.monotonic()
-    for attempt in range(1, LISTENING_ATTEMPTS + 1):
+    accounts = ["gemini"] if sdk else _accounts(model)
+    attempt = 0
+    while True:
+        attempt += 1
         try:
-            answer = client.interactions.create(
+            answer = (sdk or gemini_sdk(accounts[0])).interactions.create(
                 model=model,
-                input=[{"type": "audio", "data": base64.b64encode(audio).decode(), "mime_type": TYPES[content_type]}],
+                input=[audio_part],
                 generation_config={"transcription_config": {"custom_vocabulary": words}},
                 store=False,
                 timeout=LISTENING_TIMEOUT_SECONDS,
             )
             break
         except Exception as error:
-            reason = _fail(model, error)
-            # A quota or a refusal would only happen again.
+            reason = _fail(model, accounts[0], error)
+            if reason in ("quota", "refused"):  # It would only happen again with this key.
+                accounts = accounts[1:]
             late = time.monotonic() - started >= LISTENING_SECONDS
-            if reason not in ("outage", "timeout") or late or attempt == LISTENING_ATTEMPTS:
+            if not accounts or late or attempt >= LISTENING_ATTEMPTS + len(settings.gemini_accounts[1:]):
                 raise AiUnavailable(reason) from None
     text = (answer.output_text or "").translate(_SAME_LETTERS).strip()
     if not text:
@@ -122,17 +142,17 @@ def _save(path: Path, audio: bytes) -> None:
 
 
 def speak(text: str, language: Language, sdk: Any = None) -> bytes:
-    """MP3 audio. The second model has its own limit, and the same voice."""
+    """MP3 audio. Always the same model and the same voice: when a key cannot answer, the next one is asked."""
     text = " ".join(text.split())
     style = VOICE_STYLES[language]
     path = _saved_as(text, style)
     if path.is_file():
         return path.read_bytes()
-    client = sdk or gemini_sdk()
+    model = settings.gemini_speaking_model
     reason: Reason = "outage"
-    for model in (settings.gemini_speaking_model, settings.gemini_second_speaking_model):
+    for account in ["gemini"] if sdk else _accounts(model):
         try:
-            answer = client.interactions.create(
+            answer = (sdk or gemini_sdk(account)).interactions.create(
                 model=model,
                 input=[{
                     "type": "user_input",
@@ -149,11 +169,11 @@ def speak(text: str, language: Language, sdk: Any = None) -> bytes:
             )
             audio = base64.b64decode(answer.output_audio.data) if answer.output_audio else b""
         except Exception as error:
-            reason = _fail(model, error)
+            reason = _fail(model, account, error)
             continue
         if audio:
             _save(path, audio)
             return audio
         reason = "invalid_answer"
-        log.warning("gemini (%s): no audio", model)
+        log.warning("%s (%s): no audio", account, model)
     raise AiUnavailable(reason)

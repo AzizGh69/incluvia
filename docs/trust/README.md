@@ -1,6 +1,6 @@
 # Trust: standards, evidence and what we can say
 
-Prepared for the demo on 2026-12-12. **This project has no certification**, and these files are our own work: no outside auditor and no lawyer has checked them. The public version is the page `/trust` of the user app.
+Prepared for the demo on 2026-12-12, updated on 2026-12-13. **This project has no certification**, and these files are our own work: no outside auditor and no lawyer has checked them. The public version is the page `/trust` of the user app.
 
 We did not buy the ISO texts. We followed their public descriptions, so we never quote a clause or claim to apply a whole standard.
 
@@ -40,8 +40,8 @@ Do not show an ISO or EU logo.
 >
 > L'IA propose, une personne décide : elle ne peut pas publier un score. Chaque observation de l'IA doit s'appuyer sur les mots de l'auditeur. Les lieux recommandés sont choisis par nos règles, pas par l'IA.
 >
-> Nous ne demandons jamais à une personne son handicap, et nous n'enregistrons pas ses conversations.
+> Créer un compte ne demande rien sur un handicap. Les messages à l'assistant sont gardés un an, sans nom ni compte, et on peut refuser. Avant un vrai lancement, nous demanderons un accord clair d'abord.
 >
-> Nous savons aussi ce qui manque : des offres d'IA payantes avec un contrat, la suppression des données par la personne, les démarches auprès de l'INPDP, et des tests avec les personnes concernées. C'est écrit dans l'application.
+> Nous savons aussi ce qui manque : des offres d'IA payantes avec un contrat, un accord clair avant de garder les messages, la suppression des données par la personne, les démarches auprès de l'INPDP, et des tests avec les personnes concernées. C'est écrit dans l'application.
 
 **What to show:** the note in the chat, the page "IA et vie privée", then a score in the admin space with its reason and evidence before publishing.

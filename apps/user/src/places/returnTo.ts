@@ -4,9 +4,8 @@
  * focus returns to the same link or marker, and the list to the same scroll position.
  */
 export interface Opener {
-  /** Empty for the trust page, which is about no place. */
   placeId: string;
-  from: 'list' | 'marker' | 'card' | 'legend';
+  from: 'list' | 'marker' | 'card';
   /** The list's scroll position, when opened from the list. */
   scrollTop?: number;
 }

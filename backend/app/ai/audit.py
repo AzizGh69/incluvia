@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.ai import guidance
 from app.ai.client import AiClient
-from app.ai.languages import clear_language, settle
+from app.ai.languages import clear_language, settle, wrong_language
 from app.ai.privacy import sounds_like_a_customer, without_revealing_sentences
 from app.enums import CriterionCode, Language, NeedCode, ResultCode
 from app.ontology.content import CRITERIA
@@ -42,6 +42,31 @@ employee or repeat what someone said: describe the place, and write "the staff" 
 # "Noted", in the languages of the auditors.
 _CLAIMS_A_RECORD = re.compile(
     r"\b(?:not[ée]e?s?|enregistrée?s?|noted|recorded|[9q]ay+[ae]?dt?|sajj?[ae]lt)\b|تسجيل|سج[ّ]?لت|ق[ي]ّ?دت|ق[يّ]+دت", re.IGNORECASE
+)
+
+
+# Things whose existence says nothing about whether they can be used, as they are named by the auditors.
+_THINGS = {
+    "wheelchair_ramps": "ramp ramps rampe rampes rampa منحدر المنحدر رمب الرمب رامب الرامب",
+    "table_height": "table tables tawla twel twewel tawlet طاولة طاولات الطاولات طواول الطواول",
+    "toilet_passage": "toilet toilets toilette toilettes wc mi7adh توالات التوالات مراحيض المراحيض مرحاض ميحاض",
+}
+_THINGS = {code: frozenset(words.split()) for code, words in _THINGS.items()}
+_YES = frozenset("oui yes yep ey eyh نعم ايه اي".split())
+_EXISTS = frozenset("y ya there has have fama famma fema thamma 3andhom 3andha يوجد توجد هناك فمة فما ثمة عندهم".split())
+_SAYS_NOTHING = _EXISTS | frozenset(
+    """i il a un une la le les l des de du au d est sont en et avec aussi ici dans cafe entree porte
+    is are an the at it they and with also here this place entrance door in
+    el fel fil fi beb bab lbeb w zeda
+    عند في و المدخل مدخل الباب باب""".split()
+)
+
+# "And then, what do I look at?"
+_ASKS_WHAT_NEXT = re.compile(
+    r"\b(?:chnowa|chnia|chneya|chnouwa|ch)\s+(?:lezem\w*\s+)?n(?:chouf|3mel|a3mel)\w*|\bque (?:dois-je |faut-il )?(?:regarder|faire|v[ée]rifier)\b"
+    r"|\bje (?:regarde|fais|v[ée]rifie) quoi\b|\bquoi (?:regarder|faire|v[ée]rifier)\b|\bet (?:apr[èe]s|ensuite|maintenant)\s*\?"
+    r"|\bwhat(?:'s| is)? next\b|\bwhat (?:should|do|can) i (?:look|check|do)\b|شنو[ةا]?\s+(?:لازم\w*\s+)?ن(?:شوف|عمل)|ماذا (?:أفعل|أنظر|أفحص)",
+    re.IGNORECASE,
 )
 
 
@@ -100,7 +125,6 @@ class _AreaScore(BaseModel):
 
 class ScoreSheet(BaseModel):
     mobility: _AreaScore | None
-    sensory: _AreaScore | None
     vision: _AreaScore | None
     hearing: _AreaScore | None
     overall: _AreaScore
@@ -114,7 +138,7 @@ def _criteria_guide() -> str:
 
 CHAT_INSTRUCTIONS = f"""
 You help an auditor who is discreetly visiting a place in Tunisia, such as a café or a shop, to note how suitable it is
-for disabled and autistic people. The auditor writes to you from a phone, in French, Arabic, Tunisian (Arabic or Latin
+for disabled people. The auditor writes to you from a phone, in French, Arabic, Tunisian (Arabic or Latin
 letters) or English, often mixed and with spelling mistakes.
 {DATA_RULE}
 The ten criteria and how to choose a result:
@@ -126,16 +150,21 @@ Recording:
 - One message can give several criteria, one or none. Leave out the others.
 - Vague words ("it's fine", "not bad", "so-so"), a doubt ("I think", "maybe") or a plan to check later: put the
   criterion in unclear, record nothing for it, and ask one precise question about it in reply.
+- A thing that exists is not yet suitable. "There is a ramp", "there are toilets" or "there are tables" does not say
+  whether a wheelchair user can use it: put the criterion in unclear and ask that. It is enough for a braille menu, a
+  person who signs or a visual alert.
+- If auditor_message only asks you something, findings and unclear are empty: answer the question.
 - If the message corrects something in recorded, return that criterion again with its new result.
 - not_applicable only when the auditor says that the thing does not exist in this place.
 - animal_friendly: pets and service dogs are separate facts. If only one is known, record it and ask about the other.
-- note: only what was said, without exaggerating. Do not add what it means for a wheelchair or a person, unless the
+- note: only what was said, without exaggerating. The definitions of the results above help you to choose, they are not
+  facts: never copy them into a note. "Small toilets" gives "Les toilettes sont petites.", nothing about difficulty. Do not add what it means for a wheelchair or a person, unless the
   auditor said it. {REPORT_RULE}
 
 Reply:
 - In the language and the script of auditor_message. Simple, warm and short. Say what you recorded, then ask about one
   criterion from still_missing, or an unclear one. If nothing is missing, say that the visit can be ended.
-- If the auditor only greets you or asks what to do, name two or three things to look at first.
+- If the auditor only greets you, or asks what to do or what comes next, name two or three things from still_missing.
 - To a Tunisian message, answer in everyday Tunisian, never in standard Arabic: "باهي، قيّدت" and not "تم تسجيل",
   "فمة" and not "هل يوجد" or "هل هناك".
 - If you record nothing, never say that something was noted.
@@ -157,9 +186,10 @@ You suggest accessibility scores out of 10 for a place in Tunisia. A person will
 - Use only the evidence given. Do not guess about anything absent from it, and do not mention what is absent: it is
   handled elsewhere. Something absent must not raise or lower a score.
 - Each item lists the needs it counts towards. Score a need only with its own items. Return null for a need that has no
-  item at all, and a score for every other need.
+  item at all, and a score for every other need. An item that lists no need, such as the ambiance, is general
+  information: use it only for overall.
 - There is no formula and no weight. Compare the evidence with the levels below and choose the closest.
-- overall: judge the whole place in the same way, after the four needs. Do not calculate an average. If the evidence
+- overall: judge the whole place in the same way, after the three needs. Do not calculate an average. If the evidence
   shows a serious barrier for a group, the reason must name it.
 - reason: the facts behind the score, in report_language. Do not write the score or its level. Use respectful words.
   {REPORT_RULE}
@@ -177,6 +207,30 @@ def _bare(text: str) -> str:
 
 def _is_quoted(quote: str, message: str) -> bool:
     return bool(_bare(quote)) and _bare(quote) in _bare(message)
+
+
+def _words(message: str) -> set[str]:
+    return {_bare(word) for word in re.findall(r"[\w\u064b-\u0652]+", message)} - {""}
+
+
+def _only_says_it_exists(criterion: str, message: str) -> bool:
+    """True for "il y a une rampe". Only for messages with nothing else: in a longer one, the AI judges the rest."""
+    if criterion not in _THINGS:
+        return False
+    words = _words(message)
+    if not words & _THINGS[criterion] or words - _SAYS_NOTHING - _YES - frozenset().union(*_THINGS.values()):
+        return False
+    # "Yes, the ramp" can answer "can it be used?". "Yes, there is a ramp" does not.
+    return not words & _YES or bool(words & _EXISTS)
+
+
+def _own_reply(language: str, noted: list[str], missing: list[str]) -> str:
+    parts = [guidance.NOTED[language].format(criteria=criterion_names(noted, language))] if noted else []
+    parts.append(
+        guidance.LOOK_AT[language].format(criteria=criterion_names(missing[:3], language))
+        if missing else guidance.NOTHING_LEFT[language]
+    )
+    return " ".join(parts)
 
 
 def criterion_names(codes: list[str], language: str) -> str:
@@ -219,25 +273,44 @@ def read_message(
 
     findings: dict[str, Recorded] = {}
     unproven: list[str] = []
+    only_exists: list[str] = []
     for item in turn.findings:
         if item.criterion in turn.unclear:
             continue
         if not _is_quoted(item.quote, message):
             unproven.append(item.criterion)
             continue
+        if _only_says_it_exists(item.criterion, message):
+            only_exists.append(str(item.criterion))
+            continue
         details = dict(known[item.criterion].details) if item.criterion in known else {}
         if item.criterion == CriterionCode.ANIMAL_FRIENDLY and item.service_dogs_accepted is not None:
             details[SERVICE_DOGS] = item.service_dogs_accepted
-        findings[item.criterion] = Recorded(
-            str(item.criterion), str(item.result), without_revealing_sentences(item.note), details
-        )
+        # The note goes in the report: none is better than one that the business cannot read.
+        note = None if wrong_language(item.note, note_language) else without_revealing_sentences(item.note)
+        findings[item.criterion] = Recorded(str(item.criterion), str(item.result), note, details)
     unproven = [code for code in dict.fromkeys(unproven) if code not in findings]
     reply = turn.reply.strip()
-    if unproven or not reply or (not findings and _CLAIMS_A_RECORD.search(reply)):
+    missing = [code for code in CRITERIA if code not in known and code not in findings]
+    refused = bool(unproven) or not reply or (not findings and bool(_CLAIMS_A_RECORD.search(reply)))
+    if only_exists:
+        reply = guidance.IS_IT_USABLE[only_exists[0]][spoken]
+    elif refused and _ASKS_WHAT_NEXT.search(message):
+        reply = _own_reply(spoken, list(findings), missing)
+    elif refused:
         # The AI's reply could claim to have noted something that was refused.
         unclear = [str(code) for code in dict.fromkeys(turn.unclear)]
-        asked = unproven or unclear or [code for code in CRITERIA if code not in known][:2]
-        reply = guidance.SAY_AGAIN[spoken].format(criteria=criterion_names(asked, spoken))
+        asked = unproven or unclear or missing[:2] or list(CRITERIA)[:2]
+        if not unproven and asked[0] in unclear and asked[0] in guidance.IS_IT_USABLE:
+            reply = guidance.IS_IT_USABLE[asked[0]][spoken]  # A precise question is easier to answer.
+        else:
+            reply = guidance.SAY_AGAIN[spoken].format(criteria=criterion_names(asked, spoken))
+    elif wrong_language(reply, spoken):
+        named = [code for code in _THINGS if code in missing and (code in turn.unclear or _words(message) & _THINGS[code])]
+        if named and not findings:
+            reply = guidance.IS_IT_USABLE[named[0]][spoken]  # Never move on from what the auditor just spoke about.
+        else:
+            reply = _own_reply(spoken, list(findings), missing)
 
     questions = [question.strip() for question in turn.questions if sounds_like_a_customer(question)][:2]
     animals = findings.get("animal_friendly") or known.get("animal_friendly")
@@ -249,7 +322,7 @@ def read_message(
 
 
 def suggest_scores(ai: AiClient, recorded: list[Recorded], language: str) -> list[Suggestion]:
-    """Five scores with reasons, from the recorded evidence only.
+    """Four scores with reasons, from the recorded evidence only.
 
     What is missing or not applicable is never sent to the AI, so it cannot change a score. Missing criteria are
     added to the reasons here. An area without any usable evidence gets no score.
