@@ -80,7 +80,7 @@
   },
   "scoresSection": {
     "title": "Accessibility scores",
-    "intro": "Out of 10, after an audit visit. The overall score is always shown with the four needs.",
+    "intro": "Out of 10, after an audit visit. The overall score is always shown with the four needs. An AI helps to suggest the scores, and a person checks them before they are published.",
     "myNeed": "Your need: {{need}}",
     "myNeedHelp": "The need chosen in “My need” on the map.",
     "weakPoints_one": "Weak point: {{list}}.",
@@ -164,7 +164,7 @@
     "signUp": {
       "title": "Create an account",
       "intro": "You need an account only to write reviews. Everything else on the map works without one.",
-      "privacy": "We do not ask you anything about a disability.",
+      "privacy": "We do not ask you anything about a disability. This version is a demo: do not use a password that you already have elsewhere.",
       "submit": "Create my account",
       "pending": "Creating your account…",
       "hasAccount": "Already have an account?",
@@ -237,7 +237,7 @@
     "conversation": "Conversation with the assistant",
     "intro": "Ask about the audited places, for example: \"I'm looking for a quiet café in Tunis\". You can write in English, French, Arabic or Tunisian.",
     "demo": "Demo: the answers come from a fake API, based on the sample places. They are not the real assistant's answers.",
-    "privacy": "We do not save the conversation: it disappears when you close the page. If you listen to an answer, Google reads it and we keep only that sound, with no link to you.",
+    "privacy": "You are talking to an artificial intelligence (AI), which can make mistakes. Your messages are sent to Groq or Google to get an answer. Do not write your name or any medical information. We do not save the conversation.",
     "input": "Your message",
     "send": "Send",
     "thinking": "The assistant is answering…",
@@ -332,5 +332,55 @@
     "culture": "Culture and leisure",
     "administration": "Public service",
     "other": "Other"
+  },
+  "trust": {
+    "title": "AI and privacy",
+    "link": "AI and privacy: find out more",
+    "intro": "This version is a demo, with fictional places. Here is how it uses artificial intelligence (AI) and your data.",
+    "ai": {
+      "title": "What the AI does",
+      "assistant": "It answers your questions. It can make mistakes: check anything important with the place before you go.",
+      "visits": "During a visit, it records what is observed and suggests scores, with its reasons.",
+      "voice": "It turns your voice into text and reads the answers aloud.",
+      "images": "It checks the photos of reviews before they are published."
+    },
+    "people": {
+      "title": "What people decide",
+      "scores": "A person checks the scores and can correct them. The AI cannot publish them.",
+      "places": "Our rules choose the suggested places, from the confirmed scores. The AI only writes the sentence that presents them.",
+      "reviews": "The team decides to keep or hide a reported review."
+    },
+    "data": {
+      "title": "Your data",
+      "chat": "Your messages and the latest exchanges are sent to Groq or Google, outside Tunisia. We do not save them.",
+      "free": "This demo uses Google’s free plan. Google can reuse what it receives to improve its products.",
+      "voice": "Your voice is sent to Google, and we do not keep it. We keep the sound of the answers read aloud, with no link to you.",
+      "position": "Your location is used only if you agree. The AI gets the name of the governorate, never the exact location.",
+      "need": "The choice made in “My need” stays on your device.",
+      "images": "We remove the location and device details from photos. Google receives a small copy to check it.",
+      "account": "An account holds your email, the name you show, your language, and a protected password that we cannot read."
+    },
+    "accessibility": {
+      "title": "Accessibility",
+      "target": "We aim for level AA of the WCAG 2.2 guidelines.",
+      "tests": "We ran automatic and keyboard checks. No screen reader user has tested the app yet."
+    },
+    "references": {
+      "title": "Texts that guide us",
+      "notCertified": "This project has no certification. These texts help us to work and to find what is missing.",
+      "iso42001": "ISO/IEC 42001: managing AI in an organisation",
+      "iso23894": "ISO/IEC 23894: managing the risks of AI",
+      "iso24368": "ISO/IEC TR 24368: ethical and social questions",
+      "iso12792": "ISO/IEC 12792: transparency of AI systems",
+      "privacy": "Tunisian law 2004-63 and GDPR: personal data",
+      "aiAct": "EU AI Act: informing people"
+    },
+    "missing": {
+      "title": "What is missing before opening to the public",
+      "rights": "Being able to download and delete your data in the app. This is not possible yet.",
+      "contracts": "Paid AI plans, with a contract that protects the data.",
+      "authority": "The steps with the Tunisian authority (INPDP), in particular for sending data abroad.",
+      "people": "Tests of the app and of the scores by the people concerned."
+    }
   }
 }

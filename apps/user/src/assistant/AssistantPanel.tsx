@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { Link } from 'react-router';
 import { Info, LocateFixed, Mic, Send, Square, Volume2, X } from 'lucide-react';
 import { textDirection, useTranslation } from '@dauphine-ey/i18n';
 import { ChatMessage, ChatThread } from '@dauphine-ey/ui';
@@ -175,7 +176,13 @@ export function AssistantPanel({ id, open, onClose }: { id: string; open: boolea
             <span>{t('assistant.demo')}</span>
           </p>
         )}
-        <p className="mb-3 text-xs text-ink-muted">{t('assistant.privacy')}</p>
+        <div className="mb-3 text-xs text-ink-muted">
+          <p>{t('assistant.privacy')}</p>
+          {/* Closes the panel: on a phone it would cover the page. */}
+          <Link to="/trust" onClick={onClose} className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4 focus-visible:focus-ring">
+            {t('trust.link')}
+          </Link>
+        </div>
         {!voice.supported && <p id={`${id}-voice-help`} className="mb-3 text-xs text-ink-muted">{t('assistant.voice.unsupported')}</p>}
 
         <ChatThread label={t('assistant.conversation')}>

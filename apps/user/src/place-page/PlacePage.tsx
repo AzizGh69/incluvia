@@ -79,7 +79,7 @@ function useKeepMapOnPlace(id: string, exists: boolean) {
 }
 
 /** A real link to the map. After a move inside the app it goes back in the history instead, like the phone's back button, so the map is not stacked twice. */
-function BackToMap() {
+export function BackToMap() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -105,7 +105,7 @@ function BackToMap() {
 }
 
 /** Puts the focus on the page's title when it appears, so screen readers start there, and names the browser tab after it. */
-function useFocusOnMount<T extends HTMLElement>(title: string, focus = true) {
+export function useFocusOnMount<T extends HTMLElement>(title: string, focus = true) {
   const { t } = useTranslation();
   const ref = useRef<T>(null);
   useEffect(() => {

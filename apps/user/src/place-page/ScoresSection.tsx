@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { TriangleAlert } from 'lucide-react';
 import { useListFormat, useTranslation } from '@dauphine-ey/i18n';
 import { ScoreBadge, ScoreSummary, scoreLevel, useUi } from '@dauphine-ey/ui';
@@ -20,7 +21,12 @@ export function ScoresSection({ scores }: { scores: ScoreSet }) {
   return (
     <section aria-labelledby="scores-title">
       <h2 id="scores-title" className="mb-1 text-xl font-semibold">{t('scoresSection.title')}</h2>
-      <p className="mb-4 text-sm text-ink-muted">{t('scoresSection.intro')}</p>
+      <div className="mb-4 text-sm text-ink-muted">
+        <p>{t('scoresSection.intro')}</p>
+        <Link to="/trust" className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4 focus-visible:focus-ring">
+          {t('trust.link')}
+        </Link>
+      </div>
 
       {need !== 'overall' && (
         <div className="mb-4 rounded-2xl border-2 border-brand-700 bg-surface p-4">

@@ -1,12 +1,19 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { useTranslation } from '@dauphine-ey/i18n';
+import { openerFor, rememberOpener } from '../places/returnTo';
 import { Icon } from './Icon';
 
 /** Collapsible legend on the end side of the map. */
 export function Legend() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const { key } = useLocation();
+  // Back from the trust page: the legend is open again, with the focus on its link.
+  const [returning] = useState(() => openerFor(key)?.from === 'legend');
+  const [open, setOpen] = useState(returning);
   const panel = useId();
+  const trustLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => { if (returning) trustLink.current?.focus(); }, [returning]);
   return (
     <div className="pointer-events-auto grid justify-items-end gap-2">
       <button
@@ -35,6 +42,12 @@ export function Legend() {
             {t('legend.group')}
           </li>
         </ul>
+        <Link
+          ref={trustLink} to="/trust" onClick={() => rememberOpener(key, { placeId: '', from: 'legend' })}
+          className="mt-2 flex min-h-11 items-center rounded border-t border-line font-semibold text-brand-700 underline underline-offset-4 focus-visible:focus-ring"
+        >
+          {t('trust.title')}
+        </Link>
       </div>
     </div>
   );

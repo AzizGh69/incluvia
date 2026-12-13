@@ -84,7 +84,7 @@
   },
   "scoresSection": {
     "title": "Scores d’accessibilité",
-    "intro": "Sur 10, après une visite d’audit. Le score global est toujours montré avec les quatre besoins.",
+    "intro": "Sur 10, après une visite d’audit. Le score global est toujours montré avec les quatre besoins. Une IA aide à proposer les scores, et une personne les vérifie avant leur publication.",
     "myNeed": "Votre besoin : {{need}}",
     "myNeedHelp": "Le besoin choisi dans « Mon besoin » sur la carte.",
     "weakPoints_one": "Point faible : {{list}}.",
@@ -170,7 +170,7 @@
     "signUp": {
       "title": "Créer un compte",
       "intro": "Un compte sert seulement à écrire des avis. Tout le reste de la carte est accessible sans compte.",
-      "privacy": "Nous ne vous demandons rien sur un handicap.",
+      "privacy": "Nous ne vous demandons rien sur un handicap. Cette version est une démo : n’utilisez pas un mot de passe que vous avez déjà ailleurs.",
       "submit": "Créer mon compte",
       "pending": "Création du compte…",
       "hasAccount": "Déjà un compte ?",
@@ -244,7 +244,7 @@
     "conversation": "Conversation avec l’assistant",
     "intro": "Posez une question sur les lieux audités, par exemple : « Je cherche un café calme à Tunis ». Vous pouvez écrire en français, en arabe, en anglais ou en tunisien.",
     "demo": "Démo : les réponses viennent d’une fausse API, à partir des lieux d’exemple. Elles ne sont pas celles du vrai assistant.",
-    "privacy": "Nous n’enregistrons pas la conversation : elle disparaît quand vous fermez la page. Si vous écoutez une réponse, Google la lit et nous gardons seulement ce son, sans lien avec vous.",
+    "privacy": "Vous parlez à une intelligence artificielle (IA), qui peut se tromper. Vos messages sont envoyés à Groq ou à Google pour obtenir une réponse. N’écrivez ni votre nom, ni d’information médicale. Nous n’enregistrons pas la conversation.",
     "input": "Votre message",
     "send": "Envoyer",
     "thinking": "L’assistant répond…",
@@ -341,5 +341,55 @@
     "culture": "Culture et loisirs",
     "administration": "Administration",
     "other": "Autre"
+  },
+  "trust": {
+    "title": "IA et vie privée",
+    "link": "IA et vie privée : en savoir plus",
+    "intro": "Cette version est une démo, avec des lieux fictifs. Voici comment elle utilise l’intelligence artificielle (IA) et vos données.",
+    "ai": {
+      "title": "Ce que fait l’IA",
+      "assistant": "Elle répond à vos questions. Elle peut se tromper : vérifiez une information importante auprès du lieu avant de vous déplacer.",
+      "visits": "Pendant une visite, elle note les observations et propose des scores, avec leurs raisons.",
+      "voice": "Elle transforme votre voix en texte et lit les réponses.",
+      "images": "Elle vérifie les photos des avis avant leur publication."
+    },
+    "people": {
+      "title": "Ce que décident les personnes",
+      "scores": "Une personne vérifie les scores et peut les corriger. L’IA ne peut pas les publier.",
+      "places": "Nos règles choisissent les lieux proposés, à partir des scores confirmés. L’IA écrit seulement la phrase qui les présente.",
+      "reviews": "L’équipe décide de garder ou de masquer un avis signalé."
+    },
+    "data": {
+      "title": "Vos données",
+      "chat": "Vos messages et les derniers échanges sont envoyés à Groq ou à Google, hors de Tunisie. Nous ne les enregistrons pas.",
+      "free": "Cette démo utilise l’offre gratuite de Google. Google peut réutiliser ce qu’il reçoit pour améliorer ses produits.",
+      "voice": "Votre voix est envoyée à Google, et nous ne la gardons pas. Nous gardons le son des réponses lues, sans lien avec vous.",
+      "position": "Votre position est utilisée seulement si vous l’acceptez. L’IA reçoit le nom du gouvernorat, jamais la position exacte.",
+      "need": "Le choix fait dans « Mon besoin » reste sur votre appareil.",
+      "images": "Nous retirons des photos leur lieu et les informations sur l’appareil. Google reçoit une petite copie pour la vérifier.",
+      "account": "Un compte contient votre email, votre nom affiché, votre langue et un mot de passe protégé, que nous ne pouvons pas lire."
+    },
+    "accessibility": {
+      "title": "Accessibilité",
+      "target": "Nous visons le niveau AA des règles WCAG 2.2.",
+      "tests": "Nous avons fait des contrôles automatiques et au clavier. Aucun utilisateur de lecteur d’écran n’a encore testé l’application."
+    },
+    "references": {
+      "title": "Textes qui nous guident",
+      "notCertified": "Ce projet n’a aucune certification. Ces textes nous aident à travailler et à trouver ce qui manque.",
+      "iso42001": "ISO/IEC 42001 : gestion de l’IA dans une organisation",
+      "iso23894": "ISO/IEC 23894 : gestion des risques de l’IA",
+      "iso24368": "ISO/IEC TR 24368 : questions éthiques et de société",
+      "iso12792": "ISO/IEC 12792 : transparence des systèmes d’IA",
+      "privacy": "Loi tunisienne 2004-63 et RGPD : données personnelles",
+      "aiAct": "Règlement européen sur l’IA : informer les personnes"
+    },
+    "missing": {
+      "title": "Ce qui manque avant une ouverture au public",
+      "rights": "Pouvoir télécharger et supprimer ses données dans l’application. Ce n’est pas encore possible.",
+      "contracts": "Des offres d’IA payantes, avec un contrat qui protège les données.",
+      "authority": "Les démarches auprès de l’autorité tunisienne (INPDP), en particulier pour l’envoi de données à l’étranger.",
+      "people": "Des tests de l’application et des scores par des personnes concernées."
+    }
   }
 }

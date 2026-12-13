@@ -18,6 +18,7 @@ import { PlaceCard } from './places/PlaceCard';
 import { PlaceList } from './places/PlaceList';
 import { PlaceMarkers } from './places/PlaceMarkers';
 import { PlacesProvider, usePlaces } from './places/PlacesContext';
+import { TrustPage } from './trust/TrustPage';
 import { openerFor, placeMarkerButton } from './places/returnTo';
 import { loadMyNeed } from './places/useMyNeed';
 import { useView } from './places/useView';
@@ -31,11 +32,12 @@ export function App() {
   const root = useRef<HTMLElement>(null);
   // The view is in the address (`/?view=list`), so going back from a place finds the list again.
   const [view] = useView();
-  // The establishment, login and sign-up pages cover the map, which stays mounted underneath.
+  // The establishment, login, sign-up and trust pages cover the map, which stays mounted underneath.
   const onPlacePage = useMatch('/place/:id') !== null;
   const onLogin = useMatch('/login') !== null;
   const onSignUp = useMatch('/signup') !== null;
-  const covered = onPlacePage || onLogin || onSignUp;
+  const onTrust = useMatch('/trust') !== null;
+  const covered = onPlacePage || onLogin || onSignUp || onTrust;
 
   return (
     <main ref={root} className="relative h-dvh overflow-hidden bg-brand-night">
@@ -47,6 +49,7 @@ export function App() {
             <Route path="place/:id" element={<PlacePage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="signup" element={<SignUpPage />} />
+            <Route path="trust" element={<TrustPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           {/* The assistant is not offered while logging in: its bubble would cover the form on a phone. */}
